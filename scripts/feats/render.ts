@@ -6,7 +6,7 @@ import { runScript, type Log } from "../log.ts";
 // Usage: pnpm feats render [feat-id | tier ...]
 // Prints each feat's condition as English (src/campaign/feats/render.ts), the way `pnpm effects render` prints a record, under the feat's own description. A test
 // (src/campaign/feats/catalogue.test.ts) fails when the two differ, and this marks each that does with DRIFT so the words and the logic can be read side by side.
-const USAGE = "Usage: feats render [feat-id | tier ...]   (tiers: stone, silver, gold, nightmare, slayer, kindred, mithril)";
+const USAGE = "Usage: feats render [feat-id | tier ...]   (tiers: stone, silver, gold, nightmare, slayer, kindred, progression, multiplayer, mithril)";
 
 function chosen(words: readonly string[]): readonly Feat[] {
   if (words.length === 0) return FEATS;

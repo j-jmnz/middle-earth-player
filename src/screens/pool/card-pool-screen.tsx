@@ -32,7 +32,7 @@ const SPLIT_MIN_HEIGHT = 760;
 // deck and Done, and every change is said in a toast with Undo. Show deck opens the deck's cards under the pool, or in its place on a
 // short window, so the deck stays in view while the player adds. On a short window (a phone on its side) the header and the bar give
 // their height to the cards: the pool's controls are one toolbar that Back starts and the deck's button and Done end, as in the deck
-// editor's Add cards (deck/adding-panes.tsx).
+// editor's Add cards (deck/editor/adding-panes.tsx).
 export function CardPool({
   adding,
   header,
@@ -62,7 +62,7 @@ export function CardPool({
   const sideCount = cardCopies(sideCards);
   const [listOpen, setListOpen] = useState(false);
   const palette = usePalette();
-  const { height: windowHeight, short } = useSizeClass();
+  const { size, height: windowHeight, short } = useSizeClass();
   const scale = useUiScale();
   // Tall enough for the pool's search and filter rows and a few cards over the list; a shorter window shows one or the other.
   const split = windowHeight >= SPLIT_MIN_HEIGHT;
@@ -71,6 +71,8 @@ export function CardPool({
   const backButton = <IconButton chevron testID="pool-back" label={w.a11yBackTo({ name: name.trim() || w.dkNewDeck })} onPress={done} />;
   const listButton = <DeckListButton testID="pool-deck-list-toggle" open={listOpen} onPress={() => setListOpen((open) => !open)} />;
   const doneButton = <SecondaryButton testID="pool-done" label={w.doneButton} onPress={done} />;
+  const showDeck = <SecondaryButton testID="pool-deck-list-toggle" label={listOpen ? w.dkHideDeck : w.dkShowDeck} onPress={() => setListOpen((open) => !open)} />;
+  const doneAdding = <PrimaryButton testID="pool-done" label={w.doneButton} onPress={done} />;
   return (
     <Screen scene="calm">
       <View className="min-h-0 flex-1" style={toolbar ? { paddingTop: 8 * scale } : undefined}>
@@ -113,10 +115,12 @@ export function CardPool({
         ) : null}
         <ToastView />
         {adding && !toolbar ? (
-          <ActionBar testID="pool-deck-bar">
-            <View className="flex-row items-center gap-3.5">
-              <View className="flex-1">
-                <View className="flex-row items-center justify-between">
+          <ActionBar align="fill" testID="pool-deck-bar">
+            {/* On a phone the two buttons stand beside the count where its words are whole there, else on a row of their own under it: the
+                count takes the room left on a shared row, and each line spreads over a row of its own. Outside compact the count has a width. */}
+            <View className={size === "compact" ? "flex-row flex-wrap items-center gap-x-3.5 gap-y-2.5" : "flex-row items-center gap-3.5"}>
+              <View style={size === "compact" ? { flexGrow: 1000 } : { width: 220 * scale }}>
+                <View className="flex-row items-center justify-between gap-3">
                   <Text className="text-label text-muted">{side ? w.dkSideDeck : w.plPileDeck}</Text>
                   <Text testID="pool-deck-count" className="text-label text-bone" numberOfLines={1}>
                     {side ? sideDeckLine(sideCount, loot ? { found: lootFound, size: loot.size } : null, w) : deckCountLine({ heroes, cards: deckCards }, byCode, minimum, w)}
@@ -128,8 +132,17 @@ export function CardPool({
                   </View>
                 )}
               </View>
-              <SecondaryButton testID="pool-deck-list-toggle" label={listOpen ? w.dkHideDeck : w.dkShowDeck} onPress={() => setListOpen((open) => !open)} />
-              <PrimaryButton testID="pool-done" label={w.doneButton} onPress={done} />
+              {size === "compact" ? (
+                <View className="grow flex-row gap-3.5">
+                  <View className="grow">{showDeck}</View>
+                  <View className="grow">{doneAdding}</View>
+                </View>
+              ) : (
+                <>
+                  {showDeck}
+                  {doneAdding}
+                </>
+              )}
             </View>
           </ActionBar>
         ) : null}

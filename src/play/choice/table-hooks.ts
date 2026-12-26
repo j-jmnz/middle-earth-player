@@ -107,7 +107,7 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
       // After an undo the game is the state before the intent taken back, and `left` the state it had made: the table shows all of it, so only a reader is told.
       if (moment.kind === "undone") return { full: takenBack(intentWords(moment.intent, names.card, moment.after, playInto), momentOf(moment.after, moment.left, moment.steps, set)), lean: null, summary: null };
       const after = moment.after;
-      const summary = moment.ended ? roundSummary(moment.ended.round, moment.ended.steps, after, (cardId) => ctx.cards.get(after.cards[cardId]?.code ?? "")?.backType === "player") : null;
+      const summary = moment.ended ? roundSummary(moment.ended.round, moment.ended.steps, moment.ended.table, (cardId) => ctx.cards.get(after.cards[cardId]?.code ?? "")?.backType === "player") : null;
       return { ...momentsOf(moment.before, after, moment.steps, set), summary };
     },
     [store, ctx, names, shadow, stage, revealed, stageNamed, mustBypass, fate, forestAdvance, immuneProgress, playInto, spotlights, reader],
@@ -173,7 +173,8 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
  * the line stays up for the whole moment it explains.
  */
 export function useGuide(settings: Pick<TableSettings, "guide" | "guideSeen">, game: ScenarioState, sheet: Sheet, legal: readonly LegalIntent[], opened: boolean, note: string | null, stat?: QuestStat): string | null {
-  const line = settings.guide && !opened ? guideLine(game, sheet.kind === "window" && passableWindow(game, sheet, legal), stat, sheet.kind === "window" ? caveActionCount(game, sheet.triggers) : 0) : null;
+  // A window whose Pass loses the game keeps its own note: the warning is not replaced by the guide's line.
+  const line = settings.guide && !opened && !(sheet.kind === "window" && sheet.loses) ? guideLine(game, sheet.kind === "window" && passableWindow(game, sheet, legal), stat, sheet.kind === "window" ? caveActionCount(game, sheet.triggers) : 0) : null;
   const guide = line && (settings.guideSeen[line.key] ?? 0) < 2 && !(note ?? "").includes(line.text) ? line : null;
   const guideKey = guide ? `${guide.key}:${sheet.key}` : "";
   const showing = useRef<string | null>(null);

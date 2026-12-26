@@ -11,7 +11,8 @@ import { encounterStart } from "../../../../scripts/card-smoke/encounter-world.t
 import { onlineKit, type Kit } from "../../../../test/harness/online/kit.ts";
 
 import { openSession, onlineStep } from "./step.ts";
-import { statusOf } from "./view.ts";
+import type { SessionConfig } from "./types.ts";
+import { roundsShown, statusOf } from "./view.ts";
 
 let kit: Kit;
 beforeAll(async () => {
@@ -133,5 +134,30 @@ describe("a table this build is too old for", () => {
     // A room on an older protocol cannot be fixed by updating this app, so the status names no minimum.
     const behind = onlineStep(opened.session, { type: "message", message: { type: "refused", reason: "protocol", update: "room" } }, 0);
     expect(statusOf(behind.session)).toEqual({ kind: "update", needs: null });
+  });
+});
+
+describe("the rounds the table's Log reads", () => {
+  // The fold the screens give is the table's own (src/play/store/log/rounds.ts); here one that keeps the round of each move.
+  const foldRounds: NonNullable<SessionConfig["foldRounds"]> = (kept, before, after, steps) =>
+    before.round === after.round ? { earlier: kept.earlier, roundSteps: [...kept.roundSteps, ...steps] } : { earlier: [...kept.earlier, { round: before.round, steps: kept.roundSteps }], roundSteps: steps };
+
+  it("holds both seats' moves on each device, gives a move back with its Undo, and is whole again from the stored copy", () => {
+    const net = kit.net({ patches: [{ foldRounds }, { foldRounds }] });
+    const [a, b] = net.peers;
+    expect(roundsShown(a.session)).toEqual({ earlier: [], roundSteps: [] });
+    net.act(a, { type: "intent", intent: keep });
+    const first = roundsShown(a.session);
+    net.act(a, { type: "undo" });
+    expect(roundsShown(a.session)).toEqual({ earlier: [], roundSteps: [] });
+    net.act(a, { type: "intent", intent: keep });
+    expect(roundsShown(a.session)).toEqual(first);
+    net.act(b, { type: "intent", intent: keep });
+    const told = roundsShown(a.session);
+    expect(told?.earlier.map((one) => one.round)).toEqual([0]);
+    expect(told?.roundSteps.length).toBeGreaterThan(0);
+    expect(roundsShown(b.session)).toEqual(told);
+    const opened = onlineStep(openSession(kit.config("b2", { foldRounds }), b.copy!).session, { type: "work", shouldYield: () => false }, 0);
+    expect(roundsShown(opened.session)).toEqual(told);
   });
 });

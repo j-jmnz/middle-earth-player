@@ -13,15 +13,15 @@ import { losesKeyword } from "../pelargir/stage-keyword.ts";
 
 type Step = Extract<Condition, { kind: "step" }>["is"];
 
-// The quest phase before the staging step is the commitment window (3.2); after it, the windows of 3.3 and 3.4. The quest is
-// resolved once the resolution's first pass has run (questResolved) or the phase has stopped. In the encounter phase the
+// The quest phase before the staging step is the commitment window (3.2); after it, the window of 3.3, until the quest resolves ("Play only
+// after the staging step" is not after the resolution: rulings 2.87 and 3.244 on Elevenses, 12036). The quest is resolved once the resolution's first pass has run (questResolved) or the phase has stopped. In the encounter phase the
 // engagement checks are made once the window after them (5.3) has been reached.
 export function stepHolds(state: ScenarioState, step: Step): boolean {
   switch (step) {
     case "beforeStaging":
       return state.phase === "Quest" && state.mode === "questCommit";
     case "afterStaging":
-      return state.phase === "Quest" && state.mode === "resolution";
+      return state.phase === "Quest" && state.mode === "resolution" && !state.questResolved;
     case "beforeResolution":
       return state.phase === "Quest" && state.mode !== "stopped" && !(state.mode === "resolution" && state.questResolved);
     case "canTravel":
@@ -52,8 +52,9 @@ export function currentQuestHas(state: ScenarioState, keyword: "battle" | "siege
   const id = currentQuestId(state);
   const stage = id ? state.cards[id] : undefined;
   if (!stage) return false;
-  // The table flag gives Battle to whichever card is the current quest, the main quest card or a side quest (Contested Battleground, 306200:A:2).
-  const tabled = keyword === "battle" && flagged(state, "table", "currentQuestBattle");
+  // The table flag gives the keyword to whichever card is the current quest, the main quest card or a side quest (Contested Battleground, 306200:A:2).
+  // Shared engine: Unmapped Falls gives Siege the same way (310095:A:1).
+  const tabled = flagged(state, "table", keyword === "battle" ? "currentQuestBattle" : "brandywineCurrentQuestSiege");
   return (printedOf(cards, stage.code).keywords[keyword] || flagged(state, stage.id, keyword) || tabled) && !losesKeyword(state, stage.id, keyword);
 }
 

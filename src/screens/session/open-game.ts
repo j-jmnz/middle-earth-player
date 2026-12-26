@@ -1,5 +1,5 @@
 // What the campaign and the standalone sessions share once a game's world is loaded: replay it for the table (keeping the
-// steps of the round it reopens on for the log sheet and the states Undo can go back to), read each card's picture source
+// steps of every round for the log sheet and the states Undo can go back to), read each card's picture source
 // and text, and build a table store that hands each accepted intent, and each one taken back, to the caller's writer. The table's state is never read from SQLite again after this:
 // the store holds the reducer's result (docs/architecture.md, State).
 import { eq, inArray } from "drizzle-orm";
@@ -9,7 +9,8 @@ import { contextOf, type Resumed } from "../../campaign/session";
 import type { ActiveScenario, ReplayObserver } from "../../campaign/replay";
 import type { World } from "../../campaign/world";
 import { cards, packs } from "../../catalog/schema";
-import { createTableStore, keepIntent, type EngineStep, type Kept, type PlayerIntent, type ReduceContext, type ScenarioState, type TableStore } from "../../play/store/store";
+import { createTableStore, keepIntent, type Kept, type PlayerIntent, type ReduceContext, type ScenarioState, type TableStore } from "../../play/store/store";
+import { NO_ROUNDS, roundsOf, type Rounds } from "../../play/store/log/rounds";
 import type { Undoable } from "../../play/store/undo-history";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
@@ -25,7 +26,7 @@ export function factsOf<TRun>(catalog: Db<TRun>, codes: Iterable<string>): Map<s
   return new Map(rows.map((row) => [row.code, { imagesrc: row.imagesrc, backImagesrc: row.backImagesrc, text: row.text, pack: row.pack }]));
 }
 
-export type ReplayedGame = { world: World; ctx: ReduceContext; game: ScenarioState; roundSteps: readonly EngineStep[]; history: readonly Undoable[]; facts: ReadonlyMap<string, CardFacts>; destroyedHeroes?: ReadonlySet<string> };
+export type ReplayedGame = Rounds & { world: World; ctx: ReduceContext; game: ScenarioState; history: readonly Undoable[]; facts: ReadonlyMap<string, CardFacts>; destroyedHeroes?: ReadonlySet<string>; seen?: Kept["seen"] };
 
 /** A replay for the table: the game and the open scenario to write once (`stamp`, session.ts Resumed), or the index of the first intent a checked replay refused or did not match (`at`, null when there was nothing to check). */
 export type ReplayedOpen = { ok: true; game: ReplayedGame; stamp: ActiveScenario | null } | { ok: false; at: number | null };
@@ -35,12 +36,12 @@ export function replayForTable<TRun>(catalog: Db<TRun>, world: World, resume: (o
   // The same fold the store runs on each intent it sends (keepIntent), so a reopened game can be undone as far as before.
   const ctx = contextOf(world);
   // `kept` also holds the heroes a destroy step named, over the whole game: the outcome tells them apart from the heroes that left play with an eliminated player (campaign/report.ts).
-  let kept: Kept = { roundSteps: [], history: [] };
+  let kept: Kept = { ...NO_ROUNDS, history: [] };
   const resumed = resume((before, after, steps, intent) => {
     kept = keepIntent(kept, before, after, steps, intent, ctx);
   });
   if (!resumed.ok) return { ok: false, at: resumed.at ?? null };
-  return { ok: true, game: { world, ctx, game: resumed.state, roundSteps: kept.roundSteps, history: kept.history, destroyedHeroes: kept.destroyedHeroes ?? new Set(), facts: factsOf(catalog, world.cards.keys()) }, stamp: resumed.stamp };
+  return { ok: true, game: { world, ctx, game: resumed.state, ...roundsOf(kept), history: kept.history, destroyedHeroes: kept.destroyedHeroes ?? new Set(), seen: kept.seen, facts: factsOf(catalog, world.cards.keys()) }, stamp: resumed.stamp };
 }
 
 /**
@@ -48,5 +49,5 @@ export function replayForTable<TRun>(catalog: Db<TRun>, world: World, resume: (o
  * drops the last one when Undo goes back over it (it is told the state it left, for what that state had written).
  */
 export function committingStore(game: ReplayedGame, persist: (intent: PlayerIntent, game: ScenarioState) => void, takeBack: (game: ScenarioState, left: ScenarioState) => void, landed?: boolean): TableStore {
-  return createTableStore({ ctx: game.ctx, game: game.game, roundSteps: game.roundSteps, history: game.history, destroyedHeroes: game.destroyedHeroes, onCommit: persist, onUndo: takeBack, ...(landed ? { landed } : {}) });
+  return createTableStore({ ctx: game.ctx, game: game.game, ...roundsOf(game), history: game.history, destroyedHeroes: game.destroyedHeroes, seen: game.seen, onCommit: persist, onUndo: takeBack, ...(landed ? { landed } : {}) });
 }

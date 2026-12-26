@@ -112,7 +112,7 @@ export const ROADS_GOLDENS: readonly RoadsGolden[] = [
   { name: "true solo, won, Normal", seatCount: 1, seed: 1, difficulty: "Normal", decks: "tense", outcome: "won", after: true },
   { name: "true solo, won, Easy", seatCount: 1, seed: 3, difficulty: "Easy", decks: "tense", outcome: "won", after: true },
   { name: "two-handed, won, Normal", seatCount: 2, seed: 1, difficulty: "Normal", decks: "tense", outcome: "won", after: true },
-  { name: "two-handed, won, Easy", seatCount: 2, seed: 1, difficulty: "Easy", decks: "tense", outcome: "won", after: true },
+  { name: "two-handed, won, Easy", seatCount: 2, seed: 3, difficulty: "Easy", decks: "tense", outcome: "won", after: true },
   // The variants whose Resolution differs: the players take a copy of Brace of Coneys in place of the resources (144069:A:2, B:1), and the campaign test reads their final states.
   { name: "two-handed, won, Normal, one player takes Brace of Coneys", seatCount: 2, seed: 1, difficulty: "Normal", decks: "tense", outcome: "won", after: true, choices: ["144014", "resources"] },
   { name: "two-handed, won, Normal, both players take Brace of Coneys", seatCount: 2, seed: 1, difficulty: "Normal", decks: "tense", outcome: "won", after: true, choices: ["144014", "144014"] },

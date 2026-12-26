@@ -78,7 +78,7 @@ export default function TableScreen() {
   return (
     <>
       <TableMusic store={table.store} />
-      <TableView session={session} store={table.store} clock={table.clock} nav={nav} intents={() => table.save().active?.intents ?? null} />
+      <TableView session={session} difficulty={session.save.loadout?.difficulty ?? null} store={table.store} clock={table.clock} nav={nav} intents={() => table.save().active?.intents ?? null} />
     </>
   );
 }

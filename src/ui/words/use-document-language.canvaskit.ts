@@ -4,11 +4,12 @@ import { useEffect } from "react";
 import { useStore } from "zustand";
 
 import { tableSettings } from "../table-settings";
+import { languageTag } from "./languages";
 
 export function useDocumentLanguage(): void {
   const language = useStore(tableSettings, (state) => state.settings.language);
   useEffect(() => {
     if (typeof document === "undefined") return;
-    document.documentElement.lang = language;
+    document.documentElement.lang = languageTag(language);
   }, [language]);
 }

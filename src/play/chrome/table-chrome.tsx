@@ -12,7 +12,7 @@ import { useFocusRing } from "../../ui/focus-ring.ts";
 import { DELTA_MS, DIAL, ThreatDial } from "./threat-dial.tsx";
 import { GameIcon } from "../../ui/game-icon.tsx";
 import type { IconName } from "../../ui/icon-map.ts";
-import type { LogMark } from "../store/log.ts";
+import type { LogMark } from "../store/log/log.ts";
 import { layoutAnim, springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
 import { HEADING_HINT, headingArcs, headingDelta, headingDeltaWords, headingLook, headingWords, type HeadingStep } from "../dream-chaser/heading.ts";

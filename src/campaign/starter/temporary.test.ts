@@ -6,9 +6,11 @@ import { placeProgress } from "../../rules/interpret/effect-verbs.ts";
 import { destroyCard, modifiedStat } from "../../rules/core/keywords.ts";
 import { settle } from "../../rules/engine/machine.ts";
 import { legalIntents, type PlayerIntent } from "../../rules/engine/reduce.ts";
+import { phaseToEnd } from "../../rules/windows/delayed.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { spawn } from "../../rules/core/zones.ts";
 import { fund, payFor, refusal, starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
+import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { begin, buildTable, idsOf, send, type Run, type Scene, type Table } from "../../../test/harness/scene.ts";
 
 const SAM = "141002";
@@ -24,11 +26,15 @@ const DAGGER = "141014";
 const CLOAK = "141013";
 const STEWARD = "01026";
 const BAMFURLONG = "141034";
+const SARUMAN = "07003";
+const SELLSWORD = "12083";
 
 let base: Awaited<ReturnType<typeof starterBase>>;
 
 beforeAll(async () => {
-  base = await starterBase();
+  const starter = await starterBase();
+  // Two allies of other boxes that the end of the round discards, for Sneak Attack.
+  base = { ...starter, cards: new Map([...starter.cards, ...(await loadPrinted([SARUMAN, SELLSWORD]))]) };
 });
 
 function table(scene: Scene = {}, resources = 6): Table {
@@ -87,6 +93,46 @@ describe("Sneak Attack (01023:A:1)", () => {
     const state = destroyCard(run.state, axehand, tab.ctx.cards, []);
     run = send(begin(state), { type: "Pass" }, tab.ctx);
     expect(run.state.cards[axehand]?.zone).toBe("discard");
+  });
+});
+
+describe("Sneak Attack (01023:A:1) in the refresh phase", () => {
+  // The action window after 7.4, the last one of the round (rr.framework-steps).
+  function lastWindow(ally: string): { tab: Table; run: Run } {
+    const tab = table({ heroes: [{ code: SAM, seat: 0 }], hand: [{ code: "01023", seat: 0 }, { code: ally, seat: 0 }] });
+    const state = settle({ ...tab.state, mode: "endRound", phase: "End of round", boundaryPhase: "End of round", window: null }, tab.ctx, []);
+    expect(state.window?.kind).toBe("frameAction");
+    return { tab, run: play(tab, begin(state), "01023") };
+  }
+
+  // Rulings 3.231 (answer 1) and 3.233: the refresh phase ends, and Sneak Attack's return with it, before the end of the round.
+  it.each([
+    ["Gandalf (01073:A:1)", GANDALF],
+    ["Saruman (07003:A:2)", SARUMAN],
+    ["Dwarven Sellsword (12083:A:1)", SELLSWORD],
+  ])("returns %s to the hand before the end of the round discards him", (_name, code) => {
+    const { tab, run: played } = lastWindow(code);
+    const ally = idsOf(tab, code);
+    expect(played.state.cards[ally]?.zone).toBe("play");
+    let run = played;
+    for (let guard = 0; guard < 6 && run.state.phase === "End of round"; guard += 1) run = send(run, { type: "Pass" }, tab.ctx);
+    expect(run.state.cards[ally]?.zone).toBe("hand");
+    expect(run.state.seats[0]?.hand).toContain(ally);
+    expect(run.state.seats[0]?.discard).not.toContain(ally);
+    expect(run.state.delayed).toEqual([]);
+  });
+
+  it("still discards a Gandalf who was not put into play by it at the end of the round", () => {
+    const tab = table({ heroes: [{ code: SAM, seat: 0 }], allies: [{ code: GANDALF, seat: 0 }] });
+    const state = settle({ ...tab.state, mode: "endRound", phase: "End of round", boundaryPhase: "End of round", window: null }, tab.ctx, []);
+    expect(state.cards[idsOf(tab, GANDALF)]?.zone).toBe("discard");
+  });
+
+  // Ruling 3.232, answer 6: the end of the round is part of no phase, so the effect waits for the end of the resource phase.
+  it("waits for the end of the resource phase when it is played at the end of the round", () => {
+    const tab = table({ hand: [{ code: AXEHAND, seat: 0 }] });
+    expect(phaseToEnd({ ...tab.state, mode: "beginRound", phase: "End of round" })).toBe("Resource");
+    expect(phaseToEnd({ ...tab.state, mode: "endRound", phase: "End of round" })).toBe("End of round");
   });
 });
 

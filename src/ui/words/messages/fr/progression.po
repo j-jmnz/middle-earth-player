@@ -1,0 +1,465 @@
+# The Progression words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "progTileName"
+msgstr "Progression"
+
+#. js-lingui-explicit-id
+msgid "progTileLine"
+msgstr "Toutes les quêtes dans l’ordre de leur parution, avec les cartes de leur époque"
+
+#. js-lingui-explicit-id
+msgid "progTileLabel"
+msgstr "Nouvelle progression. Toutes les quêtes dans l’ordre de leur parution, avec les cartes de leur époque"
+
+#. js-lingui-explicit-id
+msgid "progKindProgression"
+msgstr "Progression"
+
+#. js-lingui-explicit-id
+msgid "progKindCampaign"
+msgstr "Campagne"
+
+#. js-lingui-explicit-id
+msgid "progRowLine"
+msgstr "{seats} · Étape {step} · Suivant : {quest}"
+
+#. js-lingui-explicit-id
+msgid "progRowLineNoSeats"
+msgstr "Étape {step} · Suivant : {quest}"
+
+#. js-lingui-explicit-id
+msgid "progDescribe"
+msgstr "{name}, étape {step}, étapes gagnées : {done} sur {total}"
+
+#. js-lingui-explicit-id
+msgid "progResumeLabel"
+msgstr "Reprendre {quest}, {kind, select, true {progression } other {}}{name}"
+
+#. js-lingui-explicit-id
+msgid "progResumeCampaignLabel"
+msgstr "Reprendre {name}, campagne, {described}"
+
+#. js-lingui-explicit-id
+msgid "progOpensHint"
+msgstr "Ouvre l’ordre de parution"
+
+#. js-lingui-explicit-id
+msgid "progReleaseOrder"
+msgstr "Ordre de parution"
+
+#. js-lingui-explicit-id
+msgid "progReleaseOrderLabel"
+msgstr "Ordre de parution, {name}"
+
+#. js-lingui-explicit-id
+msgid "progRule2"
+msgstr "Votre réserve grandit à mesure que vous atteignez de nouveaux produits."
+
+#. js-lingui-explicit-id
+msgid "progRule3"
+msgstr "Un deck avec une carte absente de votre réserve n’est pas jouable."
+
+#. js-lingui-explicit-id
+msgid "progSagas"
+msgstr "Avec les extensions Saga"
+
+#. js-lingui-explicit-id
+msgid "progSagasDetail"
+msgstr "The Hobbit et The Lord of the Rings, à leur date de parution"
+
+#. js-lingui-explicit-id
+msgid "progCycle"
+msgstr "Cartes Joueur par cycle"
+
+#. js-lingui-explicit-id
+msgid "progCycleDetail"
+msgstr "La première quête d’un cycle ouvre les cartes du cycle entier. Ce choix est définitif."
+
+#. js-lingui-explicit-id
+msgid "progBegin"
+msgstr "Commencer"
+
+#. js-lingui-explicit-id
+msgid "progBeginLabel"
+msgstr "Commencer {name}"
+
+#. js-lingui-explicit-id
+msgid "progStartAt"
+msgstr "Commencer à {step}"
+
+#. js-lingui-explicit-id
+msgid "progStartNote"
+msgstr "Les étapes précédentes comptent comme ignorées, pas comme gagnées."
+
+#. js-lingui-explicit-id
+msgid "progPickStart"
+msgstr "Première étape"
+
+#. js-lingui-explicit-id
+msgid "progPickStartNote"
+msgstr "Choisissez l’étape par laquelle vous commencez."
+
+#. js-lingui-explicit-id
+msgid "progRoLine"
+msgstr "Une quête compte pour la progression quand vous la lancez depuis cet écran."
+
+#. js-lingui-explicit-id
+msgid "progCurrentStep"
+msgstr "Étape actuelle · {year}"
+
+#. js-lingui-explicit-id
+msgid "progGroupTitle"
+msgstr "{name} · {year}"
+
+#. js-lingui-explicit-id
+msgid "progWon"
+msgstr "Gagnée · {difficulty} · {seats}"
+
+#. js-lingui-explicit-id
+msgid "progOpensAfter"
+msgstr "S’ouvre après {quest}"
+
+#. js-lingui-explicit-id
+msgid "progAlsoWonIn"
+msgstr "Aussi gagnée dans {place} · Pas gagnée ici"
+
+#. js-lingui-explicit-id
+msgid "progPlay"
+msgstr "Jouer {quest}"
+
+#. js-lingui-explicit-id
+msgid "progPlayAgain"
+msgstr "Rejouer"
+
+#. js-lingui-explicit-id
+msgid "progPlayAgainLabel"
+msgstr "Rejouer {quest}"
+
+#. js-lingui-explicit-id
+msgid "progNewCards"
+msgstr "Nouvelles cartes"
+
+#. js-lingui-explicit-id
+msgid "progNewCardsLabel"
+msgstr "Nouvelles cartes : {step}"
+
+#. js-lingui-explicit-id
+msgid "progCardCount"
+msgstr "{count, plural, one {# nouvelle carte Joueur} other {# nouvelles cartes Joueur}}"
+
+#. js-lingui-explicit-id
+msgid "progNoNewCards"
+msgstr "Aucune nouvelle carte Joueur"
+
+#. js-lingui-explicit-id
+msgid "progKindLine"
+msgstr "{kind} · {cards}"
+
+#. js-lingui-explicit-id
+msgid "progKindCore"
+msgstr "Boîte de base"
+
+#. js-lingui-explicit-id
+msgid "progKindSaga"
+msgstr "Extension Saga"
+
+#. js-lingui-explicit-id
+msgid "progKindDeluxe"
+msgstr "Extension Deluxe"
+
+#. js-lingui-explicit-id
+msgid "progKindAdventure"
+msgstr "Paquet Aventure"
+
+#. js-lingui-explicit-id
+msgid "progKindPrint"
+msgstr "Scénario imprimé à la demande"
+
+#. js-lingui-explicit-id
+msgid "progOptional"
+msgstr "Facultatif"
+
+#. js-lingui-explicit-id
+msgid "progSkip"
+msgstr "Ignorer"
+
+#. js-lingui-explicit-id
+msgid "progSkipLabel"
+msgstr "Ignorer {step}"
+
+#. js-lingui-explicit-id
+msgid "progReturn"
+msgstr "Y revenir"
+
+#. js-lingui-explicit-id
+msgid "progReturnLabel"
+msgstr "Revenir à {step}"
+
+#. js-lingui-explicit-id
+msgid "progSkipped"
+msgstr "Ignorée"
+
+#. js-lingui-explicit-id
+msgid "progStepWon"
+msgstr "Gagnée"
+
+#. js-lingui-explicit-id
+msgid "progStepLocked"
+msgstr "Verrouillée"
+
+#. js-lingui-explicit-id
+msgid "progStepsLabel"
+msgstr "Étapes"
+
+#. js-lingui-explicit-id
+msgid "progStepSpoken"
+msgstr "{name}, {state}, {year}. {line}"
+
+#. js-lingui-explicit-id
+msgid "progQuestWon"
+msgstr "{quest}, gagnée. {line}"
+
+#. js-lingui-explicit-id
+msgid "progQuestOpen"
+msgstr "{quest}, ouverte"
+
+#. js-lingui-explicit-id
+msgid "progQuestLocked"
+msgstr "{quest}, verrouillée. {line}"
+
+#. js-lingui-explicit-id
+msgid "progDone"
+msgstr "Toutes les étapes sont gagnées."
+
+#. js-lingui-explicit-id
+msgid "progMissing"
+msgstr "Cette progression n’est pas sur cet appareil."
+
+#. js-lingui-explicit-id
+msgid "progMoreLabel"
+msgstr "Plus d’options : {name}"
+
+#. js-lingui-explicit-id
+msgid "progMenuRename"
+msgstr "Renommer"
+
+#. js-lingui-explicit-id
+msgid "progMenuDelete"
+msgstr "Supprimer la progression"
+
+#. js-lingui-explicit-id
+msgid "progNameLabel"
+msgstr "Nom"
+
+#. js-lingui-explicit-id
+msgid "progRenameTitle"
+msgstr "Renommer la progression"
+
+#. js-lingui-explicit-id
+msgid "progDeleteConfirm"
+msgstr "Supprimer"
+
+#. js-lingui-explicit-id
+msgid "progClose"
+msgstr "Fermer"
+
+#. js-lingui-explicit-id
+msgid "progComingLater"
+msgstr "À venir"
+
+#. js-lingui-explicit-id
+msgid "progQuestComing"
+msgstr "{quest}, à venir"
+
+#. js-lingui-explicit-id
+msgid "progBriefingEyebrow"
+msgstr "{name} · {step}"
+
+#. js-lingui-explicit-id
+msgid "progQuestNotOpen"
+msgstr "Cette quête est verrouillée dans la progression. Gagnez la quête précédente pour l’ouvrir."
+
+#. js-lingui-explicit-id
+msgid "progDeckRefused"
+msgstr "Non jouable dans la progression : {count, plural, one {# carte vient} other {# cartes viennent}} d’extensions ultérieures"
+
+#. js-lingui-explicit-id
+msgid "progEditDeck"
+msgstr "Modifier le deck"
+
+#. js-lingui-explicit-id
+msgid "progEditDeckLabel"
+msgstr "Modifier le deck {name}"
+
+#. js-lingui-explicit-id
+msgid "progOnlyUpTo"
+msgstr "Cartes jusqu’à {step} seulement"
+
+#. js-lingui-explicit-id
+msgid "progReachCycle"
+msgstr "{step} et toutes celles de {cycle}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeWon"
+msgstr "Gagnée pour {name} · {step}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeNext"
+msgstr "Quête suivante : {quest}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeStepDone"
+msgstr "Étape terminée : {step}."
+
+#. js-lingui-explicit-id
+msgid "progOutcomeNextStep"
+msgstr "Étape suivante : {step}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeCards"
+msgstr "Nouvelles cartes : {cards}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeCardsMore"
+msgstr "Nouvelles cartes : {cards} et {count} de plus"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeCampaign"
+msgstr "Cette victoire ne compte pas dans {campaign}."
+
+#. js-lingui-explicit-id
+msgid "progOutcomeLoss"
+msgstr "Une victoire en mode Facile compte aussi pour la progression."
+
+#. js-lingui-explicit-id
+msgid "progLaterPack"
+msgstr "Extension ultérieure"
+
+#. js-lingui-explicit-id
+msgid "progLaterNote"
+msgstr "{count, plural, one {# carte vient d’une extension ultérieure} other {# cartes viennent d’extensions ultérieures}} : {list}."
+
+#. js-lingui-explicit-id
+msgid "progLaterRemove"
+msgstr "Les retirer"
+
+#. js-lingui-explicit-id
+msgid "progLaterRemoveLabel"
+msgstr "Retirer {count, plural, one {# carte} other {# cartes}} d’extensions ultérieures"
+
+#. js-lingui-explicit-id
+msgid "progFollows"
+msgstr "Suit la progression"
+
+#. js-lingui-explicit-id
+msgid "progCollectionsHead"
+msgstr "Progressions"
+
+#. js-lingui-explicit-id
+msgid "progLockedLabel"
+msgstr "{name}, suit la progression"
+
+#. js-lingui-explicit-id
+msgid "progListChipLabel"
+msgstr "{name} · {count}. Liste de decks de la progression"
+
+#. js-lingui-explicit-id
+msgid "progHistorySpoken"
+msgstr "Progression : {name}"
+
+#. js-lingui-explicit-id
+msgid "progLaterRemoved"
+msgstr "{count, plural, one {# carte d’extensions ultérieures retirée} other {# cartes d’extensions ultérieures retirées}}"
+
+#. js-lingui-explicit-id
+msgid "progInPool"
+msgstr "{cards} jusqu’à cette étape"
+
+#. js-lingui-explicit-id
+msgid "progToCampaigns"
+msgstr "Aller à Campagnes"
+
+#. js-lingui-explicit-id
+msgid "progQuestOpensAfter"
+msgstr "{quest} s’ouvre après {earlier}."
+
+#. js-lingui-explicit-id
+msgid "progBeginFailed"
+msgstr "Cette progression n’a pas pu commencer. Choisissez une autre première étape."
+
+#. js-lingui-explicit-id
+msgid "progBackToRelease"
+msgstr "Retour à l’ordre de parution"
+
+#. js-lingui-explicit-id
+msgid "progDeleteAsk"
+msgstr "Supprimer {name} ? Votre place dans l’ordre de parution et les étapes ignorées seront perdues. Ses decks et vos parties terminées restent."
+
+#. js-lingui-explicit-id
+msgid "progDeleteConfirmLabel"
+msgstr "Supprimer {name}"
+
+#. js-lingui-explicit-id
+msgid "progTileNameNew"
+msgstr "Nouvelle progression"
+
+#. js-lingui-explicit-id
+msgid "progFollowsMenu"
+msgstr "Suit sa progression. Renommez ou supprimez la liste depuis le menu de la progression."
+
+#. js-lingui-explicit-id
+msgid "progStateCurrent"
+msgstr "Étape actuelle"
+
+#. js-lingui-explicit-id
+msgid "progNotCounted"
+msgstr "Cette partie ne compte pas pour {name}."
+
+#. js-lingui-explicit-id
+msgid "progInPoolStep"
+msgstr "{cards} jusqu’à {step}"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeNotWon"
+msgstr "Pas gagnée pour {name}"
+
+#. js-lingui-explicit-id
+msgid "progYourDecks"
+msgstr "Vos decks"
+
+#. js-lingui-explicit-id
+msgid "progCoreDecks"
+msgstr "Decks de la Boîte de base"
+
+#. js-lingui-explicit-id
+msgid "progBuildNewDeck"
+msgstr "Créer un nouveau deck"
+
+#. js-lingui-explicit-id
+msgid "progInSeat"
+msgstr "Pris par le joueur {seat}"
+
+#. js-lingui-explicit-id
+msgid "progStartFirstNote"
+msgstr "Changez-la si vous avez déjà joué certaines de ces quêtes."
+
+#. js-lingui-explicit-id
+msgid "progOutcomeAddCards"
+msgstr "Ajouter les nouvelles cartes à {deck}"
+
+#. js-lingui-explicit-id
+msgid "progLockedQuests"
+msgstr "{count, plural, one {# quête verrouillée} other {# quêtes verrouillées}}"
+
+#. js-lingui-explicit-id
+msgid "progNoDeckYet"
+msgstr "{name} n’a pas encore de deck."
+
+#. js-lingui-explicit-id
+msgid "progAddCoreDeck"
+msgstr "Ajouter un deck de la Boîte de base"

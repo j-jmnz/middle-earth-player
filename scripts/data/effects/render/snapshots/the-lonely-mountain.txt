@@ -44,7 +44,7 @@ Scenario piles that place cards with no record (quest: 132071 A Warm Welcome; qu
     - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
     - this card: stat cannotBeOptionallyEngaged (held by an enemy, no player can choose to engage it; held by the table, no player can choose to engage any enemy; an engagement check and a card effect still engage) 1, while this card is in play
     - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
-    - this card: stat engagedWithFirst 1, while this card is in play
+    - this card: stat engagedWithFirst (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes) 1, while this card is in play
 
 132041:A:3 (front): Forced: If Smaug the Magnificent is dealt a shadow card with a burgle effect, he makes an additional attack immediately after this one.
   132041:forced:1: Forced when this enemy attacks, before the defender is declared (heard about this card)

@@ -23,6 +23,16 @@ describe("routeKey", () => {
     expect(routeKey({ kind: "help" }, moment())).toEqual({ kind: "help" });
   });
 
+  it("opens the Log panel on L on the dock's terms, and closes it while it is the layer Back would close", () => {
+    const log = { kind: "log" } as const;
+    expect(routeKey(log, moment({ relayed: false }))).toBeNull();
+    expect(routeKey(log, moment())).toEqual({ kind: "log" });
+    expect(routeKey(log, moment({ sheetOpen: true }))).toBeNull();
+    for (const layer of ["spotlightOpen", "menuOpen", "previewOpen", "readingOpen"] as const) expect(routeKey(log, moment({}, { [layer]: true }))).toBeNull();
+    expect(routeKey(log, moment({ logOpen: true }, { readingOpen: true }))).toEqual({ kind: "log" });
+    expect(routeKey(log, moment({ logOpen: true }, { readingOpen: true, previewOpen: true }))).toBeNull();
+  });
+
   it("opens the Pauses panel on S only as relayed, and on the dock's terms", () => {
     const stops = { kind: "stops" } as const;
     expect(routeKey(stops, moment({ relayed: false }))).toBeNull();

@@ -192,7 +192,7 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
   return (
     <>
       <TableMusic store={table} />
-      <TableView session={opened} store={table} clock={clock} nav={nav} intents={() => store.session.active?.intents ?? null} online={online} />
+      <TableView session={opened} difficulty={spectating ? null : (room?.difficulty ?? null)} store={table} clock={clock} nav={nav} intents={() => store.session.active?.intents ?? null} online={online} />
       <ChatLayer />
       {spectating ? null : (
         <SpectatorsSheet

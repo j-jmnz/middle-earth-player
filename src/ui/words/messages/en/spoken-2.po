@@ -369,11 +369,6 @@ msgstr "Plays it"
 msgid "a11yShowsDialCard"
 msgstr "Shows the dial's card large"
 
-#. values: round: number
-#. js-lingui-explicit-id
-msgid "a11yLogRound"
-msgstr "Log, round {round}"
-
 #. values: threat: number, of: number
 #. js-lingui-explicit-id
 msgid "a11yThreatOf"
@@ -464,6 +459,11 @@ msgstr "round {round}"
 #. js-lingui-explicit-id
 msgid "a11yPauseAhead"
 msgstr "A pause is ahead"
+
+#. values: phases: string
+#. js-lingui-explicit-id
+msgid "a11ySkipped"
+msgstr "Skipped: {phases}"
 
 #. values: phase: string, short: string, title: string
 #. js-lingui-explicit-id

@@ -30,14 +30,14 @@ export function stateAfter(answer: { ok: true; value: number } | { ok: false; re
 const sameDay = (a: Date, b: Date): boolean => a.getFullYear() === b.getFullYear() && a.getMonth() === b.getMonth() && a.getDate() === b.getDate();
 
 /** When the next reminder is allowed, in words: "today at 14:30", "tomorrow at 14:30" or "on 18 December at 14:30". */
-export function whenWords(nextAt: number, now: number): string {
+export function whenWords(nextAt: number, now: number, w: Words = wordsNow()): string {
   const at = new Date(nextAt);
   const today = new Date(now);
   const tomorrow = new Date(now + 86_400_000);
-  const time = timeOfDay(nextAt);
-  if (sameDay(at, today)) return `today at ${time}`;
-  if (sameDay(at, tomorrow)) return `tomorrow at ${time}`;
-  return `on ${dayLabel(nextAt, now)} at ${time}`;
+  const time = timeOfDay(nextAt, w);
+  if (sameDay(at, today)) return w.onReWhenToday({ time });
+  if (sameDay(at, tomorrow)) return w.onReWhenTomorrow({ time });
+  return w.onReWhenDay({ day: dayLabel(nextAt, now, false, w), time });
 }
 
 /** A state whose time has passed is idle again: the limit lets the next tap through. */
@@ -62,14 +62,14 @@ export function remindView(state: RemindState, name: string, now: number, w: Wor
     case "failed":
       return { label: w.onReRemindButton, live: true, why: null, note: remindNote(name, w), problem: shown.busy ? w.onReRemindBusy : w.onReRemindFailed };
     case "sent":
-      return { label: w.onReRemindSent, live: false, why: remindNext(whenWords(shown.nextAt, now), w), note: null, problem: null };
+      return { label: w.onReRemindSent, live: false, why: remindNext(whenWords(shown.nextAt, now, w), w), note: null, problem: null };
     case "stopped": {
       const why = {
         cannot_remind: remindCannot(name, w),
         no_discord: remindNoDiscord(name, w),
         dms_closed: remindClosed(name, w),
         forbidden: w.onReRemindNoTable,
-        remind_too_soon: remindTooSoon(name, shown.nextAt === null ? "later" : whenWords(shown.nextAt, now), w),
+        remind_too_soon: remindTooSoon(name, shown.nextAt === null ? w.onReWhenLater : whenWords(shown.nextAt, now, w), w),
       }[shown.reason];
       return { label: w.onReRemindButton, live: false, why, note: null, problem: null };
     }

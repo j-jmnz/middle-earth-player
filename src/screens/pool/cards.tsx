@@ -17,6 +17,7 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import { usePalette } from "../kit/palette-hook";
 import { useUiScale } from "../../ui/ui-scale";
 import { poolDetail, sideRefusedNote, type PoolCard } from "./filter";
+import type { Peek } from "./peek";
 import { CARD_RATIO } from "./grid";
 import { statLabel, type PoolSortKey } from "./stats";
 import { StatMark } from "./sheet-parts";
@@ -154,6 +155,7 @@ export const PoolCardCell = memo(function PoolCardCell({
   side = false,
   stat = null,
   statKey = "name",
+  pointer = null,
 }: {
   item: PoolRowCard;
   width: number;
@@ -173,6 +175,8 @@ export const PoolCardCell = memo(function PoolCardCell({
   lookup: TitleLookup;
   onOpen: (code: string) => void;
   onPreview: (code: string, name: string, source: PictureSource | null) => void;
+  // A pointer resting on the card fills the pane beside the grid (peek.ts).
+  pointer?: Peek | null;
 }) {
   const palette = usePalette();
   const t = useTableTokens();
@@ -196,6 +200,8 @@ export const PoolCardCell = memo(function PoolCardCell({
         onPress={() => onOpen(item.code)}
         onLongPress={() => onPreview(item.code, item.name, picture)}
         delayLongPress={350}
+        onHoverIn={pointer ? () => pointer.enter(item.code) : undefined}
+        onHoverOut={pointer ? () => pointer.leave() : undefined}
       >
         {({ pressed }) => (
           <View

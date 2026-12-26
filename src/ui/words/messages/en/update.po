@@ -1,5 +1,5 @@
 # The update offer's words in English (docs/design-system.md, Update ribbon): the ribbon, the table menu's row, Settings' Check now, and the web app's
-# waiting service worker.
+# waiting service worker; then the News screen's, the announcements and the hubs' menu that leads to it (docs/design-system.md, News).
 msgid ""
 msgstr ""
 "Language: en\n"
@@ -293,3 +293,102 @@ msgstr "Download"
 #. js-lingui-explicit-id
 msgid "updVersionAvailableNoStop"
 msgstr "Version {version} is available"
+
+#. The News screen (docs/design-system.md, News).
+#. js-lingui-explicit-id
+msgid "newsTitle"
+msgstr "News"
+
+#. js-lingui-explicit-id
+msgid "newsAnnouncements"
+msgstr "Announcements"
+
+#. js-lingui-explicit-id
+msgid "newsVersions"
+msgstr "Versions"
+
+#. The mark on the version the player runs.
+#. js-lingui-explicit-id
+msgid "newsYours"
+msgstr "Yours"
+
+#. Over what to know before a version.
+#. js-lingui-explicit-id
+msgid "newsBefore"
+msgstr "Before you update"
+
+#. Opens the release on GitHub.
+#. js-lingui-explicit-id
+msgid "newsAllChanges"
+msgstr "All changes"
+
+#. js-lingui-explicit-id
+msgid "newsOlder"
+msgstr "Older versions"
+
+#. js-lingui-explicit-id
+msgid "newsLinkHint"
+msgstr "Opens GitHub in the browser"
+
+#. js-lingui-explicit-id
+msgid "newsDiscord"
+msgstr "Join on Discord"
+
+#. js-lingui-explicit-id
+msgid "newsDiscordHint"
+msgstr "Opens Discord in the browser"
+
+#. A day: "22 December 2026".
+#. values: day: number, month: string, year: number
+#. js-lingui-explicit-id
+msgid "newsDay"
+msgstr "{day} {month} {year}"
+
+#. The line under News in the menu while there is something the player has not read.
+#. values: version: string
+#. js-lingui-explicit-id
+msgid "newsNewIn"
+msgstr "New in {version}"
+
+#. js-lingui-explicit-id
+msgid "newsNewAnnouncement"
+msgstr "New announcement"
+
+#. A version row, spoken: "Version 1.28.0, 22 December 2026".
+#. values: version: string, date: string
+#. js-lingui-explicit-id
+msgid "newsVersionLabel"
+msgstr "Version {version}, {date}"
+
+#. An announcement or a version the player has not read, spoken after its title.
+#. js-lingui-explicit-id
+msgid "newsUnread"
+msgstr "New"
+
+#. The round button at the top right of each hub, and the same with news to read ("Menu, New in 1.28.0").
+#. js-lingui-explicit-id
+msgid "hubMenu"
+msgstr "Menu"
+
+#. values: news: string
+#. js-lingui-explicit-id
+msgid "hubMenuNews"
+msgstr "Menu, {news}"
+
+#. An announcement (src/screens/news/announcements.ts): version 1.24.0 stopped at launch on phones and computers.
+#. js-lingui-explicit-id
+msgid "newsVersion124"
+msgstr "Version 1.24.0 does not open"
+
+#. js-lingui-explicit-id
+msgid "newsVersion124Body"
+msgstr "If a phone or computer still has it, install the newest version over it. Your campaigns are kept."
+
+#. An announcement: online play is new, and its faults are reported on Discord.
+#. js-lingui-explicit-id
+msgid "newsOnlineBeta"
+msgstr "Online play is a beta"
+
+#. js-lingui-explicit-id
+msgid "newsOnlineBetaBody"
+msgstr "Tell us on Discord when a table goes wrong."

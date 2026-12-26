@@ -14,7 +14,7 @@ const TYPES = ["ally", "attachment", "event"] as const;
 const SINGLE_PAYER = { kind: "count", pick: { type: "hero", control: "you", paidFor: "subject" }, min: 1, max: 1 } as const;
 
 const committedSelf: Condition = { kind: "matches", card: "self", pick: { type: "character", control: "any", committed: true } };
-// "After X quests successfully": the quest has resolved and cleared the live committed mark, so the round's record of who quested answers (state.quested).
+// "After X quests successfully": the round's record of who quested answers (state.quested).
 const questedSelf: Condition = { kind: "matches", card: "self", pick: { type: "character", control: "any", questedThisRound: true } };
 
 // "Discard ~ to play any Tactics event card in your discard pile as if it were in your hand. Then, place that event on the
@@ -135,7 +135,7 @@ export const RECORDS: readonly Effect[] = [
   {"id":"22002:response:1","cardCode":"22002","lines":["22002:A:1"],"timing":"response","trigger":"enteredPlay","subject":"self","instructions":[{"verb":"Pick","pick":gondorAlly,"when":lowThreat},{"verb":"MovePicked","to":"hand","when":lowThreat},{"verb":"Each","pick":gondorAlly,"upTo":"any","when":{"kind":"threat","min":40,"valour":true},"instructions":[{"verb":"MovePicked","to":"hand"}]},{"verb":"ShuffleDeck"}]},
   // 22027 Lothíriel (line 1 is another record's): only an ally that shares a Trait with her can enter play, so the choice is
   // among those.
-  {"id":"22027:response:1","cardCode":"22027","lines":["22027:A:2"],"timing":"response","trigger":"committed","subject":"self","condition":{"kind":"canPick","pick":{"type":"card","control":"you","from":"hand","cardType":"ally","sharesTrait":"self","intoPlay":true}},"instructions":[{"verb":"Pick","pick":{"type":"card","control":"you","from":"hand","cardType":"ally","sharesTrait":"self","intoPlay":true}},{"verb":"PutIntoPlay","card":"picked","committed":true},{"verb":"Delay","until":"endOfPhase","subject":"picked","instructions":[{"verb":"MoveCard","to":"deckShuffle","from":["play"]}]}]},
+  {"id":"22027:response:1","cardCode":"22027","lines":["22027:A:2"],"timing":"response","trigger":"committed","subject":"self","condition":{"kind":"canPick","pick":{"type":"card","control":"you","from":"hand","cardType":"ally","sharesTrait":"self","intoPlay":true}},"instructions":[{"verb":"Pick","pick":{"type":"card","control":"you","from":"hand","cardType":"ally","sharesTrait":"self","intoPlay":true}},{"verb":"PutIntoPlay","card":"picked","exhausted":true,"committed":true},{"verb":"Delay","until":"endOfPhase","subject":"picked","instructions":[{"verb":"MoveCard","to":"deckShuffle","from":["play"]}]}]},
   // 22062 The Muster of Rohan (line 1 is the costs family's).
   {"id":"22062:action:1","cardCode":"22062","lines":["22062:A:2"],"timing":"action","condition":{"kind":"phase","is":"Planning"},"instructions":[{"verb":"Each","pick":{"type":"card","control":"you","from":"deck","top":10,"cardType":"ally","trait":"Rohan","intoPlay":true},"upTo":4,"instructions":[{"verb":"MovePicked","to":"play"},{"verb":"Delay","until":"endOfRound","subject":"picked","instructions":[{"verb":"Discard","target":{"kind":"picked"},"when":{"kind":"matches","card":"picked","inPlay":true}}]}]},{"verb":"ShuffleDeck"}]},
   // 22063 Saruman's Staff

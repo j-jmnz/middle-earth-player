@@ -1,7 +1,7 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { useDeferredValue, useEffect, useEffectEvent, useMemo, useRef, useState, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, View, type LayoutChangeEvent } from "react-native";
 
 import { BodyText, ListRow, Screen, SearchField, Section, TwoPane } from "../kit/chrome";
 import { FAN_MADE_BOOKLETS, OFFICIAL_BOOKLETS, type Booklet } from "../booklets/books";
@@ -14,16 +14,15 @@ import { withAlphaHex } from "../../ui/tokens";
 import { SceneArt } from "../art/art";
 import { usePalette } from "../kit/palette-hook";
 import { RuleBody } from "./detail";
-import { glossary, glossaryEntry, searchGlossary } from "./glossary";
-import { capWidth } from "../../ui/size-class";
+import { BookList, bookTestId, LetterIndex } from "./books-list";
+import { rulesColumns } from "./columns";
+import { glossary, glossaryEntry, letterStarts, searchGlossary } from "./glossary";
+import { capWidth, measuredWidth, PAGE_INSET, roomWidth, SEARCH_WIDTH } from "../../ui/size-class";
 import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { announce } from "../../ui/announce";
 import { useWords } from "../../ui/words";
-
-// The books keep the testIDs they had on the campaign list; the others are `booklet-open-<id>`.
-const BOOK_TEST_IDS: Readonly<Record<string, string>> = { "fellowship-of-the-ring": "booklet-open", "learn-to-play": "booklet-open-learn-to-play" };
 
 // The scene each book's tile opens on: the first scenario it prints. The Rules Reference prints none, so it takes the core box's
 // second scenario, a scene no other tile shows.
@@ -53,7 +52,7 @@ function BookCovers({ cover, books }: { cover: string; books: readonly Booklet[]
       {books.map((book) => (
         <Pressable
           key={book.id}
-          testID={BOOK_TEST_IDS[book.id] ?? `booklet-open-${book.id}`}
+          testID={bookTestId(book.id)}
           collapsable={false}
           accessibilityRole="button"
           accessibilityLabel={book.publisher === undefined ? w.a11yOpenBook({ name: book.name }) : w.a11yOpenBookFanMade({ name: book.name, publisher: publisherName(book.publisher) })}
@@ -105,9 +104,10 @@ function Books({ cover }: { cover: string }) {
 // scroll); the table's Rules opens it without them (the table has its own Booklet). The books step aside while a query is typed,
 // so the keyboard leaves room for results. Four covers share one row from a tablet's width, two a row below it. Expanded, it is a
 // list-detail (docs/design-system.md, Rules): the search and the glossary at the left, the picked rule at the right, and in the empty
-// right pane the books (the Rules tab) or a line saying what to do (the glossary); medium sits the phone's list in a readable column.
+// right pane the books (the Rules tab) or a line saying what to do (the glossary); a large window gives the Rules tab three columns
+// (columns.ts), the books and letters first; medium sits the phone's list in a readable column.
 export function RulesView({ header, books, testID }: { header: ReactNode; books: boolean; testID: string }) {
-  const { size, s } = useSizeClass();
+  const { size, s, rail, large, width: windowWidth } = useSizeClass();
   const router = useRouter();
   const w = useWords();
   const [search, setSearch] = useState("");
@@ -116,6 +116,10 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
   const query = useDeferredValue(search);
   const visible = useMemo(() => searchGlossary(glossary(), query), [query]);
   const expanded = size === "expanded";
+  // The width the three columns share, seeded from the window so the first frame has them. A view both expanded layouts have measures it,
+  // so a window resized out of two panes finds the three again.
+  const [room, setRoom] = useState(() => Math.max(0, roomWidth(windowWidth, large, s) - 2 * PAGE_INSET * s));
+  const columns = books && large ? rulesColumns(room, s) : null;
   const cover = size === "medium" ? "min-w-[22%] max-w-[25%] flex-1" : "min-w-[45%] max-w-[50%] flex-1";
   const entry = picked ? glossaryEntry(picked) : null;
   const listRef = useRef<FlashListRef<(typeof visible)[number]>>(null);
@@ -132,9 +136,16 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
     reveal(picked);
   }, [picked, expanded]);
 
+  const measureRoom = (event: LayoutChangeEvent) => {
+    const next = event.nativeEvent.layout.width;
+    setRoom((current) => measuredWidth(current, next));
+  };
+
+  const searchWords = columns ? w.ruSearchAll : w.ruSearch;
+  // Medium caps the field; a pane's column is its width.
   const searchRow = (
-    <View className="mt-1 flex-row">
-      <SearchField testID="rules-search" value={search} onChangeText={setSearch} placeholder={w.ruSearch} accessibilityLabel={w.ruSearch} />
+    <View className="mt-1 flex-row" style={size === "medium" ? { maxWidth: SEARCH_WIDTH * s } : undefined}>
+      <SearchField testID="rules-search" value={search} onChangeText={setSearch} placeholder={searchWords} accessibilityLabel={searchWords} />
     </View>
   );
   const list = (
@@ -148,14 +159,14 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
         keyboardShouldPersistTaps="handled"
         keyboardDismissMode="on-drag"
         ListHeaderComponent={
-          <View testID="rules-list-head">
-            {books && expanded ? <ListRow testID="rules-books-row" label={w.ruBooks} detail={w.ruBooksDetail} selected={picked === null} onPress={() => setPicked(null)} /> : null}
+          <View testID="rules-list-head" className={columns ? "pt-2" : undefined}>
+            {books && expanded && !columns ? <ListRow dense testID="rules-books-row" label={w.ruBooks} selected={picked === null} onPress={() => setPicked(null)} /> : null}
             {books && !expanded && search.trim() === "" ? (
               <View className="mt-4">
                 <Books cover={cover} />
               </View>
             ) : null}
-            <Section title={w.ruGlossary} className="mt-4" />
+            {columns ? null : <Section title={w.ruGlossary} className="mt-4" />}
           </View>
         }
         ListFooterComponent={<View className="pb-safe" />}
@@ -167,6 +178,7 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
         renderItem={({ item }) => (
           <ListRow
             testID={`rule-${item.id}`}
+            dense={rail}
             label={item.title}
             detail={item.source}
             selected={expanded ? item.id === picked : undefined}
@@ -177,37 +189,71 @@ export function RulesView({ header, books, testID }: { header: ReactNode; books:
     </View>
   );
 
+  // The picked rule, or the line or covers that stand in for it, at a reading column's width at the pane's start edge.
+  const detail = (
+    <ScrollView key={picked ?? "none"} testID="rules-detail" className="min-h-0 flex-1" contentContainerStyle={{ paddingTop: 16 * s }} showsVerticalScrollIndicator={false}>
+      <View style={{ width: "100%", maxWidth: capWidth(size, "readable", s) ?? undefined }}>
+        {entry ? (
+          <RuleBody entry={entry} onSeeAlso={setPicked} reading />
+        ) : books && !columns ? (
+          <View testID="rules-books">
+            <Books cover={cover} />
+          </View>
+        ) : (
+          <BodyText testID="rules-pick" tone="muted">
+            {w.ruChoose}
+          </BodyText>
+        )}
+      </View>
+    </ScrollView>
+  );
+
+  if (columns) {
+    // A letter brings its first title to the head of the list; a search ranks the rows, so the letters step aside while one is typed.
+    const jump = (at: number) => {
+      void listRef.current?.scrollToIndex({ index: at, animated: true });
+      const title = visible[at]?.title;
+      if (title) announce(title);
+    };
+    return (
+      <Screen testID={testID} scene="calm">
+        {header}
+        <View className="min-h-0 flex-1 flex-row" style={{ gap: columns.gap }} onLayout={measureRoom}>
+          <ScrollView testID="rules-books" className="min-h-0" style={{ width: columns.books, flexGrow: 0 }} contentContainerStyle={{ paddingTop: 4 * s, paddingBottom: 32 * s }} showsVerticalScrollIndicator={false}>
+            <BookList />
+            {query.trim() === "" ? (
+              <View className="mt-4">
+                <Section title={w.ruGlossary} />
+                <LetterIndex letters={letterStarts(visible)} onJump={jump} />
+              </View>
+            ) : null}
+          </ScrollView>
+          <View className="min-h-0" style={{ width: columns.list }}>
+            {searchRow}
+            {list}
+          </View>
+          {detail}
+        </View>
+      </Screen>
+    );
+  }
+
   if (expanded) {
     return (
       <Screen testID={testID} scene="calm">
         {header}
-        <TwoPane
-          kind="list-detail"
-          start={
-            <>
-              {searchRow}
-              {list}
-            </>
-          }
-          end={
-            <ScrollView key={picked ?? "none"} testID="rules-detail" className="min-h-0 flex-1" contentContainerStyle={{ paddingTop: 16 * s }} showsVerticalScrollIndicator={false}>
-              {/* The text keeps a reading column's width, at the pane's start edge beside the list. */}
-              <View style={{ width: "100%", maxWidth: capWidth(size, "readable", s) ?? undefined }}>
-                {entry ? (
-                  <RuleBody entry={entry} onSeeAlso={setPicked} reading />
-                ) : books ? (
-                  <View testID="rules-books">
-                    <Books cover={cover} />
-                  </View>
-                ) : (
-                  <BodyText testID="rules-pick" tone="muted">
-                    {w.ruChoose}
-                  </BodyText>
-                )}
-              </View>
-            </ScrollView>
-          }
-        />
+        <View className="min-h-0 flex-1" onLayout={measureRoom}>
+          <TwoPane
+            kind="list-detail"
+            start={
+              <>
+                {searchRow}
+                {list}
+              </>
+            }
+            end={detail}
+          />
+        </View>
       </Screen>
     );
   }

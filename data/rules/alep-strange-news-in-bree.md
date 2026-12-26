@@ -1,7 +1,7 @@
 # alep-strange-news-in-bree
 
 sha256: f13357be080062e5c88bbf98a42c7753758c4b42892d5cf2aa9e25bbca514598
-readBy: transcribed by eye from the rendered pages of the Strange News in Bree rules sheet (A Long-extended Party, 10 pages of one column): the PDF is a picture with no text layer. One paragraph a line. The story passages, the introduction, the scenario setup, the Last Gasp trigger and the icons are noted in brackets, not transcribed: no rules span reads them yet. The icons of the Turncoat pages (Threat, Willpower) are written as words.
+readBy: transcribed by eye from the rendered pages of the Strange News in Bree rules sheet (A Long-extended Party, 10 pages of one column): the PDF is a picture with no text layer. One paragraph a line. The story passages, the introduction and the icons of the encounter sets are noted in brackets, not transcribed. The icons of the Turncoat pages (Threat, Willpower) are written as words.
 
 ## p1
 
@@ -71,22 +71,25 @@ A: When a player takes control of a printed enemy with turncoat, they also take 
 
 ### p7 c1
 
-[Scenario title, difficulty level and story, not transcribed: no rules span reads them yet.]
+[Scenario title, difficulty level and story, not transcribed: no rules span reads them.]
 
 ## p8
 
 ### p8 c1
 
-[Scenario story, not transcribed: a rules span reads none of it.]
+[Scenario story, not transcribed: no rules span reads it.]
 
 ## p9
 
 ### p9 c1
 
-[Scenario setup and the Last Gasp trigger, not transcribed: no rules span reads them yet.]
+“Strange News in Bree” is played with an encounter deck built with all the cards from the following encounter sets: Strange News in Bree, Drawing Attention, and Wolf-cult. (Drawing Attention and Wolf-cult can be found in The Shire’s Reckoning deluxe expansion.) These sets are indicated by the following icons:
+[Three encounter set icons, not transcribed.]
+Last Gasp
+Last Gasp is a new timing trigger that functions as a Forced ability and appears on some enemies who are dangerous even in death. When an enemy with the Last Gasp trigger is destroyed, the engaged player (or the first player, if that enemy was not engaged with any player) must trigger that enemy’s Last Gasp effect.
 
 ## p10
 
 ### p10 c1
 
-[Scenario story, not transcribed: a rules span reads none of it.]
+[Scenario story, not transcribed: no rules span reads it.]

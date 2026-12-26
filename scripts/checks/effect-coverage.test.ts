@@ -37,9 +37,6 @@ const byCode = new Map(cards.map((card) => [card.code, card]));
 // 141044's Resolution attaches) included. Scenarios 1 to 3 are. Scenarios 4 to 6 are built (data/scenarios, with their
 // campaign cards) and not yet playable: phases 14 to 16 write their records. The campaign cards' Setup and Resolution
 // lines are owned for all six, which is the 8d exit. The list is src/campaign/playable.ts, which also gates standalone play.
-// The lines of the three Wave objectives of The Mirror of Galadriel that name The Shire's Reckoning: the scenario never offers them (mirror/setup.ts, UNOFFERED), so no record is written until that box is built.
-const SHIRES_RECKONING = "The Mirror of Galadriel never offers this Wave objective: its encounter set is from The Shire's Reckoning, which data/cards does not hold (mirror/setup.ts, UNOFFERED)";
-const PENDING_LINES: Readonly<Record<string, string>> = Object.fromEntries(["505031:A:1", "505031:B:1", "505041:A:1", "505041:B:1", "505042:A:1", "505042:B:1", "505042:B:2"].map((id) => [id, SHIRES_RECKONING]));
 const campaignCards = new Set(Object.values(campaign.campaignCards));
 // The player's requests (scripts/data/printed/scope.ts: The Shirefolk and the four core-set Learn to Play decks) are held to the
 // same rule as the starter cards: every printed line owned.
@@ -84,7 +81,7 @@ describe("effect coverage", () => {
       for (const entry of entries) {
         entry.lines.forEach((line, at) => {
           const id = lineId(code, entry.side, at + 1);
-          const owned = EFFECTS.some((effect) => effect.lines.includes(id)) || isKeywordLine(line) || entry.inert.some((mark) => mark.line === at + 1) || id in PENDING_LINES;
+          const owned = EFFECTS.some((effect) => effect.lines.includes(id)) || isKeywordLine(line) || entry.inert.some((mark) => mark.line === at + 1);
           expect(owned, `${id} is owned: ${line}`).toBe(true);
         });
       }
@@ -123,6 +120,7 @@ describe("effect coverage", () => {
 
   // A printed "Forced:" line that is a replacement effect ("When 3 or more damage would be placed on Revenant, place 2 damage instead") holds for as long as its card is in play, however
   // the card came into play, so a constant record owns it: a Forced trigger on one way in (added to the staging area, engaged) would miss the others. Named one by one, with the reason.
+  // 309051:constant:1 is the Bree-landers objective's "Forced: After a card from the Bree-landers deck leaves play, remove it from the game": the deck's cards are `temporary`, read as a card leaves play (core/zones.ts).
   // 302051:constant:2 is the same for Guided by Fate's "When you would shuffle a set-aside card with the encounter keyword into the encounter deck, shuffle it into the top 5 cards instead" (the flag `shufflesIntoTop`, families/eorl/fote.ts, read where the card is shuffled in).
   // 905005:constant:1 is Corsair Duelist's "When Corsair Duelist would be defeated, remove 1 resource and all damage from it instead": the flag `resourceInsteadOfDestroyed` is read as the card would be destroyed (core/destroy.ts).
   // 905101:setup:1 is the Temple of the Deceived Nightmare card's "When preparing the Island Map, instead of the normal map placement": the Nightmare card's Setup records run before the quest card's, and the flag `islandEdgeColumns` it sets is read as the map is laid out (families/island/map.ts).
@@ -130,8 +128,14 @@ describe("effect coverage", () => {
   // 905502:constant:1 is the same for "If A Murder of Crows would be destroyed, shuffle it back into the encounter deck instead" (the flag `shufflesInsteadOfDestroyed`, core/destroy.ts). Named one by one, with the reason.
   // 306192:constant:2 and 306194:constant:2 are the Forced replacements of Blood in the Isen: "When a resource token would be removed from Hasty Pursuit, move it to Ealdwulf instead" (the flag `removalToSelf`) and "When any number of resource tokens would be placed on the Fords objective, reduce that number by 1 unless ..." (the flag `placementTax`); PlaceFordsTokens and RemoveFordsTokens read them (families/eorl/isen/fords.ts). 306206:constant:1 is Chaos and Confusion's "Forced: After engaging a Dunland enemy causes its Forced effect to trigger, resolve that Forced effect a second time": the flag `repeatsEngagedForced`, read as the engagement's Forced effects are collected (families/eorl/isen/chaos.ts).
   // 505025:constant:2 and :3 are Zaca's "Forced: When a player would remove a time token from the quest due to an Orc card effect, that player retreats 2 instead" (the flag `retreatForOrcTime`, in play and in the victory display, read by mirror/replace.ts as the instruction runs).
+  // 310098:constant:1 is Brawny Outlaw's "Forced: For each excess point of combat damage ..." (the flag `brandywineExcessToRaft`, read as the excess is dealt, families/defense/excess.ts).
+  // 310102:constant:2 is Zealous Beaver's "Forced: When Zealous Beaver deals any amount of damage to a character you control, cancel that damage and remove X resource tokens ... instead" (the flag `brandywineDamageToRaft`, read by the family's combat.instead hook).
   // 505054:forced:1 is the second half of Fall Back!'s When Revealed line: "The next time a location is explored, discard Fall Back! and search ..." is a delayed effect the card holds in the staging area (`staysInStaging`), heard as the location is explored.
-  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["306192:constant:2", "306194:constant:2", "306206:constant:1", "11181:constant:2", "303088:constant:1", "903501:constant:1", "905005:constant:1", "905101:setup:1", "905502:constant:1", "302051:constant:2", "505025:constant:2", "505025:constant:3", "505054:forced:1"]);
+  // 307051:constant:1 is Westfarthing Rascals' "Forced: When Westfarthing Rascals would deal damage ..., discard 1 resource token from your Food objective instead" (the flag `piesFoodForDamage`, families/fellsummer/pies/combat.ts).
+  // 308019:constant:2 is Orc-eyes' "If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead": the flag `breeTurnsSlain`, read as the damage would be dealt (families/fellsummer/bree/orc-eyes.ts).
+  // 308023:constant:2 is Control the Town's "Forced: If there are no progress tokens on this quest, flip it and Bree Crowd": a state of the card with no event, read by the settle sweep (families/fellsummer/bree/town.ts).
+  // 308023:constant:4 is its "Forced: When a card effect would remove more progress tokens from this quest than there are on it": the flag `breeShortfall`, read as the progress is taken off (core/progress.ts).
+  const REPLACEMENT_RECORDS: ReadonlySet<string> = new Set(["308023:constant:2", "308023:constant:4", "308019:constant:2", "306192:constant:2", "306194:constant:2", "306206:constant:1", "11181:constant:2", "303088:constant:1", "903501:constant:1", "905005:constant:1", "905101:setup:1", "905502:constant:1", "302051:constant:2", "505025:constant:2", "505025:constant:3", "505054:forced:1", "310098:constant:1", "310102:constant:2", "307051:constant:1", "309051:constant:1"]);
 
   // A constant record that is no replacement effect: it raises the table flag that makes the engine announce an event, so the card's own Forced record can hear it. 05023:constant:1 is the other half of Harbor Storehouse's Forced line (05023:A:1):
   // the flag `noteDeckDiscards` makes the engine announce a card that leaves the top of the encounter deck (families/stormcaller/zone.ts, discardedFromDeck), held while the card is in play.
@@ -150,7 +154,8 @@ describe("effect coverage", () => {
   const LASTING_CONSTANT_RECORDS: ReadonlySet<string> = new Set(["05049:constant:1"]);
 
   // A record that carries out a second line of its card with the first, in one verb: 301029:whenRevealed:1 holds the ally under Misty Street (A:1) and returns it ready when the location leaves play (the Forced A:2), both by HoldPickedUnder `returnsReady` (families/wizards-quest/held.ts), so no record of its own hears A:2. 302049:constant:1 is the top of X for Breath of Arda's Action (A:1): the `MaxX` record its cost reads (families/misc/cost.ts). 505062:constant:2 and 505062:forced:1 carry out the Response of The Gifts of Galadriel (B:2): the first widens the hosts the player may choose when it plays or puts into play an attachment, the second pays and rewards when the attach lands on one of the added hosts (families/fellsummer/gifts.ts).
-  const CARRIED_OUT_WITH_RECORDS: ReadonlySet<string> = new Set(["301029:whenRevealed:1", "302049:constant:1", "505062:constant:2", "505062:forced:1"]);
+  // 307047:forced:1 is the last sentence of Burly Bouncer's When Revealed line ("When Burly Bouncer leaves play, reveal the facedown location").
+  const CARRIED_OUT_WITH_RECORDS: ReadonlySet<string> = new Set(["307047:forced:1", "301029:whenRevealed:1", "302049:constant:1", "505062:constant:2", "505062:forced:1"]);
 
   const lineOf = (id: string): string => printedLine(lines, id) ?? "";
 
@@ -229,7 +234,7 @@ describe("generated and authored records", () => {
     for (const line of regenerated.unmatched.filter((item) => dealt.has(item.card.code))) {
       const [code, side, n] = line.lineId.split(":");
       const inert = ledger.byKey.get(keyOf(code ?? "", side ?? ""))?.inert.some((mark) => mark.line === Number(n)) ?? false;
-      expect(inert || line.lineId in PENDING_LINES || EFFECTS.some((effect) => effect.lines.includes(line.lineId)), `${line.lineId} ${line.line}`).toBe(true);
+      expect(inert || EFFECTS.some((effect) => effect.lines.includes(line.lineId)), `${line.lineId} ${line.line}`).toBe(true);
     }
   });
 });

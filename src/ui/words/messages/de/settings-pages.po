@@ -90,7 +90,7 @@ msgstr "aussehen anzeige design darstellung"
 
 #. js-lingui-explicit-id
 msgid "catWordsLanguage"
-msgstr "sprache sprachen übersetzung übersetzen menü menüs italienisch spanisch deutsch italiano español bilder herunterladen"
+msgstr "sprache sprachen übersetzung übersetzen menü menüs italienisch spanisch deutsch italiano español bilder herunterladen french portuguese français francais português portugues"
 
 #. js-lingui-explicit-id
 msgid "catWordsMotion"

@@ -122,7 +122,7 @@ msgstr "I tuoi tavoli"
 
 #. js-lingui-explicit-id
 msgid "onPubEmptyNote"
-msgstr "Un tavolo il cui ospitante è assente non compare. Un tavolo che si riempie resta un momento nell'elenco, segnato Appena riempito, così le righe non saltano."
+msgstr "Un tavolo il cui ospitante è assente non compare."
 
 #. js-lingui-explicit-id
 msgid "onPubNoMatchTitle"

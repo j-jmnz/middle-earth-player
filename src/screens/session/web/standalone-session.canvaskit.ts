@@ -19,7 +19,7 @@ const SCENE_DUMP = e2eBuild() ? sceneOfWindow() : null;
  * as a new deal, on the quest screen's Begin.
  */
 function sceneStore(session: Extract<StandaloneSession, { ok: true }>): StandaloneTable {
-  const history = [{ before: session.game, roundSteps: [], intent: { type: "Pass" as const }, steps: [] }];
+  const history = [{ before: session.game, earlier: [], roundSteps: [], intent: { type: "Pass" as const }, steps: [] }];
   return { store: createTableStore({ ctx: session.ctx, game: session.game, history }), game: () => session.stored, clock: createPlayClock() };
 }
 

@@ -10,7 +10,7 @@
 // a click leaves the focus on the button it pressed, and without this the next Space would press that button again (the page's own Space would scroll it, too). A
 // control the keyboard moved to keeps Space and Enter for itself. Which input moved the focus last is tracked here (a press of the pointer, or Tab),
 // since Chrome counts any key press as keyboard focus (`:focus-visible`), the Space itself included. While the shortcut list is open (shortcut-sheet.tsx) Escape, ? and
-// Space close it, Tab and Enter work its controls, and no other key reaches the table. The Pauses panel (chrome/pauses-panel.tsx) is a reading panel: S opens and closes it, Escape closes it as it closes any panel, and its controls take Tab, Enter and Space;
+// Space close it, Tab and Enter work its controls, and no other key reaches the table. L opens and closes the Log panel. The Pauses panel (chrome/pauses-panel.tsx) is a reading panel: S opens and closes it, Escape closes it as it closes any panel, and its controls take Tab, Enter and Space;
 // the first-game question (stops-ask.tsx) closes on Escape, keeps Tab, and lets Enter and Space through only on one of its own controls; no other key reaches the table
 // (so no arrow reaches the hand or a preview under the question). Escape, Undo and the arrows Up and Down, which close a card preview as Escape does, are not taken outside those layers:
 // the root runs them, and `relays` sends one pressed outside the root to it as the same key. A bare Alt is taken too, for the desktop's menu bar (`altTaken`).

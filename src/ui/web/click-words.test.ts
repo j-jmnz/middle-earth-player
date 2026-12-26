@@ -89,6 +89,27 @@ describe("clickWords in Spanish and German", () => {
   });
 });
 
+describe("clickWords in French and Portuguese", () => {
+  it("words the French instructions for a mouse: Touchez is Cliquez sur, or Cliquez alone before again, to and twice", () => {
+    expect(clickWords("Touchez à nouveau pour passer", "fr")).toBe("Cliquez à nouveau pour passer");
+    expect(clickWords("Touchez pour ignorer", "fr")).toBe("Cliquez pour ignorer");
+    expect(clickWords("Touchez un héros pour prendre une ressource.", "fr")).toBe("Cliquez sur un héros pour prendre une ressource.");
+    expect(clickWords("quand vous touchez Télécharger", "fr")).toBe("quand vous cliquez sur Télécharger");
+    expect(clickWords("Maintenez l’appui sur une carte pour la lire.", "fr")).toBe("Faites un clic droit sur une carte pour la lire.");
+    expect(clickWords("Un appui", "fr")).toBe("Un clic");
+    expect(clickChildren("Touchez pour ignorer", "fr")).toBe("Cliquez pour ignorer");
+  });
+
+  it("words the Portuguese instructions for a mouse: Toque is Clique, tocar is clicar, a hold on a card is a right click", () => {
+    expect(clickWords("Toque de novo para passar", "pt")).toBe("Clique de novo para passar");
+    expect(clickWords("Toque em um herói para pegar um recurso.", "pt")).toBe("Clique em um herói para pegar um recurso.");
+    expect(clickWords("só ao tocar em Baixar", "pt")).toBe("só ao clicar em Baixar");
+    expect(clickWords("Segure uma carta para ler.", "pt")).toBe("Clique com o botão direito em uma carta para ler.");
+    expect(clickWords("Um toque", "pt")).toBe("Um clique");
+    expect(clickChildren("Você tocou em Baixar", "pt")).toBe("Você clicou em Baixar");
+  });
+});
+
 describe("clickChildren", () => {
   it("words each string of a list of children and returns the same list when nothing changed", () => {
     expect(clickChildren(["Tap ", "Aragorn"])).toEqual(["Click ", "Aragorn"]);

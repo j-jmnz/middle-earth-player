@@ -6,10 +6,13 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 // discard pile while it deals that (emce.evil-creatures-deck), or one deck alone: the Uncharted deck (dcce.uncharted-deck), the Grotto deck (dcce.grotto-deck) or the Caves deck
 // (emce.caves-deck), the Balrog deck and its discard pile in Shadow and Flame Nightmare (the setup card's lines 901801:A:2 to A:4), or the Harad deck lying under The Cross-roads (mec112.setup-journey-to-the-cross-roads). The victory display is a pile too, at staging's right end, only while a card is in it (ltp.victory-display). Only the discard piles and the victory display open a list.
 export type BasePileId = "deck" | "discard" | "encounterDeck" | "encounterDiscard";
-export type SecondPileId = "corsairDeck" | "corsairDiscard" | "unchartedDeck" | "grottoDeck" | "evilCreaturesDeck" | "evilCreaturesDiscard" | "balrogDeck" | "balrogDiscard" | "ravenDeck" | "ravenDiscard" | "cavesDeck" | "haradDeck" | "angmarOrcDeck" | "powerOfMordorDeck" | "investigationDeck" | "smaugDeck" | "smaugDiscard" | "sackDeck" | "sharkeyDeck" | "riddleDeck";
+export type SecondPileId = "corsairDeck" | "corsairDiscard" | "unchartedDeck" | "grottoDeck" | "evilCreaturesDeck" | "evilCreaturesDiscard" | "balrogDeck" | "balrogDiscard" | "ravenDeck" | "ravenDiscard" | "cavesDeck" | "haradDeck" | "angmarOrcDeck" | "powerOfMordorDeck" | "investigationDeck" | "smaugDeck" | "smaugDiscard" | "sackDeck" | "sharkeyDeck" | "riddleDeck" | "wolfDeck" | "wolfDiscard" | "riverDeck" | "riverDiscard" | "breeLandersDeck";
 export type VictoryPileId = "victory";
 export type PileId = BasePileId | SecondPileId | VictoryPileId;
 
+// The second slot's decks, which stand in its left place, and its discard piles, in its right one.
+export const SECOND_DECKS = ["corsairDeck", "unchartedDeck", "grottoDeck", "evilCreaturesDeck", "balrogDeck", "ravenDeck", "cavesDeck", "haradDeck", "angmarOrcDeck", "powerOfMordorDeck", "smaugDeck", "investigationDeck", "sackDeck", "sharkeyDeck", "riddleDeck", "wolfDeck", "riverDeck", "breeLandersDeck"] as const satisfies readonly SecondPileId[];
+export const SECOND_DISCARDS = ["corsairDiscard", "evilCreaturesDiscard", "balrogDiscard", "ravenDiscard", "smaugDiscard", "wolfDiscard", "riverDiscard"] as const satisfies readonly SecondPileId[];
 export const PILES: readonly BasePileId[] = ["deck", "discard", "encounterDeck", "encounterDiscard"];
 export const SECOND_PILES: readonly SecondPileId[] = ["corsairDeck", "corsairDiscard"];
 const EVIL_CREATURES_PILES: readonly SecondPileId[] = ["evilCreaturesDeck", "evilCreaturesDiscard"];
@@ -26,6 +29,9 @@ const SMAUG_PILES: readonly SecondPileId[] = ["smaugDeck", "smaugDiscard"];
 const SACK_PILES: readonly SecondPileId[] = ["sackDeck"];
 const SHARKEY_PILES: readonly SecondPileId[] = ["sharkeyDeck"];
 const RIDDLE_PILES: readonly SecondPileId[] = ["riddleDeck"];
+const WOLF_PILES: readonly SecondPileId[] = ["wolfDeck", "wolfDiscard"];
+const RIVER_PILES: readonly SecondPileId[] = ["riverDeck", "riverDiscard"];
+const BREE_LANDERS_PILES: readonly SecondPileId[] = ["breeLandersDeck"];
 const NONE_PILES: readonly SecondPileId[] = [];
 
 export const PILE_WORDS: Readonly<Record<PileId, string>> = {
@@ -53,6 +59,11 @@ export const PILE_WORDS: Readonly<Record<PileId, string>> = {
   sackDeck: "Sack deck",
   sharkeyDeck: "Sharkey deck",
   riddleDeck: "Riddle deck",
+  wolfDeck: "Wolf deck",
+  wolfDiscard: "Wolf discard pile",
+  riverDeck: "River deck",
+  riverDiscard: "River discard pile",
+  breeLandersDeck: "Bree-landers deck",
   victory: "Victory display",
 };
 
@@ -84,12 +95,16 @@ export function secondPilesOf(game: Pick<ScenarioState, "corsairDeck" | "unchart
   if (game.piles?.sharkeyDeck !== undefined) return SHARKEY_PILES;
   // Riddles in the Dark: the Riddle Deck of the Setup (503003:A:1).
   if (game.piles?.riddleDeck !== undefined) return RIDDLE_PILES;
+  // The Fell Summer decks (alep.wolf-deck, alep.river-deck, alep.bree-landers-deck).
+  if (game.piles?.wolfDeck !== undefined) return WOLF_PILES;
+  if (game.piles?.riverDeck !== undefined) return RIVER_PILES;
+  if (game.piles?.breeLandersDeck !== undefined) return BREE_LANDERS_PILES;
   return game.piles?.cavesDeck !== undefined ? CAVES_PILES : NONE_PILES;
 }
 
 /** Whether a pile's cards are shown face up on top: a discard pile (the one on top is the last put there). A tap on one opens its list; a deck's does not (docs/design-system-table.md, Piles). */
 export function isDiscardPile(pile: PileId): boolean {
-  return pile === "discard" || pile === "encounterDiscard" || pile === "corsairDiscard" || pile === "evilCreaturesDiscard" || pile === "balrogDiscard" || pile === "ravenDiscard" || pile === "smaugDiscard";
+  return pile === "discard" || pile === "encounterDiscard" || pile === "corsairDiscard" || pile === "evilCreaturesDiscard" || pile === "balrogDiscard" || pile === "ravenDiscard" || pile === "smaugDiscard" || pile === "wolfDiscard" || pile === "riverDiscard";
 }
 
 /** Whether a tap on a pile opens its list: a discard pile or the victory display. */
@@ -133,6 +148,11 @@ export function pileIds(game: ScenarioState, pile: PileId, seat: number): readon
     case "sackDeck":
     case "sharkeyDeck":
     case "riddleDeck":
+    case "wolfDeck":
+    case "wolfDiscard":
+    case "riverDeck":
+    case "riverDiscard":
+    case "breeLandersDeck":
       return game.piles?.[pile] ?? NONE;
     case "victory":
       return game.victory;

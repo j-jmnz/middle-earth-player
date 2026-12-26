@@ -14,7 +14,7 @@ describe("the briefing of a quest played for a progression", () => {
     expect([...(read.deal?.pool ?? [])]).toEqual(["P1"]);
     expect(read.difficulties).toEqual(["Easy", "Normal"]);
     expect(read.stepName).toBe("A");
-    expect(read.poolStepName).toBe("A");
+    expect(read.through).toEqual({ step: "A", cycle: null });
   });
 
   it("offers Nightmare only on a quest already won", () => {
@@ -40,7 +40,7 @@ describe("the briefing of a quest played for a progression", () => {
     const wins = [run("a1"), run("a2"), run("a3")];
     const read = open("a1", wins);
     expect(read.stepName).toBe("A");
-    expect(read.poolStepName).toBe("B");
+    expect(read.through).toEqual({ step: "B", cycle: null });
   });
 });
 

@@ -1,4 +1,5 @@
 // The Gold, Nightmare, Slayer, Kindred and Mithril feats' pairs of devices (cases.ts): one that earns each and one a hair short of it, on runs built by hand.
+import { SECOND_CASES } from "./cases-second.ts";
 import { FEATS } from "../../../src/campaign/feats/catalogue.ts";
 import { SAGA_CAMPAIGNS, SET_GROUPS, SET_NIGHTMARE, SET_SCENARIOS } from "../../../src/campaign/feats/set.ts";
 import type { RunRecord } from "../../../src/campaign/runs.ts";
@@ -98,5 +99,5 @@ export const REST_CASES: readonly FeatCase[] = REST;
 const others = (without: string | null): Scene => together(ALL_CASES.filter((one) => one.id !== without).map((one) => one.yes()));
 
 export const TRUE_SILVER: FeatCase = { id: "true-silver", yes: () => others(null), no: () => others("captain-of-the-west") };
-export const CASE_IDS: readonly string[] = [...ALL_CASES.map((one) => one.id), TRUE_SILVER.id];
+export const CASE_IDS: readonly string[] = [...ALL_CASES, ...SECOND_CASES, TRUE_SILVER].map((one) => one.id);
 export const MISSING_FROM_CASES: readonly string[] = FEATS.filter((feat) => !CASE_IDS.includes(feat.id)).map((feat) => feat.id);

@@ -8,13 +8,14 @@ import { flagStandingWords } from "../words/scenarios/ring-maker/fords-table.ts"
 import { questSeat } from "../store/selectors.ts";
 import { questStatOf, stagingThreat } from "../../rules/quest/quest.ts";
 import type { PlayerIntent, LegalIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
-import { legalTargets } from "../../rules/engine/reduce.ts";
+import { legalTargets, mustCommitMissing } from "../../rules/engine/reduce.ts";
 
 import { checkFor, playCaution } from "../cards/not-applied.ts";
 import { hostName, playWords } from "../cards/host-words.ts";
 import { playIntoRule } from "../../rules/families/attachments/play.ts";
 import { lonePreselect, playRequest, type PayRequest, type Share } from "./pay.ts";
 import { travelActionsNote } from "../words/scenarios/glittering-caves/arrival.ts";
+import { brandywineRoundEnd } from "../readouts/fell-summer/brandywine.ts";
 import { fatePassCaution } from "../words/scenarios/fate.ts";
 import { gundabadPassCaution } from "../words/scenarios/gundabad.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
@@ -27,6 +28,7 @@ import { triggerOptions } from "./sheets.ts";
 import { currentSideQuest } from "../../rules/families/wilderland/night-quest.ts";
 import { listWords, wordsNow, type Words } from "../../ui/words/index.ts";
 import { offTurnPlanning } from "../phases/planning-turn.ts";
+import { ALLY_PLAN_NOTE, ALLY_PLAN_TITLE, ALLY_SOLO_PASS_NOTE, isAllySeat } from "../words/seat.ts";
 
 // The Response keyword, as printed on the cards (it stays English in every language).
 const RESPONSE = "Response";
@@ -90,10 +92,18 @@ export function noOneQuests(threat: number, w: Words = wordsNow()): string {
  */
 export function mustCommitWords(game: ScenarioState, names: SheetNames, commit: MultiSheet, legal: readonly LegalIntent[], w: Words = wordsNow()): string | null {
   if (legal.some((intent) => intent.type === "Pass")) return null;
-  const owed = commit.options.filter((item) => flagged(game, item.id, "mustCommit"));
+  return owedWords(game, names, commit.options.filter((item) => flagged(game, item.id, "mustCommit")).map((item) => item.id), w);
+}
+
+/** What a pick for the quest commit still leaves out: the characters that must be in the seat's one commit (mustCommitMissing, rules/engine/legal.ts), in the same words, or null when the pick may be sent. */
+export function leftOutWords(table: { game: ScenarioState; ctx: ReduceContext; names: SheetNames }, ids: readonly string[], w: Words = wordsNow()): string | null {
+  return owedWords(table.game, table.names, mustCommitMissing(table.game, ids, table.ctx), w);
+}
+
+function owedWords(game: ScenarioState, names: SheetNames, owed: readonly string[], w: Words): string | null {
   if (owed.length === 0) return null;
-  const sources = [...new Set(game.modifiers.filter((modifier) => modifier.stat === "mustCommit" && owed.some((item) => item.id === modifier.instanceId)).map((modifier) => names.card(modifier.sourceId)))];
-  const who = listWords(owed.map((item) => names.card(item.id)), "and", w);
+  const sources = [...new Set(game.modifiers.filter((modifier) => modifier.stat === "mustCommit" && owed.includes(modifier.instanceId ?? "")).map((modifier) => names.card(modifier.sourceId)))];
+  const who = listWords(owed.map((id) => names.card(id)), "and", w);
   return sources.length > 0 ? w.chMustCommitBy({ who, by: sources.join(", "), count: owed.length }) : w.chMustCommit({ who, count: owed.length });
 }
 
@@ -113,8 +123,23 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   const pileNote = fromPile.length > 0 ? w.chPileNote({ names: listWords([...new Set(fromPile.map((id) => names.card(id)))], "or", w) }) : null;
   // The eyebrow is the phase; the title says what the window is for.
   const base = { kind: "window" as const, key: `window:${game.round}:${game.mode}:${game.activeSeat}:${game.stepWindows.length}`, step: game.phase, commit, plays, triggers };
+  // The seat's turn to commit is over (faq.commit-at-once): its window stays open for Actions. An action window that opens inside the step (a Sailing test, an attack) is worded as any other.
+  if (!commit && game.mode === "questCommit" && game.window?.kind === "pass") {
+    const howTo = usable ? w.chTapUse : null;
+    const said = (hint: string | null) => [w.chCommitClosed, hint, pileNote].filter((part) => part != null).join(" ");
+    return {
+      ...base,
+      title: commitTitle(game, names, w),
+      note: said(howTo),
+      howTo,
+      readerNote: said(triggers.length > 0 ? w.chReaderUses : null),
+      pass: w.dockDone,
+      passNote: game.seatCount === 1 ? w.chPassMoves({ pass: w.dockDone }) : windowPassNote(game, w),
+      armed: w.dockPassArmed,
+    };
+  }
   if (commit) {
-    // Once a character is committed, passing ends the commit rather than sending no one.
+    // A character an effect committed is on the quest already: passing sends no one else rather than no one.
     const some = Object.values(game.cards).some((card) => card.committed && card.controller === game.activeSeat);
     // A hero that must commit has not: passing is not legal, so the window offers Commit only (the dock's primary waits for a pick).
     const owed = mustCommitWords(game, names, commit, legal, w);
@@ -143,6 +168,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
       ...base,
       title: offTurn.title,
       note: [offTurn.lead, tapToUse, pileNote].filter((part) => part != null).join(" "),
+      howTo: tapToUse,
       readerNote: [offTurn.lead, readerUsable, pileNote].filter((part) => part != null).join(" "),
       pass: offTurn.pass,
       passNote: offTurn.passNote,
@@ -150,11 +176,13 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
       ...(offTurn.endsPhase ? { passReach: "phase" as const } : {}),
     };
   }
+  if (game.mode === "planning" && isAllySeat(game, game.activeSeat)) return { ...base, ...allyPlanning(w) };
   if (game.mode === "planning") {
     return {
       ...base,
       title: w.chPlanTitle,
       note: [usable ? w.chPlanTapGlow : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
+      howTo: usable ? w.chPlanTapGlow : null,
       readerNote: [usable ? (readerUsable ?? "") : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
       // Its word says it ends the phase, and the dock draws it in gold: a Pass from the window before must not end planning by habit.
       pass: w.chEndPlanning,
@@ -165,15 +193,31 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   }
   // The window is named by what comes next, so the player knows what an action here can still change (rail.ts).
   const point = windowPoint(game, questStatNow(game, ctx));
+  // A Pass that lets the round end with Drogo drowning loses the game (310086:A:2, B:2): the window says so and its Pass is armed with it.
+  const drowning = brandywineRoundEnd(game, ctx);
   return {
     ...base,
     title: point?.title ?? w.chActionWindow,
-    note: [travelActionsNote(game, triggers), point?.note, noFight, tapToUse, pileNote].filter((part) => part != null).join(" ") || null,
-    readerNote: [travelActionsNote(game, triggers), point?.note, noFight, readerUsable, pileNote].filter((part) => part != null).join(" ") || null,
+    note: [drowning?.note, travelActionsNote(game, triggers), point?.note, noFight, tapToUse, pileNote].filter((part) => part != null).join(" ") || null,
+    howTo: tapToUse,
+    readerNote: [drowning?.note, travelActionsNote(game, triggers), point?.note, noFight, readerUsable, pileNote].filter((part) => part != null).join(" ") || null,
     pass: w.dockPass,
-    passNote: game.seatCount > 1 ? w.chBothPass : w.chPassMoves({ pass: w.dockPass }),
-    armed: w.dockPassArmed,
+    passNote: windowPassNote(game, w),
+    armed: drowning?.armed ?? w.dockPassArmed,
+    ...(drowning ? { loses: true as const } : {}),
   };
+}
+
+// The Bree-landers' own planning turn: they have no hand, so it is not one to play cards in (alep.bree-landers-player).
+function allyPlanning(w: Words) {
+  return { title: ALLY_PLAN_TITLE, note: ALLY_PLAN_NOTE, readerNote: ALLY_PLAN_NOTE, pass: w.chEndPlanning, passNote: w.chEndPlanningNote({ end: w.chEndPlanning }), armed: w.chPlanningEnds, passReach: "phase" as const };
+}
+
+// What a pass of the window does, by who else is at the table. With the Bree-landers' seat there are two or three seats and one or two people.
+function windowPassNote(game: ScenarioState, w: Words): string {
+  if (game.seatCount === 1) return w.chPassMoves({ pass: w.dockPass });
+  if (game.ally == null) return w.chBothPass;
+  return game.seatCount > 2 ? w.chAllPass : ALLY_SOLO_PASS_NOTE;
 }
 
 // Some character of the acting seat could attack an enemy this combat phase, exhausted or not (it may be readied first).
@@ -228,7 +272,7 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
     kind: "pick",
     key: `play:${cardId}:${hostId ?? ""}`,
     step: step(game),
-    title: hostId ? playWords(name, hostName(names.card, hostId), hostId, playIntoRule(ctx, instance.code)?.into, game.seatCount, false) : w.chPlay({ name }),
+    title: hostId ? playWords(name, hostName(names.card, hostId, game.ally), hostId, playIntoRule(ctx, instance.code)?.into, game.seatCount, false, game.ally) : w.chPlay({ name }),
     note: said(w.chCostsNothing),
     verb: "",
     options: [],

@@ -8,7 +8,7 @@ import { createStore } from "zustand/vanilla";
 
 import { SPEEDS, type Speed } from "./motion-tokens.ts";
 import { clampVolume } from "./sound/volume.ts";
-import { LANGUAGE_OPTIONS, type Language } from "./words/languages.ts";
+import { LANGUAGE_OPTIONS, PICTURE_LANGUAGE_OPTIONS, type Language, type PictureLanguage } from "./words/languages.ts";
 
 /** The step action windows the table can pass for the player, in round order (rail.ts names each). */
 export const STOP_POINTS = ["resourceActions", "3.3", "3.4", "4.2", "5.2", "5.3", "6.2", "defense", "shadow", "damage", "end", "strike", "7.4"] as const;
@@ -59,8 +59,11 @@ export type TableSettings = {
   reduceMotion: ReduceMotionOption;
   // Keep the screen from sleeping while a table is open.
   keepAwake: boolean;
-  // The language of the menus (src/ui/words): English, Italiano, Español or Deutsch. Card names, card text, the game's own sentences and the rules stay English.
+  // The language of the menus (src/ui/words, LANGUAGE_OPTIONS). It never changes the card pictures. Card names, card text, the game's own sentences and the rules stay English.
   language: Language;
+  // The language of the card pictures, on its own (user request, 2026-12-23): the pictures of that language that are on the device are drawn, and English for the rest. null until the player chooses one or downloads
+  // one: any language picture on the device is then drawn (src/screens/images/lookup.ts).
+  pictureLanguage: PictureLanguage | null;
   // The colors: Dark, Light, or whichever the phone is set to.
   theme: ThemeOption;
   // How sharp the table's and the hand's card pictures are kept: High at the phone's pixel ratio, Low at half of it (table-pictures.ts, pictureRatio).
@@ -86,7 +89,7 @@ export type TableSettings = {
   timingTips: boolean;
   // Sphere totals: a row above the player deck with each sphere's glyph and the resources on that seat's cards of that sphere (user request, 2026-12-15).
   sphereTally: boolean;
-  // Check for updates: once a day the app asks GitHub for its latest release and offers a later one (src/ui/update/offer.ts). On by default (user decision, 2026-11-17).
+  // Check for updates: each time it opens the app asks GitHub for its latest release and offers a later one (src/ui/update/offer.ts). On by default (user decision, 2026-11-17).
   checkUpdates: boolean;
   // Bug report tools: the table menu gains Copy game state, which copies the whole game, hidden cards included, as text for a bug report
   // (src/play/store/debug-snapshot.ts). Off by default.
@@ -156,7 +159,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", satDownNotice: null };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -199,6 +202,7 @@ export function parseSettings(raw: unknown): TableSettings {
     keepAwake: flag(value.keepAwake, DEFAULT_SETTINGS.keepAwake),
     theme: THEME_OPTIONS.find((option) => option === value.theme) ?? DEFAULT_SETTINGS.theme,
     language: LANGUAGE_OPTIONS.find((option) => option === value.language) ?? DEFAULT_SETTINGS.language,
+    pictureLanguage: PICTURE_LANGUAGE_OPTIONS.find((option) => option === value.pictureLanguage) ?? null,
     cardQuality: CARD_QUALITY_OPTIONS.find((option) => option === value.cardQuality) ?? DEFAULT_SETTINGS.cardQuality,
     tableLook: TABLE_LOOK_OPTIONS.find((option) => option === value.tableLook) ?? DEFAULT_SETTINGS.tableLook,
     portraitSize: PORTRAIT_SIZE_OPTIONS.find((option) => option === value.portraitSize) ?? DEFAULT_SETTINGS.portraitSize,

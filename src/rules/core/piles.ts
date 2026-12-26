@@ -6,7 +6,7 @@ import type { CardInstance, ScenarioState } from "./state.ts";
 import { updateCard } from "./state.ts";
 
 /** The zones of the decks beside the encounter deck that are kept in `ScenarioState.piles` (the Caves, Evil Creatures, Balrog, Raven, Smaug, Spiders, Orc, Side Quest, Harad, Great Spider, Angmar Orc and Investigation decks, and the two seats' out-of-play decks of To Catch an Orc). The one list the zone types (`PileZone`, `ZoneName`, `Destination`, the dealt zones of the Setup) and the zone guard derive from. */
-export const PILE_ZONES = ["cavesDeck", "evilCreaturesDeck", "evilCreaturesDiscard", "balrogDeck", "balrogDiscard", "ravenDeck", "ravenDiscard", "smaugDeck", "smaugDiscard", "spidersDeck", "orcsDeck", "sideQuestDeck", "haradDeck", "greatSpiderDeck", "angmarOrcDeck", "powerOfMordorDeck", "investigationDeck", "sackDeck", "sharkeyDeck", "stage2Pile", "stage3Pile", "stage4Pile", "stage5Pile", "stage6Pile", "riddleDeck", "wave1Deck", "wave2Deck", "villainDeck", "outOfPlay0", "outOfPlay1"] as const;
+export const PILE_ZONES = ["cavesDeck", "evilCreaturesDeck", "evilCreaturesDiscard", "balrogDeck", "balrogDiscard", "ravenDeck", "ravenDiscard", "smaugDeck", "smaugDiscard", "spidersDeck", "orcsDeck", "sideQuestDeck", "haradDeck", "greatSpiderDeck", "angmarOrcDeck", "powerOfMordorDeck", "investigationDeck", "sackDeck", "sharkeyDeck", "stage2Pile", "stage3Pile", "stage4Pile", "stage5Pile", "stage6Pile", "riddleDeck", "wave1Deck", "wave2Deck", "villainDeck", "wolfDeck", "wolfDiscard", "riverDeck", "riverDiscard", "breeLandersDeck", "outOfPlay0", "outOfPlay1"] as const;
 export type PileZone = (typeof PILE_ZONES)[number];
 /** A zone that holds a list of card ids apart from the encounter deck: the Dream-chaser box's keep theirs in `corsairDeck`, `corsairDiscard` and `uncharted.deck`. */
 const DECK_ZONES = [...PILE_ZONES, "corsairDeck", "corsairDiscard", "unchartedDeck"] as const;
@@ -30,6 +30,9 @@ export const DECKS = {
   sack: { deck: "sackDeck", discard: "sackDeck" },
   // The Scouring of the Shire's Sharkey deck (alep.sharkey-deck): a Sharkey card goes to the bottom of it once its effects resolve, never to the discard pile.
   sharkey: { deck: "sharkeyDeck", discard: "sharkeyDeck" },
+  // Sundown on the Shire's Wolf deck (alep.wolf-deck) and The Brandywine Pursuit's River deck (alep.river-deck), each with a discard pile of its own.
+  wolf: { deck: "wolfDeck", discard: "wolfDiscard" },
+  river: { deck: "riverDeck", discard: "riverDiscard" },
 } as const satisfies Record<string, DeckZones>;
 
 /** The decks with no discard pile: their cards are discarded to the encounter discard pile like any other encounter card (emce.caves-deck says nothing else), and an empty one stays empty. */
@@ -49,13 +52,15 @@ const PLAIN_PILES = {
   powerOfMordor: { deck: "powerOfMordorDeck", discard: null },
   // Murder at the Prancing Pony's Investigation deck (50701:A:1; docs/scenarios/standalone-scenarios/murder-at-the-prancing-pony.md, Murder at the Prancing Pony): eight Suspects and Hideouts and Taken by Surprise, facedown beside the quest deck, looked at and never drawn; a card of it that leaves goes to the encounter discard pile or into play.
   investigation: { deck: "investigationDeck", discard: null },
+  // Fangs in the Dark's Bree-landers deck (alep.bree-landers-deck): revealed into the Bree-landers play area; a card of it that leaves play is removed from the game, an empty deck is ignored.
+  breeLanders: { deck: "breeLandersDeck", discard: null },
 } as const satisfies Record<string, DeckZones>;
 
 /** The piles a record names (`pile` of the wilderland verbs): every deck of `piles`. */
-export const NAMED_PILES = { evilCreatures: DECKS.evilCreatures, raven: DECKS.raven, smaug: DECKS.smaug, ...PLAIN_PILES } as const;
+export const NAMED_PILES = { evilCreatures: DECKS.evilCreatures, raven: DECKS.raven, smaug: DECKS.smaug, river: DECKS.river, ...PLAIN_PILES } as const;
 
 /** The decks a card remembers it was dealt into (CardInstance.deck), so it goes back to that deck's own discard pile. */
-const MARK: Readonly<Partial<Record<DeckZone, CardInstance["deck"]>>> = { evilCreaturesDeck: "evilCreatures", evilCreaturesDiscard: "evilCreatures", balrogDeck: "balrog", balrogDiscard: "balrog", ravenDeck: "raven", ravenDiscard: "raven", smaugDeck: "smaug", smaugDiscard: "smaug", sackDeck: "sack", sharkeyDeck: "sharkey" };
+const MARK: Readonly<Partial<Record<DeckZone, CardInstance["deck"]>>> = { evilCreaturesDeck: "evilCreatures", evilCreaturesDiscard: "evilCreatures", balrogDeck: "balrog", balrogDiscard: "balrog", ravenDeck: "raven", ravenDiscard: "raven", smaugDeck: "smaug", smaugDiscard: "smaug", sackDeck: "sack", sharkeyDeck: "sharkey", wolfDeck: "wolf", wolfDiscard: "wolf", riverDeck: "river", riverDiscard: "river" };
 
 const NONE: readonly string[] = [];
 
@@ -136,7 +141,8 @@ export function topOf(state: Pick<ScenarioState, "corsairDeck" | "corsairDiscard
 export function deckRoute<Dest extends { zone: string }>(current: Pick<CardInstance, "deck" | "zone">, dest: Dest, inPlayNow: boolean): Dest | { zone: DeckZone } {
   if (current.deck === undefined) return dest;
   const discard = DECKS[current.deck].discard;
-  if (dest.zone === "encounterDiscard" || (dest.zone === "victory" && inPlayNow)) return { zone: discard };
+  if (dest.zone === "encounterDiscard" || (dest.zone === "victory" && inPlayNow && current.deck !== "river")) return { zone: discard };
+  // An explored Main Current location keeps its way to the victory display (alep.river-deck sends only an unexplored one to the River discard pile).
   // Open reading: an Evil Creatures enemy a card shuffles into the encounter deck stays there (the destination is kept); emce.evil-creatures-deck says only where it goes when it leaves play.
   return dest;
 }

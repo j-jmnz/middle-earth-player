@@ -25,6 +25,7 @@ import { judgedRun } from "../../../../campaign/progression/judge";
 import { useGameProgression } from "../../../progression/heading";
 import { ProgressionOutcomePanel } from "../../../progression/outcome-panel";
 import { playParams } from "../../../progression/play-link";
+import { packsParam } from "../../../pool/filter";
 import { useProgressionOutcome, type GameOfProgression } from "../../../progression/use-outcome";
 import { useDatabases } from "../../../data/databases";
 import { featsOfRun, heroOfWorld } from "../../../data/feat-store";
@@ -164,14 +165,14 @@ export default function StandaloneOutcome() {
     router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held, next.scenarioId, finished.id) });
   };
 
-  // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on that step's pack, and comes back here.
-  const newPack = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? progressed.outcome.stepDone.following.pack : null;
+  // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on the packs that step opens, and comes back here.
+  const newPacks = held && progressed?.outcome.stepDone?.following && progressed.outcome.stepDone.following.cards.names.length > 0 ? packsParam(progressed.outcome.stepDone.following.packs) : null;
   const addCards = (deck: SavedDeck) => {
-    if (!newPack) return;
+    if (!newPacks) return;
     setLatched(progressed);
     settle();
     editSavedDeck(deck);
-    router.push({ pathname: "/deck/[id]", params: { id: deck.id, add: newPack } });
+    router.push({ pathname: "/deck/[id]", params: { id: deck.id, add: newPacks } });
   };
 
   const titleBlock = (
@@ -198,7 +199,7 @@ export default function StandaloneOutcome() {
       </View>
     ) : (
       <View className={short ? "mt-2 gap-1" : "mt-6 gap-1"} testID="outcome-lines">
-        {outcomeLines(result, counts ?? report?.lossReason, w).map((line) => (
+        {outcomeLines(result, counts ?? report?.lossReason, w, report != null).map((line) => (
           <BodyText key={line} tone="muted" className="text-center">
             {line}
           </BodyText>
@@ -206,6 +207,10 @@ export default function StandaloneOutcome() {
       </View>
     );
 
+  const twoPane = size === "expanded" && report != null;
+  // Under a sheet's button the words are centred; in the report's pane they start where it does.
+  const rows = twoPane ? "justify-start" : "justify-center";
+  const column = twoPane ? "items-start" : "items-center";
   const undo = opened ? <ResultUndo store={opened.store} testID="outcome-undo" onUndone={undone} /> : null;
   const again = <TextButton label={w.outcomePlayAgain} testID="outcome-again" tone="accent" onPress={playAgain} />;
   // A short window (a phone on its side) puts Play again and Undo side by side under Done: stacked, the three buttons fill half the screen.
@@ -213,25 +218,24 @@ export default function StandaloneOutcome() {
     <>
       {next ? <PrimaryButton label={w.progPlay({ quest: scenarioName(next.scenarioId) })} testID="outcome-next" onPress={playNext} /> : <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />}
       {next ? (
-        <View className={short ? "mt-1 flex-row flex-wrap items-center justify-center gap-x-4" : "mt-1 items-center"}>
-          {newPack ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
-          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPack && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
+        <View className={short ? `mt-1 flex-row flex-wrap items-center ${rows} gap-x-4` : `mt-1 ${column}`}>
+          {newPacks ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
+          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPacks && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
         </View>
       ) : null}
       {short ? (
-        <View className="mt-1 flex-row items-center justify-center gap-4">
+        <View className={`mt-1 flex-row items-center ${rows} gap-4`}>
           {again}
           {undo}
         </View>
       ) : (
-        <View className="mt-1 items-center">
+        <View className={`mt-1 ${column}`}>
           {again}
           {undo}
         </View>
       )}
     </>
   );
-  const twoPane = size === "expanded" && report != null;
   const feats =
     ended || kept?.run ? (
       <>
@@ -268,7 +272,7 @@ export default function StandaloneOutcome() {
           }
         />
       ) : (
-        <ScreenScroll top={16} bottom={24} max="readable" keepPosition>
+        <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
           {titleBlock}
           {linesBlock}
           {panel}
@@ -280,7 +284,7 @@ export default function StandaloneOutcome() {
           ) : null}
         </ScreenScroll>
       )}
-      {twoPane ? null : <ActionBar>{actions}</ActionBar>}
+      {twoPane ? null : <ActionBar align="sheet">{actions}</ActionBar>}
     </Screen>
   );
 }

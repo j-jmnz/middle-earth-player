@@ -10,6 +10,7 @@ import { stepChange } from "../../phases/stop-presets.ts";
 import { nextSeatHere, nextStopPoint, nextStopTitle, windowKey, type StopSettings } from "../../phases/stops.ts";
 
 import type { Dock, DockReason } from "../table-choice.ts";
+import { BREE_SEAT_NAME, isAllySeat } from "../../words/seat.ts";
 
 export type RunWords = {
   // The run button's few words for where it ends ("Shadow", "next Shadow"); null while Pauses are off, the game is at no window, or a plain Pass does the same.
@@ -29,7 +30,7 @@ export function runWords(game: ScenarioState, settings: StopSettings, titleOf: (
   const end = nextStopTitle(game, settings, titleOf);
   if (!settings.stopsOn || here == null) return { button: null, top: null, end };
   const seat = nextSeatHere(game, settings);
-  if (seat != null) return { button: null, top: w.seatLabel({ player: seat + 1 }), end };
+  if (seat != null) return { button: null, top: isAllySeat(game, seat) ? BREE_SEAT_NAME : w.seatLabel({ player: seat + 1 }), end };
   const point = nextStopPoint(game, settings);
   const word = pauseWord(point, w);
   return { button: point === here ? w.pauseNext({ word }) : word, top: word, end };

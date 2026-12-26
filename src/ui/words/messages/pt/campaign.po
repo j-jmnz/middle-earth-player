@@ -1,0 +1,153 @@
+# The Campaign words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "setupNotPlayable"
+msgstr "Esta campanha ainda não está disponível para jogar."
+
+#. js-lingui-explicit-id
+msgid "setupEyebrow"
+msgstr "Campanha · {scenarios}"
+
+#. js-lingui-explicit-id
+msgid "setupLock"
+msgstr "Não pode ser alterado depois."
+
+#. js-lingui-explicit-id
+msgid "setupStart"
+msgstr "Começar campanha"
+
+#. js-lingui-explicit-id
+msgid "setupStartLabel"
+msgstr "Começar {name}, {scenarios}, {seats}"
+
+#. js-lingui-explicit-id
+msgid "setupPlayers"
+msgstr "Jogadores"
+
+#. js-lingui-explicit-id
+msgid "setupPlayersLabel"
+msgstr "Jogadores de {name}"
+
+#. js-lingui-explicit-id
+msgid "setupSeatLabel"
+msgstr "{seats}, {name}"
+
+#. js-lingui-explicit-id
+msgid "setupContinueSeats"
+msgstr "{seats}, como na campanha concluída."
+
+#. js-lingui-explicit-id
+msgid "setupContinueTitle"
+msgstr "Continuar a saga"
+
+#. js-lingui-explicit-id
+msgid "setupContinueRotk"
+msgstr "Os heróis, os heróis derrotados, as penalidades de Ameaça (a sua e a de cada jogador), a reserva, os cativos, as anotações e os inimigos sob The Black Gate vêm da campanha concluída. Aquela campanha fica como está."
+
+#. js-lingui-explicit-id
+msgid "setupContinueNote"
+msgstr "Os heróis, os heróis derrotados, a penalidade de Ameaça, a reserva, os cativos e as anotações vêm da campanha concluída. Ela fica como está."
+
+#. js-lingui-explicit-id
+msgid "setupContinueGroup"
+msgstr "Continuar a saga em {name}"
+
+#. js-lingui-explicit-id
+msgid "setupContinueNewLabel"
+msgstr "Começar uma nova saga, {name}"
+
+#. js-lingui-explicit-id
+msgid "setupContinueNew"
+msgstr "Começar uma nova saga"
+
+#. js-lingui-explicit-id
+msgid "setupContinueNewNote"
+msgstr "Um registro novo, sem trazer heróis nem cativos."
+
+#. js-lingui-explicit-id
+msgid "setupChoiceLabel"
+msgstr "{label}, {source}: {words}"
+
+#. js-lingui-explicit-id
+msgid "setupCarryTitle"
+msgstr "Trazer de uma campanha concluída"
+
+#. js-lingui-explicit-id
+msgid "setupCarryNote"
+msgstr "As cartas entram na reserva desta campanha no primeiro cenário."
+
+#. js-lingui-explicit-id
+msgid "setupCarryGroup"
+msgstr "Cartas trazidas para {name}"
+
+#. js-lingui-explicit-id
+msgid "setupCarryNoneLabel"
+msgstr "Não trazer nada, {name}"
+
+#. js-lingui-explicit-id
+msgid "setupCarryNone"
+msgstr "Não trazer nada"
+
+#. js-lingui-explicit-id
+msgid "carryFinished"
+msgstr "concluída em {date}"
+
+#. js-lingui-explicit-id
+msgid "carryScore"
+msgstr "{score} pontos"
+
+#. js-lingui-explicit-id
+msgid "dateLocale"
+msgstr "pt-BR"
+
+#. js-lingui-explicit-id
+msgid "tileNoRoom"
+msgstr "Sem espaço para as imagens"
+
+#. js-lingui-explicit-id
+msgid "tilePictures"
+msgstr "Imagens {percent}%"
+
+#. js-lingui-explicit-id
+msgid "tilePicturesStopped"
+msgstr "Imagens {percent}%, download parado"
+
+#. js-lingui-explicit-id
+msgid "setupPicturesTitle"
+msgstr "Imagens"
+
+#. js-lingui-explicit-id
+msgid "setupPicturesFirstReady"
+msgstr "Primeiros cenários prontos offline"
+
+#. js-lingui-explicit-id
+msgid "setupPicturesNotYet"
+msgstr "Ainda não baixadas."
+
+#. js-lingui-explicit-id
+msgid "setupPicturesShare"
+msgstr "{percent}% neste dispositivo"
+
+#. js-lingui-explicit-id
+msgid "setupPicturesShareStopped"
+msgstr "{percent}% neste dispositivo, download parado"
+
+#. js-lingui-explicit-id
+msgid "setupPicturesWaits"
+msgstr "{share}. O download está esperando a rede."
+
+#. js-lingui-explicit-id
+msgid "setupPicturesStop"
+msgstr "Parar"
+
+#. js-lingui-explicit-id
+msgid "setupPicturesStopLabel"
+msgstr "Parar de baixar as imagens de {name}"
+
+#. js-lingui-explicit-id
+msgid "setupPicturesDownloadLabel"
+msgstr "Baixar as imagens de {name}"

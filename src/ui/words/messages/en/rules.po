@@ -10,10 +10,6 @@ msgid "ruBooks"
 msgstr "Books"
 
 #. js-lingui-explicit-id
-msgid "ruBooksDetail"
-msgstr "Rule books and campaign books"
-
-#. js-lingui-explicit-id
 msgid "ruFanMadeSheets"
 msgstr "Fan-made rules sheets"
 
@@ -64,3 +60,12 @@ msgstr "Open {name}"
 #. js-lingui-explicit-id
 msgid "a11yOpenBookFanMade"
 msgstr "Open {name}, fan-made by {publisher}"
+
+#. js-lingui-explicit-id
+msgid "ruSearchAll"
+msgstr "Search every book"
+
+#. js-lingui-explicit-id
+#. values: letter: string
+msgid "a11yRulesLetter"
+msgstr "Go to letter {letter}"

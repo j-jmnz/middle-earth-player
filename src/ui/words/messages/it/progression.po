@@ -63,16 +63,12 @@ msgid "progReleaseOrderLabel"
 msgstr "Ordine di uscita, {name}"
 
 #. js-lingui-explicit-id
-msgid "progRule1"
-msgstr "Giochi ogni missione nell'ordine di uscita, a partire dal Set Base del 2011."
-
-#. js-lingui-explicit-id
 msgid "progRule2"
-msgstr "Ogni prodotto che raggiungi aggiunge le sue carte giocatore al tuo gruppo di carte."
+msgstr "Il tuo gruppo di carte cresce man mano che raggiungi nuovi prodotti."
 
 #. js-lingui-explicit-id
 msgid "progRule3"
-msgstr "Un mazzo con una carta di un prodotto successivo non si può giocare."
+msgstr "Un mazzo con una carta che non è nel tuo gruppo di carte non si può giocare."
 
 #. js-lingui-explicit-id
 msgid "progSagas"
@@ -81,6 +77,14 @@ msgstr "Con le Espansioni Saga"
 #. js-lingui-explicit-id
 msgid "progSagasDetail"
 msgstr "Lo Hobbit e Il Signore degli Anelli, alle loro date di uscita"
+
+#. js-lingui-explicit-id
+msgid "progCycle"
+msgstr "Carte giocatore per ciclo"
+
+#. js-lingui-explicit-id
+msgid "progCycleDetail"
+msgstr "La prima missione di un ciclo apre le carte dell'intero ciclo. Non puoi cambiarlo in seguito."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -326,6 +330,10 @@ msgstr "Modifica il mazzo {name}"
 msgid "progOnlyUpTo"
 msgstr "Solo carte fino a {step}"
 
+#. js-lingui-explicit-id
+msgid "progReachCycle"
+msgstr "{step} e tutte quelle di {cycle}"
+
 #. values: name: string, step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeWon"
@@ -489,10 +497,6 @@ msgstr "Al giocatore {seat}"
 #. js-lingui-explicit-id
 msgid "progStartFirstNote"
 msgstr "Cambiala se hai già giocato alcune di queste missioni."
-
-#. js-lingui-explicit-id
-msgid "progDeckNext"
-msgstr "Poi scegli il tuo mazzo: uno dei quattro mazzi del Set Base o il tuo."
 
 #. values: deck: string
 #. js-lingui-explicit-id

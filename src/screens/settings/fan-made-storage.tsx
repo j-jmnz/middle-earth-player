@@ -1,5 +1,5 @@
 // The Storage page of the phone and the desktop app (docs/design-system.md, Pictures on this device): the official pictures in a build that downloads them (official-storage.tsx; in any other build every official
-// picture is in the app and the note says so), then the fan-made pictures (the card pictures by language are on the Language page: language-storage.tsx). A Fan-made group with each publisher's
+// picture is in the app and the note says so), then the fan-made pictures (the card pictures by language are on the Language page: language/page.tsx). A Fan-made group with each publisher's
 // row (the sets it covers, its size, Download, Pause, Resume, Remove) and the line a stopped download leaves. Nothing downloads until the player taps Download; no set needs to be on in the Collection. The row's
 // Remove deletes its files, and the group's Remove fan-made, shown when several publishers have a row, deletes them all (images/fan-made/run.ts). No count shows until the launch scan has read the folder. The web
 // app's page is web/storage-page.tsx.

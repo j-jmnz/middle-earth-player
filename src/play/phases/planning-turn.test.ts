@@ -40,7 +40,7 @@ describe("the planning window of a seat whose planning turn it is not", () => {
   });
 
   it("gives the first-game guide's action window line in place of planning's", () => {
-    expect(guideLine(state, false)?.text).toBe("Play allies and attachments, paid from heroes of their sphere.");
+    expect(guideLine(state, false)?.text).toBe("Pay for each card from heroes of its sphere.");
     expect(guideLine(pass(state), false)).toEqual({ key: "window", text: "An action window: play an event or use an Action, or pass to move on." });
   });
 

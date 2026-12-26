@@ -27,10 +27,11 @@ function MoveArrow({ up, color, size }: { up: boolean; color: string; size: numb
 }
 
 /**
+ * `inline` sets the pill in a row (the deck's card list) rather than on a card's corner.
  * "Side" with a down arrow on a deck card, "Deck" with an up arrow on a side deck card. A tap moves one copy to the other pile. It is
  * faint while the move would be refused (`full`); a tap then says why.
  */
-export function MoveMark({ add, pile, count, full, lookup }: { add: DraftAdd; pile: DraftPile; count: number; full: boolean; lookup: TitleLookup }) {
+export function MoveMark({ add, pile, count, full, lookup, inline = false }: { add: DraftAdd; pile: DraftPile; count: number; full: boolean; lookup: TitleLookup; inline?: boolean }) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
@@ -47,7 +48,7 @@ export function MoveMark({ add, pile, count, full, lookup }: { add: DraftAdd; pi
       accessibilityState={{ disabled: full }}
       hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
       onPress={() => announceDraftChange(moveDraftCard(add, pile, lookup))}
-      style={{ position: "absolute", top: 4 * s, right: 4 * s, height }}
+      style={inline ? { height } : { position: "absolute", top: 4 * s, right: 4 * s, height }}
     >
       {({ pressed }) => (
         <View

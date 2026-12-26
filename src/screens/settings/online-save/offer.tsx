@@ -1,11 +1,9 @@
 // What the Online save section offers while signed in: the state's one button, or its two choices with the later side's in the lit silver, or, in their place while a question stands,
 // that question (ask-in-place.tsx). The Replace answer is made only here, with the online save the question showed.
-import { View } from "react-native";
-
 import type { Answered } from "../../account/sync-run";
 import { choiceAsk, type Place, type StateWords } from "../../account/words";
 import { AskInPlace } from "../../kit/ask-in-place";
-import { PrimaryButton, SecondaryButton } from "../../kit/chrome";
+import { PrimaryButton, SecondaryButton, SideBySide } from "../../kit/chrome";
 import { useWords } from "../../../ui/words";
 
 /** What a question that stands asks: the button's get, one of the two choices, or the delete. `seen` is the revision of the online save the player was looking at (null when none). */
@@ -55,12 +53,12 @@ export function Offer({ words, asking, later, place, busy, gap, ask, stop, onUpl
   if (words?.choices) {
     // The later side's answer is the lit one, as its tile is the lighter one; the other is the secondary button. Latest is the tile's word, so the buttons carry none.
     return (
-      <View style={{ gap }}>
+      <SideBySide gap={gap}>
         {words.choices.map((choice) => {
           const props = { label: choice.label, testID: `app-settings-online-keep-${choice.side}`, accessibilityHint: w.a11yAsksBeforeReplace, disabled: busy, onPress: () => ask(choice.side) };
           return choice.latest ? <PrimaryButton key={choice.side} {...props} /> : <SecondaryButton key={choice.side} {...props} tone="bone" />;
         })}
-      </View>
+      </SideBySide>
     );
   }
   return null;

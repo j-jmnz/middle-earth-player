@@ -1,0 +1,229 @@
+# The Collection words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "coTitle"
+msgstr "Collection"
+
+#. js-lingui-explicit-id
+msgid "coIntro"
+msgstr "Activez ce que vous avez : la réserve de cartes et l’éditeur de decks n’afficheront que ces cartes."
+
+#. js-lingui-explicit-id
+msgid "coIntroFan"
+msgstr "Activez les sets fan-made que vous jouez pour les ajouter à l’éditeur de decks et aux téléchargements d’images."
+
+#. js-lingui-explicit-id
+msgid "coAll"
+msgstr "Tout"
+
+#. js-lingui-explicit-id
+msgid "coNone"
+msgstr "Rien"
+
+#. js-lingui-explicit-id
+msgid "coLocale"
+msgstr "fr-CA"
+
+#. js-lingui-explicit-id
+msgid "coCards"
+msgstr "{formatted} {count, plural, one {carte} other {cartes}}"
+
+#. js-lingui-explicit-id
+msgid "coSomePacks"
+msgstr "{owned} {owned, plural, one {extension} other {extensions}} sur {total}"
+
+#. js-lingui-explicit-id
+msgid "coPacksDetail"
+msgstr "{count} {count, plural, one {extension} other {extensions}}, {detail}"
+
+#. js-lingui-explicit-id
+msgid "coPacks"
+msgstr "{count} {count, plural, one {extension} other {extensions}}"
+
+#. js-lingui-explicit-id
+msgid "coEverythingOwned"
+msgstr "Vous avez tout · {cards}"
+
+#. js-lingui-explicit-id
+msgid "coOfCards"
+msgstr "{owned} sur {cards}"
+
+#. js-lingui-explicit-id
+msgid "coMoreTitles"
+msgstr "{count} {count, plural, one {autre} other {autres}}"
+
+#. js-lingui-explicit-id
+msgid "coNotOwnedNote"
+msgstr "{count, plural, one {# carte n’est pas} other {# cartes ne sont pas}} dans {collection, select, null {votre collection} other {{collection}}} : {list}."
+
+#. js-lingui-explicit-id
+msgid "coSetOff"
+msgstr "Set désactivé"
+
+#. js-lingui-explicit-id
+msgid "coNotOwned"
+msgstr "Non possédée"
+
+#. js-lingui-explicit-id
+msgid "coPlayerCardsOf"
+msgstr "Cartes Joueur : {box}"
+
+#. js-lingui-explicit-id
+msgid "coPlayerCards"
+msgstr "Cartes Joueur"
+
+#. js-lingui-explicit-id
+msgid "coVersion"
+msgstr "Version {version}"
+
+#. js-lingui-explicit-id
+msgid "coNoneOn"
+msgstr "Aucun set fan-made activé"
+
+#. js-lingui-explicit-id
+msgid "coTheSetOn"
+msgstr "Le set fan-made est activé"
+
+#. js-lingui-explicit-id
+msgid "coEverySetOn"
+msgstr "Tous les sets fan-made sont activés"
+
+#. js-lingui-explicit-id
+msgid "coSetsOn"
+msgstr "{on} {on, plural, one {set activé} other {sets activés}} sur {sets}"
+
+#. js-lingui-explicit-id
+msgid "coAllSets"
+msgstr "Activer tous les sets fan-made"
+
+#. js-lingui-explicit-id
+msgid "coOwnAll"
+msgstr "Tout avoir"
+
+#. js-lingui-explicit-id
+msgid "coNoSets"
+msgstr "Désactiver tous les sets fan-made"
+
+#. js-lingui-explicit-id
+msgid "coOwnNone"
+msgstr "Ne rien avoir"
+
+#. js-lingui-explicit-id
+msgid "coHeadCore"
+msgstr "Boîte de base"
+
+#. js-lingui-explicit-id
+msgid "coHeadSaga"
+msgstr "Saga"
+
+#. js-lingui-explicit-id
+msgid "coHeadStarters"
+msgstr "Decks de départ"
+
+#. js-lingui-explicit-id
+msgid "coHeadOther"
+msgstr "Autres"
+
+#. js-lingui-explicit-id
+msgid "coDetailHero"
+msgstr "Ou l’extension Héros"
+
+#. js-lingui-explicit-id
+msgid "coDetailRevised"
+msgstr "Ou les trois révisées"
+
+#. js-lingui-explicit-id
+msgid "coDetailPod"
+msgstr "Scénario imprimé à la demande"
+
+#. js-lingui-explicit-id
+msgid "ccMade"
+msgstr "Collection créée : {name}. C’est maintenant la collection active."
+
+#. js-lingui-explicit-id
+msgid "ccDeleted"
+msgstr "Collection supprimée : {name}"
+
+#. js-lingui-explicit-id
+msgid "ccClose"
+msgstr "Fermer les collections"
+
+#. js-lingui-explicit-id
+msgid "ccTitle"
+msgstr "Collections"
+
+#. js-lingui-explicit-id
+msgid "ccIntro"
+msgstr "Gardez une collection pour tout ce que vous avez et d’autres pour des ensembles plus petits. Une liste de decks peut prendre ses cartes dans n’importe laquelle. Une progression garde la sienne."
+
+#. js-lingui-explicit-id
+msgid "ccActive"
+msgstr "Collection active"
+
+#. js-lingui-explicit-id
+msgid "ccNameOf"
+msgstr "Nom de la collection {name}"
+
+#. js-lingui-explicit-id
+msgid "ccRename"
+msgstr "Renommer"
+
+#. js-lingui-explicit-id
+msgid "ccReadersMove"
+msgstr "{names} {one, select, true {prendra ses cartes} other {prendront leurs cartes}} dans la collection active."
+
+#. js-lingui-explicit-id
+msgid "ccDeleteForGood"
+msgstr "Supprimer définitivement"
+
+#. js-lingui-explicit-id
+msgid "ccDelete"
+msgstr "Supprimer {name}"
+
+#. js-lingui-explicit-id
+msgid "ccDeleteNameForGood"
+msgstr "Supprimer {name} définitivement"
+
+#. js-lingui-explicit-id
+msgid "ccStartsWith"
+msgstr "Une nouvelle collection commence avec"
+
+#. js-lingui-explicit-id
+msgid "ccNothingOwned"
+msgstr "Aucune carte"
+
+#. js-lingui-explicit-id
+msgid "ccEverythingOwned"
+msgstr "Toutes les cartes"
+
+#. js-lingui-explicit-id
+msgid "ccNew"
+msgstr "Nouvelle collection"
+
+#. js-lingui-explicit-id
+msgid "ccAdd"
+msgstr "Ajouter"
+
+#. js-lingui-explicit-id
+msgid "ccDone"
+msgstr "Terminé"
+
+#. js-lingui-explicit-id
+msgid "ccPlace"
+msgstr "Collection {place} sur {of}"
+
+#. js-lingui-explicit-id
+msgid "ccCollection"
+msgstr "Collection"
+
+#. js-lingui-explicit-id
+msgid "ccChange"
+msgstr "Changer"
+
+#. js-lingui-explicit-id
+msgid "ccChangeLabel"
+msgstr "Changer de collection. {name} est active"

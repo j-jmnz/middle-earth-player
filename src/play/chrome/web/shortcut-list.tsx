@@ -19,7 +19,7 @@ export function ShortcutList({ surface = "night", where = "settings", testID }: 
   const quiet = paper ? "text-inkLabel" : "text-muted";
   return (
     <View testID={testID} style={{ gap: 8 * s }}>
-      {shortcutRows(w).map((row) => (
+      {shortcutRows(on, w).map((row) => (
         <KeyRow key={row.keys} keys={row.keys} does={row.does} paper={paper} dim={!on && row.switchable} testID={`${testID}-row`} />
       ))}
       <Text testID={`${testID}-note`} className={`text-label ${quiet}`}>

@@ -93,6 +93,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
     engines: { steps: [{ script: "checks/engine-digests.ts" }], about: "replays seeded random games on Node, Chromium, WebKit, Firefox and Hermes and compares the online digest after each intent (--engines=a,b --scenarios=<id>,... --games=<n> --steps=<n>)" },
     "phone-bundle": { steps: [{ script: "checks/phone-bundle.ts" }], about: "exports the Android and iOS bundles here and at the merge base with origin/main and fails unless each is byte-identical (--base <ref>, --keep, --if-desktop-work)" },
     a11y: { steps: [catalog, canvaskit, { script: "checks/a11y-web.ts" }], about: "audits the web screens with axe-core in Chromium" },
+    small: { steps: [catalog, canvaskit, { script: "checks/small-phone.ts" }], about: "opens the web screens at the smallest phone sizes in Chromium and fails on text under 11 points, a broken word, a text past the window's side, a covered main button or a list that starts low" },
   },
   desktop: {
     dev: { steps: [{ script: "desktop/dev.ts" }], about: "opens Electron on the Metro web server (desktop/policy.ts allows localhost:8081 in this mode only)" },
@@ -152,6 +153,7 @@ export const GROUPS: Record<string, Record<string, Command>> = {
   },
   release: {
     plan: { steps: [{ script: "release/plan.ts" }], about: "prints the next tag and its notes (--dry-run)" },
+    news: { steps: [{ script: "release/news.ts" }], about: "writes the versions the app's News screen lists from the release tags (--planned <tag> adds the one being cut)" },
     source: { steps: [{ script: "release/sideload-source.ts" }], about: "writes a release's SideStore and AltStore source" },
     issues: { steps: [{ script: "release/issue-comments.ts" }], about: "writes the comment each issue a release names gets (--tag, --out)" },
     installs: { steps: [{ script: "release/installs.ts" }], about: "writes the README's installs badge from a dump of the releases (--releases, --out)" },

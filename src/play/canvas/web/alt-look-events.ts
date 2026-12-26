@@ -7,8 +7,7 @@
 // pointer leaving the canvas for the window or for what covers it, a press of any button, a right click, a spotlight (`live`) and the shortcuts being off; a touch never
 // opens it. A pointer on no card (the gap between two) keeps the last card for `GAP_MS` before it goes. After a press it waits for a pointer move or a new Alt.
 // On hover skips the hand's cards, which the hand lifts itself.
-import { liftedRect } from "../hand-hover.ts";
-import type { Spread } from "../hand-scrub.ts";
+import type { MouseHand, Stepped } from "./hand-hover.ts";
 import { slotBounds } from "../../layout/hits.ts";
 import type { Rect, TableLayout } from "../../layout/layout.ts";
 import { altAlone, bareAlt } from "../../../ui/web/table-shortcuts.ts";
@@ -33,10 +32,10 @@ export const newAltLookState = (): AltLookState => ({ held: false, last: null, p
 
 export type AltLookEvents = {
   layout: TableLayout;
-  // The spread the mouse tests against, the canvas's size, the hand open because of the pointer or a key, the lifted card's index, a spotlight playing.
-  aimed: Ref<Spread>;
+  // The hand the mouse tests against and what a step left behind, the canvas's size, the lifted card's index (-1 for none), a spotlight playing.
+  hand: Ref<MouseHand>;
+  stepped: Ref<Stepped | null>;
   here: { width: number; height: number };
-  open: () => boolean;
   index: () => number;
   live: () => boolean;
   touch: Ref<TouchMark>;
@@ -63,7 +62,7 @@ export function boundsOf(box: { left: number; top: number; width: number; height
 
 /** Binds the page events of the Alt look; returns their removal. It leaves the look as it is, but not a gap that waits: the hook clears the look when the table goes (`endAltLook`). */
 export function bindAltLookEvents(d: AltLookEvents): () => void {
-  const { layout, aimed, here, state } = d;
+  const { layout, hand, stepped, here, state } = d;
   // The look is set or put back at once; a pointer on no card puts it back after the gap. Any other call cancels a gap that waits.
   let gap: ReturnType<typeof setTimeout> | null = null;
   // The card On hover waits to show: the pointer must rest on it for HOVER_MS. Any show or clear cancels it.
@@ -100,19 +99,19 @@ export function bindAltLookEvents(d: AltLookEvents): () => void {
     const where = onTable(target, x, y, here);
     if (!where) return show(null);
     const box = target.getBoundingClientRect();
-    const spread = aimed.current;
-    const { risen, slot: under, target: card } = underPointer(spread, layout.slots, where.x, where.y, d.open(), d.index());
-    // On hover leaves the hand's cards alone: the hand already rises and lifts the card under the pointer, so a second, full card would show it twice. Alt still shows one.
-    if (hover && (risen >= 0 || under?.zone === "hand")) return show(null);
+    const { card: inHand, slot: under, target: card } = underPointer(hand.current, stepped.current, where.x, where.y, d.index());
+    // On hover leaves the hand's cards alone: the hand already lifts the card under the pointer, so a second, full card would show it twice. Alt still shows one.
+    if (hover && (inHand >= 0 || under?.zone === "hand")) return show(null);
     const shown = altLookTarget(card, layout.slots);
-    const cell = risen >= 0 ? spread.slots[risen] : under ? slotBounds(under) : undefined;
+    // A hand card is where it is drawn: lifted when it is the lifted one, else where it rests.
+    const held = inHand >= 0 ? layout.slots.find((slot) => slot.id === hand.current.ids[inHand] && slot.kind === "card") : under;
+    const cell = inHand >= 0 && inHand === d.index() ? hand.current.places[inHand] : held ? slotBounds(held) : undefined;
     if (!shown || !cell) return alt ? bridge() : show(null);
-    const place: Rect = risen >= 0 && risen === d.index() ? (liftedRect(spread, risen) ?? cell) : cell;
     const request: AltLookRequest = {
       id: shown.id,
       picture: shown.picture ?? shown.code,
       landscape: shown.landscape,
-      anchor: { x: place.x + box.left, y: place.y + box.top, w: place.w, h: place.h },
+      anchor: { x: cell.x + box.left, y: cell.y + box.top, w: cell.w, h: cell.h },
       bounds: boundsOf(box, d.viewport(), d.commandLeft()),
       pointer: { x, y },
     };
@@ -165,7 +164,7 @@ export function bindAltLookEvents(d: AltLookEvents): () => void {
     state.last = null;
     show(null);
   };
-  // The wheel steps the lifted card under an open hand: the card under the pointer may be another one.
+  // The wheel steps the lifted card: the card under the pointer may be another one.
   const wheel = () => again();
   const hidden = () => {
     if (document.hidden) release();

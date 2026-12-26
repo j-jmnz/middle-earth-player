@@ -1,0 +1,137 @@
+# The Dock words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dockUndo"
+msgstr "Défaire"
+
+#. js-lingui-explicit-id
+msgid "dockRead"
+msgstr "Lire"
+
+#. js-lingui-explicit-id
+msgid "dockList"
+msgstr "Liste"
+
+#. js-lingui-explicit-id
+msgid "dockActions"
+msgstr "Actions ({count})"
+
+#. js-lingui-explicit-id
+msgid "dockChoose"
+msgstr "Choisir"
+
+#. js-lingui-explicit-id
+msgid "dockMore"
+msgstr "Plus"
+
+#. js-lingui-explicit-id
+msgid "dockPass"
+msgstr "Passer"
+
+#. js-lingui-explicit-id
+msgid "dockPassArmed"
+msgstr "Touchez à nouveau pour passer"
+
+#. js-lingui-explicit-id
+msgid "dockSkipTo"
+msgstr "Aller à : {word}"
+
+#. js-lingui-explicit-id
+msgid "dockSkipNext"
+msgstr "Aller à la pause suivante"
+
+#. js-lingui-explicit-id
+msgid "dockCancel"
+msgstr "Annuler"
+
+#. js-lingui-explicit-id
+msgid "dockDone"
+msgstr "Terminé"
+
+#. js-lingui-explicit-id
+msgid "dockConfirm"
+msgstr "Confirmer"
+
+#. js-lingui-explicit-id
+msgid "notAppliedEyebrow"
+msgstr "Non appliqué"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbility"
+msgstr "Capacité non appliquée"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlay"
+msgstr "Injouable"
+
+#. js-lingui-explicit-id
+msgid "notAppliedText"
+msgstr "Texte non appliqué"
+
+#. js-lingui-explicit-id
+msgid "notAppliedAbilitySaid"
+msgstr "L’appli joue cette carte avec ses valeurs et ses mots-clés imprimés. Ces lignes n’ont pas encore d’effet :"
+
+#. js-lingui-explicit-id
+msgid "notAppliedCannotPlaySaid"
+msgstr "L’appli ne sait pas encore appliquer cet événement, il est donc injouable. Son texte :"
+
+#. js-lingui-explicit-id
+msgid "notAppliedTextSaid"
+msgstr "L’appli attache cette carte, mais son texte n’a pas encore d’effet. La payer n’apporte rien de plus que ses mots-clés :"
+
+#. js-lingui-explicit-id
+msgid "advanceBegin"
+msgstr "Commencer"
+
+#. js-lingui-explicit-id
+msgid "advanceContinue"
+msgstr "Continuer"
+
+#. js-lingui-explicit-id
+msgid "advanceProgress"
+msgstr "Progression"
+
+#. js-lingui-explicit-id
+msgid "advanceTurn"
+msgstr "Passer à la face B"
+
+#. js-lingui-explicit-id
+msgid "sideA"
+msgstr "Face A"
+
+#. js-lingui-explicit-id
+msgid "sideB"
+msgstr "Face B"
+
+#. js-lingui-explicit-id
+msgid "spotlightSkip"
+msgstr "Touchez pour ignorer"
+
+#. js-lingui-explicit-id
+msgid "spotlightBlocked"
+msgstr "Bloqué"
+
+#. js-lingui-explicit-id
+msgid "spotlightDestroyed"
+msgstr "Détruit"
+
+#. js-lingui-explicit-id
+msgid "notAppliedPayWords"
+msgstr "Son texte n’est pas appliqué : vous payez {cost} sans aucun effet"
+
+#. js-lingui-explicit-id
+msgid "notAppliedPayArmed"
+msgstr "Touchez à nouveau : payer {cost} sans aucun effet"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectWords"
+msgstr "Son texte n’est pas appliqué : la carte n’a aucun effet"
+
+#. js-lingui-explicit-id
+msgid "notAppliedNoEffectArmed"
+msgstr "Touchez à nouveau : jouer la carte sans effet"

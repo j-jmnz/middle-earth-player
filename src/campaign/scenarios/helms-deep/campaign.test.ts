@@ -85,6 +85,19 @@ describe("Helm's Deep in the the-two-towers campaign", () => {
     expect(charged.threatModifier).toBe(1);
   });
 
+  it("143077:A:2 lets a player change more than 1 hero, which The Uruk-hai refuses (#702)", () => {
+    const seats = fillerLoadout(2).map((seat, index) => (index === 1 ? { ...seat, heroes: [seat.heroes[0]!, "q7", "q8"] } : seat));
+    const extra = new Map(cards);
+    for (const code of ["q7", "q8"]) extra.set(code, { ...cards.get("q3")!, code, name: code });
+    const run = (scenario: string) => checklist({ log: afterHai, scenario: loadScenario(scenario), seats, effects: EFFECTS, cards: extra });
+    const waived = run("helms-deep");
+    if (!waived.ok) throw new Error(waived.errors.join("; "));
+    expect(waived.threatModifier).toBe(0);
+    expect(waived.log.heroesBySeat[1]).toEqual(seats[1]?.heroes);
+    const refused = run("the-uruk-hai");
+    expect(refused.ok ? [] : refused.errors).toEqual([expect.stringContaining("Seat 2: a player may trade only 1 hero between scenarios")]);
+  });
+
   it("143077:A:2 leaves the burdens of the Fellowship's earlier sets out of the encounter deck, and keeps the campaign card off the table", () => {
     const state = opened(2, afterHai);
     expect(Object.values(state.cards).some((card) => card.code === "143077")).toBe(false);

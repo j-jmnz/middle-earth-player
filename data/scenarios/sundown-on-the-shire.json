@@ -1,0 +1,243 @@
+{
+  "id": "sundown-on-the-shire",
+  "name": "Sundown on the Shire",
+  "origin": {
+    "publisher": "alep"
+  },
+  "number": 2,
+  "stages": [
+    "307099",
+    "307100",
+    "307101",
+    "307102"
+  ],
+  "encounterSets": [
+    {
+      "name": "Sundown on the Shire",
+      "count": 13
+    },
+    {
+      "name": "Wolves",
+      "count": 10
+    },
+    {
+      "name": "Shire’s Edge",
+      "count": 8
+    },
+    {
+      "name": "Distractions",
+      "count": 9
+    }
+  ],
+  "cards": [
+    {
+      "code": "307072",
+      "normal": 1,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307074",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307075",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounter"
+    },
+    {
+      "code": "307076",
+      "normal": 1,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307077",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounter"
+    },
+    {
+      "code": "307078",
+      "normal": 1,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307079",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounter"
+    },
+    {
+      "code": "307032",
+      "normal": 3,
+      "easy": 3,
+      "pile": "encounter"
+    },
+    {
+      "code": "307033",
+      "normal": 3,
+      "easy": 3,
+      "pile": "encounter"
+    },
+    {
+      "code": "307034",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307028",
+      "normal": 3,
+      "easy": 3,
+      "pile": "encounter"
+    },
+    {
+      "code": "307029",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounter"
+    },
+    {
+      "code": "307030",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307031",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounter"
+    },
+    {
+      "code": "307099",
+      "normal": 1,
+      "easy": 1,
+      "pile": "quest"
+    },
+    {
+      "code": "307100",
+      "normal": 1,
+      "easy": 1,
+      "pile": "quest"
+    },
+    {
+      "code": "307101",
+      "normal": 1,
+      "easy": 1,
+      "pile": "quest"
+    },
+    {
+      "code": "307102",
+      "normal": 1,
+      "easy": 1,
+      "pile": "quest"
+    },
+    {
+      "code": "307065",
+      "normal": 1,
+      "easy": 1,
+      "pile": "staging"
+    },
+    {
+      "code": "307063",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "307064",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "307066",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "307067",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "307068",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "307069",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "307070",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "307071",
+      "normal": 1,
+      "easy": 1,
+      "pile": "setAside"
+    },
+    {
+      "code": "307073",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "307035",
+      "normal": 3,
+      "easy": 1,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "307036",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "307037",
+      "normal": 2,
+      "easy": 1,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "307038",
+      "normal": 2,
+      "easy": 2,
+      "pile": "encounterDeck2"
+    },
+    {
+      "code": "307039",
+      "normal": 1,
+      "easy": 1,
+      "pile": "encounterDeck2"
+    }
+  ],
+  "campaignPlaced": [],
+  "widgets": {
+    "hide": false,
+    "secondActiveLocation": false,
+    "perSeatStaging": false
+  },
+  "source": {
+    "dragnNormal": "QA2.2",
+    "dragnEasy": "QA2.2",
+    "hobSlug": "Sundown-on-the-Shire"
+  }
+}

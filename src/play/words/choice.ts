@@ -38,7 +38,7 @@ import { claimedEffectWords } from "./objective.ts";
 import { objectiveTokensWords } from "./scenarios/assault.ts";
 import { seatChoiceRow } from "./scenarios/against-the-shadow/blood-choice.ts";
 import { keepBranchWords } from "./keep-or-discard.ts";
-import { fellSummerBranchWords } from "./alep/fell-summer-choices.ts";
+import { fellSummerBranchWords, fellSummerPickWords } from "./alep/fell-summer-choices.ts";
 import { objectiveBranchWords, towerBranchWords } from "./alep/player-objectives.ts";
 import { isenBranchWords } from "./scenarios/blood-in-the-isen/choose.ts";
 
@@ -132,7 +132,7 @@ export function branchThreat(choose: ChooseInstruction, optionId: string): numbe
 }
 
 // `title`: the sheet's title when it is not the card that opened the window (the Ring's question, which a riddle card opened).
-export type PickWords = { verb: string; prompt: string; owned?: true; title?: string; bare?: true; rowStats?: readonly RowStat[] };
+export type PickWords = { verb: string; prompt: string; owned?: true; title?: string; bare?: true; labels?: Readonly<Record<string, string>>; rowStats?: readonly RowStat[] };
 
 // An exhausted character of the player's own with no other filter (Harlond Lookout, 304103:A:2): the sentence says both words the card prints.
 const exhaustedOwn = (pick: Extract<Instruction, { verb: "Pick" }>["pick"]): boolean => pick.type === "character" && pick.control === "you" && pick.state === "exhausted" && pick.trait == null && pick.traits == null && pick.who == null && pick.other !== true && pick.participating !== true;
@@ -155,6 +155,8 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
   if (pick.verb === "PayToPlay" || pick.verb === "SpendResources") return { verb: "Pay", prompt: "Choose whose pool pays 1 resource." };
   if (pick.verb === "Reattach") return reattachWords(pick, pick.card === "picked" ? (game && game.cards[lastPicked(game)] ? names.card(lastPicked(game)) : null) : sourceId ? names.card(sourceId) : null);
   if (pick.verb === "ChooseAmount") return { verb: "Choose", prompt: "Choose X." };
+  // Feint on an enemy considered engaged with several players (01034:A:1): the enemy is chosen, the player it cannot attack is asked for.
+  if (pick.verb === "BarAttack" && pick.enemy != null) return { verb: "Protect", prompt: `Choose the player ${names.card(pick.enemy)} cannot attack.` };
   if (pick.verb === "AssignDamage") return assignDamageWords(pick, sourceId ? names.card(sourceId) : null);
   const sea = seaPickWords(pick, next, names, sourceId, game, after);
   if (sea) return sea;
@@ -166,8 +168,8 @@ export function pickWords(pick: Instruction, next: Instruction | undefined, name
   if (deck) return deck;
   const burden = burdenPickWords(pick, next) ?? moriaPickWords(next, names) ?? breakingPickWords(pick, next, game, after) ?? attackPickWords(pick, next);
   if (burden) return burden;
-  if (pick.verb !== "Pick") return unchartedPickWords(pick, next, names, sourceId) ?? islandPickWords(pick, next, names, sourceId, game) ?? angmarPickWords(pick) ?? aflamePickWords(pick, next, names, sourceId, undefined, game) ?? cavesAttachWords(pick, sourceId ? names.card(sourceId) : null) ?? attachEnemyWords(pick, sourceId ? names.card(sourceId) : null) ?? oathPickWords(pick, names.code, sourceId ? names.card(sourceId) : null, game) ?? cavesPickWords(pick, next) ?? encounterPickWords(pick, next) ?? attachmentPickWords(pick) ?? deckPickWords(pick, names.card) ?? miscPickWords(pick) ?? eorlPickWords(pick) ?? { verb: "Choose", prompt: "Choose one." };
-  const family = aflamePickWords(pick, next, names, sourceId, amountNow, game) ?? islandPickWords(pick, next, names, sourceId, game) ?? activePickWords(pick, next) ?? eorlPickSentence(pick, next, after);
+  if (pick.verb !== "Pick") return unchartedPickWords(pick, next, names, sourceId) ?? islandPickWords(pick, next, names, sourceId, game) ?? angmarPickWords(pick) ?? aflamePickWords(pick, next, names, sourceId, undefined, game) ?? cavesAttachWords(pick, sourceId ? names.card(sourceId) : null) ?? attachEnemyWords(pick, sourceId ? names.card(sourceId) : null) ?? oathPickWords(pick, names.code, sourceId ? names.card(sourceId) : null, game) ?? cavesPickWords(pick, next) ?? encounterPickWords(pick, next) ?? attachmentPickWords(pick) ?? deckPickWords(pick, names.card) ?? miscPickWords(pick) ?? eorlPickWords(pick) ?? fellSummerPickWords(pick, next) ?? { verb: "Choose", prompt: "Choose one." };
+  const family = aflamePickWords(pick, next, names, sourceId, amountNow, game) ?? islandPickWords(pick, next, names, sourceId, game) ?? activePickWords(pick, next) ?? fellSummerPickWords(pick, next) ?? eorlPickSentence(pick, next, after);
   if (family) return family;
   const noun = `${pick.pick.committed === true ? "questing " : ""}${PICK_NOUNS[pick.pick.type] ?? "card"}`;
   const one = article(noun);

@@ -3,6 +3,7 @@
 import { z } from "zod";
 
 import { alepPickFields } from "./pick/alep-fields.ts";
+import { FELL_PICKS } from "./families/fellsummer/names.ts";
 
 // "guardian": the player guarding Gollum (Return to Mirkwood, sotm.guarding-gollum; src/rules/families/guardian/). Resolved by `seatFor` (src/rules/interpret/verbs.ts) and by a Choose (src/rules/windows/choices.ts).
 export const whoSchema = z.enum(["actor", "firstPlayer", "guardian", "ringLord"]);
@@ -286,7 +287,7 @@ export const pickSchema = z.strictObject({
   notGuardedByTrait: z.string().min(1).optional(),
   // An enemy attached as the guard of an objective with this trait: a Mordor enemy "with at least 1 Clue card attached" (900405:A:1; the Clue is the guarded objective, the enemy its guard).
   guardsTrait: z.string().min(1).optional(),
-  // A character committed to this round's quest, though the quest's resolution already cleared its commitment: "any hero committed to the quest" in the Response to the players questing successfully (02014:A:2). Read in a game whose
+  // A character committed to this round's quest, kept for the round, though the commitment ends with the quest phase: "any hero committed to the quest" in the Response to the players questing successfully (02014:A:2). Read in a game whose
   // records read `questSucceeded` (families/costs/pay.ts noteEvent keeps who committed).
   questedThisRound: z.literal(true).optional(),
   // A character whose code the Campaign Log marks "determined" (`campaignFacts.angmar.determined`, Angmar Awakened): "each character who is 'determined' in the Campaign Log" (10172:A:1). Read by the angmar family.
@@ -486,6 +487,8 @@ export const pickSchema = z.strictObject({
   exchangePair: z.literal("hand").optional(),
   // `guardsSource`: a card that holds the source as its guard (an attachment waiting on it, "the location guarding Elendilmir", 306187:A:4): the source's own guard, not the guard of another copy.
   guardsSource: z.literal(true).optional(),
+  // A filter, or a pool, of a Fell Summer scenario (families/fellsummer/names.ts), read by its `pick` and `pool` hooks.
+  fell: z.enum(FELL_PICKS).optional(),
 });
 
 export type PickSpec = z.infer<typeof pickSchema>;

@@ -32,6 +32,8 @@ export function actorNote(effect: Obj, ctx: Ctx): string {
   // Not when a step switches the actor (a player chosen to engage: Chetwood Forest, 09018:A:1).
   const stepVerbs = Array.isArray(effect.instructions) ? effect.instructions.map((step) => (isObj(step) ? step.verb : undefined)) : [];
   if (timing === "travel" && stepVerbs.includes("Engage") && !stepVerbs.includes("SwitchActor")) return "the acting player is the first player, who takes the travel opportunity (with separate staging areas, each player in turn): that player engages the enemy";
+  // A Travel effect that has "the acting player's" enemies attack: the first player acts, as above.
+  if (timing === "travel" && Array.isArray(effect.instructions) && effect.instructions.some((step) => isObj(step) && step.verb === "ImmediateAttackEach" && step.own === true)) return "the acting player is the first player, who takes the travel opportunity";
   // A Travel cost that damages the first player's exhausted characters: with none the cost has no target and the players cannot travel there (rr.cost, 303089:A:2).
   if (timing === "travel" && stepVerbs.includes("DamageEach") && /"controlledBy":"firstPlayer"/.test(JSON.stringify(effect.instructions ?? null))) return "the acting player is the first player, who takes the travel opportunity; the damage is a cost of the Travel, so the players cannot travel here while the first player controls no exhausted character";
   // The effect an attack leaves for its damage (AfterAttack with onDamage) runs for the attack's seat: the controller of the damaged hero, whoever played the card that left it (303081:A:1).
@@ -52,6 +54,11 @@ export function actorNote(effect: Obj, ctx: Ctx): string {
   // A Response of an encounter card to a phase event: the event names no player, so the first player answers it (the staging step, alep.errata.500022).
   if (timing === "response" && encounterCard && PHASE_EVENTS.has(trigger)) return "the acting player is the first player (a phase has no player of its own)";
   if (timing === "constant" && ctx.cardType === "quest" && /"kind":"(controls|handSize|anyHand)"|"hand":true/.test(JSON.stringify(effect))) return "the acting player is the first player (a quest stage belongs to no player; while the stages are split between the players, the player whose stage it is)";
-  if (timing === "action" && ctx.cardType !== undefined && SHARED_TYPES.has(ctx.cardType)) return controllerOnly(effect, ctx) ? "only the player who controls it may trigger it, as for any ally; the acting player is that player" : "any player may trigger it; the acting player is the one who does";
+  if (timing === "action" && ctx.cardType !== undefined && SHARED_TYPES.has(ctx.cardType)) {
+    if (controllerOnly(effect, ctx)) return "only the player who controls it may trigger it, as for any ally; the acting player is that player";
+    // An objective ally in a player's area is that player's ally (actionEffect: controlledAlly).
+    if (ctx.allyLike === true && effect.anyPlayer !== true && effect.limit !== "oncePerRoundEachPlayer") return "while a player controls it, only that player may trigger it, as for any ally; while no player does, any player may; the acting player is the one who does";
+    return "any player may trigger it; the acting player is the one who does";
+  }
   return "";
 }

@@ -1,0 +1,97 @@
+# The Stale words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "staleStep"
+msgstr "Falta uma escolha"
+
+#. js-lingui-explicit-id
+msgid "staleSentence"
+msgstr "Uma atualização mudou as regras ou as cartas com que esta partida foi distribuída."
+
+#. js-lingui-explicit-id
+msgid "staleChanges"
+msgstr "O que mudou nesta atualização:"
+
+#. js-lingui-explicit-id
+msgid "staleMoreChanges"
+msgstr "{count, plural, one {e mais # mudança.} other {e mais # mudanças.}}"
+
+#. js-lingui-explicit-id
+msgid "staleContinueNote"
+msgstr "Continuar refaz suas jogadas com as novas regras, até onde elas ainda funcionam. A mesa pode não estar como você a deixou."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointNote"
+msgstr "Continuar retoma de quando você saiu da mesa pela última vez ou começou uma fase e depois refaz as jogadas seguintes com as novas regras. Você não pode desfazer nada antes desse ponto."
+
+#. js-lingui-explicit-id
+msgid "staleCheckpointLoss"
+msgstr "Algumas jogadas feitas desde então podem ser desfeitas."
+
+#. js-lingui-explicit-id
+msgid "staleTakenBack"
+msgstr "{count, plural, one {Com as novas regras, # jogada é desfeita.} other {Com as novas regras, # jogadas são desfeitas.}}"
+
+#. js-lingui-explicit-id
+msgid "staleKept"
+msgstr "{standalone, select, true {Seus baralhos são mantidos.} other {Seu Registro de Campanha e seus baralhos são mantidos.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNote"
+msgstr "Reiniciar distribui o cenário de novo com os mesmos baralhos, embaralhados outra vez. {standalone, select, true {Seus baralhos são mantidos.} other {Seu Registro de Campanha e seus baralhos são mantidos.}}"
+
+#. js-lingui-explicit-id
+msgid "staleRestartNone"
+msgstr "Reiniciar distribui esta partida de novo."
+
+#. js-lingui-explicit-id
+msgid "staleRestartMoves"
+msgstr "Reiniciar apaga {moves, plural, one {a # jogada} other {as # jogadas}} desta partida e a distribui de novo."
+
+#. js-lingui-explicit-id
+msgid "staleContinue"
+msgstr "Continuar"
+
+#. js-lingui-explicit-id
+msgid "staleRestart"
+msgstr "Reiniciar"
+
+#. js-lingui-explicit-id
+msgid "staleNotNow"
+msgstr "Agora não"
+
+#. js-lingui-explicit-id
+msgid "staleClosed"
+msgstr "Esta partida precisa de uma escolha antes de abrir."
+
+#. js-lingui-explicit-id
+msgid "staleCannotContinue"
+msgstr "Não é possível refazer esta partida com as novas regras. Você pode reiniciá-la."
+
+#. js-lingui-explicit-id
+msgid "staleCannotRestart"
+msgstr "Não foi possível distribuir esta partida de novo."
+
+#. js-lingui-explicit-id
+msgid "staleMissingGame"
+msgstr "Esta partida não está mais neste celular."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedSave"
+msgstr "Não foi possível ler o cenário em andamento, e ele foi removido. Seu Registro de Campanha e seus baralhos são mantidos."
+
+#. js-lingui-explicit-id
+msgid "staleDroppedGame"
+msgstr "Não foi possível ler a partida em andamento, e ela foi removida. Seus baralhos são mantidos. Distribua a partida de novo em Cenários."
+
+#. js-lingui-explicit-id
+msgid "tableNoScenario"
+msgstr "Nenhum cenário está aberto."
+
+#. js-lingui-explicit-id
+msgid "tableNoGame"
+msgstr "Esta partida não está aberta."

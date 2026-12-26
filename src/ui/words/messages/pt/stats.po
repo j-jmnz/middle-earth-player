@@ -1,0 +1,173 @@
+# The Stats words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "stSheetShare"
+msgstr "Compartilhar minhas partidas"
+
+#. js-lingui-explicit-id
+msgid "stSheetLater"
+msgstr "Agora não"
+
+#. js-lingui-explicit-id
+msgid "stSheetClose"
+msgstr "Fechar sem compartilhar nada"
+
+#. js-lingui-explicit-id
+msgid "stSignalTitle"
+msgstr "Contagem de jogadores"
+
+#. js-lingui-explicit-id
+msgid "stSignalSwitch"
+msgstr "Enviar o sinal diário “em uso”"
+
+#. js-lingui-explicit-id
+msgid "stSignalDetail"
+msgstr "No máximo uma vez por dia, com o app aberto. Fica ativado até você desativar."
+
+#. js-lingui-explicit-id
+msgid "stSignalSent"
+msgstr "O que é enviado"
+
+#. js-lingui-explicit-id
+msgid "stGamesTitle"
+msgstr "Estatísticas da comunidade"
+
+#. js-lingui-explicit-id
+msgid "stGamesSwitch"
+msgstr "Compartilhar minhas partidas terminadas"
+
+#. js-lingui-explicit-id
+msgid "stGamesDetail"
+msgstr "Fica desativado até você ativar. Cada partida terminada é enviada uma vez, pouco depois do fim."
+
+#. js-lingui-explicit-id
+msgid "stGamesSent"
+msgstr "O que é enviado de cada partida"
+
+#. js-lingui-explicit-id
+msgid "stGamesFinal"
+msgstr "Uma partida enviada não pode ser excluída. Nada registra de quem ela é."
+
+#. js-lingui-explicit-id
+msgid "stOnlineTitle"
+msgstr "Com um jogo salvo na nuvem"
+
+#. js-lingui-explicit-id
+msgid "stOnlineLine"
+msgstr "Enquanto você estiver com o login feito, o servidor soma às estatísticas as partidas terminadas do seu jogo salvo na nuvem. Elas não são vinculadas à sua conta."
+
+#. js-lingui-explicit-id
+msgid "stPolicyLabel"
+msgstr "Ler a política de privacidade"
+
+#. js-lingui-explicit-id
+msgid "stPolicyHint"
+msgstr "Abre a política de privacidade no seu navegador"
+
+#. js-lingui-explicit-id
+msgid "stCountTitle"
+msgstr "Ajude a contar nossos jogadores"
+
+#. js-lingui-explicit-id
+msgid "stCountSentence1"
+msgstr "A contagem nos diz quais missões e recursos do app criar a seguir."
+
+#. js-lingui-explicit-id
+msgid "stCountSentence2"
+msgstr "Uma vez por dia, o app envia um sinal “em uso”. Ele não leva nenhum identificador nem nada sobre as suas partidas. Desative em Ajustes, Comunidade."
+
+#. js-lingui-explicit-id
+msgid "stGamesPartTitle"
+msgstr "Compare suas partidas com as de todo mundo"
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence1"
+msgstr "Suas partidas terminadas contam para as taxas de vitória de cada missão e herói que todos os jogadores veem."
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence2"
+msgstr "Cada partida envia a missão, os heróis, o resultado, as rodadas, os pontos e os feitos. Nada a vincula a você."
+
+#. js-lingui-explicit-id
+msgid "stGamesSentence3"
+msgstr "Não dá para desfazer o envio de uma partida."
+
+#. js-lingui-explicit-id
+msgid "stSignalList1"
+msgstr "Se este é o primeiro sinal do dispositivo hoje, nesta semana, neste mês e desde sempre."
+
+#. js-lingui-explicit-id
+msgid "stSignalList2"
+msgstr "O tipo de app (celular, web ou computador) e a versão."
+
+#. js-lingui-explicit-id
+msgid "stSignalList3"
+msgstr "Nada mais: nenhum identificador, nenhum nome e nada sobre as suas partidas."
+
+#. js-lingui-explicit-id
+msgid "stGamesList1"
+msgstr "A missão, e se foi uma partida de campanha ou avulsa."
+
+#. js-lingui-explicit-id
+msgid "stGamesList2"
+msgstr "A dificuldade e a carta de modo."
+
+#. js-lingui-explicit-id
+msgid "stGamesList3"
+msgstr "Os heróis de cada jogador, e se cada baralho era pré-montado."
+
+#. js-lingui-explicit-id
+msgid "stGamesList4"
+msgstr "O resultado, e como uma partida perdida terminou: pela Ameaça, pelos heróis, pela missão ou por uma derrota."
+
+#. js-lingui-explicit-id
+msgid "stGamesList5"
+msgstr "As rodadas, os pontos e a Ameaça de cada jogador no fim."
+
+#. js-lingui-explicit-id
+msgid "stGamesList6"
+msgstr "O tempo jogado, arredondado para cinco minutos, e o dia em que a partida terminou. Nunca a hora."
+
+#. js-lingui-explicit-id
+msgid "stGamesList7"
+msgstr "A versão das regras com que a partida foi jogada."
+
+#. js-lingui-explicit-id
+msgid "stGamesList8"
+msgstr "Quantos heróis foram destruídos na partida e quantas vezes cada inimigo foi destruído."
+
+#. js-lingui-explicit-id
+msgid "stGamesList9"
+msgstr "Os feitos e as conquistas impressas que a partida rendeu."
+
+#. js-lingui-explicit-id
+msgid "stGamesList10"
+msgstr "Um código aleatório criado para a partida, para que nenhuma seja contada duas vezes. Ele não significa nada fora dos seus jogos salvos."
+
+#. js-lingui-explicit-id
+msgid "stSignalOn"
+msgstr "Contagem de jogadores ativada"
+
+#. js-lingui-explicit-id
+msgid "stSignalOff"
+msgstr "Contagem de jogadores desativada"
+
+#. js-lingui-explicit-id
+msgid "stGamesShared"
+msgstr "Partidas compartilhadas"
+
+#. js-lingui-explicit-id
+msgid "stGamesNotShared"
+msgstr "Partidas não compartilhadas"
+
+#. js-lingui-explicit-id
+msgid "stSummarySignedIn"
+msgstr "{signal} · Partidas do seu jogo salvo na nuvem"
+
+#. js-lingui-explicit-id
+msgid "stSummary"
+msgstr "{signal} · {games}"

@@ -8,11 +8,13 @@ import { EFFECTS } from "../../effects/index.ts";
 import { expectOk } from "../../rules/core/test-fixture.ts";
 import type { EngineStep } from "../../rules/core/intents.ts";
 import { reduce, startScenario, type ScenarioState } from "../../rules/engine/reduce.ts";
+import { noteRise } from "../../rules/engine/step-notes.ts";
 import { nextIntent } from "../../../test/harness/auto-player.ts";
 import { RING_BEARER, starterStart, starterWorld } from "../../../test/scenarios/a-shadow-of-the-past/game.ts";
 import { buildTable, idsOf, SAM, sceneCards } from "../../../test/harness/scene.ts";
 
-import { finishedRoundSteps, momentOf, roundSummary } from "../store/outcome.ts";
+import { momentOf, roundSummary } from "../store/outcome.ts";
+import { finishedSteps, nextRounds, NO_ROUNDS } from "../store/log/rounds.ts";
 import { guideLine } from "../phases/reference.ts";
 import { createTableStore } from "../store/store.ts";
 
@@ -77,7 +79,10 @@ describe("the round summary", () => {
       { kind: "threat", seat: 0, amount: 1, cause: rule("rr.step-7-3") },
       { kind: "draw", seat: 0, cardId: "next", cause: rule("rr.step-1-3") },
     ];
-    const finished = finishedRoundSteps(steps);
+    // The round rose with seven steps behind it: the last draw is the next round's.
+    const at = (round: number) => ({ round, scenarioId: "s", cards: {}, seats: [] }) as unknown as ScenarioState;
+    noteRise(steps, at(3), 7);
+    const finished = finishedSteps(nextRounds(NO_ROUNDS, at(2), at(3), steps), 2);
     expect(finished).toHaveLength(7);
     const after = { seatCount: 1, seats: [{ threat: 33 }], cards: {} } as unknown as ScenarioState;
     const summary = roundSummary(2, finished, after, (id) => id === "hero");
@@ -113,6 +118,8 @@ describe("the first-game guide", () => {
     const quest = buildTable(base, { start: "quest" });
     expect(guideLine(quest.state, false)).toEqual({ key: "3.2", text: "Commit characters to the quest: they exhaust and add their willpower." });
     expect(guideLine(quest.state, true)?.key).toBe("window");
+    // After the seat's one commit the line would tell the player to commit again (faq.commit-at-once).
+    expect(guideLine({ ...quest.state, commits: [quest.state.activeSeat] }, false)).toBeNull();
     const travel = buildTable(base, { start: "travel" });
     expect(guideLine(travel.state, false)?.key).toBe("4.2");
     // A Response inside a step is not the step's decision: Frodo's Response at staging has no staging line.

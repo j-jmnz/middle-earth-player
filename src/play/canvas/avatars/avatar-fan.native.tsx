@@ -9,7 +9,7 @@ import { isTappable, pickedCount, type PieceContext } from "../table-piece.ts";
 import { PICTURE_SAMPLING, type BackImages } from "../pieces.native.tsx";
 import { fit, wrapName } from "../wrap.ts";
 import { DISC_FOCUS, DISC_REGION, portraitPlacement } from "./avatar-geometry.ts";
-import type { AvatarFonts } from "./avatar-fonts.native.ts";
+import { NAME_FOOT, NAME_LINE, type AvatarFonts } from "./avatar-fonts.native.ts";
 import { sphereColour } from "./avatar-marks.native.tsx";
 
 type Held = { encounter: boolean; sphere: string | null };
@@ -32,7 +32,7 @@ function Disc({ slot, held, image, name, backs, fonts, ctx }: { slot: CardSlot; 
         {slot.faceDown && backs.encounter ? <Image image={backs.encounter} x={slot.x} y={slot.y} width={slot.w} height={slot.h} fit="cover" sampling={PICTURE_SAMPLING} /> : null}
         {placed && image ? <Image image={image} x={placed.x} y={placed.y} width={placed.w} height={placed.h} fit="fill" sampling={PICTURE_SAMPLING} /> : null}
         {lines.map((line, i) => (
-          <Text key={i} x={cx - fonts.name.getTextWidth(line) / 2} y={cy + (i - (lines.length - 1) / 2) * 10 * s + 3 * s} text={line} font={fonts.name} color={t.bone} />
+          <Text key={i} x={cx - fonts.name.getTextWidth(line) / 2} y={cy + (i - (lines.length - 1) / 2) * fonts.name.getSize() * NAME_LINE + fonts.name.getSize() * NAME_FOOT} text={line} font={fonts.name} color={t.bone} />
         ))}
       </Group>
       <Circle cx={cx} cy={cy} r={r} color={ring} style="stroke" strokeWidth={(asked || picked ? 2.5 : 1.5) * s} />

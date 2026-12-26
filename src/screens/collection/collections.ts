@@ -3,10 +3,11 @@
 // its top level as well, so a build from before named collections, a restored backup or a synced device reads the one the player uses.
 import { z } from "zod";
 
+import type { PoolReach } from "../../campaign/progression/pool";
 import { parseCollection, parseFanMadeOn } from "../../catalog/collection";
 
-// `through`: on a progression's computed collection, the name of the step whose pool it is ("Only cards up to ..."); never saved.
-export type SavedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[]; through?: string };
+// `through`: on a progression's computed collection, how far its pool goes ("Only cards up to ...", `reachWord` in src/screens/progression/step-words.ts); never saved.
+export type SavedCollection = { id: string; name: string; notOwned: readonly string[]; fanMadeOn: readonly string[]; through?: PoolReach };
 
 // `computed`: the collections a progression computes (src/campaign/progression/pool.ts, progressionCollection). They are never saved, never listed among `collections`
 // and never active; `collectionOf` answers their ids, so a deck list that names one reads its packs like any other.

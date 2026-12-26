@@ -3,7 +3,7 @@ import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
 
-import { BodyText, HubHeader, IconButton, PillButton, Screen, TextButton } from "../../kit/chrome";
+import { BodyText, HubHeader, IconButton, Screen, TextButton } from "../../kit/chrome";
 import { SectionHeading } from "../../../ui/section-heading";
 import { editSavedDeck, startNewDeck } from "../../deck/draft";
 import { ProgressionListEmpty, useListProgression } from "../../progression/list-empty";
@@ -15,6 +15,7 @@ import { deckFaces, deleteDeck, duplicateDeck, isStarterDeck, listDecks, notAppl
 import { useDatabases } from "../../data/databases";
 import { keepSame } from "../../data/keep-same";
 import { COVER_GAP, deckListFiltered, deckListGroups, deckListHasFanMade, deckListLayout, deckListSpheres, deckListThreats, deckListTraits, emptyDeckListFilter, filterDecks, useDeckListView, type DeckListFilter } from "../../deck/list";
+import { DeckHeadActions } from "../../deck/head-actions";
 import { DeckListBar } from "../../deck/list-bar";
 import { DeckActions, type Asking } from "../../deck/deck-actions";
 import { listOfDeck } from "../../deck/deck-lists";
@@ -25,6 +26,11 @@ import { MoveToListSheet } from "../../deck/move-to-list";
 import { groupBounds, groupMoveChoices, moveItem } from "../../deck/order";
 import { DeckCell, LiftedRowProvider, ReorderItem, useDeckReorder } from "../../deck/reorder";
 import { DeckCover, DeckRow, heroFace, type HeroFace } from "../../art/hero-tile";
+import { DeckPane } from "../../deck/deck-pane";
+import { EmptyDeckOffers } from "../../deck/empty-offers";
+import { useListPreview } from "../../pool/list-preview";
+import { SIDE_PANE } from "../../nav/split-columns";
+import { useSplitColumns } from "../../nav/use-split-columns";
 import {
   starterSeedReason,
   starterSeedStatus,
@@ -34,9 +40,11 @@ import {
 import { showToast } from "../../kit/toast";
 import { ToastView } from "../../kit/toast-view";
 import { useUiScale } from "../../../ui/ui-scale";
+import { measuredWidth, sidePads } from "../../../ui/size-class";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { announce } from "../../../ui/announce";
 import { useReduceMotion } from "../../../ui/motion-run";
+import { RunMenu, useRunMenu } from "../../campaign/run-menu";
 import { useWords, type Words } from "../../../ui/words";
 import { RingLoader } from "../../kit/ring-loader";
 
@@ -74,7 +82,15 @@ export default function Decks() {
   const router = useRouter();
   const w = useWords();
   const s = useUiScale();
-  const { size } = useSizeClass();
+  const { size, rail, large } = useSizeClass();
+  // The head's More menu on a small phone (head-actions.tsx).
+  const menu = useRunMenu();
+  const split = useSplitColumns(SIDE_PANE);
+  const paneSplit = large ? split.side : null;
+  // The deck the pane shows. It stays through a resize; the pane itself shows only in a large window with room.
+  const [selected, setSelected] = useState<string | null>(null);
+  const preview = useListPreview();
+  const closeMenu = menu.close;
   const seed = useSeedStatus();
   const seedReason = useSeedReason();
   const { catalog, user } = useDatabases();
@@ -96,6 +112,7 @@ export default function Decks() {
   // The Cards view is a grid of covers where the list is wide, the List view a reading column (deckListLayout).
   const [listWidth, setListWidth] = useState(0);
   const { columns, inset } = deckListLayout(listWidth, size, view, s);
+  const pads = sidePads(inset, rail);
 
   const refresh = useCallback(() => {
     const listed = seed === "pending" ? [] : listDecks(user);
@@ -107,10 +124,11 @@ export default function Decks() {
     useCallback(() => {
       refresh();
       return () => {
+        closeMenu();
         setManaging(false);
         setAsking(null);
       };
-    }, [refresh]),
+    }, [refresh, closeMenu]),
   );
 
   const faces = useMemo(() => deckFaces(catalog, saved.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])), [catalog, saved]);
@@ -186,6 +204,12 @@ export default function Decks() {
     router.push({ pathname: "/deck/[id]", params: { id: deck.id } });
   }
 
+  // With the pane, a first press shows the deck there and a second (or Edit) opens it.
+  function pressDeck(deck: SavedDeck): void {
+    if (paneSplit == null || selected === deck.id) openDeck(deck);
+    else if (!reorder.recentlyDragged()) setSelected(deck.id);
+  }
+
   function newDeck(): void {
     startNewDeck({ name: newDeckName(saved.map((deck) => deck.name), w) });
     router.push({ pathname: "/deck/[id]", params: { id: "new" } });
@@ -232,10 +256,19 @@ export default function Decks() {
 
   function renderBody(item: Row) {
     if (item.kind === "empty") {
-      return (
+      const line = (
         <BodyText testID="decks-empty" tone="muted" className="mt-4">
           {w.dkEmpty}
         </BodyText>
+      );
+      // Outside compact the pre-built decks are offered in place, not only named.
+      return size === "compact" ? (
+        line
+      ) : (
+        <View>
+          {line}
+          <EmptyDeckOffers onAdded={refresh} onBuild={newDeck} />
+        </View>
       );
     }
     if (item.kind === "list-empty") {
@@ -287,7 +320,8 @@ export default function Decks() {
       short: deckSizeLine(deck, faces, minimum, w),
       status: readiness.get(deck.id) ?? { ready: false, text: "" },
       note: deckNote(deck, faces, inactive, w),
-      onPress: () => openDeck(deck),
+      onPress: () => pressDeck(deck),
+      beside: paneSplit ? { shown: selected === deck.id } : undefined,
       // A long press drags the deck while the list can be reordered, and starts Manage when it cannot.
       onLongPress: draggable
         ? undefined
@@ -315,9 +349,11 @@ export default function Decks() {
         onReset={() => reset(deck)}
       />
     ) : null;
+    const line = <DeckRow {...summary}>{actions}</DeckRow>;
     const tile =
       view === "List" ? (
-        <DeckRow {...summary}>{actions}</DeckRow>
+        // Beside the pane the row keeps room for the chosen deck's 2 pt ring, which the list would clip.
+        paneSplit ? <View className="px-0.5">{line}</View> : line
       ) : (
         <View className="pb-3" style={columns > 1 ? { paddingHorizontal: (COVER_GAP / 2) * s } : undefined}>
           <DeckCover {...summary} height={coverHeight(size) * s}>
@@ -343,29 +379,27 @@ export default function Decks() {
   const filters =
     saved.length > 0 ? (
       <>
-        <DeckListChips saved={savedIds} onEdit={() => setEditingLists(true)} testIDPrefix="decks" />
-        <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={listed.length} fanMade={fanMade} />
+        <DeckListChips saved={savedIds} onEdit={() => setEditingLists(true)} testIDPrefix="decks" wrap={size !== "compact"} />
+        <DeckListBar filter={filter} onFilter={setFilter} spheres={spheres} threats={threats} traits={traits} shown={shown.length} total={listed.length} fanMade={fanMade} wrap={size !== "compact"} />
       </>
     ) : null;
 
-  // The title with the list's own actions beside it: Import and Manage (glass capsules) and New deck (+, a round glass button), so the decks start high.
+  // The title with the list's own actions beside it: Import and Manage (head-actions.tsx) and New deck (+, a round glass button), so the decks start high.
   const header = (
     <View>
       <HubHeader title={w.tabDecks}>
         {seed !== "pending" ? (
           <>
-            <PillButton testID="deck-import" label={w.dkImport} accessibilityLabel={w.a11yImportDeck} onPress={() => router.push("/deck-import")} />
-            {saved.length > 0 ? (
-              <PillButton
-                testID="decks-manage"
-                label={managing ? w.doneButton : w.histManage}
-                accessibilityLabel={managing ? w.a11yDoneManaging : w.a11yManageDecks}
-                onPress={() => {
-                  setManaging(!managing);
-                  setAsking(null);
-                }}
-              />
-            ) : null}
+            <DeckHeadActions
+              menu={menu}
+              decks={saved.length > 0}
+              managing={managing}
+              onManage={() => {
+                setManaging(!managing);
+                setAsking(null);
+              }}
+              onLists={() => setEditingLists(true)}
+            />
             <IconButton testID="deck-new" label={w.dkNewDeck} glyph="+" onPress={newDeck} />
           </>
         ) : null}
@@ -374,57 +408,73 @@ export default function Decks() {
     </View>
   );
 
+  // The pane shows the selected deck while the list holds it: a filter that hides it leaves the pane empty.
+  const shownDeck = shown.find((deck) => deck.id === selected) ?? null;
+
   return (
     <Screen testID="decks" scene="calm">
-      {header}
-      {seed === "pending" ? (
-        <View className="mt-10">
-          <RingLoader label={w.briefingLoading} />
+      {/* The list and, in a large window with room, the pane beside it. The list keeps its place in the tree whether the pane shows or not. */}
+      <View className="min-h-0 flex-1 flex-row" onLayout={split.measure}>
+        <View className="min-h-0 min-w-0 flex-1">
+          {header}
+          {seed === "pending" ? (
+            <View className="mt-10">
+              <RingLoader label={w.briefingLoading} />
+            </View>
+          ) : (
+            // Its own key: without one React reuses the loader's View, and react-native-web never observes a View that gains onLayout after its mount, so the list would not mount outside compact.
+            <View
+              key="list"
+              className="min-h-0 flex-1"
+              onLayout={(event) => {
+                // A hidden screen reports 0: the width stays, so the list keeps its place.
+                const next = Math.floor(event.nativeEvent.layout.width);
+                setListWidth((current) => measuredWidth(current, next));
+              }}
+            >
+              {/* Outside compact it mounts once the width is measured, so the columns are known before the first cover draws; a new column count remounts it. */}
+              {listWidth > 0 || size === "compact" ? (
+              <LiftedRowProvider row={reorder.liftedRow}>
+              <FlashList
+                ref={listRef}
+                key={`${view}:${columns}`}
+                data={rows}
+                numColumns={columns}
+                // The empty, no-match and missing-starters lines and the group headings take the whole row, not one cover's share of it.
+                overrideItemLayout={(layout, item) => {
+                  layout.span = item.kind === "deck" ? 1 : columns;
+                }}
+                keyExtractor={(item) => item.key}
+                getItemType={(item) => `${item.kind}:${view}`}
+                renderItem={renderRow}
+                extraData={{ managing, asking, readiness, view, draggable, selected, paneSplit }}
+                CellRendererComponent={DeckCell}
+                onScroll={reorder.onScroll}
+                scrollEventThrottle={16}
+                scrollEnabled={!reorder.dragging}
+                keyboardShouldPersistTaps="handled"
+                keyboardDismissMode="on-drag"
+                ListHeaderComponent={<View className="h-3" />}
+                ListFooterComponent={<View className="h-6" />}
+                style={{ flex: 1, ...(columns > 1 ? { marginHorizontal: -(COVER_GAP / 2) * s } : {}) }}
+                contentContainerStyle={inset > 0 ? { paddingLeft: pads.left, paddingRight: pads.right } : undefined}
+              />
+              </LiftedRowProvider>
+              ) : null}
+            </View>
+          )}
         </View>
-      ) : (
-        // Its own key: without one React reuses the loader's View, and react-native-web never observes a View that gains onLayout after its mount, so the list would not mount outside compact.
-        <View
-          key="list"
-          className="min-h-0 flex-1"
-          onLayout={(event) => {
-            const next = Math.floor(event.nativeEvent.layout.width);
-            setListWidth((current) => (current === next ? current : next));
-          }}
-        >
-          {/* Outside compact it mounts once the width is measured, so the columns are known before the first cover draws; a new column count remounts it. */}
-          {listWidth > 0 || size === "compact" ? (
-          <LiftedRowProvider row={reorder.liftedRow}>
-          <FlashList
-            ref={listRef}
-            key={`${view}:${columns}`}
-            data={rows}
-            numColumns={columns}
-            // The empty, no-match and missing-starters lines and the group headings take the whole row, not one cover's share of it.
-            overrideItemLayout={(layout, item) => {
-              layout.span = item.kind === "deck" ? 1 : columns;
-            }}
-            keyExtractor={(item) => item.key}
-            getItemType={(item) => `${item.kind}:${view}`}
-            renderItem={renderRow}
-            extraData={{ managing, asking, readiness, view, draggable }}
-            CellRendererComponent={DeckCell}
-            onScroll={reorder.onScroll}
-            scrollEventThrottle={16}
-            scrollEnabled={!reorder.dragging}
-            keyboardShouldPersistTaps="handled"
-            keyboardDismissMode="on-drag"
-            ListHeaderComponent={<View className="h-3" />}
-            ListFooterComponent={<View className="h-6" />}
-            style={{ flex: 1, ...(columns > 1 ? { marginHorizontal: -(COVER_GAP / 2) * s } : {}) }}
-            contentContainerStyle={inset > 0 ? { paddingHorizontal: inset } : undefined}
-          />
-          </LiftedRowProvider>
-          ) : null}
-        </View>
-      )}
+        {paneSplit ? (
+          <View style={{ width: paneSplit.side, marginLeft: paneSplit.gap }}>
+            <DeckPane deck={shownDeck} faces={faces} inactive={inactive} readiness={shownDeck ? readiness.get(shownDeck.id) : undefined} minimum={shownDeck ? deckMinimum(shownDeck, casual) : 0} onPreview={preview.open} onEdit={openDeck} />
+          </View>
+        ) : null}
+      </View>
+      <RunMenu menu={menu} idPrefix="decks" />
       <DeckListsSheet open={editingLists} onDismiss={() => setEditingLists(false)} />
       <MoveToListSheet deck={listing} onDismiss={() => setListing(null)} />
       <ToastView />
+      {preview.overlay}
     </Screen>
   );
 }

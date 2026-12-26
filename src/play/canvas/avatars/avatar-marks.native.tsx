@@ -9,14 +9,14 @@ import { withAlphaHex, type TableTokens } from "../../../ui/tokens.ts";
 import type { AvatarStat, AvatarStats } from "../../cards/avatar/avatar-stats.ts";
 import type { Rect } from "../../layout/layout.ts";
 import { glyphOf, type BackImages, type TokenImages } from "../pieces.native.tsx";
-import { BADGE, STRIP, badgeSpots, badgeWidth, diamondPlan, hitPointsRoom, shadowDisc, stripPlan, stripRoom, type StripSize } from "./avatar-geometry.ts";
+import { BADGE, STRIP, badgeSpots, badgeWidth, diamondPlan, hitPointsRoom, shadowDisc, stripPlan, stripRoom, wordSpots, type StripSize } from "./avatar-geometry.ts";
 import type { AvatarFonts } from "./avatar-fonts.native.ts";
 import { footOf, type PickShare } from "./avatar-foot.ts";
 
 type Look = { t: TableTokens; s: number };
 
 // The strip's ground: night on the dark themes, the raised paper on Light, a hair under opaque, with a faint edge.
-const groundOf = (t: TableTokens): string => withAlphaHex(t.depth === "light" ? t.raised : t.night, 0.94);
+export const groundOf = (t: TableTokens): string => withAlphaHex(t.depth === "light" ? t.raised : t.night, 0.94);
 const edgeOf = (t: TableTokens): string => withAlphaHex(t.bone, 0.15);
 
 /** The colour of a sphere's mark: its token, or a neutral ink for neutral and for a sphere with none. */
@@ -196,13 +196,26 @@ export function Marks({ stats, art, shape, strip, asked, picked, share, fonts, t
   const hurt = hp !== null && hp.damage > 0;
   const footing = footOf(stats, picked, share);
   const foot = footing ? { ...footing, picture: tokens[footing.token] } : null;
-  const plan = diamondPlan(art, stats.attachments.length, [hitPointsRoom(art, fonts.badge.getTextWidth(String(hp?.left ?? 0)), s, shape), stripRect], s);
+  // A location that is also an enemy has no hit points: its progress against its quest points stands there, the engagement cost at the foot.
+  const explored = stats.alsoLocation ? `${stats.progress ?? 0}/${stats.questPointsTotal ?? 0}` : null;
+  // The word badges, a pill of words only.
+  const words = stats.badges ?? [];
+  const widths = words.map((text) => fonts.badge.getTextWidth(text) + (BADGE.padLeft + BADGE.padRight) * s);
+  const wordRooms = wordSpots(art, widths, s, shape).map((one, index) => ({ ...one, w: widths[index] ?? 0, h: BADGE.height * s }));
+  const plan = diamondPlan(art, stats.attachments.length, [hitPointsRoom(art, fonts.badge.getTextWidth(explored ?? String(hp?.left ?? 0)), s, shape), stripRect], s);
   return (
     <Group>
       {stats.sphere ? <SphereMark x={spot.sphere.x} y={spot.sphere.y} sphere={stats.sphere} t={t} s={s} /> : null}
       {hp ? <Badge x={spot.hitPoints.x} y={spot.hitPoints.y} text={String(hp.left)} glyph="hitPoints" glyphColor={hurt ? t.onThreatPill : t.threat} {...(hurt ? { fill: t.threat, ink: t.onThreatPill } : {})} fonts={fonts} t={t} s={s} /> : null}
+      {explored != null ? <Badge x={spot.hitPoints.x} y={spot.hitPoints.y} text={explored} picture={tokens.progress} fonts={fonts} t={t} s={s} /> : null}
       {foot && foot.picture ? <Badge x={spot.foot.x} y={spot.foot.y} text={foot.text} was={foot.was} picture={foot.picture} {...(foot.was ? { fill: t.accent, ink: t.onAccent } : {})} fonts={fonts} t={t} s={s} /> : null}
       {stats.shadows > 0 ? <ShadowDisc at={shadowDisc(art, foot != null ? spot.foot : null, s, shape)} count={stats.shadows} backs={backs} fonts={fonts} t={t} s={s} /> : null}
+      {wordRooms.map((room, index) => (
+        <Group key={words[index]}>
+          <Pill x={room.x} y={room.y} w={room.w} h={room.h} t={t} s={s} />
+          <Text x={room.x + BADGE.padLeft * s} y={baseline(room.y + room.h / 2, fonts.badge.getSize())} text={words[index] ?? ""} font={fonts.badge} color={t.bone} />
+        </Group>
+      ))}
       {plan.spots.map((at, i) => {
         const held = stats.attachments[i];
         if (!held) return null;

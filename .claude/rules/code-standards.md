@@ -4,7 +4,7 @@ Every agent that changes code follows these. `docs/architecture.md` (State, Pers
 
 ## The React Compiler
 
-- `src/play/compiler.test.ts` stays at zero bailouts. A component or hook it cannot compile gets no memoization, and the miss spreads to whatever depends on it.
+- `src/play/compiler-<n>.test.ts` stays at zero bailouts. A component or hook it cannot compile gets no memoization, and the miss spreads to whatever depends on it.
 - No `oxlint-disable` or `eslint-disable` of `react/exhaustive-deps`. An effect that must run only when X changes lists X and reads the rest through `useEffectEvent`.
 - No `try/catch` or `try/finally` in a component or hook body: put it in a module-level helper.
 - No default parameter that is not a plain literal (`color = t.bone`): take `color?: string` and write `color ?? t.bone` in the body. No computed object keys, and no ternary inside a `||`/`&&` chain: name it in a `const` first.

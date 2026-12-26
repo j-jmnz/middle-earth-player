@@ -5,8 +5,6 @@
 import type { ScenarioData } from "../catalog/scenario-data.ts";
 import type { PrintedCard } from "../rules/core/printed.ts";
 
-import type { PoolCard } from "./log.ts";
-
 export type ChecklistSaga = {
   active: boolean;
   // The ☺ hero the scenario grants the first player (☺ Aragorn in scenarios 7 to 9), or null (a Ring-bearer scenario).
@@ -59,13 +57,6 @@ export function sagaSeat(saga: ChecklistSaga, logged: readonly string[], playing
 /** The heroes that replace a lost Aragorn without the +1 penalty: one for each. */
 export function freedBy(lost: readonly string[], added: readonly string[]): number {
   return Math.min(lost.length, added.length);
-}
-
-/** The pool with the cards stuck to a logged Aragorn moved to the granted hero (mec112.campaign-mode-aragorn). */
-export function moveToGranted(pool: readonly PoolCard[], forgotten: ReadonlySet<string>, saga: ChecklistSaga): PoolCard[] {
-  const granted = saga.granted;
-  if (forgotten.size === 0 || granted == null) return [...pool];
-  return pool.map((card) => (card.attachedTo != null && forgotten.has(card.attachedTo) ? { ...card, attachedTo: granted } : card));
 }
 
 /**

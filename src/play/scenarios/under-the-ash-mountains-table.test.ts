@@ -9,7 +9,7 @@ import type { SheetNames } from "../choice/sheet-types.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { spawn } from "../../rules/core/zones.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { momentOf } from "../store/outcome.ts";
 import { UNATTRIBUTED } from "../../rules/core/cause.ts";
 import { idOf, send, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";

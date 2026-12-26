@@ -20,7 +20,7 @@ const PAIRS: readonly (readonly [text: Token, ground: Token])[] = [
   ["danger", "night"], ["danger", "raised"], ["danger", "raisedTop"], ["danger", "pressed"],
   ["faint", "pressed"], ["moon", "pressed"], ["accent", "pressed"], ["bone", "pressed"], ["muted", "pressed"],
   ["moon", "night"], ["ok", "night"],
-  ["ink", "paper"], ["inkMuted", "paper"], ["inkLabel", "paper"],
+  ["ink", "paper"], ["inkMuted", "paper"], ["inkLabel", "paper"], ["inkDanger", "paper"], ["inkDanger", "paperPressed"],
   ["ink", "paperPressed"], ["inkMuted", "paperPressed"],
   ["cardInk", "cardPaper"], ["cardInkMuted", "cardPaper"],
   ["onThreat", "threat"],

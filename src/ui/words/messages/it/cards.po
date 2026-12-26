@@ -89,6 +89,10 @@ msgid "plFilter"
 msgstr "Filtro"
 
 #. js-lingui-explicit-id
+msgid "plFilterSort"
+msgstr "Filtra e ordina"
+
+#. js-lingui-explicit-id
 msgid "plClose"
 msgstr "Chiudi"
 
@@ -295,6 +299,14 @@ msgstr "Errata"
 #. js-lingui-explicit-id
 msgid "plVersion"
 msgstr "versione {version}"
+
+#. js-lingui-explicit-id
+msgid "plCopiesInScenario"
+msgstr "{count} {count, plural, one {copia} other {copie}} in totale in questo scenario"
+
+#. js-lingui-explicit-id
+msgid "plCopiesInDeck"
+msgstr "{count} {count, plural, one {copia} other {copie}} in totale in questo mazzo"
 
 #. js-lingui-explicit-id
 msgid "plInDecks"

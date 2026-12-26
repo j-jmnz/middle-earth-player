@@ -37,6 +37,10 @@ msgid "chCommitMore"
 msgstr "Toca más personajes para la misión, o termina la asignación."
 
 #. js-lingui-explicit-id
+msgid "chCommitClosed"
+msgstr "Ya no puedes asignar más personajes a esta misión. Aún puedes usar Acciones."
+
+#. js-lingui-explicit-id
 msgid "chDoneEnds"
 msgstr "{done} termina la asignación."
 

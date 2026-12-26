@@ -1,6 +1,6 @@
 import { beginActive, recordIntent, replay } from "../../src/campaign/replay.ts";
 import { characters, declarableEnemies } from "../../src/rules/combat/combat.ts";
-import { legalIntents, legalTargets, reduce, type LegalIntent, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../src/rules/engine/reduce.ts";
+import { legalIntents, legalTargets, mustCommitMissing, reduce, type LegalIntent, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../src/rules/engine/reduce.ts";
 import type { StartScenario } from "../../src/rules/setup/setup.ts";
 
 import { nextIntent } from "../../test/harness/auto-player.ts";
@@ -73,7 +73,10 @@ function complete(state: ScenarioState, ctx: ReduceContext, offer: LegalIntent, 
       return triggerIntent(state, ctx, offer.cardId, offer.effectId, roll);
     case "Commit": {
       const ids = legalTargets(state, { type: "Commit" }, ctx);
-      return ids.length > 0 ? { type: "Commit", cardIds: subset(roll, ids) } : null;
+      if (ids.length === 0) return null;
+      // A seat commits once (faq.commit-at-once), so the characters that must commit are in the set.
+      const cardIds = subset(roll, ids);
+      return { type: "Commit", cardIds: [...cardIds, ...mustCommitMissing(state, cardIds, ctx)] };
     }
     case "CommitHide": {
       const ids = legalTargets(state, { type: "CommitHide" }, ctx);

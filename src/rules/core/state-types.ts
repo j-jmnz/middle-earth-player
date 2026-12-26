@@ -189,7 +189,7 @@ export type CardInstance = {
   carried?: true;
   // The named deck the card was dealt into, when that deck has a discard pile of its own (core/piles.ts): the card goes back to that discard pile, not the encounter discard pile, when it
   // leaves play (emce.evil-creatures-deck). Absent on every other card.
-  deck?: "evilCreatures" | "balrog" | "raven" | "smaug" | "sack" | "sharkey";
+  deck?: "evilCreatures" | "balrog" | "raven" | "smaug" | "sack" | "sharkey" | "wolf" | "river";
 };
 
 export type UndoLog = {
@@ -202,8 +202,10 @@ export type UndoLog = {
 
 export type ScenarioState = {
   scenarioId: string;
-  seatCount: 1 | 2;
-  seats: readonly [Seat, Seat];
+  seatCount: 1 | 2 | 3;
+  seats: readonly [Seat, Seat, ...Seat[]];
+  // The seat of the Bree-landers player of Fangs in the Dark (alep.bree-landers-player, families/fellsummer/fangs/), counted in `seatCount`. Absent in every other game.
+  ally?: number;
   staging: readonly string[];
   activeLocation: string | null;
   secondActiveLocation: string | null;
@@ -295,6 +297,8 @@ export type ScenarioState = {
   boundarySeq?: number;
   // The lasting effects that expired as a phase or round ended, kept while crossBoundary (triggers.ts) collects the Forced effects and the Responses offered at that end (docs/scenarios/haradrim/beneath-the-sands.md, Readings); absent in every settled state. A game that ends on a loss before crossBoundary finishes keeps them.
   lapsedModifiers?: readonly Modifier[];
+  // The stack's depth when the delayed effects of an ended phase or round began to resolve: crossBoundary (triggers.ts) waits until the stack is back at it before it collects the Forced effects and the Responses of that end. Absent otherwise.
+  endingDepth?: number;
   // The seats that have had their travel opportunity this round while stages are separate: each seat in player order may travel to a location of its own
   // staging area (machine.ts, travel.ts).
   travelDone?: readonly number[];
@@ -420,7 +424,7 @@ export type ScenarioState = {
   // Rohan ally you play each round"). Only this round's are kept.
   // `paid`: the pools that paid for it and how much each (Linhir Sea-captain's "paid all of its cost from a single hero").
   // `phase`: the phase it was played in when that was not the Planning phase ("the first non-unique card you play each planning phase"). `host`: the card an attachment was played on, noted only in a game whose records read it (Nob, 303072:A:1).
-  played?: readonly { id: string; code: string; seat: number; round: number; phase?: string; host?: string; discard?: true; paid?: readonly { heroId: string; amount: number }[] }[];
+  played?: readonly { id: string; code: string; seat: number; round: number; phase?: string; host?: string; discard?: true; elsewhere?: true; paid?: readonly { heroId: string; amount: number }[] }[];
   // The allies that entered play this round and the clock reading the count was taken at, in a game whose cards limit it (LimitEntries, families/sea/entries.ts).
   entries?: { round: number; mark: number; count: number; bySeat?: readonly number[] };
   // The cards that spent resources this round ("each hero ... that did not spend any resources this round").
@@ -428,6 +432,10 @@ export type ScenarioState = {
   // This round's quest (rr.step-3-4): the characters committed to it, and the seats whose quest succeeded ("If you quest
   // successfully this phase", "After Hirgon quests successfully"). Kept only in a game that reads it (families/costs/pay.ts).
   quested?: { round: number; committed: readonly string[]; succeeded: readonly number[]; failed?: readonly number[] };
+  // The seats whose turn to commit characters is over in the commit step in progress (faq.commit-at-once, quest/commit-once.ts); absent in every other step.
+  commits?: readonly number[];
+  // The first player that step opened with, once the token has moved in it.
+  commitOpener?: number;
   // Each seat's starting threat level (rr.initial-threat-level), kept at setup only when a card of the game reads it (04053:A:2).
   startingThreat?: readonly number[];
   // The codes in each seat's deck and hand as the game started, kept at setup only when a card of the game reads them (eorl/muster/collection.ts; "If no copy of that attachment was in your deck during setup", 305154:A:2).

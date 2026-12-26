@@ -16,6 +16,8 @@ export type TableBackArgs = {
   // The open layers the table's own state holds, and how each one closes.
   open: { menu: boolean; more: boolean; lines: boolean; preview: boolean; reading: boolean; overlay: boolean; panel: boolean };
   close: { menu: () => void; more: () => void; preview: () => void; reading: () => void; overlay: () => void; panel: () => void };
+  // The Log panel, for the computer's L key (use-table-back.canvaskit.ts).
+  log: { open: boolean; show: () => void };
   // The dock's Undo button, or null when it is not there.
   undo: DockExtra | null;
   // Leaves the table (the last step of Back, never of Escape).

@@ -62,5 +62,7 @@ describe("spaceFits", () => {
     expect(spaceFits("Pass", 240, 1)).toBe(true);
     expect(spaceFits("Play Gather Information", 240, 1)).toBe(false);
     expect(spaceFits("Play Gather Information", 520, 1)).toBe(true);
+    // The label is no narrower at Small, whose words keep the text floor.
+    expect(spaceFits("Pass", 130, 0.875)).toBe(false);
   });
 });

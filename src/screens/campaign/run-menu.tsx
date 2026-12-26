@@ -1,10 +1,12 @@
 // The More menu of a hub's other runs (docs/design-system.md, Campaigns (campaign list), Other journeys): a 44 pt button of three dots at the
 // end of each `RunRow` opens a popover under it, in the table menu's frame (popover-frame.tsx), with the row's open action and Archive.
+// Decks opens the same popover from its head on a small phone (HeadMoreButton, deck/head-actions.tsx).
 // The popover draws in a layer over the hub's page (HubPage `overlay`), placed from the button's window frame less the layer's own; a tap
 // outside closes it and does nothing else, a row closes it and then acts, and Android Back and leaving the screen close it too.
 import { useCallback, useEffect, useRef, useState, type ComponentRef, type RefObject } from "react";
 import { BackHandler, Pressable, StyleSheet, View } from "react-native";
 
+import { GlassIconButton } from "../../ui/buttons";
 import { useFocusRing } from "../../ui/focus-ring";
 import { PopoverFrame, PopoverRow, POPOVER_PAD, POPOVER_ROW, type PopoverRowItem, type PressableRef } from "../../ui/popover-frame";
 import { touch, useUiScale } from "../../ui/ui-scale";
@@ -71,6 +73,25 @@ export function RunMoreButton({ testID, label, expanded, onOpen }: { testID: str
         </View>
       )}
     </Pressable>
+  );
+}
+
+/** The round glass button of three dots in a hub's head on a small phone, which opens the head's other actions as a menu (Decks). */
+export function HeadMoreButton({ testID, label, expanded, onOpen }: { testID: string; label: string; expanded: boolean; onOpen: (anchor: Frame) => void }) {
+  const s = useUiScale();
+  const self = useRef<ComponentRef<typeof Pressable>>(null);
+  return (
+    <GlassIconButton
+      pressRef={self}
+      testID={testID}
+      label={label}
+      tone="accent"
+      expanded={expanded}
+      sound="ui.open"
+      slop={4 * s}
+      mark={(color) => <Dots color={color} s={s} />}
+      onPress={() => self.current?.measureInWindow((x, y, width, height) => onOpen({ x, y, width, height }))}
+    />
   );
 }
 

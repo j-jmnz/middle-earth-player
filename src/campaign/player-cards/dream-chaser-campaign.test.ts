@@ -1,6 +1,6 @@
 // Rules: rr.response, rr.step-3-4, rr.attachment-cards (data/rules/entries.json).
 // Black Key 11183:B:3, written from its card record (data/cards/DCCE.json): "Response: After attached character quests successfully, add 1 resource to attached
-// hero's resource pool." The quest resolves and clears the live committed marks before the Response is read; the round's record of who quested answers (rr.step-3-4).
+// hero's resource pool." The quest resolves before the Response is read; the round's record of who quested answers (rr.step-3-4).
 import { beforeAll, describe, expect, it } from "vitest";
 
 import type { Effect } from "../../catalog/boundary.ts";

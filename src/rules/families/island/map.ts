@@ -6,6 +6,7 @@ import { shuffleIds } from "../../core/seed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { heldAmount, updateCard } from "../../core/state.ts";
 import { syncConstants } from "../../interpret/constants.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { moveCard } from "../../core/zones.ts";
 import type { IslandState } from "../uncharted/types.ts";
 
@@ -166,7 +167,7 @@ export function startCells(state: ScenarioState): string[] {
 /** SetIslandActive: the location is the active location where it lies. */
 export function setActive(state: ScenarioState, id: string | null | undefined): ScenarioState {
   const island = islandOf(state);
-  if (!island || !id || !island.cells.includes(id)) return state;
+  if (!island || !id || !island.cells.includes(id) || cannotBecomeActive(state, id)) return state;
   const old = state.activeLocation;
   const cleared = old && old !== id ? moveCard(state, old, { zone: "islandMap" }) : state;
   return moveCard(cleared, id, { zone: "activeLocation" });

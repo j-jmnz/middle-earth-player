@@ -9,7 +9,8 @@ import { immuneTo } from "./immune-targets.ts";
 import { askTarget } from "../windows/choices.ts";
 import { hasTrait } from "./conditions.ts";
 import { greatestChallenge, outOfPlayChoices, searchable } from "./search.ts";
-import { applyTargetVerb, markShort, targetCandidates } from "./effect-verbs.ts";
+import { applyTargetVerb, markShort, protectableSeats, targetCandidates } from "./effect-verbs.ts";
+import { seatOf } from "./player-verbs.ts";
 import { startReveal } from "../windows/frames.ts";
 import { currentCause, UNATTRIBUTED } from "../core/cause.ts";
 import type { EngineStep } from "../core/intents.ts";
@@ -20,7 +21,8 @@ import { attachHeroHosts, attachHostChooser } from "../families/play/hooks.ts";
 import { lastPickedSeat } from "../families/play/refs.ts";
 import { familyAttached } from "./family-hooks.ts";
 import { controlledShips, defendingShip } from "../families/sea/campaign.ts";
-import { discardRestricted } from "../families/objectives/claimed.ts";
+import { discardDestination } from "../core/destroy.ts";
+import { sendAway } from "../families/objectives/claimed.ts";
 import { printedOf } from "../core/printed.ts";
 import { hasKeyword, modifiedStat } from "../core/keywords.ts";
 import { attachBlocked, restrictedAttachments } from "./restrictions.ts";
@@ -61,7 +63,7 @@ function candidates(state: ScenarioState, item: QueueItem, sourceId: string | nu
         // An active location immune to card effects stays where it is (East-gate, 03016:A:1; dwd.immune-to-card-effects).
         return active && active !== sourceId && !immuneTo(state, active, sourceId, ctx) ? [active] : [];
       }
-      // An enemy immune to the effect stays where it is (Revenant and Fastred, 17081:A:1; rr.immune).
+      // An enemy immune to the effect stays where it is (rr.immune).
       if (target.kind === "picked" || target.kind === "previous" || target.kind === "subject" || target.kind === "attacker" || target.kind === "other") {
         const id = refCard(state, target.kind, frameScope(state, item.seat, sourceId));
         return id && hasEnemyType(state, id, ctx) && state.cards[id]?.zone === "engaged" && !immuneTo(state, id, sourceId, ctx) ? [id] : [];
@@ -155,6 +157,8 @@ function picksOne(instruction: Instruction): boolean {
 }
 
 export function targeted(state: ScenarioState, item: QueueItem, frame: Frame, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // The enemy was chosen before, and the answer now is the player it cannot attack.
+  if (item.instruction.verb === "BarAttack" && item.instruction.enemy != null) return applyTargetVerb(state, item.instruction, item.instruction.enemy, frame.cardId, seatOf(item.chosen ?? "") ?? item.seat, ctx, steps);
   const found = candidates(state, item, frame.cardId, ctx);
   let ids = found;
   let seeded = state;
@@ -260,10 +264,19 @@ function applyTargeted(
       return first ? shuffleIntoEncounterDeck(state, first) : state;
     case "ShuffleOutOfPlayIntoEncounterDeck":
       return first ? shuffleIntoEncounterDeck(state, first) : state;
-    case "DiscardRestricted":
-      return first ? discardRestricted(state, first) : state;
+    case "DiscardRestricted": {
+      // To the discard pile of its originating deck, or back to the staging area when its text returns it (families/objectives/claimed.ts).
+      const card = first ? state.cards[first] : undefined;
+      const to = card ? discardDestination(card, printedOf(ctx.cards, card.code)) : null;
+      return first && to ? sendAway(state, first, to) : state;
+    }
+    case "BarAttack": {
+      // "Choose an enemy engaged with a player. That enemy cannot attack that player" (Feint, 01034:A:1): an enemy considered engaged with several players can be chosen for any of them, so the acting player says which.
+      const seats = first && instruction.scope === "any" ? protectableSeats(state, first) : [];
+      if (first && seats.length > 1) return askTarget(state, { ...item, instruction: { ...instruction, enemy: first }, chosen: null }, seats.map((seat) => `seat:${seat}`));
+      return applyTargetVerb(state, instruction, first, sourceId, item.seat, ctx, steps);
+    }
     case "ReadyHero":
-    case "BarAttack":
     case "PlaceProgressOnLocation":
       return applyTargetVerb(state, instruction, first, sourceId, item.seat, ctx, steps);
     default:

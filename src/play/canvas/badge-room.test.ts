@@ -1,7 +1,7 @@
 // Rules: docs/design-system-table.md (Tokens and effects). The count of effect pills hidden behind the "N more" pill, which badgeReach keeps a word pill clear of.
 import { describe, expect, it } from "vitest";
 
-import { BADGE_TOP, BADGE_TOP_SHORT, NAME_LINE, badgeLayout, badgeRoom, badgeShown, coveredBand, footChipPlan, footStop, hiddenBadges, footPillSpan, loneRow, pillFits, type FootBox, type FootMarks } from "./badge-room.ts";
+import { BADGE_TOP, BADGE_TOP_SHORT, NAME_LINE, badgeLayout, badgeRoom, badgeShown, coveredBand, crossedBy, footChipPlan, footStop, hiddenBadges, footPillSpan, loneRow, pillFits, type FootBox, type FootMarks } from "./badge-room.ts";
 import { TOKEN } from "./token-spots.ts";
 import { FOOT_ROW, underMarkBox } from "./under-mark.ts";
 
@@ -12,7 +12,7 @@ describe("loneRow", () => {
   it("puts the words beside the chip on a wide card, the bare count on a narrower one and a round pill over the chip's end on a narrow one", () => {
     expect(loneRow(40, 14, 52, 1, 120)).toEqual({ mode: "beside", compact: false, reach: 4 + 40 + 52 });
     expect(loneRow(40, 14, 52, 1, 70)).toEqual({ mode: "beside", compact: true, reach: 4 + 40 + 14 });
-    expect(loneRow(40, 14, 52, 1, 56)).toEqual({ mode: "overlap", compact: true, reach: 40 - 4 + 14 });
+    expect(loneRow(40, 14, 52, 1, 56)).toEqual({ mode: "overlap", compact: true, reach: 40 - 2 + 14 });
   });
 
   it("is no lone row for a flag (no chip width) or a card too narrow for the round pill", () => {
@@ -195,7 +195,7 @@ describe("an upright card in a stacked area's covered band", () => {
     expect(pillFits(52, 1, room)).toBe(false);
     expect(pillFits(12, 1, room)).toBe(true);
     // A short chip takes the round count over its end; the words never fit.
-    expect(loneRow(16, 12, 52, 1, room)).toEqual({ mode: "overlap", compact: true, reach: 16 - 4 + 12 });
+    expect(loneRow(16, 12, 52, 1, room)).toEqual({ mode: "overlap", compact: true, reach: 16 - 2 + 12 });
   });
 
   it("measures the lone row at the visible width, narrower than the card when the next card covers its side", () => {
@@ -260,5 +260,37 @@ describe("badgeLayout with a name of several lines", () => {
     const one = badgeLayout(120, 1, 13, { titleRows: 1 }).top;
     expect(badgeLayout(120, 1, 13, { titleRows: 2 }).top).toBe(one + NAME_LINE);
     expect(badgeLayout(120, 1, 13, { titleRows: 3 }).top).toBe(one + 2 * NAME_LINE);
+  });
+});
+
+// docs/design-system-table.md, Tokens and effects: a damage token that a crowded row moves over the pills pushes them down.
+describe("the pills under a moved damage token", () => {
+  const PILL = 15;
+  const CHIP = 31;
+
+  it("is over the pills only when the room holds no pill beside it", () => {
+    expect(crossedBy(null, CHIP, 0, 1)).toBeNull();
+    expect(crossedBy(26, CHIP, 0, 1)).toEqual({ resources: false });
+    expect(crossedBy(44, CHIP, 2, 1)).toEqual({ resources: true });
+    expect(crossedBy(60, CHIP, 0, 1)).toBeNull();
+    expect(crossedBy(26, 0, 0, 1)).toBeNull();
+  });
+
+  it("starts the pills clear of the token on an exhausted card and a short upright one, at each scale", () => {
+    for (const s of [0.875, 1, 1.15]) {
+      for (const [height, pills] of [[44, 1], [62, 2]] as const) {
+        const plain = badgeLayout(height * s, s, PILL * s, { pills });
+        const moved = badgeLayout(height * s, s, PILL * s, { pills, crossed: { resources: false } });
+        expect(plain.top).toBe(BADGE_TOP_SHORT * s);
+        expect(moved.rows).toBeGreaterThanOrEqual(1);
+        // The token stands from 1 pt to its height and 1 pt more (tokenSpot).
+        expect(moved.top).toBeGreaterThanOrEqual((TOKEN + 1) * s);
+        expect(moved.top + moved.rows * PILL * s + (moved.rows - 1) * 2 * s).toBeLessThanOrEqual(height * s);
+      }
+    }
+  });
+
+  it("keeps the pills at the top when a resource token leaves no row under the damage token", () => {
+    expect(badgeLayout(44, 1, PILL, { pills: 1, crossed: { resources: true } })).toEqual(badgeLayout(44, 1, PILL, { pills: 1 }));
   });
 });

@@ -14,7 +14,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { releaseAttachments } from "../../core/keywords.ts";
 import { noteLeavingBlank } from "../attachments/hold.ts";
 import { pickedList, seatOf } from "../../interpret/player-verbs.ts";
-import { isLocationId, printedOf, type CardType } from "../../core/printed.ts";
+import { hasType, isLocationId, printedOf, type CardType } from "../../core/printed.ts";
 import { playerDiscardSeat } from "../../core/destroy.ts";
 import { engageWith } from "../../quest/quest.ts";
 import { queueEvent } from "../../windows/queue.ts";
@@ -33,6 +33,7 @@ import { timeOnReveal } from "../angmar/time.ts";
 import { stagingDest } from "../breaking/areas.ts";
 import { keptInPlay } from "../pelargir/vale/cannot-leave.ts";
 import { isVast } from "../eorl/vast.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { freeSlot, makeActiveIn } from "../south/locations.ts";
 
 type MoveInstruction = Extract<Instruction, { verb: "MoveEncounterCard" }>;
@@ -59,6 +60,12 @@ export function typeOf(state: ScenarioState, id: string | null | undefined, ctx:
   const card = id ? state.cards[id] : undefined;
   return card ? printedOf(ctx.cards, card.code).type : null;
 }
+
+// Whether the card has the type, the location type of an enemy that is also a location included (printed.ts hasType).
+const isType = (state: ScenarioState, id: string | null | undefined, type: CardType, ctx: ReduceContext): boolean => {
+  const card = id ? state.cards[id] : undefined;
+  return card != null && hasType(printedOf(ctx.cards, card.code), type);
+};
 
 // The card a MoveEncounterCard names: a reference, the card picked before the last, or the top card of the encounter deck or
 // of its discard pile (the last card put there).
@@ -155,7 +162,7 @@ export function moveEncounter(
       return wasInPlay ? engaged : announceEntered(engaged, id, seat, ctx);
     }
     case "activeLocation": {
-      if (!isLocationId(next, id, ctx.cards)) return next;
+      if (!isLocationId(next, id, ctx.cards) || cannotBecomeActive(next, id)) return next;
       // In a free active location slot, else in place of the last one (families/south/locations.ts).
       const placed = updateCard(makeActiveIn(next, id), id, { face: "up", controller: null });
       const active = queueEvent(placed, { trigger: "becameActive", seat: null, cardId: id });
@@ -180,14 +187,14 @@ export function shuffleDiscardIn(state: ScenarioState, ctx: ReduceContext, trait
 export function shuffleDiscardIn(state: ScenarioState, ctx?: ReduceContext, trait?: string, type?: CardType, name?: string, except?: string | null): ScenarioState {
   let next = state;
   // `except`: the card whose effect shuffles stays in the discard pile (an explored location whose "When ~ is explored" effect resolves while it is still in play).
-  for (const id of [...state.encounterDiscard]) if (id !== except && ((trait == null || (ctx != null && hasTrait(state, id, trait, ctx))) && (type == null || (ctx != null && typeOf(state, id, ctx) === type)) && (name == null || (ctx != null && printedOf(ctx.cards, state.cards[id]?.code ?? "").name === name)))) next = updateCard(moveCard(next, id, { zone: "encounterDeck" }), id, { face: "down", controller: null });
+  for (const id of [...state.encounterDiscard]) if (id !== except && ((trait == null || (ctx != null && hasTrait(state, id, trait, ctx))) && (type == null || (ctx != null && isType(state, id, type, ctx))) && (name == null || (ctx != null && printedOf(ctx.cards, state.cards[id]?.code ?? "").name === name)))) next = updateCard(moveCard(next, id, { zone: "encounterDeck" }), id, { face: "down", controller: null });
   return shuffleEncounterDeck(next);
 }
 
 // The encounter discard pile and the victory display both go back into the encounter deck, which is shuffled once: the locations in them (`type`), or the cards that match the other filters ("Reshuffle all locations in the discard pile and victory display back into the encounter deck", 04018:A:1).
 // The cards that went back, from both, are the running effect's `returned` count (`returnedBelow`).
 export function shuffleDiscardAndVictoryIn(state: ScenarioState, ctx: ReduceContext, trait?: string, type?: CardType, name?: string): ScenarioState {
-  const wanted = (id: string) => (trait == null || hasTrait(state, id, trait, ctx)) && (type == null || typeOf(state, id, ctx) === type) && (name == null || printedOf(ctx.cards, state.cards[id]?.code ?? "").name === name);
+  const wanted = (id: string) => (trait == null || hasTrait(state, id, trait, ctx)) && (type == null || isType(state, id, type, ctx)) && (name == null || printedOf(ctx.cards, state.cards[id]?.code ?? "").name === name);
   const moving = [...state.encounterDiscard, ...state.victory].filter(wanted);
   let next = state;
   for (const id of moving) next = updateCard(moveCard(next, id, { zone: "encounterDeck" }), id, { face: "down", controller: null });
@@ -199,19 +206,18 @@ export function shuffleDiscardAndVictoryIn(state: ScenarioState, ctx: ReduceCont
 // Each location in the victory display goes into the encounter deck, which is shuffled once (144066:A:1).
 export function shuffleVictoryIn(state: ScenarioState, ctx: ReduceContext): ScenarioState {
   let next = state;
-  for (const id of [...state.victory]) if (typeOf(state, id, ctx) === "location") next = updateCard(moveCard(next, id, { zone: "encounterDeck" }), id, { face: "down", controller: null });
+  for (const id of [...state.victory]) if (isType(state, id, "location", ctx)) next = updateCard(moveCard(next, id, { zone: "encounterDeck" }), id, { face: "down", controller: null });
   return shuffleEncounterDeck(next);
 }
 
 // Cards come off the top of the encounter deck into its discard pile until one of `type` is among them, or the deck is empty.
 // With `reshuffle`, a deck that runs out first has the discard pile shuffled back in when the discard pile holds one, and the discarding goes on (`rr.running-out-of-cards`,
 // `faq.last-encounter-card`: Trapped Inside a Barrow, 148004:A:1); with none in either pile the deck is emptied and nothing is found.
-// That card is the picked card ("" when none came). A list of types stops at a card of any of them.
-export function discardUntil(state: ScenarioState, wanted: CardType | readonly CardType[], ctx: ReduceContext, trait?: string, reshuffle = false, vast = false): ScenarioState {
+// That card is the picked card ("" when none came). A list of types stops at a card of any of them; `nonUnique` passes over a unique card (307104:A:1).
+export function discardUntil(state: ScenarioState, wanted: CardType | readonly CardType[], ctx: ReduceContext, trait?: string, reshuffle = false, vast = false, nonUnique = false): ScenarioState {
   const types: readonly CardType[] = typeof wanted === "string" ? [wanted] : wanted;
   const matches = (current: ScenarioState, id: string) => {
-    const kind = typeOf(current, id, ctx);
-    return kind != null && types.includes(kind) && (trait == null || hasTrait(current, id, trait, ctx)) && (!vast || isVast(current, id, ctx));
+    return types.some((type) => isType(current, id, type, ctx)) && (!nonUnique || !printedOf(ctx.cards, current.cards[id]?.code ?? "").isUnique) && (trait == null || hasTrait(current, id, trait, ctx)) && (!vast || isVast(current, id, ctx));
   };
   let next = state;
   for (;;) {

@@ -24,6 +24,8 @@ export type NameBox = {
   lines: number | undefined;
   /** The damage token stands on the card. */
   damage: boolean;
+  /** The width the next cards leave visible at the damage token (the slot's `tokenRoom`), or null: the first line stops at the token there. */
+  tokenRoom: number | null;
   /** The card lies sideways (exhausted). */
   sideways: boolean;
   /** Sideways only: where the highest pill at the card's foot stands, from the turned card's top (badge-room.ts, footStop); the lines stop above it. */
@@ -54,7 +56,7 @@ function widths(a: NameBox): { bare: number; across: number; first: number; inde
   const stopped = a.sideways && a.foot != null ? Math.max(LEAST_LINE * s, Math.min(wide, a.foot - (NAME_LEFT + 1) * s)) : wide;
   if (!a.damage || bare !== 1) return { bare, across: stopped, first: stopped, indent: 0 };
   // Upright, the token stands at the line's far end: the first line is shorter. Sideways, it stands over the line's start: the first line starts later.
-  if (!a.sideways) return { bare, across: stopped, first: w - damageReach(s) - (NAME_LEFT + 1) * s, indent: 0 };
+  if (!a.sideways) return { bare, across: stopped, first: Math.max(0, (a.tokenRoom ?? w) - damageReach(s) - (NAME_LEFT + 1) * s), indent: 0 };
   const indent = Math.max(0, damageReach(s) + 1 * s - NAME_LEFT * s);
   return { bare, across: stopped, first: stopped - indent, indent };
 }

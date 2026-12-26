@@ -68,10 +68,23 @@ export function armedSaid(button: DockButton, dense: boolean, chars: number = CH
   return armedWords(button.armed ?? w.dockArmedLabel({ label: button.label }), dense, chars, w);
 }
 
-/** The lines the dock's armed room holds for this moment: the longest thing its buttons can say when armed, the why line or the only-choice line. */
+/** What the dock says over its primary while no button is armed: why it is not ready, or that one tap sends the only choice. Null for nothing, and while the dock is quiet (Beginner hints off). */
+export function waitingLine(dock: Dock, w: Words = wordsNow()): string | null {
+  return dock.quiet === true ? null : lineOf(dock, w);
+}
+
+const lineOf = (dock: Dock, w: Words): string | null => dock.why ?? (dock.single ? w.dockOnlyChoice : null);
+
+/** What a screen reader hears on a quiet dock's primary: its word and the line that is not drawn. Undefined when no line is left out. */
+export function quietLabel(dock: Dock, w: Words = wordsNow()): string | undefined {
+  const line = dock.quiet === true ? lineOf(dock, w) : null;
+  return dock.primary && line ? `${dock.primary.label}. ${line}` : undefined;
+}
+
+/** The lines the dock's armed room holds for this moment: the longest thing its buttons can say when armed, or its waiting line. */
 export function dockArmedLines(dock: Dock, dense: boolean, chars: number = CHARS_PER_LINE, w: Words = wordsNow()): number {
   const armed = [dock.primary, ...dock.secondary].map((button) => (button?.arm ? armedSaid(button, dense, chars, w) : null));
-  return armedLines([...armed, dock.why, dock.single ? w.dockOnlyChoice : null], chars);
+  return armedLines([...armed, waitingLine(dock, w)], chars);
 }
 
 // A consequence clause: it says what the second tap costs (a card that falls or is destroyed, the game lost), not just which button.

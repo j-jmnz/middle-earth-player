@@ -15,11 +15,17 @@ describe("the saved row", () => {
   });
 
   it("reads back what it wrote, a duplicate id once and a blank name as Progression", () => {
-    const list = [progression({ id: "a", name: "First" }), progression({ id: "b", name: "Second", skipped: ["o"], sagas: true, start: "b" })];
+    const list = [progression({ id: "a", name: "First" }), progression({ id: "b", name: "Second", skipped: ["o"], sagas: true, cards: "cycle", start: "b" })];
     expect(parseProgressions(progressionsRow(list))).toEqual(list);
     const read = parseProgressions({ progressions: [{ ...list[0], name: "  " }, { ...list[0], name: "Again" }] });
     expect(read).toHaveLength(1);
     expect(read[0]?.name).toBe("Progression");
+  });
+
+  it("reads a row saved before the choice of how the cards open as pack by pack", () => {
+    const { cards, ...old } = progression({ id: "old" });
+    expect(cards).toBe("pack");
+    expect(parseProgressions({ progressions: [old] })).toEqual([progression({ id: "old" })]);
   });
 
   it("cuts a long name", () => {
@@ -40,9 +46,10 @@ describe("the changes a screen makes", () => {
   });
 
   it("starts at the first step, or at a step of the path, and keeps the choices", () => {
-    expect(addProgression([], { id: "a", path: PATH, sagas: true, deckList: "l" })[0]).toEqual({ id: "a", name: "Progression", path: "test", sagas: true, start: "a", skipped: [], deckList: "l" });
+    expect(addProgression([], { id: "a", path: PATH, sagas: true, deckList: "l" })[0]).toEqual({ id: "a", name: "Progression", path: "test", sagas: true, cards: "pack", start: "a", skipped: [], deckList: "l" });
     expect(addProgression([], { id: "a", path: PATH, sagas: false, start: "c", deckList: "l" })[0]?.start).toBe("c");
     expect(addProgression([], { id: "a", path: PATH, sagas: false, start: "nowhere", deckList: "l" })[0]?.start).toBe("a");
+    expect(addProgression([], { id: "a", path: PATH, sagas: false, cards: "cycle", deckList: "l" })[0]?.cards).toBe("cycle");
   });
 
   it("leaves the list as it was for an id already in use", () => {

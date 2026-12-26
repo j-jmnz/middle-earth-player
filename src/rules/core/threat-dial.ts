@@ -18,7 +18,7 @@ export function raiseThreat(
 ): ScenarioState {
   if (amount <= 0) return state;
   const current = state.seats[seat];
-  if (!current || current.eliminated) return state;
+  if (!current || current.eliminated || seat === state.ally) return state;
   // Shared engine, The Mirror of Galadriel: `raisedByEffect` also announces a raise a card effect made (The Boss's Forced effect, 506071:B:1); it does nothing in another scenario.
   const heard = raisedByEffect(queueEvent(withThreat(state, seat, current.threat + amount), { trigger: "threatRaised", seat, ...(state.mirror ? { amount } : {}) }), seat, cause);
   const raised = noteThreatRaised(doomedRaised(heard, seat, cause), seat);
@@ -29,7 +29,7 @@ export function raiseThreat(
 // Lowers a threat dial. A dial stops at 0, and the step records what it actually dropped.
 export function lowerThreat(state: ScenarioState, seat: number, amount: number, steps: EngineStep[], cause: Cause): ScenarioState {
   const current = state.seats[seat];
-  if (!current || current.eliminated) return state;
+  if (!current || current.eliminated || seat === state.ally) return state;
   const dropped = Math.min(amount, current.threat);
   if (dropped <= 0) return state;
   steps.push({ kind: "threat", seat, amount: -dropped, cause });

@@ -114,11 +114,12 @@ export function settingTitles(w: Words = wordsNow()): Readonly<Record<SettingId,
   };
 }
 
+// What a row says under its name, for the search; empty for a row whose name says it all.
 function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
   return {
     language: w.languageLine,
     theme: w.setLineTheme,
-    scale: w.setLineScale,
+    scale: "",
     contrast: contrastLine(w),
     sphereTally: w.setLineSphereTally,
     titleFace: w.setLineTitleFace,
@@ -128,7 +129,7 @@ function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
     fullCard: w.setLineFullCard,
     fog: w.setLineFogDark({ battery: true }),
     speed: w.setLineSpeed,
-    revealSpeed: w.setLineRevealSpeed,
+    revealSpeed: w.setLineRevealReduced,
     revealWait: w.setLineRevealWait,
     reduceMotion: w.setLineReduceMotion,
     spotlight: w.setLineSpotlight,
@@ -155,7 +156,7 @@ function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
     chat: w.setLineChat,
     chatPreview: w.setLineChatPreview,
     marks: w.setLineMarks,
-    markColor: w.setLineMarkColor,
+    markColor: "",
     peekReturn: w.setLinePeekReturn,
     decisionSound: w.setLineDecisionSound,
     decisionHaptic: w.setLineDecisionHaptic,
@@ -238,7 +239,7 @@ export type CategoryDef = { id: CategoryId; rows: readonly SettingId[] };
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly CategoryDef[] = [
   { id: "look", rows: ["theme", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
-  // Language holds the menu language; its page adds the card pictures by language under it (src/screens/settings/page.tsx).
+  // Language holds the menu language; its page holds the card pictures' language beside it (src/screens/settings/language/page.tsx).
   { id: "language", rows: ["language"] },
   { id: "motion", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"] },
   { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "menuShuffle", "stopOtherAudio"] },
@@ -295,10 +296,10 @@ export const PANEL_GROUPS: readonly Omit<PanelGroup, "title">[] = [
 ];
 
 /**
- * The panel's rows whose name says what they do: there they draw no line under the name, which keeps the panel short on a phone held sideways. The Settings pages still say every line.
+ * The panel's rows that draw no line under the name there, which keeps the panel short on a phone held sideways; the Settings pages say it.
  * After each reveal, Confirming choices, Keyword help, Moving background and Automatic Responses keep theirs: the name alone does not say what changes.
  */
-export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "revealSpeed", "spotlight", "sounds", "music", "haptics", "guide", "scale", "quality", "tableLook", "portraitSize"];
+export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "revealSpeed", "spotlight", "music", "guide", "quality", "tableLook", "portraitSize"];
 
 // The sound group's heading names what the platform draws under it: the sounds, the vibration (a phone's), or both.
 function soundTitle(rows: readonly SettingId[], w: Words): string {
@@ -378,7 +379,7 @@ export function categorySummary(id: CategoryId, settings: TableSettings, platfor
     case "look":
       return w.summaryLook({ theme: themeWords(w)[settings.theme], scale: scaleWords(w)[settings.uiScale], carved: settings.titleFace === "carved", tableLook: tableLookWords(w)[settings.tableLook] });
     case "language":
-      // The menus' language; the screen adds the languages whose card pictures are on the device (src/screens/settings/language-summary.ts).
+      // The menus' language; the screen adds the language the cards show their pictures in (src/screens/settings/language-summary.ts).
       return w.summaryLanguage({ menus: LANGUAGE_NAMES[settings.language], pictures: null });
     case "motion": {
       // The reveals' own speed only when it is not the Animation speed, and whether they wait for a tap.

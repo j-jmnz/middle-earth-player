@@ -1,0 +1,437 @@
+# The Cards words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "plSearchCards"
+msgstr "Buscar cartas"
+
+#. js-lingui-explicit-id
+msgid "plViewGrid"
+msgstr "Grade"
+
+#. js-lingui-explicit-id
+msgid "plPileDeck"
+msgstr "Baralho"
+
+#. js-lingui-explicit-id
+msgid "plPileSide"
+msgstr "Baralho auxiliar"
+
+#. js-lingui-explicit-id
+msgid "plInDeck"
+msgstr "No baralho"
+
+#. js-lingui-explicit-id
+msgid "plAddingSide"
+msgstr "Adicionando ao baralho auxiliar"
+
+#. js-lingui-explicit-id
+msgid "plAddingCards"
+msgstr "Adicionando cartas"
+
+#. js-lingui-explicit-id
+msgid "plBrowseOnly"
+msgstr "{cards} · Só consulta"
+
+#. js-lingui-explicit-id
+msgid "plInCollection"
+msgstr "{cards} na sua coleção"
+
+#. js-lingui-explicit-id
+msgid "plNotOwnedCount"
+msgstr "{cards} · {count} que você não tem"
+
+#. js-lingui-explicit-id
+msgid "plLootKept"
+msgstr "{found} de saque, {size} mantidas"
+
+#. js-lingui-explicit-id
+msgid "plLootOf"
+msgstr "{found} de {size} de saque"
+
+#. js-lingui-explicit-id
+msgid "plNoCards"
+msgstr "Nenhuma carta encontrada."
+
+#. js-lingui-explicit-id
+msgid "plNoSetOn"
+msgstr "Nenhum conjunto fan-made está ativado na Coleção."
+
+#. js-lingui-explicit-id
+msgid "plPileEmpty"
+msgstr "O {side, select, true {baralho auxiliar} other {baralho}} ainda não tem cartas."
+
+#. js-lingui-explicit-id
+msgid "plPileNoMatch"
+msgstr "Nenhuma carta encontrada no {side, select, true {baralho auxiliar} other {baralho}}."
+
+#. js-lingui-explicit-id
+msgid "plNotSideCard"
+msgstr "Não é uma carta de baralho auxiliar"
+
+#. js-lingui-explicit-id
+msgid "plNotInCatalog"
+msgstr "A carta {code} não está no catálogo."
+
+#. js-lingui-explicit-id
+msgid "plCard"
+msgstr "Carta"
+
+#. js-lingui-explicit-id
+msgid "plBack"
+msgstr "Voltar"
+
+#. js-lingui-explicit-id
+msgid "plFilter"
+msgstr "Filtrar"
+
+#. js-lingui-explicit-id
+msgid "plFilterSort"
+msgstr "Filtrar e ordenar"
+
+#. js-lingui-explicit-id
+msgid "plClose"
+msgstr "Fechar"
+
+#. js-lingui-explicit-id
+msgid "plApply"
+msgstr "Aplicar"
+
+#. js-lingui-explicit-id
+msgid "plPackOrCycle"
+msgstr "Expansão ou ciclo"
+
+#. js-lingui-explicit-id
+msgid "plTrait"
+msgstr "Atributo"
+
+#. js-lingui-explicit-id
+msgid "plSourceBoth"
+msgstr "Ambas"
+
+#. js-lingui-explicit-id
+msgid "plSphere"
+msgstr "Esfera"
+
+#. js-lingui-explicit-id
+msgid "plCardType"
+msgstr "Tipo de carta"
+
+#. js-lingui-explicit-id
+msgid "plAddTo"
+msgstr "Adicionar a: {pile}"
+
+#. js-lingui-explicit-id
+msgid "plUnique"
+msgstr "Única"
+
+#. js-lingui-explicit-id
+msgid "plAppliedOnlyDetail"
+msgstr "Só cartas cujo texto o app aplica"
+
+#. js-lingui-explicit-id
+msgid "plMyCollection"
+msgstr "Minha coleção"
+
+#. js-lingui-explicit-id
+msgid "plMyCollectionDetail"
+msgstr "Só as cartas que você tem"
+
+#. js-lingui-explicit-id
+msgid "plAtLeast"
+msgstr "No mínimo"
+
+#. js-lingui-explicit-id
+msgid "plAtMost"
+msgstr "No máximo"
+
+#. js-lingui-explicit-id
+msgid "plCycle"
+msgstr "Ciclo"
+
+#. js-lingui-explicit-id
+msgid "plPack"
+msgstr "Expansão"
+
+#. js-lingui-explicit-id
+msgid "plRangeTo"
+msgstr "{min} a {max}"
+
+#. js-lingui-explicit-id
+msgid "plRangeMore"
+msgstr "{min} ou mais"
+
+#. js-lingui-explicit-id
+msgid "plRangeLess"
+msgstr "{max} ou menos"
+
+#. js-lingui-explicit-id
+msgid "plSort"
+msgstr "Ordenar"
+
+#. js-lingui-explicit-id
+msgid "plCloseSort"
+msgstr "Fechar ordenação"
+
+#. js-lingui-explicit-id
+msgid "plLowFirst"
+msgstr "Do menor ao maior"
+
+#. js-lingui-explicit-id
+msgid "plHighFirst"
+msgstr "Do maior ao menor"
+
+#. js-lingui-explicit-id
+msgid "plSortName"
+msgstr "Nome"
+
+#. js-lingui-explicit-id
+msgid "plStatCost"
+msgstr "Custo"
+
+#. js-lingui-explicit-id
+msgid "plStatThreat"
+msgstr "Ameaça"
+
+#. js-lingui-explicit-id
+msgid "plStatWillpower"
+msgstr "Vontade"
+
+#. js-lingui-explicit-id
+msgid "plStatAttack"
+msgstr "Ataque"
+
+#. js-lingui-explicit-id
+msgid "plStatDefense"
+msgstr "Defesa"
+
+#. js-lingui-explicit-id
+msgid "plStatHitPoints"
+msgstr "Pontos de vida"
+
+#. js-lingui-explicit-id
+msgid "plStatEngagement"
+msgstr "Confronto"
+
+#. js-lingui-explicit-id
+msgid "plStatQuestPoints"
+msgstr "Pontos de missão"
+
+#. js-lingui-explicit-id
+msgid "plSphereLeadership"
+msgstr "Liderança"
+
+#. js-lingui-explicit-id
+msgid "plSphereTactics"
+msgstr "Tática"
+
+#. js-lingui-explicit-id
+msgid "plSphereSpirit"
+msgstr "Espírito"
+
+#. js-lingui-explicit-id
+msgid "plSphereLore"
+msgstr "Conhecimento"
+
+#. js-lingui-explicit-id
+msgid "plSphereNeutral"
+msgstr "Neutra"
+
+#. js-lingui-explicit-id
+msgid "plSphereFellowship"
+msgstr "Sociedade"
+
+#. js-lingui-explicit-id
+msgid "plTypeHero"
+msgstr "Herói"
+
+#. js-lingui-explicit-id
+msgid "plTypeAlly"
+msgstr "Aliado"
+
+#. js-lingui-explicit-id
+msgid "plTypeAttachment"
+msgstr "Complemento"
+
+#. js-lingui-explicit-id
+msgid "plTypeEvent"
+msgstr "Evento"
+
+#. js-lingui-explicit-id
+msgid "plTypeContract"
+msgstr "Contrato"
+
+#. js-lingui-explicit-id
+msgid "plTypeObjective"
+msgstr "Objetivo de jogador"
+
+#. js-lingui-explicit-id
+msgid "plTypeSideQuest"
+msgstr "Missão secundária de jogador"
+
+#. js-lingui-explicit-id
+msgid "plMotkHeroes"
+msgstr "Heróis de MotK"
+
+#. js-lingui-explicit-id
+msgid "plSideA"
+msgstr "Lado A"
+
+#. js-lingui-explicit-id
+msgid "plSideB"
+msgstr "Lado B"
+
+#. js-lingui-explicit-id
+msgid "plMotkNote"
+msgstr "Só consulta · usada com o contrato Messenger of the King"
+
+#. js-lingui-explicit-id
+msgid "plRulings"
+msgstr "Os esclarecimentos vêm da errata e das perguntas frequentes da própria editora."
+
+#. js-lingui-explicit-id
+msgid "plErrata"
+msgstr "Errata"
+
+#. js-lingui-explicit-id
+msgid "plVersion"
+msgstr "versão {version}"
+
+#. js-lingui-explicit-id
+msgid "plCopiesInScenario"
+msgstr "{count} {count, plural, one {cópia} other {cópias}} no total neste cenário"
+
+#. js-lingui-explicit-id
+msgid "plCopiesInDeck"
+msgstr "{count} {count, plural, one {cópia} other {cópias}} no total neste baralho"
+
+#. js-lingui-explicit-id
+msgid "plInDecks"
+msgstr "Em {count} {count, plural, one {baralho} other {baralhos}} · {names}"
+
+#. js-lingui-explicit-id
+msgid "plViewPlayer"
+msgstr "Cartas de jogador"
+
+#. js-lingui-explicit-id
+msgid "plViewEncounter"
+msgstr "Cartas de encontro"
+
+#. js-lingui-explicit-id
+msgid "plSearchEncounter"
+msgstr "Buscar cenário, conjunto ou campanha"
+
+#. js-lingui-explicit-id
+msgid "plPickSet"
+msgstr "Escolha um conjunto ou uma seção de campanha para ver as cartas aqui."
+
+#. js-lingui-explicit-id
+msgid "plTapCard"
+msgstr "Toque em uma carta para ler aqui."
+
+#. js-lingui-explicit-id
+msgid "plNothingMatches"
+msgstr "Nada encontrado."
+
+#. js-lingui-explicit-id
+msgid "plCampaign"
+msgstr "Campanha"
+
+#. js-lingui-explicit-id
+msgid "plTreasures"
+msgstr "Treasures"
+
+#. js-lingui-explicit-id
+msgid "plCycleOf"
+msgstr "Ciclo {title}"
+
+#. js-lingui-explicit-id
+msgid "plSets"
+msgstr "{count} {count, plural, one {conjunto} other {conjuntos}}"
+
+#. js-lingui-explicit-id
+msgid "plSetsAndCampaign"
+msgstr "{count} {count, plural, one {conjunto} other {conjuntos}} + campanha"
+
+#. js-lingui-explicit-id
+msgid "grQuestCards"
+msgstr "Cartas de missão"
+
+#. js-lingui-explicit-id
+msgid "grEnemies"
+msgstr "Inimigos"
+
+#. js-lingui-explicit-id
+msgid "grLocations"
+msgstr "Locais"
+
+#. js-lingui-explicit-id
+msgid "grTreacheries"
+msgstr "Traições"
+
+#. js-lingui-explicit-id
+msgid "grObjectives"
+msgstr "Objetivos"
+
+#. js-lingui-explicit-id
+msgid "grSideQuests"
+msgstr "Missões secundárias"
+
+#. js-lingui-explicit-id
+msgid "grShipCards"
+msgstr "Cartas de navio"
+
+#. js-lingui-explicit-id
+msgid "grNightmareSetup"
+msgstr "Preparação de Pesadelo"
+
+#. js-lingui-explicit-id
+msgid "grNightmareCards"
+msgstr "Cartas de Pesadelo"
+
+#. js-lingui-explicit-id
+msgid "grNightmareDecks"
+msgstr "Baralhos de Pesadelo"
+
+#. js-lingui-explicit-id
+msgid "grCampaignCard"
+msgstr "Carta de campanha"
+
+#. js-lingui-explicit-id
+msgid "grHeroes"
+msgstr "Heróis"
+
+#. js-lingui-explicit-id
+msgid "grAllies"
+msgstr "Aliados"
+
+#. js-lingui-explicit-id
+msgid "grAttachments"
+msgstr "Complementos"
+
+#. js-lingui-explicit-id
+msgid "grEvents"
+msgstr "Eventos"
+
+#. js-lingui-explicit-id
+msgid "grNotInEasy"
+msgstr "Fora do Fácil"
+
+#. js-lingui-explicit-id
+msgid "grEasyCopies"
+msgstr "Fácil ×{count}"
+
+#. js-lingui-explicit-id
+msgid "grCopiesSaid"
+msgstr "{count} cópias"
+
+#. js-lingui-explicit-id
+msgid "grNotInEasySaid"
+msgstr "não está no Modo Fácil"
+
+#. js-lingui-explicit-id
+msgid "grEasySaid"
+msgstr "{count} no Modo Fácil"

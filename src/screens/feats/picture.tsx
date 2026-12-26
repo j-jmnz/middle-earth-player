@@ -24,7 +24,7 @@ export type LightGround = "tile" | "ground";
 // The tiers whose pictures fall under the share that reads (a quarter of their opaque pixels at 3:1) when drawn with no seat; measured in docs/design-system-feats.md, The picture and its seat. A tile's stack is drawn
 // in full colour whatever its state, so a tile has one list; on the ground a feat not earned (the enlarged badge) has its own, longer one.
 const SEATED_ON_TILE: readonly Tier[] = ["mithril"];
-const SEATED_ON_GROUND: Readonly<Record<"earned" | "locked", readonly Tier[]>> = { earned: ["mithril"], locked: ["gold", "slayer", "kindred", "mithril"] };
+const SEATED_ON_GROUND: Readonly<Record<"earned" | "locked", readonly Tier[]>> = { earned: ["mithril"], locked: ["gold", "slayer", "kindred", "progression", "multiplayer", "mithril"] };
 
 /** Whether a picture of this tier reads on Light with no seat. `locked` (a feat not earned, drawn dimmed) counts on the ground only: a tile's badges are never dimmed. */
 export const readsBare = (tier: Tier, ground: LightGround, locked = false): boolean => !(ground === "tile" ? SEATED_ON_TILE : SEATED_ON_GROUND[locked ? "locked" : "earned"]).includes(tier);

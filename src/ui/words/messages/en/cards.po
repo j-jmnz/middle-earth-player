@@ -100,6 +100,11 @@ msgstr "Back"
 msgid "plFilter"
 msgstr "Filter"
 
+#. The filter sheet's title on a small phone, where it holds the sort order too, and what the Filter button's hint says there.
+#. js-lingui-explicit-id
+msgid "plFilterSort"
+msgstr "Filter and sort"
+
 #. js-lingui-explicit-id
 msgid "plClose"
 msgstr "Close"
@@ -315,6 +320,16 @@ msgstr "Errata"
 #. js-lingui-explicit-id
 msgid "plVersion"
 msgstr "version {version}"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "plCopiesInScenario"
+msgstr "{count} total {count, plural, one {copy} other {copies}} in this scenario"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "plCopiesInDeck"
+msgstr "{count} total {count, plural, one {copy} other {copies}} in this deck"
 
 #. values: count: number, names: string
 #. js-lingui-explicit-id

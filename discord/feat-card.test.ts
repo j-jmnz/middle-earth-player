@@ -21,6 +21,11 @@ describe("fieldsOf", () => {
     expect(fieldsOf(hunters)?.game).not.toHaveProperty("startingResources");
   });
 
+  it("carries the Progression mark of a game to the card's game", () => {
+    expect(fieldsOf({ ...hunters, game: { ...game, progression: true } })?.game).toMatchObject({ progression: true });
+    expect(fieldsOf(hunters)?.game).not.toHaveProperty("progression");
+  });
+
   it("says two seats are two-handed and marks a fan-made scenario", () => {
     const two = fieldsOf({ ...hunters, game: { ...game, scenarioId: "the-horse-lords-ire", seats: [["01001"], ["01005"]] } });
     expect(two?.game).toMatchObject({ mode: "Two-handed", scenario: { fanMade: true } });

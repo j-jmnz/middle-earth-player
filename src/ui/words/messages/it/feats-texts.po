@@ -282,6 +282,86 @@ msgid "ftName.the-last-alliance"
 msgstr "L'ultima alleanza"
 
 #. js-lingui-explicit-id
+msgid "ftName.first-milestone"
+msgstr "Prima pietra miliare"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-stones-laid"
+msgstr "Dieci pietre posate"
+
+#. js-lingui-explicit-id
+msgid "ftName.second-attempt"
+msgstr "Secondo tentativo"
+
+#. js-lingui-explicit-id
+msgid "ftName.side-path"
+msgstr "Via laterale"
+
+#. js-lingui-explicit-id
+msgid "ftName.old-tools"
+msgstr "Vecchi attrezzi"
+
+#. js-lingui-explicit-id
+msgid "ftName.darker-return"
+msgstr "Ritorno più buio"
+
+#. js-lingui-explicit-id
+msgid "ftName.box-by-box"
+msgstr "Scatola dopo scatola"
+
+#. js-lingui-explicit-id
+msgid "ftName.halfway-marker"
+msgstr "Segno di metà strada"
+
+#. js-lingui-explicit-id
+msgid "ftName.end-of-the-line"
+msgstr "Fine del percorso"
+
+#. js-lingui-explicit-id
+msgid "ftName.the-full-shelf"
+msgstr "Lo scaffale pieno"
+
+#. js-lingui-explicit-id
+msgid "ftName.two-at-the-table"
+msgstr "Due al tavolo"
+
+#. js-lingui-explicit-id
+msgid "ftName.different-strengths"
+msgstr "Forze diverse"
+
+#. js-lingui-explicit-id
+msgid "ftName.common-cause"
+msgstr "Causa comune"
+
+#. js-lingui-explicit-id
+msgid "ftName.even-load"
+msgstr "Peso equo"
+
+#. js-lingui-explicit-id
+msgid "ftName.quick-accord"
+msgstr "Intesa rapida"
+
+#. js-lingui-explicit-id
+msgid "ftName.held-by-a-thread"
+msgstr "Appesi a un filo"
+
+#. js-lingui-explicit-id
+msgid "ftName.shared-night"
+msgstr "Notte condivisa"
+
+#. js-lingui-explicit-id
+msgid "ftName.ten-shared-roads"
+msgstr "Dieci strade insieme"
+
+#. js-lingui-explicit-id
+msgid "ftName.many-hats"
+msgstr "Molti cappelli"
+
+#. js-lingui-explicit-id
+msgid "ftName.good-neighbours"
+msgstr "Buoni vicini"
+
+#. js-lingui-explicit-id
 msgid "ftName.true-silver"
 msgstr "Vero argento"
 
@@ -560,6 +640,86 @@ msgstr "Vinci con soli eroi Ent."
 #. js-lingui-explicit-id
 msgid "ftText.the-last-alliance"
 msgstr "Ottieni ogni altra impresa della famiglia Stirpi."
+
+#. js-lingui-explicit-id
+msgid "ftText.first-milestone"
+msgstr "Vinci una missione in una progressione."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-stones-laid"
+msgstr "Vinci 10 missioni diverse nelle progressioni."
+
+#. js-lingui-explicit-id
+msgid "ftText.second-attempt"
+msgstr "Vinci una missione che avevi perso nella stessa progressione."
+
+#. js-lingui-explicit-id
+msgid "ftText.side-path"
+msgstr "Vinci una missione di una tappa facoltativa in una progressione."
+
+#. js-lingui-explicit-id
+msgid "ftText.old-tools"
+msgstr "In una progressione, vinci una missione dopo il primo ciclo con sole carte del Set Base."
+
+#. js-lingui-explicit-id
+msgid "ftText.darker-return"
+msgstr "Vinci una partita Incubo in una progressione."
+
+#. js-lingui-explicit-id
+msgid "ftText.box-by-box"
+msgstr "Nelle progressioni, vinci ogni missione di cinque tappe da tre missioni."
+
+#. js-lingui-explicit-id
+msgid "ftText.halfway-marker"
+msgstr "Vinci 50 missioni diverse nelle progressioni."
+
+#. js-lingui-explicit-id
+msgid "ftText.end-of-the-line"
+msgstr "Vinci ogni missione del set in una sola progressione, escluse le Espansioni Saga."
+
+#. js-lingui-explicit-id
+msgid "ftText.the-full-shelf"
+msgstr "Ottieni ogni altra impresa della famiglia Progressione."
+
+#. js-lingui-explicit-id
+msgid "ftText.two-at-the-table"
+msgstr "Vinci una partita online."
+
+#. js-lingui-explicit-id
+msgid "ftText.different-strengths"
+msgstr "Vinci online senza sfere in comune tra gli eroi dei due giocatori."
+
+#. js-lingui-explicit-id
+msgid "ftText.common-cause"
+msgstr "Vinci online con un tratto comune a tutti gli eroi dei due giocatori."
+
+#. js-lingui-explicit-id
+msgid "ftText.even-load"
+msgstr "Vinci online con le minacce dei due giocatori a non più di tre di distanza."
+
+#. js-lingui-explicit-id
+msgid "ftText.quick-accord"
+msgstr "Vinci online in cinque round o meno."
+
+#. js-lingui-explicit-id
+msgid "ftText.held-by-a-thread"
+msgstr "Vinci online con un solo eroe rimasto in gioco per ogni giocatore."
+
+#. js-lingui-explicit-id
+msgid "ftText.shared-night"
+msgstr "Vinci online una partita Incubo."
+
+#. js-lingui-explicit-id
+msgid "ftText.ten-shared-roads"
+msgstr "Vinci online 10 scenari diversi."
+
+#. js-lingui-explicit-id
+msgid "ftText.many-hats"
+msgstr "Vinci online con 15 tuoi eroi diversi."
+
+#. js-lingui-explicit-id
+msgid "ftText.good-neighbours"
+msgstr "Ottieni ogni altra impresa della famiglia Insieme."
 
 #. js-lingui-explicit-id
 msgid "ftText.true-silver"

@@ -1,0 +1,149 @@
+# The Deck-list words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "dlSearch"
+msgstr "Buscar"
+
+#. js-lingui-explicit-id
+msgid "dlStatusAll"
+msgstr "Todos"
+
+#. js-lingui-explicit-id
+msgid "dlStatusReady"
+msgstr "Prontos"
+
+#. js-lingui-explicit-id
+msgid "dlStatusNotReady"
+msgstr "Não prontos"
+
+#. js-lingui-explicit-id
+msgid "dlOfficialOnly"
+msgstr "Só oficiais"
+
+#. js-lingui-explicit-id
+msgid "dlWithFanMade"
+msgstr "Com fan-made"
+
+#. js-lingui-explicit-id
+msgid "dlViewCards"
+msgstr "Cartas"
+
+#. js-lingui-explicit-id
+msgid "dlViewList"
+msgstr "Lista"
+
+#. js-lingui-explicit-id
+msgid "dlFavourites"
+msgstr "Favoritos"
+
+#. js-lingui-explicit-id
+msgid "dlOtherDecks"
+msgstr "Outros baralhos"
+
+#. js-lingui-explicit-id
+msgid "dlShownOf"
+msgstr "{shown} de {total} baralhos"
+
+#. js-lingui-explicit-id
+msgid "dlFilterDecks"
+msgstr "Filtrar baralhos"
+
+#. js-lingui-explicit-id
+msgid "dlCloseFilter"
+msgstr "Fechar filtro"
+
+#. js-lingui-explicit-id
+msgid "dlThreatAtLeast"
+msgstr "Ameaça inicial, no mínimo"
+
+#. js-lingui-explicit-id
+msgid "dlThreatAtMost"
+msgstr "Ameaça inicial, no máximo"
+
+#. js-lingui-explicit-id
+msgid "dlHeroTrait"
+msgstr "Atributo de herói"
+
+#. js-lingui-explicit-id
+msgid "dlAny"
+msgstr "Qualquer"
+
+#. js-lingui-explicit-id
+msgid "dlAppliedOnly"
+msgstr "Só com texto aplicado"
+
+#. js-lingui-explicit-id
+msgid "dlAppliedOnlyDetail"
+msgstr "Só baralhos em que o app aplica todas as cartas"
+
+#. js-lingui-explicit-id
+msgid "dlRingsDbField"
+msgstr "URL do RingsDB ou ID da decklist"
+
+#. js-lingui-explicit-id
+msgid "dlImporting"
+msgstr "Importando do RingsDB…"
+
+#. js-lingui-explicit-id
+msgid "dlImported"
+msgstr "Baralho importado: {name}"
+
+#. js-lingui-explicit-id
+msgid "dlImportedDropped"
+msgstr "Baralho importado: {name}. {dropped}"
+
+#. js-lingui-explicit-id
+msgid "dlNotRingsDb"
+msgstr "Isso não é um baralho nem uma decklist do RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dlUnreadable"
+msgstr "Não foi possível ler essa decklist."
+
+#. js-lingui-explicit-id
+msgid "dlPrivateDeck"
+msgstr "Esse baralho não está compartilhado. É preciso que o dono ative “Share my decks” nas configurações da conta dele no RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dlMissingDeck"
+msgstr "O RingsDB não tem nenhum baralho com esse número."
+
+#. js-lingui-explicit-id
+msgid "dlDeckLimitOne"
+msgstr "O limite por baralho é 1."
+
+#. js-lingui-explicit-id
+msgid "dlNoAnswer"
+msgstr "O RingsDB não respondeu. Verifique sua conexão e tente de novo."
+
+#. js-lingui-explicit-id
+msgid "dlCouldntSend"
+msgstr "O RingsDB não conseguiu enviar {kind, select, decklist {essa decklist} other {esse baralho}} (erro {status}). Tente de novo mais tarde."
+
+#. js-lingui-explicit-id
+msgid "dlNoDecklist"
+msgstr "O RingsDB não tem nenhuma decklist publicada com esse número."
+
+#. js-lingui-explicit-id
+msgid "dlWontSend"
+msgstr "O RingsDB não envia esse baralho. Verifique se o link leva a um baralho seu e se “Share my decks” está ativado e salvo nas configurações da sua conta no RingsDB."
+
+#. js-lingui-explicit-id
+msgid "dlDroppedCount"
+msgstr "{count, plural, one {# carta omitida} other {# cartas omitidas}}."
+
+#. js-lingui-explicit-id
+msgid "dlDroppedNamed"
+msgstr "Cartas omitidas: {list}."
+
+#. js-lingui-explicit-id
+msgid "dlDroppedNamedMore"
+msgstr "Cartas omitidas: {list} e mais {more} {more, plural, one {carta} other {cartas}}."
+
+#. js-lingui-explicit-id
+msgid "dlNotAppliedOf"
+msgstr "{off} de {total} cartas com texto não aplicado"

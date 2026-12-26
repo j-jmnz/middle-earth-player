@@ -11,14 +11,14 @@ import { FEAT_BY_ID, FEATS, TIERS, type Feat, type Tier } from "../../campaign/f
 import type { ShareInput } from "./share/share-fields";
 import { announce } from "../../ui/announce";
 import { useWords, wordsNow } from "../../ui/words";
-import { Segmented } from "../../ui/segmented";
+import { Segmented } from "../../ui/choices/segmented";
 import { useUiScale } from "../../ui/ui-scale";
-import { paneWidths } from "../../ui/size-class";
+import { fieldCap, paneWidths, PAGE_INSET, roomWidth } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 import { campaignOf } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { heroOfCatalog, setPrintedTick } from "../data/feat-store";
-import { BodyText, NavBar, Screen, SearchField } from "../kit/chrome";
+import { BodyText, Label, NavBar, Screen, SearchField } from "../kit/chrome";
 import { goBack } from "../nav/go-back";
 import { seedWidth } from "../nav/split-columns";
 import { familyTiles, latestIds, resultCount, resultGroups, rightPane } from "./cabinet";
@@ -46,7 +46,7 @@ type PartWord = (typeof PARTS)[number];
 export function FeatsView() {
   const router = useRouter();
   const s = useUiScale();
-  const { size, width: windowWidth } = useSizeClass();
+  const { size, width: windowWidth, large } = useSizeClass();
   const wide = size === "expanded";
   const { catalog, user } = useDatabases();
   const feats = useFeats();
@@ -121,7 +121,7 @@ export function FeatsView() {
       <View className="pb-1 pt-1">
         <Segmented options={PARTS} value={part} onChange={setPart} testIDPrefix="feats-part" testIDs={{ Feats: "feats-part-feats", Achievements: "feats-part-lists" }} accessibilityLabel={w.a11yPart} words={{ Feats: w.ftPartFeats, Achievements: w.ftPartLists }} stretch />
       </View>
-      <View className="flex-row pb-2 pt-1">
+      <View className="flex-row pb-2 pt-1" style={fieldCap(size, s)}>
         <SearchField
           testID="feats-search"
           value={query}
@@ -135,7 +135,7 @@ export function FeatsView() {
   );
   const extra = { query, part };
   // The right pane's width before it is measured: the screen less its inset, less the left pane and the gap.
-  const seed = paneWidths("list-detail", seedWidth(size, windowWidth, s, 24), s, PANE_RANGE).main;
+  const seed = paneWidths("list-detail", seedWidth(size, roomWidth(windowWidth, large, s), s, PAGE_INSET), s, PANE_RANGE).main;
   const pane = rightPane(lists, searching);
   // The achievements are reading text, so their column is a reading one; the grids take the pane's wider cap.
   const right =
@@ -146,16 +146,23 @@ export function FeatsView() {
     ) : (
       <FamilyBody key={family} tier={family} feats={feats} onShare={setShared} heading cap={PANE_CAP} seed={seed} />
     );
+  // Said once here, not on each feat's sheet.
+  const recordOnly = (
+    <Label tone="muted" className="mt-3" testID="feats-record-only">
+      {w.ftRecordOnly}
+    </Label>
+  );
   const cabinet = (
     <View testID="feats-cabinet" style={{ gap: 4 * s }}>
       <LatestStrip feats={latest} onOpen={feats.open} />
       <TileGrid tiles={tiles} onOpen={openFamily} />
+      {recordOnly}
     </View>
   );
   return (
     <Screen testID="feats" scene="calm" scrim>
       {wide ? (
-        <FeatsPanes nav={nav} controls={controls} rows={!lists} tiles={tiles} selected={pane === "family" ? family : null} onSelect={pickFamily} right={right} />
+        <FeatsPanes nav={nav} controls={controls} note={recordOnly} rows={!lists} tiles={tiles} selected={pane === "family" ? family : null} onSelect={pickFamily} right={right} />
       ) : (
         <>
           {nav}

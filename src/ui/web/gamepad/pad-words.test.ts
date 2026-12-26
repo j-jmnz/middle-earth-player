@@ -33,6 +33,12 @@ describe("pressWords", () => {
     expect(pressWords("Toca de nuevo la carta", "es")).toBe("Pulsa de nuevo la carta");
     expect(pressWords("Tippe auf einen Helden", "de")).toBe("Drücke auf einen Helden");
     expect(pressWords("Tipp: lies die Karte", "de")).toBe("Tipp: lies die Karte");
+    expect(pressWords("Touchez à nouveau pour passer", "fr")).toBe("Appuyez à nouveau pour passer");
+    expect(pressWords("Touchez un héros pour prendre une ressource dans sa réserve.", "fr")).toBe("Appuyez sur un héros pour prendre une ressource dans sa réserve.");
+    expect(pressWords("Mise en place · touchez pour voir la carte", "fr")).toBe("Mise en place · appuyez pour voir la carte");
+    expect(pressWords("Toque de novo: {label}", "pt")).toBe("Pressione de novo: {label}");
+    expect(pressWords("Toque nos personagens que vão para a missão.", "pt")).toBe("Pressione os personagens que vão para a missão.");
+    expect(pressWords("Toque em um herói para tirar um recurso da reserva dele.", "pt")).toBe("Pressione um herói para tirar um recurso da reserva dele.");
   });
 
   it("is what a Text says while the pad is in use, and Click else", () => {

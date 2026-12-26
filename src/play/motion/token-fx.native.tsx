@@ -43,7 +43,7 @@ function Pop({ fx, slot, rect, clock, images, fonts, t, s, sphere, contrast, str
   const { k } = clock;
   const { token } = fx.delta;
   // A quest card or a location pops its strip's count; any other card pops the token itself.
-  const spot = strip ? { cx: rect.x + rect.w / 2, cy: rect.y + rect.h - 9 * s } : tokenSpot(rect, token, s);
+  const spot = strip ? { cx: rect.x + rect.w / 2, cy: rect.y + rect.h - 9 * s } : tokenSpot(rect, token, s, slot.tokenRoom);
   const transform = useDerivedValue(() => [{ scale: tokenPopScale(since.get(), k) }]);
   const opacity = useDerivedValue(() => (since.get() >= 0 && since.get() < POP_MS * k ? 1 : 0));
   const image = images[IMAGE_OF[token]];
@@ -58,11 +58,11 @@ function Pop({ fx, slot, rect, clock, images, fonts, t, s, sphere, contrast, str
   );
 }
 
-function Float({ fx, rect, clock, font, t, s }: { fx: Fx; rect: Rect; clock: Clock; font: SkFont; t: TableTokens; s: number }) {
+function Float({ fx, rect, room, clock, font, t, s }: { fx: Fx; rect: Rect; room: number | undefined; clock: Clock; font: SkFont; t: TableTokens; s: number }) {
   const since = useSince(clock, fx.start);
   const { k } = clock;
   const words = floatWords(fx.delta);
-  const spot = tokenSpot(rect, fx.delta.token, s);
+  const spot = tokenSpot(rect, fx.delta.token, s, room);
   const frame = useDerivedValue(() => floatAt(since.get(), k));
   // The number rises 20 pt at Medium; the rise is scaled with it.
   const transform = useDerivedValue(() => [{ translateY: frame.get().dy * s }]);
@@ -114,7 +114,7 @@ export function TokenFx({
         return (
           <Group key={key}>
             {popShows(countOf(slot, item.delta.token), strip != null) ? <Pop fx={item} slot={slot} rect={rect} clock={clock} images={images} fonts={fonts} t={t} s={s} sphere={item.delta.token === "resources" ? sphereMarkOf(slot.code) : null} contrast={contrast} strip={strip} /> : null}
-            {font ? <Float fx={item} rect={rect} clock={clock} font={font} t={t} s={s} /> : null}
+            {font ? <Float fx={item} rect={rect} room={slot.tokenRoom} clock={clock} font={font} t={t} s={s} /> : null}
           </Group>
         );
       })}

@@ -156,7 +156,7 @@ export function slateSurface(pressed = false, t: TableTokens = dark): Surface {
   return tonalSurface(pressed, t);
 }
 
-/** The glass button (Back, the gear, the menu) and its capsule (History, Manage): a dark or a pale fill (`glass`) over whatever lies under it, with no shadow. */
+/** The glass button (Back, the menu) and its capsule (History, Manage): a dark or a pale fill (`glass`) over whatever lies under it, with no shadow. */
 export function glassSurface(pressed = false, t: TableTokens = dark): Surface {
   return darkened({ backgroundColor: withAlphaHex(t.glass, fillAlpha(t, isLight(t) ? 0.7 : 0.62)) }, pressed);
 }

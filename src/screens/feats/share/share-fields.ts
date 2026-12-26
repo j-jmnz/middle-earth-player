@@ -12,7 +12,7 @@ import { isHouseRule } from "../../../catalog/scenario-data.ts";
 import { seatWord } from "../../data/seats.ts";
 
 import { spokenText, type PrintedRow } from "../printed-words.ts";
-import { TIER_WORDS } from "../words.ts";
+import { progressionMark, TIER_WORDS } from "../words.ts";
 
 /** A feat of one game, by the rule of docs/brief.md (Feats): its test reads one run (a run's checks, or a run against the earlier ones), whatever its tier. Every other feat counts many games or reads a log. */
 export const isOneGame = (feat: Feat): boolean => feat.condition.form === "run" || feat.condition.form === "earlier";
@@ -59,12 +59,15 @@ export function postGame(run: RunRecord): PostGame {
   };
 }
 
+/** The Progression mark of the game a feat was earned in, when the feat takes one (`progressionMark`): the same field on the card and in the post. */
+const markOf = (feat: Feat, run: RunRecord): { progression?: true } => (progressionMark(feat, run) ? { progression: true } : {});
+
 /** The fields of an earned feat. `run` is the game that earned it (null when it is gone); a feat of many games gets no game. */
 export function featFields(feat: Feat, earnedAt: number, run: RunRecord | null, scenario: ShareName | null, hero: (code: string) => ShareName): Sharing {
   const shows = run !== null && scenario !== null && isOneGame(feat);
-  const game = shows ? shareGame(run, scenario, hero) : null;
+  const game = shows ? { ...shareGame(run, scenario, hero), ...markOf(feat, run) } : null;
   const earnedOn = dayOf(earnedAt);
-  return { kind: "feat", label: TIER_WORDS[feat.tier], campaign: null, badge: feat.id, name: feat.name, condition: feat.description, earnedOn, game, post: { kind: "feat", id: feat.id, earnedOn, game: shows ? postGame(run) : null } };
+  return { kind: "feat", label: TIER_WORDS[feat.tier], campaign: null, badge: feat.id, name: feat.name, condition: feat.description, earnedOn, game, post: { kind: "feat", id: feat.id, earnedOn, game: shows ? { ...postGame(run), ...markOf(feat, run) } : null } };
 }
 
 /** The fields of a ticked printed achievement: its printed name and line, its list, and the list's campaign when that is another name than the list's. */

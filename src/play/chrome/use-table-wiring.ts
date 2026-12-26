@@ -3,7 +3,9 @@
 import { useCallback, useMemo } from "react";
 
 import type { Reading } from "./reading.ts";
+import { cardCopies } from "../store/deck-contents.ts";
 import { opensList, shownSeat, type PileId } from "../store/selectors.ts";
+import { seenTop } from "../store/seen-top.ts";
 import { successOf } from "../choice/sea-sheets.ts";
 import type { HeadingStep } from "../dream-chaser/heading.ts";
 import type { ReduceContext, ScenarioState, TableStore } from "../store/store.ts";
@@ -28,8 +30,8 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
   const success = useCallback((code: string) => successOf(ctx.cards, code), [ctx]);
   const onPreview = useCallback((id: string, extra: readonly string[] = []) => setPreview({ id, extra }), [setPreview]);
   // A discard pile or the victory display opens its list; a fold stack says which row it folds (row-fold.ts): its list opens on a tap or a long press; a deck with an encounter card attached to it (Iron Shackles,
-  // 01105:A:1) opens that card, whose preview says what it does; a deck the seat plays with its top card faceup (Gandalf, 142002:A:1) opens that card. Any other player deck, and the
-  // encounter deck, opens its deck list: the cards it holds in the game, not where they are or in what order (store/deck-contents.ts; docs/brief.md, Deck lists).
+  // 01105:A:1) opens that card, whose preview says what it does; a deck the seat plays with its top card faceup (Gandalf, 142002:A:1), or an encounter deck whose top card the player knows from a look (store/seen-top.ts), opens that card. Any other
+  // player or encounter deck opens its deck list: the cards it holds in the game, not where they are or in what order (store/deck-contents.ts; docs/brief.md, Deck lists).
   const onPile = useCallback(
     (id: string) => {
       if (id === "staging" || id === "engaged") return setReading({ kind: "row", row: id });
@@ -43,9 +45,20 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
       if (shackles) return setPreview({ id: shackles, extra: [] });
       const faceUp = id === "deck" && store.getState().faceUpDecks.includes(seat) ? now.seats[seat]?.deck[0] : undefined;
       if (faceUp) return setPreview({ id: faceUp, extra: [] });
+      const known = id === "encounterDeck" ? seenTop(store.getState()) : null;
+      if (known) return setPreview({ id: known.id, extra: [] });
       if (id === "deck" || id === "encounterDeck") setReading({ kind: "deckList", deck: id });
     },
     [store, setReading, setPreview],
+  );
+  // What Details hands the card screen: the code, and how many copies of the card the game holds (cardCopies), counted at the tap.
+  const detailsOf = useCallback(
+    (code: string, id?: string) => {
+      const { game: now, viewedSeat, mySeat } = store.getState();
+      const copies = cardCopies(now, ctx, code, shownSeat(now, viewedSeat, mySeat), id);
+      return copies ? { code, copies: String(copies.count), copiesIn: copies.deck } : { code };
+    },
+    [store, ctx],
   );
   // The Heading dial, after the seat dials, while the Heading card is in play: a tap opens the card's preview (it never changes the dial).
   const headingNow = useMemo(() => headingReadout(game), [game]);
@@ -54,5 +67,5 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
   const headingDial = useMemo((): HeadingDialProps | null => (headingStep ? { step: headingStep, onPress: () => (headingCard ? onPreview(headingCard) : undefined) } : null), [headingStep, headingCard, onPreview]);
   // The Island Map's chip, right after the seat dials, while the game has a map (dcce.island-map): a tap opens the map panel.
   const island = useMemo((): IslandReadout | null => islandReadout(game, ctx.cards), [game, ctx]);
-  return { facts, success, onPreview, onPile, headingDial, island };
+  return { facts, success, onPreview, onPile, detailsOf, headingDial, island };
 }

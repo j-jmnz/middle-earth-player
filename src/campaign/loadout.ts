@@ -65,7 +65,8 @@ export type SagaRules = { hero?: string | undefined; titleBans?: readonly TitleB
 
 export type LoadoutError = { rule: LoadoutRule; code: string; card: string; message: string };
 
-const MOST_HEROES = 3;
+/** The most starting heroes of a deck whose rules set no other limit (rr.deckbuilding). */
+export const MOST_HEROES = 3;
 
 // "a fourth hero" for the usual three, "a fifth hero" when the deck's contract allows four.
 function nextHero(limit: number): string {

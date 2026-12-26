@@ -1,0 +1,261 @@
+# The Table words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "menuLog"
+msgstr "Journal"
+
+#. js-lingui-explicit-id
+msgid "menuSetAside"
+msgstr "Mises de côté ({count})"
+
+#. js-lingui-explicit-id
+msgid "menuRules"
+msgstr "Règles"
+
+#. js-lingui-explicit-id
+msgid "menuBooklet"
+msgstr "Livret"
+
+#. js-lingui-explicit-id
+msgid "menuSetup"
+msgstr "Carte Mise en place"
+
+#. js-lingui-explicit-id
+msgid "menuPauses"
+msgstr "Pauses"
+
+#. js-lingui-explicit-id
+msgid "menuPausesWith"
+msgstr "Pauses · {preset}"
+
+#. js-lingui-explicit-id
+msgid "menuSettings"
+msgstr "Réglages de la table"
+
+#. js-lingui-explicit-id
+msgid "menuDebug"
+msgstr "Copier l’état de la partie"
+
+#. js-lingui-explicit-id
+msgid "menuResign"
+msgstr "Abandonner"
+
+#. js-lingui-explicit-id
+msgid "menuLeave"
+msgstr "Quitter la table"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOff"
+msgstr "Désactiver Mains ouvertes"
+
+#. js-lingui-explicit-id
+msgid "menuHandsOn"
+msgstr "Activer Mains ouvertes"
+
+#. js-lingui-explicit-id
+msgid "menuAskResign"
+msgstr "Demander l’abandon"
+
+#. js-lingui-explicit-id
+msgid "menuStopWatching"
+msgstr "Ne plus regarder"
+
+#. js-lingui-explicit-id
+msgid "menuKeys"
+msgstr "Raccourcis clavier"
+
+#. js-lingui-explicit-id
+msgid "panelAllSettings"
+msgstr "Tous les réglages"
+
+#. js-lingui-explicit-id
+msgid "setAsideTitle"
+msgstr "Mises de côté"
+
+#. js-lingui-explicit-id
+msgid "setAsideHead"
+msgstr "{count} {count, plural, one {carte} other {cartes}} · hors jeu"
+
+#. js-lingui-explicit-id
+msgid "setAsideFacedown"
+msgstr "{count, plural, one {# carte est face cachée} other {# cartes sont face cachée}}"
+
+#. js-lingui-explicit-id
+msgid "setAsideEmpty"
+msgstr "Aucune carte n’est mise de côté."
+
+#. js-lingui-explicit-id
+msgid "setAsideOther"
+msgstr "Autres cartes"
+
+#. js-lingui-explicit-id
+msgid "facedownCard"
+msgstr "Carte face cachée"
+
+#. js-lingui-explicit-id
+msgid "pileDiscard"
+msgstr "Pile de défausse"
+
+#. js-lingui-explicit-id
+msgid "pileEncounterDiscard"
+msgstr "Pile de défausse de rencontre"
+
+#. js-lingui-explicit-id
+msgid "pileVictory"
+msgstr "Pile de victoire"
+
+#. js-lingui-explicit-id
+msgid "pileCount"
+msgstr "{count} {count, plural, one {carte} other {cartes}}"
+
+#. js-lingui-explicit-id
+msgid "pileEmpty"
+msgstr "La pile est vide."
+
+#. js-lingui-explicit-id
+msgid "rowMore"
+msgstr "{count} {count, plural, one {carte de plus} other {cartes de plus}}"
+
+#. js-lingui-explicit-id
+msgid "rowEmpty"
+msgstr "Rien n’est replié."
+
+#. js-lingui-explicit-id
+msgid "playableNow"
+msgstr "Jouable maintenant · touchez pour jouer"
+
+#. js-lingui-explicit-id
+msgid "threatCount"
+msgstr "{total} de menace"
+
+#. js-lingui-explicit-id
+msgid "threatNoCards"
+msgstr "Aucune carte n’ajoute de menace."
+
+#. js-lingui-explicit-id
+msgid "threatSourcesTitle"
+msgstr "Menace en cheminement"
+
+#. js-lingui-explicit-id
+msgid "threatSourcesSeat"
+msgstr "Menace en cheminement du joueur {player}"
+
+#. js-lingui-explicit-id
+msgid "seatLabel"
+msgstr "Joueur {player}"
+
+#. js-lingui-explicit-id
+msgid "dialNone"
+msgstr "Aucune"
+
+#. js-lingui-explicit-id
+msgid "dialKey"
+msgstr "Légende"
+
+#. js-lingui-explicit-id
+msgid "dialShowCard"
+msgstr "Afficher la carte"
+
+#. js-lingui-explicit-id
+msgid "logEmpty"
+msgstr "Il ne s’est encore rien passé ce tour-ci."
+
+#. js-lingui-explicit-id
+msgid "logSetup"
+msgstr "Mise en place"
+
+#. js-lingui-explicit-id
+msgid "logPrevious"
+msgstr "Tour précédent"
+
+#. js-lingui-explicit-id
+msgid "logNext"
+msgstr "Tour suivant"
+
+#. js-lingui-explicit-id
+msgid "logAgainst"
+msgstr "{willpower} contre {threat}"
+
+#. js-lingui-explicit-id
+msgid "logRounds"
+msgstr "Tours"
+
+#. js-lingui-explicit-id
+msgid "logBeginning"
+msgstr "Début du tour"
+
+#. js-lingui-explicit-id
+msgid "logEnding"
+msgstr "Fin du tour"
+
+#. js-lingui-explicit-id
+msgid "logLost"
+msgstr "Perdus"
+
+#. js-lingui-explicit-id
+msgid "logBest"
+msgstr "Meilleure victoire"
+
+#. js-lingui-explicit-id
+msgid "logFilterLabel"
+msgstr "Lignes affichées"
+
+#. js-lingui-explicit-id
+msgid "logFilterAll"
+msgstr "Tout"
+
+#. js-lingui-explicit-id
+msgid "logNothing"
+msgstr "Rien de ce type ce tour-ci."
+
+#. js-lingui-explicit-id
+msgid "threatTitle"
+msgstr "Menace"
+
+#. js-lingui-explicit-id
+msgid "threatOf"
+msgstr "{threat} sur {limit}"
+
+#. js-lingui-explicit-id
+msgid "threatRule"
+msgstr "Lors des tests d’engagement, chaque ennemi de la zone de cheminement dont le coût d’engagement est inférieur ou égal à votre menace vous engage. À {limit}, vous êtes éliminé."
+
+#. js-lingui-explicit-id
+msgid "threatFirstPlayer"
+msgstr "Premier joueur : {name}"
+
+#. js-lingui-explicit-id
+msgid "threatNoEnemy"
+msgstr "Aucun ennemi n’est dans la zone de cheminement."
+
+#. js-lingui-explicit-id
+msgid "threatRefresh"
+msgstr "La phase de restauration augmente votre menace de 1 à la fin du tour ; une quête échouée l’augmente de la valeur manquante."
+
+#. js-lingui-explicit-id
+msgid "choiceWaiting"
+msgstr "Choix en attente"
+
+#. js-lingui-explicit-id
+msgid "deckListPlayer"
+msgstr "Liste du deck de joueur"
+
+#. js-lingui-explicit-id
+msgid "deckListEncounter"
+msgstr "Liste du deck de rencontre"
+
+#. js-lingui-explicit-id
+msgid "deckListHead"
+msgstr "{count} {count, plural, one {carte} other {cartes}} dans cette partie"
+
+#. js-lingui-explicit-id
+msgid "deckListNote"
+msgstr "Toutes les cartes du deck, sans ordre. La liste n’indique pas où se trouve chaque carte en ce moment."
+
+#. js-lingui-explicit-id
+msgid "deckListEmpty"
+msgstr "Ce deck n’a pas de cartes."

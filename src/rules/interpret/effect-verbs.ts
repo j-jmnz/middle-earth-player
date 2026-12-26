@@ -1,6 +1,7 @@
 import type { Effect, Instruction, InstructionOf } from "../../catalog/boundary.ts";
 
 import { redirectProgress } from "../families/quest/blizzard.ts";
+import { placeBeforeActive } from "../families/attachments/before-active.ts";
 import { progressToQuest, sendsProgressToQuest } from "../families/quest/doors.ts";
 import { holdPlacement, holdsProgress } from "../families/long-dark/hold.ts";
 import { effectProgressBarredOn } from "../families/quest/effect-progress.ts";
@@ -9,10 +10,11 @@ import { frameScope, resolveAmount } from "./amounts.ts";
 import { hasTrait } from "./conditions.ts";
 import type { EngineStep } from "../core/intents.ts";
 import { drawMany, type ReduceContext } from "./interpret.ts";
+import { consideredEngagedSeats, engagedSeat } from "../core/engaged.ts";
 import { destroyCard, playerCardEffectCanChoose } from "../core/keywords.ts";
 import { activeOf, stagingOf } from "../families/breaking/areas.ts";
 import { cancelAttack } from "../families/defense/defenders.ts";
-import { isSideQuestType, printedOf } from "../core/printed.ts";
+import { isSideQuestType, printedOf, hasType } from "../core/printed.ts";
 import { questPointsOf } from "../quest/quest.ts";
 import { notePlaced, progressRoom, reducedProgress } from "../families/south/locations.ts";
 import { announceExplored } from "../quest/stage-reveal.ts";
@@ -92,10 +94,15 @@ export function targetCandidates(state: ScenarioState, instruction: TargetVerb, 
       return (state.seats[seat]?.heroes ?? []).filter((id) => state.cards[id]?.exhausted === true);
     case "BarAttack": {
       const seats = instruction.scope === "any" ? livingSeats(state) : [seat];
-      return seats
-        .flatMap((index) => state.seats[index]?.engaged ?? [])
-        .filter((id) => printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "enemy")
-        .filter((id) => instruction.scope !== "any" || playerCardEffectCanChoose(printedOf(ctx.cards, state.cards[id]?.code ?? ""), state, id));
+      const engaged = seats.flatMap((index) => state.seats[index]?.engaged ?? []);
+      // An enemy in the staging area, or an active location that is also an enemy, counts while it is considered engaged with one of those players (Durin's Bane for Feint, FAQ 1.50; docs/brief.md, Considered to be engaged).
+      const inPlace = [...state.staging, state.activeLocation, state.secondActiveLocation].filter((id): id is string => id != null);
+      const considered = inPlace.filter((id) => consideredEngagedSeats(state, id, seats).length > 0);
+      // Every card with this verb is a player's, so an enemy immune to player card effects is never chosen (rr.immune).
+      return [...engaged, ...considered].filter((id) => {
+        const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
+        return printed.type === "enemy" && playerCardEffectCanChoose(printed, state, id);
+      });
     }
     case "PlaceProgressOnLocation": {
       // The seat's own active location and staging area once stages are separate.
@@ -103,12 +110,18 @@ export function targetCandidates(state: ScenarioState, instruction: TargetVerb, 
       const open = [...(active ? [active] : []), ...stagingOf(state, seat)];
       return open.filter((id) => {
         const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
-        return printed.type === "location" && !printed.isUnique;
+        return hasType(printed, "location") && !printed.isUnique;
       });
     }
     default:
       return [];
   }
+}
+
+/** The players a card like Feint can protect from the enemy ("That enemy cannot attack that player", 01034:A:1): the one it is engaged with, or each one it is considered engaged with. */
+export function protectableSeats(state: ScenarioState, id: string): number[] {
+  const engaged = engagedSeat(state, id);
+  return engaged != null ? [engaged] : consideredEngagedSeats(state, id, livingSeats(state));
 }
 
 export function applyTargetVerb(
@@ -125,7 +138,8 @@ export function applyTargetVerb(
     case "ReadyHero":
       return readyCard(state, id, playerSource(state, sourceId, ctx), ctx.cards);
     case "BarAttack": {
-      const barred = instruction.scope === "any" ? (state.cards[id]?.controller ?? seat) : seat;
+      // With `enemy` set the player was asked for, and `seat` is the answer (effect-targeted.ts).
+      const barred = instruction.scope === "any" && instruction.enemy == null ? (protectableSeats(state, id)[0] ?? seat) : seat;
       if (!sourceId) return state;
       const next: ScenarioState = { ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId, stat: "cannotAttack", amount: 1, until: instruction.until ?? "endOfRound", seat: barred }] };
       // Every "cannot attack" bar (Mr. Underhill after a failed Hide test, 141017:A:3; Feint): used once the enemy is declared as an attacker
@@ -153,6 +167,11 @@ export function placeProgress(state: ScenarioState, id: string, amount: number, 
   if (playerProgressBarredOn(state, id, byPlayerCard)) {
     noteBarred(steps, id);
     return state;
+  }
+  // Shared engine: a location may take the progress headed for an active location first (08052:A:3, 310103:A:1; families/attachments/before-active.ts).
+  if ((id === state.activeLocation || id === state.secondActiveLocation) && !held) {
+    ({ state, remaining: amount } = placeBeforeActive(state, amount, ctx.cards, steps, "location"));
+    if (amount <= 0) return state;
   }
   // "Progress that would be placed on Doors of Durin is instead placed on the current quest card" (04065:A:1, families/quest/doors.ts).
   if (sendsProgressToQuest(state, id)) return progressToQuest(state, amount, ctx, steps);

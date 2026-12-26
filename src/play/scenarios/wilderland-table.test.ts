@@ -13,7 +13,7 @@ import { dungeonDetail, treasureSpeech } from "../cards/dungeon-preview.ts";
 import { tableLayout } from "../layout/layout.ts";
 import { motionsBetween } from "../motion/motion.ts";
 import { pileSpeech } from "../canvas/pile-speech.ts";
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import { momentOf } from "../store/outcome.ts";
 import { beatIds, setBeat, createBeats } from "../store/beat-store.ts";
 import { isDiscardPile, opensList, PILE_WORDS, pileIds, pileSelector, secondPilesOf } from "../store/selectors.ts";

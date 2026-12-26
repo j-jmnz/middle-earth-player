@@ -99,4 +99,6 @@ export const TITLE_RECORDS: readonly Effect[] = [
       },
     ],
   }),
+  // 505041 Darkling Dour-wolf. B:1 When Revealed: put Great Wolf into play engaged with the first player and attach this to it. Forced: When Great Wolf is destroyed, add it to the victory display and remove this from the game.
+  ...title("505041", "307039", "Great Wolf", "Wave 2", 4, "505041:B:1", { engage: true, leave: { instructions: [{ verb: "AddToVictory", target: "other" }, { verb: "RemoveSourceFromGame" }] } }),
 ];

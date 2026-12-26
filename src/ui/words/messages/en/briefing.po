@@ -347,16 +347,16 @@ msgid "heroWordsTrade"
 msgstr "Between scenarios, a player may trade 1 hero for one with a different name. Your saved deck doesn't change."
 
 #. js-lingui-explicit-id
+msgid "heroWordsTradeFree"
+msgstr "Before this scenario, each player may change any number of their heroes for ones with different names. Your saved deck doesn't change."
+
+#. js-lingui-explicit-id
 msgid "heroWordsPenalty"
-msgstr "Each player takes a permanent +1 starting threat penalty, unless the campaign card waives it."
+msgstr "Each player takes a permanent +1 starting threat penalty."
 
 #. js-lingui-explicit-id
 msgid "heroPickTradeFirst"
 msgstr "Pick the hero to trade first"
-
-#. js-lingui-explicit-id
-msgid "heroToTrade"
-msgstr "Hero to trade"
 
 #. js-lingui-explicit-id
 msgid "heroSearch"
@@ -488,6 +488,10 @@ msgstr "{count} {count, plural, one {scenario} other {scenarios}}"
 #. js-lingui-explicit-id
 msgid "dealNeedsDeck"
 msgstr "Choose a saved deck for seat {seat}."
+
+#. js-lingui-explicit-id
+msgid "dealNeedsDecks"
+msgstr "Choose a deck for each seat."
 
 #. js-lingui-explicit-id
 msgid "briefingHowYouPlay"

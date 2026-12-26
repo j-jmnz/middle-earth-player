@@ -90,7 +90,7 @@ msgstr "aspecto apariencia pantalla visualización tema"
 
 #. js-lingui-explicit-id
 msgid "catWordsLanguage"
-msgstr "idioma idiomas traducción traducir menú menús italiano español alemán deutsch imágenes descargar"
+msgstr "idioma idiomas traducción traducir menú menús italiano español alemán deutsch imágenes descargar french portuguese français francais português portugues"
 
 #. js-lingui-explicit-id
 msgid "catWordsMotion"

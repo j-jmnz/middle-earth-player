@@ -122,7 +122,7 @@ msgstr "Deine Tische"
 
 #. js-lingui-explicit-id
 msgid "onPubEmptyNote"
-msgstr "Ein Tisch, dessen Gastgeber weg ist, wird nicht angezeigt. Ein Tisch, der voll wird, bleibt noch kurz in der Liste und trägt die Markierung „Gerade voll“, damit die Zeilen nicht springen."
+msgstr "Ein Tisch, dessen Gastgeber weg ist, wird nicht angezeigt."
 
 #. js-lingui-explicit-id
 msgid "onPubNoMatchTitle"

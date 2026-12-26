@@ -8,6 +8,7 @@ import { View, type LayoutChangeEvent } from "react-native";
 import { Gesture, GestureDetector } from "react-native-gesture-handler";
 
 import { touch, useUiScale } from "../ui-scale.ts";
+import { useSettingLine } from "../use-size-class.ts";
 import { useTableTokens } from "../use-table-tokens.ts";
 import { withAlphaHex } from "../tokens.ts";
 import { Text } from "../text.tsx";
@@ -29,6 +30,8 @@ export function VolumeSlider({ label, detail, value, onChange, testID, dim = fal
   const t = useTableTokens();
   const s = useUiScale();
   const light = t.depth === "light";
+  // On a Settings page outside compact the track is beside its name, not across the column (size-class.ts).
+  const line = useSettingLine(280);
   const [width, setWidth] = useState(0);
   // The volume under the finger while a drag is under way; the stored one otherwise.
   const [draft, setDraft] = useState<number | null>(null);
@@ -49,8 +52,8 @@ export function VolumeSlider({ label, detail, value, onChange, testID, dim = fal
     .onFinalize(() => setDraft(null));
   const at = (width - knob) * shown;
   return (
-    <View testID={testID} style={{ paddingVertical: 6 * s, gap: 2 * s, opacity: dim ? 0.75 : 1 }}>
-      <View importantForAccessibility="no-hide-descendants">
+    <View testID={testID} style={{ paddingVertical: 6 * s, opacity: dim ? 0.75 : 1, ...(line ? line.box : { gap: 2 * s }) }}>
+      <View style={line?.words} importantForAccessibility="no-hide-descendants">
         <Text className="text-body font-semibold" style={{ color: t.bone }}>
           {label}
         </Text>
@@ -60,7 +63,7 @@ export function VolumeSlider({ label, detail, value, onChange, testID, dim = fal
           </Text>
         ) : null}
       </View>
-      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 * s }}>
+      <View style={{ flexDirection: "row", alignItems: "center", gap: 12 * s, ...line?.control }}>
         <GestureDetector gesture={Gesture.Race(drag, tap)}>
           <View
             testID={`${testID}-track`}

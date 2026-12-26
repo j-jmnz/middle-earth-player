@@ -5,10 +5,12 @@
 // and publishes what is held; it makes no request. Only Download and Resume fetch, and no mode, no other group's download and no launch starts one. A held picture is published into the image store under
 // `<language>:<key>` (`languageKey`), beside the English entry: every reader looks there through the one lookup (images/lookup.ts), and Remove only withdraws that language's entries.
 import { announce } from "../../../ui/announce";
+import { tableSettings } from "../../../ui/table-settings";
+import type { PictureLanguage } from "../../../ui/words/languages";
 import type { Failure } from "../fan-made/keep";
 import { countOf } from "../fan-made/plan";
-import { createFanMade, type Backend, type FanMade } from "../fan-made/run";
-import { publishCachedImage, withdrawCachedImage } from "../store";
+import { createFanMade, type Backend, type FanMade, type FanMadeState } from "../fan-made/run";
+import { publishCachedImage, touchImages, withdrawCachedImage } from "../store";
 import { languagePictures, offeredLanguages } from "./available";
 import { languageBackends } from "./backend";
 import { combineBackends } from "./combine";
@@ -59,15 +61,36 @@ export const languageQueue: FanMade | null =
 
 let started = false;
 
-/** Reads what is on the device. Makes no request. Safe to call again. */
+/** Reads what is on the device, and has the table draw its cards again when the player chooses another picture language. Makes no request. Safe to call again. */
 export function startLanguage(): void {
   if (!languageQueue || started) return;
   started = true;
+  tableSettings.subscribe((state, previous) => {
+    if (state.settings.pictureLanguage !== previous.settings.pictureLanguage) touchImages();
+  });
   languageQueue.scan().catch((error: unknown) => console.warn(`Language pictures were not read (${error instanceof Error ? error.message : "unknown error"})`));
 }
 
-/** Download and Resume: the language's run starts or goes on. */
+/** The language the cards show their pictures in: the player's choice, else the first language with a picture on the device, else English. */
+export function shownPictureLanguage(chosen: PictureLanguage | null, held: FanMadeState["held"]): PictureLanguage {
+  // A choice this build has no list for draws no picture of its own, so the cards show English.
+  if (chosen !== null && chosen !== "en" && !QUEUE_LANGUAGES.includes(chosen)) return "en";
+  return chosen ?? QUEUE_LANGUAGES.find((code) => countOf(QUEUE_FILES, groupOf(code), held).held > 0) ?? "en";
+}
+
+/** The player's choice of the language of the card pictures. It downloads nothing: a card with no picture of that language on the device shows the English one. */
+export function choosePictureLanguage(pictureLanguage: PictureLanguage): void {
+  tableSettings.getState().update({ pictureLanguage });
+}
+
+/** Download: the language's run starts, and the cards show that language. */
 export function downloadLanguage(code: LanguageCode): void {
+  choosePictureLanguage(code);
+  resumeLanguage(code);
+}
+
+/** Resume: the language's run goes on; the choice stays as the player left it. */
+export function resumeLanguage(code: LanguageCode): void {
   void languageQueue?.start(groupOf(code));
 }
 
@@ -76,8 +99,9 @@ export function pauseLanguage(code: LanguageCode): void {
   languageQueue?.pause(groupOf(code));
 }
 
-/** Remove: the language's files go, and the cards show their English pictures. Resolves when they are gone. */
+/** Remove: the language's files go, and where the cards showed that language they show their English pictures. Resolves when they are gone. */
 export function removeLanguage(code: LanguageCode): Promise<void> {
+  if (languageQueue && shownPictureLanguage(tableSettings.getState().settings.pictureLanguage, languageQueue.store.getState().held) === code) choosePictureLanguage("en");
   return languageQueue?.remove(groupOf(code)) ?? Promise.resolve();
 }
 

@@ -14,14 +14,14 @@ describe("a reopened lost game", () => {
     const world = worldFor("lair-lost");
     const save = fixtureSave("lair-lost", "s", CATALOG_VERSION);
     const ctx = contextOf(world);
-    let kept: Kept = { roundSteps: [], history: [] };
+    let kept: Kept = { earlier: [], roundSteps: [], history: [] };
     const resumed = resume(save, world, (before, after, steps, intent) => {
       kept = keepIntent(kept, before, after, steps, intent, ctx);
     });
     expect(resumed.ok && resumed.state.lost).toBe(true);
     if (!resumed.ok) return;
     const reason = lossReasonOf(resumed.state, world.cards, kept.destroyedHeroes);
-    expect(reason).toMatch(/^Every player is eliminated\. /);
+    expect(reason).not.toContain("Every player is eliminated");
     expect(reason).toContain("last hero was destroyed");
   });
 });

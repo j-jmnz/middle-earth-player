@@ -61,10 +61,29 @@ const GERMAN: Swap = [
   [/\b(Ein|Auf|zweiten) Tipp\b/g, "$1 Klick"],
 ];
 
-const SWAPS: Readonly<Record<Language, Swap>> = { en: ENGLISH, it: ITALIAN, es: SPANISH, de: GERMAN };
+// The French table (src/ui/words/messages/fr): Touchez is Cliquez sur, and Cliquez alone before "à nouveau", "pour" and "deux fois"; a hold on a card is a right click, and "Un appui" (the One tap setting) is "Un clic".
+const FRENCH: Swap = [
+  [/\bTouchez une carte lumineuse pour la jouer, ou faites-la glisser\./g, "Cliquez ou glissez une carte lumineuse."],
+  [/\bMaintenez l’appui sur une carte pour la lire\b/g, "Faites un clic droit sur une carte pour la lire"],
+  [/\b([Tt])ouchez (?=(?:à nouveau|pour|deux fois)(?![\wà-ÿ]))/g, (_match: string, t: string) => `${t === "T" ? "C" : "c"}liquez `],
+  [/\b([Tt])ouchez(?![\wà-ÿ])/g, (_match: string, t: string) => `${t === "T" ? "C" : "c"}liquez sur`],
+  [/\b(Un|un|deuxième|second) appui\b/g, "$1 clic"],
+];
+
+// The Portuguese table (src/ui/words/messages/pt): Toque is Clique in every form, tocar is clicar, a hold on a card is a right click, and "Um toque" (the One tap setting) is "Um clique".
+const PORTUGUESE: Swap = [
+  [/\bToque em uma carta brilhante para jogá-la ou arraste-a\./g, "Clique ou arraste uma carta brilhante."],
+  [/\bSegure uma carta para ler\b/g, "Clique com o botão direito em uma carta para ler"],
+  [/\b([Uu])m toque\b/g, "$1m clique"],
+  [/\bsegundo toque\b/g, "segundo clique"],
+  [/\b([Tt])oque(?= (?:em|no|na|nos|nas|para|de novo|duas vezes)(?![\wà-ÿ]))/g, (_match: string, t: string) => `${t === "T" ? "C" : "c"}lique`],
+  [/\b([Tt])oc(ar|ou)(?![\wà-ÿ])/g, (_match: string, t: string, end: string) => `${t === "T" ? "C" : "c"}lic${end}`],
+];
+
+const SWAPS: Readonly<Record<Language, Swap>> = { en: ENGLISH, it: ITALIAN, es: SPANISH, de: GERMAN, fr: FRENCH, pt: PORTUGUESE };
 
 // A string with none of these letters has nothing to swap, so it is returned as it was.
-const HINT: Readonly<Record<Language, RegExp>> = { en: /ap|Hold/, it: /occ|Tieni/, es: /oca|oque|Mantén/, de: /ipp|Halte/ };
+const HINT: Readonly<Record<Language, RegExp>> = { en: /ap|Hold/, it: /occ|Tieni/, es: /oca|oque|Mantén/, de: /ipp|Halte/, fr: /ouchez|appui/, pt: /oque|oca|ocou|Segure/ };
 
 /** A sentence with the phone's tap worded for a mouse, by the language of the sentence. */
 export function clickWords(text: string, language: Language = "en"): string {

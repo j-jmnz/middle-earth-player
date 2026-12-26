@@ -3,11 +3,12 @@ import { outOfPlayCopies, searchable } from "../search.ts";
 import { countMatching, matchesPick, pickCandidates } from "../pick.ts";
 import { engagedAs } from "../../core/engaged.ts";
 import { victoryPointsOf } from "../../core/printed-stat.ts";
-import { cardTypeOf, printedOf } from "../../core/printed.ts";
+import { cardTypeOf, printedOf, hasType } from "../../core/printed.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { inPlay, livingSeats } from "../../core/state.ts";
 import { areaOf } from "../../families/stormcaller/zone.ts";
 import { hostOf } from "../amounts.ts";
+import { immuneTo } from "../immune-targets.ts";
 import { conditionCard, type ConditionHandlers } from "../condition-scope.ts";
 
 function sourceIn(state: ScenarioState, sourceId: string | null, zone: "activeLocation" | "staging" | "engaged" | "questStage" | "play" | "victory" | "hand" | "stormcallerArea" | "encounterDeck" | "attached" | "encounterDiscard"): boolean {
@@ -24,7 +25,7 @@ export const cardHandlers = {
   sourceIn: (state, condition, scope) => sourceIn(state, scope.sourceId, condition.zone) || (condition.zone === "activeLocation" && scope.asActive === true && scope.sourceId != null && scope.sourceId === scope.subject),
   otherLocationInPlay: (state, _condition, scope, ctx) =>
     [...state.staging, state.activeLocation, state.secondActiveLocation].some(
-      (id) => id != null && id !== scope.sourceId && printedOf(ctx.cards, state.cards[id]?.code ?? "").type === "location",
+      (id) => id != null && id !== scope.sourceId && hasType(printedOf(ctx.cards, state.cards[id]?.code ?? ""), "location"),
     ),
   damageHere: (state, condition, scope) => (scope.sourceId ? (state.cards[scope.sourceId]?.damage ?? 0) : 0) <= condition.max,
   exhausted: (state, condition) => {
@@ -61,6 +62,8 @@ export const cardHandlers = {
     if (!id || !card) return false;
     if (condition.inPlay != null && inPlay(card.zone) !== condition.inPlay) return false;
     if (condition.inStaging != null && (card.zone === "staging") !== condition.inStaging) return false;
+    if (condition.inEngagement === true && card.zone !== "engaged") return false;
+    if (condition.affectable === true && immuneTo(state, id, scope.sourceId, ctx)) return false;
     // "While attached enemy is engaged with you": an enemy filter's `engaged` is read against the actor here too.
     if (condition.pick?.type === "enemy" && condition.pick.engaged && !engagedAs(state, id, condition.pick.engaged, scope.actor)) return false;
     // `isSource` (the fortress family's pick hook, 143036:A:2) and `isHost` ("the enemy this Chariot is attached to", 22073:A:2) read the scope's source; every other filter reads none.

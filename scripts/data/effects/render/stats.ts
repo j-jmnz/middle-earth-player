@@ -1,6 +1,7 @@
 // The stat templates: ModifyStat (who holds the stat, what a flag means, how long it lasts) and Restrict (a prohibition read from the record's own fields), with the glosses they share. Beside the other verb modules (verbs.ts).
 import { cardRef, renderAmount } from "./amounts.ts";
 import { ALEP_STANDALONE_STAT_NOTES } from "./alep-standalone.ts";
+import { FELL_STAT_NOTES } from "./fellsummer/index.ts";
 import { ERECH_STAT_NOTES } from "./families/erech.ts";
 import { RIDDLES_STAT_NOTES } from "./families/riddles.ts";
 import { ESCAPE_STAT_NOTES } from "./families/escape.ts";
@@ -62,6 +63,7 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   ...ESCAPE_STAT_NOTES,
   ...BURGLE_STAT_NOTES,
   ...SMAUG_STAT_NOTES,
+  ...FELL_STAT_NOTES,
   ...ERECH_STAT_NOTES,
   ...ALEP_STANDALONE_STAT_NOTES,
   ...RIDDLES_STAT_NOTES,
@@ -106,6 +108,20 @@ const STAT_NOTE: Readonly<Record<string, string>> = {
   mustCommit: " (in the quest phase its controller cannot pass the commitment while it is able to commit and has not)",
 };
 
+// The flags whose amount is a number the sentence needs inside it.
+const AMOUNT_NOTE: Readonly<Record<string, (amount: string) => string>> = {
+  needsAttackers: (n) => ` (it cannot take combat damage while attacked by fewer than ${n} characters)`,
+  engagedByCost: (n) => ` (in the staging area it is considered engaged with each player with a threat of ${n} or higher, read live; engagement cost modifiers change that number)`,
+};
+
+// `cannotLeavePlay` by its holder: a location is never destroyed, and only a Captain (a stage's constant that names it) is put back by the settle sweep (families/pelargir/vale/cannot-leave.ts).
+function leaveNote(i: Obj, ctx: Ctx): string {
+  const onSelf = i.holders === undefined && (i.target === undefined || i.target === "self");
+  const unless = ctx.cardType === "location" && onSelf ? "" : " unless destroyed";
+  const captain = ctx.cardType === "quest" && isObj(i.holders) && Array.isArray(i.holders.names) ? "; this Captain is also put back in the staging area by a settle sweep if an effect with no pick moved it out of play while the stage is current" : "";
+  return ` (it cannot leave play${unless}: a pick that feeds a discard, a shuffle, a return to a hand or deck, the victory display or a removal from the game does not offer it, and the staging area shuffled into the encounter deck leaves it where it is${captain})`;
+}
+
 // Which cards the host refuses (restrictions.ts, attachBlocked): every one, but for those the exception names.
 function attachBar(i: Obj): string {
   const boon = i.exceptBoon === true ? "a boon (a card the campaign pool holds as one)" : null;
@@ -127,7 +143,10 @@ export const STAT_TEMPLATES: Readonly<Record<string, Template>> = {
     if (i.stat === "undefendedToStaged") return { text: `the damage of undefended attacks must be dealt to a hero in the staging area if able: the attacked player names which hero takes it, and with none able it goes to the player's own heroes, ${untilWords(i.until)}`, read: ["stat", "amount", "until", "target"] };
     // A step's amount that reads a stat or a count is read once, when the step resolves (modifyStat, attack-verbs.ts); a constant is read again each time the stat is read. The quest points of a circuit stage are read again (mordor/circuit.ts racePoints), so they carry no such sentence.
     const once = isObj(i.amount) && ctx.timing !== "constant" && i.stat !== "questPoints" ? " (read once, when this step resolves: it does not follow the stat afterwards)" : "";
-    return { text: `${holders}${trait}: stat ${str(i.stat)}${STAT_NOTE[str(i.stat)] ?? ""} ${sign}${amount(i.amount, ctx)}${once}${per}${resources}, ${untilWords(i.until)}${stacking}`, read: ["stat", "amount", "until", "holders", "target", "per", "trait", "subtract", "eachResource", "doesNotStack", "eachAttached"] };
+    const inSentence = AMOUNT_NOTE[str(i.stat)];
+    const note = i.stat === "cannotLeavePlay" ? leaveNote(i, ctx) : (STAT_NOTE[str(i.stat)] ?? "");
+    const said = inSentence ? inSentence(amount(i.amount, ctx)) : `${note} ${sign}${amount(i.amount, ctx)}`;
+    return { text: `${holders}${trait}: stat ${str(i.stat)}${said}${once}${per}${resources}, ${untilWords(i.until)}${stacking}`, read: ["stat", "amount", "until", "holders", "target", "per", "trait", "subtract", "eachResource", "doesNotStack", "eachAttached"] };
   },
   // A restriction read from the record's own fields; one the template does not word (attach, heroLimit, travelOnly) prints as JSON.
   Restrict: (i, ctx) => {

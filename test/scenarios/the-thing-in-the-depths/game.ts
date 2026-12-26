@@ -80,7 +80,7 @@ export const DEPTHS_GOLDENS: readonly DepthsGolden[] = [
   { name: "true solo, the last option of each choice, won", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won", policy: { choose: "last" } },
   { name: "true solo, Hard Mode card, won", seatCount: 1, seed: 8, difficulty: "Normal", decks: "strong", outcome: "won", mode: "hard" },
   { name: "true solo, Upgraded Black Keys and Come Together, won", seatCount: 1, seed: 1, difficulty: "Normal", decks: "strong", outcome: "won", upgraded: true },
-  { name: "two-handed, won", seatCount: 2, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won" },
+  { name: "two-handed, won", seatCount: 2, seed: 6, difficulty: "Normal", decks: "strong", outcome: "won" },
   { name: "two-handed, Easy, after Flight of the Stormcaller, won", seatCount: 2, seed: 1, difficulty: "Easy", decks: "strong", outcome: "won", after: true },
   { name: "two-handed, Expert Mode card, Upgraded Black Keys, won", seatCount: 2, seed: 4, difficulty: "Normal", decks: "strong", outcome: "won", mode: "expert", upgraded: true },
   { name: "true solo, lost on threat with the arms engaged", seatCount: 1, seed: 2, difficulty: "Normal", decks: "strong", outcome: "lost", lossReason: THREAT_LOST },

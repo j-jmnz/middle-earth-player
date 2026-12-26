@@ -6,12 +6,13 @@ import { archeryRecipients, archeryTotal, assignArchery } from "../combat/archer
 import { applyChoice } from "../windows/choices.ts";
 import { ruleCause } from "../core/cause.ts";
 import { canAnnounce, drainEvents } from "../windows/events.ts";
-import { advanceFrame, stagingStep } from "../windows/frames.ts";
+import { advanceFrame, stagingStep, STEP_LIMIT } from "../windows/frames.ts";
 import { commitHide, pruneRoundRecords } from "../quest/hide.ts";
 import { commitFortitude } from "../families/mount-doom/commit.ts";
 import { commitEscape } from "../families/escape/commit.ts";
 import type { EngineStep, PlayerIntent } from "../core/intents.ts";
 import { queueEvent } from "../windows/queue.ts";
+import { notePlace, noteRise } from "./step-notes.ts";
 import { exhaustAnnounced } from "../windows/exhaust.ts";
 import { drawMany, gainSeatResources, type ReduceContext } from "../interpret/interpret.ts";
 import { applyPass, modeAfterPass } from "../windows/pass.ts";
@@ -24,16 +25,17 @@ import { syncDire } from "../families/black-gate/dire.ts";
 import { afterPaying } from "../families/deck/play.ts";
 import { continueDeckDiscard } from "../families/deck/one-at-a-time.ts";
 import { finishDeckDiscard } from "../families/deck/moves.ts";
-import { doRefresh } from "./refresh.ts";
+import { doRefresh, endRefresh } from "./refresh.ts";
 import { askReadyPayments } from "../families/attachments/ready.ts";
 import { engagementStep, engageEnemy, optionalEnemies } from "../quest/quest.ts";
+import { noteCommit } from "../quest/commit-once.ts";
 import { declineTravel, travelIntent, travelTaken } from "../quest/travel.ts";
 import { advanceFreed, resolutionStep } from "../quest/stage-reveal.ts";
 import { pushDue } from "../windows/delayed.ts";
 import { crossBoundary } from "../windows/triggers.ts";
 import { constantWin, heldStat, NO_COUNTS } from "../interpret/constants.ts";
 import { finishMulliganChoice, finishSetup, mulliganSeat, openMulligan } from "../setup/setup.ts";
-import { attackResumes, discardShadows, resolveAttack, resumeAttack } from "../combat/shadow.ts";
+import { attackResumes, backAtAttack, discardShadows, resolveAttack, resumeAttack } from "../combat/shadow.ts";
 import { stepWindow, stepWindowResumes } from "./step-window.ts";
 import { mirrorTravelNext } from "../families/alep-standalone/mirror/active.ts";
 import { areaSeats } from "../families/breaking/areas.ts";
@@ -62,13 +64,14 @@ import { askSmaug } from "../families/smaug/deck.ts";
 import { askingToCommit, askingToLook, askingToShift } from "../families/sea/sailing-legal.ts";
 import { askCurrentQuest } from "../families/wilderland/night.ts";
 import { askCurrentStage } from "../families/armies/stages.ts";
-import { phaseEnds } from "../families/angmar/phase.ts";
+import { closePhaseWindow, phaseEnds } from "../families/angmar/phase.ts";
 import { discardToCommit } from "../families/ring-maker/player-bars.ts";
 import { syncDamageOther } from "../families/eorl/bree/undefended.ts";
 
 export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   let current = handoffEliminated(state);
-  for (let guard = 0; guard < 400; guard += 1) {
+  for (let guard = 0; guard < STEP_LIMIT; guard += 1) {
+    notePlace(steps, current, ctx);
     // The Corsair deck that ran out is refilled from its discard pile at once (dcce.corsair-deck).
     // The Stormcaller's area stands in the staging area or out of it as the players' stage says (families/stormcaller/area.ts); the Island Map's locations as the active location says (families/island/map.ts).
     // Core: the constant win check, then the families' `before` hooks (burden, island, south), the encounter deck refill, the families' `after` hooks (sea, stormcaller, island): SETTLE_ORDER.
@@ -119,6 +122,12 @@ export function settle(state: ScenarioState, ctx: ReduceContext, steps: EngineSt
     if (swept !== current) {
       // A seat a sweep eliminated (an empty hand on stage 3B) hands its open window on at once, as one eliminated by an intent does.
       current = handoffEliminated(swept);
+      continue;
+    }
+    // "End the current phase" from an effect used in an open window (310110:A:1): the window closes, and `automatic` ends the phase.
+    const closed = closePhaseWindow(current);
+    if (closed !== current) {
+      current = closed;
       continue;
     }
     if (current.lost || current.stageCleared || current.failure || current.window) return current;
@@ -209,11 +218,12 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
   // under it (an attack a Hide test started).
   // A player attack an effect made during an enemy attack's window goes on first (families/attack/flow.ts).
   if (stepWindowResumes(state)) return strikeResumes(state) ? continueStrike(state, ctx, steps) : resumeAttack(state, ctx, steps);
-  if (state.stack.length > 0) return advanceFrame(state, ctx, steps);
+  // An attack goes on before the effect that made it when that effect has another attack to make (`depth`): "makes an immediate attack against each player in turn order" (308031:A:1).
   // The Forced effects of an attack's start are done: the defender is declared (141069:A:2).
-  if (state.pendingAttack?.defenseWaits) return openDefense(state, ctx, steps);
+  if (state.pendingAttack?.defenseWaits && backAtAttack(state)) return openDefense(state, ctx, steps);
   // The Responses to a shadow effect, or a shadow effect that asked a player, are done: the attack goes on.
   if (attackResumes(state)) return resolveAttack(state, ctx, steps);
+  if (state.stack.length > 0) return advanceFrame(state, ctx, steps);
   // "End the current phase" (09070:A:1): once the effect has finished, the round goes to the end of the phase in progress.
   const phaseOver = phaseEnds(state);
   if (phaseOver) return phaseOver;
@@ -228,13 +238,15 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
     }
     case "beginRound":
       // The end-of-round effects are done (they held the table in the End of round phase): the round begins.
-      return state.phase === "End of round" ? { ...state, phase: "Beginning of round", boundaryPhase: "Beginning of round" } : enterBegin(state, ctx);
+      return state.phase === "End of round" ? { ...state, phase: "Beginning of round", boundaryPhase: "Beginning of round" } : enterBegin(state, ctx, steps);
     case "resourceGrant":
       return askCurrentStage(state, steps) ?? familyRoundStart(state, ctx, steps) ?? grant(state, steps, ctx);
     case "resourceActions":
       return openPass(state);
     // The Sailing test comes before the characters are committed to the quest (dcce.sailing).
     case "questCommit":
+      // Shared engine: Battle at Sarn Ford skips the quest phase (310110:B:1), from whatever phase the stage was reached in.
+      if (flagged(state, "table", "brandywineSkipQuest")) return withMode(state, "optionalEngage");
       return askCurrentQuest(state, ctx, steps) ?? askSmaug(state, ctx, steps) ?? continueSailing(state, ctx) ?? sailingStep(state, ctx) ?? openPass(state);
     case "planning": {
       // "Each player skips the next planning phase" (50302:B:1): no window opens and no card is played from the hand.
@@ -292,14 +304,15 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
       // A hero that does not ready unless its pool pays (01080:A:1) asks its controller first.
       return askReadyPayments(state, ctx, steps) ?? doRefresh(state, ctx, steps);
     case "endRound":
-      return stepWindow(state, ctx, "7.4") ?? withMode(state, "beginRound");
+      return stepWindow(state, ctx, "7.4") ?? endRefresh(state, steps);
     default:
       return state;
   }
 }
 
-function enterBegin(state: ScenarioState, ctx: ReduceContext): ScenarioState {
+function enterBegin(state: ScenarioState, ctx: ReduceContext, steps: readonly EngineStep[]): ScenarioState {
   const bumped = pruneRoundCaps(pruneRoundRecords({ ...state, round: state.round + 1 }));
+  noteRise(steps, bumped);
   if (hasTiming(bumped, ctx, "beginningOfPhase")) return openPass(bumped);
   return withMode(bumped, "resourceGrant");
 }
@@ -462,7 +475,7 @@ function commit(state: ScenarioState, cardIds: readonly string[], ctx: ReduceCon
     steps.push({ kind: "commit", cardId: id });
     next = queueEvent(next, { trigger: "committed", seat: state.activeSeat, cardId: id, occurrence });
   }
-  return committedTo(next, state.activeSeat, cardIds.length);
+  return committedTo(noteCommit(next, state.activeSeat), state.activeSeat, cardIds.length);
 }
 
 // The hero the intent names for the undefended attack's damage: the one card that may take it, "" when none may (the attack deals no damage), or undefined

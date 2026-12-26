@@ -1,4 +1,5 @@
 import type { ModifierUntil, ScenarioDefinition } from "../../catalog/boundary.ts";
+import { mirrorThreat } from "../families/fellsummer/fangs/seat.ts";
 
 import type { CardInstance, ModeName, Modifier, Phase, ScenarioState, Seat, ZoneName } from "./state-types.ts";
 
@@ -132,15 +133,15 @@ export function blankScenario(input: {
 
 export function withSeat(state: ScenarioState, index: number, seat: Seat): ScenarioState {
   if (state.seats[index] === seat) return state;
-  const seats: [Seat, Seat] = [state.seats[0], state.seats[1]];
+  const seats: [Seat, Seat, ...Seat[]] = [state.seats[0], state.seats[1], ...state.seats.slice(2)];
   seats[index] = seat;
   return { ...state, seats };
 }
 
 export function withThreat(state: ScenarioState, index: number, threat: number): ScenarioState {
   const seat = state.seats[index];
-  if (!seat || seat.threat === threat) return state;
-  return withSeat(state, index, { ...seat, threat });
+  if (!seat || seat.threat === threat || index === state.ally) return state;
+  return mirrorThreat(withSeat(state, index, { ...seat, threat }));
 }
 
 // The mode an additional instance of a phase starts at, and the framework steps it opens a window at (stepWindow keys), which the instance opens again ("there is an additional instance of
@@ -184,7 +185,8 @@ function enterMode(state: ScenarioState, mode: ModeName, crossed: boolean): Scen
   const entering = crossed || state.phase !== phase;
   const begun = entering ? { pendingEvents: [...(state.pendingEvents ?? []), { trigger: "beginningOfPhase" as const, seat: null, phase }] } : {};
   const instance = crossed ? { phaseSeq: (state.phaseSeq ?? 0) + 1 } : {};
-  const changed: ScenarioState = { ...state, mode, phase, passed: [], ...begun, ...instance };
+  const { commits: _commits, commitOpener: _opener, ...held } = state;
+  const changed: ScenarioState = { ...held, mode, phase, passed: [], ...begun, ...instance };
   const expiring: ModifierUntil[] = [];
   if (entering) expiring.push("endOfPhase");
   // "Until the end of the combat phase" (143061:A:2): the combat phase has just ended.
@@ -353,4 +355,15 @@ export function card(state: ScenarioState, id: string): CardInstance {
   const found = state.cards[id];
   if (!found) throw new Error(`Missing card instance ${id}`);
   return found;
+}
+
+// Which seats are people's: a game may have a seat no person plays (`ally`, the Bree-landers of Fangs in the Dark: families/fellsummer/fangs/seat.ts), the last in turn order (alep.bree-landers-player).
+/** How many players are people: every seat but one with no player. That seat is the last, so `seats.slice(0, humanSeats(state))` is the players. */
+export function humanSeats(state: Pick<ScenarioState, "ally" | "seatCount">): 1 | 2 {
+  return state.seatCount === 1 || state.ally === 1 ? 1 : 2;
+}
+
+/** "The first player makes all decisions that would normally be made by the Bree-landers player": who answers for `seat`. */
+export function decidingSeat(state: Pick<ScenarioState, "ally" | "firstPlayer">, seat: number): number {
+  return seat === state.ally ? state.firstPlayer : seat;
 }

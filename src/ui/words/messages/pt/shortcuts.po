@@ -1,0 +1,237 @@
+# The Shortcuts words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.space"
+msgstr "Espaço"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.digits"
+msgstr "1 a 9"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.arrows"
+msgstr "Esquerda / Direita"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.enter"
+msgstr "Enter"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.up"
+msgstr "Seta para cima"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.down"
+msgstr "Seta para baixo"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.alt"
+msgstr "Segurar Alt (Option no Mac)"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.z"
+msgstr "Z, Ctrl+Z ou Cmd+Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.ctrlZ"
+msgstr "Ctrl+Z ou Cmd+Z"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.escape"
+msgstr "Esc"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.pauses"
+msgstr "S"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.log"
+msgstr "L"
+
+#. js-lingui-explicit-id
+msgid "shortcutKeys.help"
+msgstr "?"
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.space"
+msgstr "Aciona o botão principal da barra inferior: confirmar, passar ou o próximo passo. Use a tecla de novo se ele pedir confirmação."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.digits"
+msgstr "Aciona os outros botões da barra inferior, contando da esquerda, como Pular para a próxima pausa ou Cancelar."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.arrows"
+msgstr "Levanta a mão e percorre as cartas dela."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.enter"
+msgstr "Com a mão levantada pelas setas, abre a carta levantada, como um clique. Use Enter de novo para jogar a carta."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.up"
+msgstr "Mostra ampliada a carta levantada, mesmo que o mouse a tenha levantado. Fecha uma carta que já está ampliada."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.down"
+msgstr "Abaixa a mão, como Esc. Fecha uma carta ampliada."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.alt"
+msgstr "Mostra ampliada a carta sob o ponteiro. Solte para ela voltar ao lugar."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.z"
+msgstr "Desfaz a última jogada."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.ctrlZ"
+msgstr "Desfaz a última jogada."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.escape"
+msgstr "Fecha o painel, o menu ou a carta que está por cima."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.pauses"
+msgstr "Abre o painel Pausas, para escolher onde a mesa pausa."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.log"
+msgstr "Abre ou fecha o painel Registro, com as jogadas desta rodada."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.help"
+msgstr "Mostra esta lista."
+
+#. js-lingui-explicit-id
+msgid "shortcutsNote"
+msgstr "Um botão alcançado com Tab fica com Enter e Espaço para si. Espaço, os números e as setas não fazem nada durante o replay de um ataque ou com um menu, painel ou carta aberta. Na tela de avanço da missão, e enquanto uma carta revelada espera, Espaço é Continuar."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOffNote"
+msgstr "Os atalhos de teclado estão desativados. Só Esc e Ctrl+Z ou Cmd+Z funcionam."
+
+#. js-lingui-explicit-id
+msgid "shortcutsOnWhere"
+msgstr "Ative os atalhos em Ajustes, Jogo."
+
+#. js-lingui-explicit-id
+msgid "padKeys.move"
+msgstr "Direcional ou analógico esquerdo"
+
+#. js-lingui-explicit-id
+msgid "padKeys.a"
+msgstr "A"
+
+#. js-lingui-explicit-id
+msgid "padKeys.b"
+msgstr "B"
+
+#. js-lingui-explicit-id
+msgid "padKeys.x"
+msgstr "X"
+
+#. js-lingui-explicit-id
+msgid "padKeys.y"
+msgstr "Y"
+
+#. js-lingui-explicit-id
+msgid "padKeys.shoulders"
+msgstr "LB / RB (L1 / R1)"
+
+#. js-lingui-explicit-id
+msgid "padKeys.scroll"
+msgstr "Analógico direito"
+
+#. js-lingui-explicit-id
+msgid "padKeys.view"
+msgstr "View"
+
+#. js-lingui-explicit-id
+msgid "padKeys.menu"
+msgstr "Menu"
+
+#. js-lingui-explicit-id
+msgid "padDoes.move"
+msgstr "Vai para a carta ou o botão mais próximo nessa direção."
+
+#. js-lingui-explicit-id
+msgid "padDoes.a"
+msgstr "Aciona o que está marcado. Em uma carta levantada da mão, abre a carta; pressione de novo para jogá-la. Também pula o replay de um ataque e continua depois de uma carta revelada."
+
+#. js-lingui-explicit-id
+msgid "padDoes.b"
+msgstr "Volta: fecha o painel, o menu ou a carta que está por cima, ou abaixa a mão."
+
+#. js-lingui-explicit-id
+msgid "padDoes.x"
+msgstr "Na mesa, aciona o botão principal da barra inferior. Pressione de novo se ele pedir confirmação."
+
+#. js-lingui-explicit-id
+msgid "padDoes.y"
+msgstr "Na mesa, mostra ampliada a carta marcada."
+
+#. js-lingui-explicit-id
+msgid "padDoes.shoulders"
+msgstr "Na mesa, levanta a mão e percorre as cartas dela. Nas telas principais, muda de aba."
+
+#. js-lingui-explicit-id
+msgid "padDoes.scroll"
+msgstr "Rola a página ou o painel aberto."
+
+#. js-lingui-explicit-id
+msgid "padDoes.view"
+msgstr "Na mesa, desfaz a última jogada."
+
+#. js-lingui-explicit-id
+msgid "padDoes.menu"
+msgstr "Abre o menu da mesa na mesa, e os Ajustes nas telas principais."
+
+#. js-lingui-explicit-id
+msgid "padNote"
+msgstr "Em um livreto, LB e RB viram a página, X reduz e Y amplia."
+
+#. js-lingui-explicit-id
+msgid "padButtons"
+msgstr "Botões do controle"
+
+#. js-lingui-explicit-id
+msgid "padTitle"
+msgstr "Controle"
+
+#. js-lingui-explicit-id
+msgid "padLine"
+msgstr "Jogue com um controle, como os comandos embutidos de um console portátil. Desativado, ele é ignorado."
+
+#. js-lingui-explicit-id
+msgid "padSwapTitle"
+msgstr "Trocar A e B"
+
+#. js-lingui-explicit-id
+msgid "padSwapLine"
+msgstr "B aciona e A volta."
+
+#. js-lingui-explicit-id
+msgid "padRumbleLine"
+msgstr "Uma vibração curta do controle quando algo importante acontece."
+
+#. js-lingui-explicit-id
+msgid "padFieldSteam"
+msgstr "Pressione Steam + X para abrir o teclado."
+
+#. js-lingui-explicit-id
+msgid "padFieldTouch"
+msgstr "Toque no campo para abrir o teclado."
+
+#. js-lingui-explicit-id
+msgid "padOffAsk"
+msgstr "Desativar o controle? Para ativá-lo de novo, você precisa da tela de toque, de um mouse ou de um teclado."
+
+#. js-lingui-explicit-id
+msgid "padOffConfirm"
+msgstr "Desativar"

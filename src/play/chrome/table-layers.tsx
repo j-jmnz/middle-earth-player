@@ -15,7 +15,7 @@ import { useStore } from "zustand";
 
 import { grappleDetail } from "../words/scenarios/grapple.ts";
 import { threatRows, threatVerdict } from "../store/foresight.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { tokenSeat } from "../store/first-player.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
 import { PortraitsNotice } from "./portraits-notice.tsx";
@@ -30,7 +30,9 @@ import { seatDialLimit } from "../readouts/threat-level.ts";
 import { gridDialIds, scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { useGridPick } from "./grid-pick.ts";
-import { DeckList, DialPanel, LogPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
+import { DeckList, DialPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
+import { LogReading, type LogSource } from "./log/log-reading.tsx";
+import { logWidth } from "./log/log-width.ts";
 import { PAUSES_COLUMN_MIN, PAUSES_COLUMN_WIDTH, PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
 import { SettingsPanel } from "./settings-panel.tsx";
 import { IslandPanel } from "../dream-chaser/island-panel.tsx";
@@ -40,6 +42,7 @@ import { areaKind, areaRoleOf } from "../store/stormcaller-table.ts";
 import { areaWordsOf } from "../words/area-words.ts";
 import { facedownSplitWords } from "../words/scenarios/against-the-shadow/stewards-fear.ts";
 import { alwaysRows } from "./settings-words.ts";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useReaderMode, useScreenReader } from "../../ui/screen-reader.ts";
 import { hidesFace, PILE_WORDS, pileIds, type PileId } from "../store/selectors.ts";
 import type { Sheet, SheetNames } from "../choice/sheet-types.ts";
@@ -59,6 +62,7 @@ import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import type { TableChoice } from "../choice/use-table-choice.ts";
 import { Text } from "../../ui/text.tsx";
 import { useWords, type Words } from "../../ui/words/index.ts";
+import { ALLY_THREAT_TITLE, BREE_SEAT_NAME, isAllySeat } from "../words/seat.ts";
 
 // The menu button's zone at the top bar's right (at the UI scale, `menuZone`). A tap there is the menu's, never the tray's.
 const READING_MIN = 300;
@@ -164,15 +168,9 @@ function ThreatSourceReading({ store, ctx, names, picture, onRead, onClose }: { 
     const made = listCard(source.id, card?.code ?? "", card && !hidesFace(card) ? pictureKey(card) : "", names, picture, ctx.cards, null, w);
     return { ...made, detail: threatSourceWords(made.detail ?? null, source.threat, source.from, source.area), said: threatSourceSaid(made.detail ?? null, source.threat, source.from, source.area) };
   });
-  const title = read.seat == null ? w.threatSourcesTitle : w.threatSourcesSeat({ player: read.seat + 1 });
+  const person = read.seat == null ? w.threatSourcesTitle : w.threatSourcesSeat({ player: read.seat + 1 });
+  const title = read.seat != null && isAllySeat(game, read.seat) ? ALLY_THREAT_TITLE : person;
   return <ThreatSourceList title={title} total={read.total} cards={cards} adjust={adjustWords(read.adjust)} onRead={onRead} onClose={onClose} />;
-}
-
-function LogReading({ store, logNames, latest, onClose }: { store: TableStore; logNames: LogNames; onClose: () => void; latest: boolean }) {
-  // Only the round and its steps: the log does not rebuild on an intent that changes neither. The quest line names the stat the quest counted, which the table kept with the step (store/counted.ts).
-  const round = useStore(store, (state) => state.game.round);
-  const roundSteps = useStore(store, (state) => state.roundSteps);
-  return <LogPanel round={round} lines={logLines(roundSteps, logNames)} latest={latest} onClose={onClose} />;
 }
 
 // The Island Map: the map as the game lays it out, fitted to the room the panel has (island-table.ts); a tile shows its card large.
@@ -198,14 +196,18 @@ function DialReading({ store, ctx, nameOf, id, choice, onRead, onClose }: { stor
 function ThreatReading({ store, ctx, names, seat, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; seat: number; onClose: () => void }) {
   const w = useWords();
   const game = useStore(store, (state) => state.game);
+  const person = game.seatCount > 1 ? w.seatLabel({ player: seat + 1 }) : null;
+  const token = tokenSeat(game);
+  const dialName = isAllySeat(game, seat) ? BREE_SEAT_NAME : person;
   return (
     <ThreatPanel
-      seatLabel={game.seatCount > 1 ? w.seatLabel({ player: seat + 1 }) : null}
+      seatLabel={dialName} copied={isAllySeat(game, seat)}
       threat={game.seats[seat]?.threat ?? 0}
       limit={seatDialLimit(game, seat)}
-      rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat) }))}
+      rows={threatRows(game, ctx, seat).map((row) => ({ id: row.id, name: names.card(row.id), cost: row.cost, verdict: threatVerdict(row, seat, game.ally) }))}
       held={heldDials(game, (code) => ctx.cards.get(code)?.name ?? code, (code) => ctx.cards.get(code)?.type === "enemy").filter((dial) => dial.seat === seat).map((dial) => dial.words)}
       marks={seatMarks(game, ctx).filter((mark) => mark.seat === seat && mark.panel != null).map((mark) => mark.panel ?? "")}
+      first={token != null ? w.seatLabel({ player: token + 1 }) : null}
       onClose={onClose}
     />
   );
@@ -219,7 +221,7 @@ export function TableLayers({
   choice,
   reading,
   onReading,
-  logNames,
+  log,
   screen,
   insets,
   barBottom,
@@ -239,7 +241,7 @@ export function TableLayers({
   choice: TableChoice;
   reading: Reading | null;
   onReading: (next: Reading | null) => void;
-  logNames: LogNames;
+  log: LogSource;
   screen: { width: number; height: number };
   insets: { left: number; right: number; bottom: number };
   // The screen y under the top bar.
@@ -257,6 +259,7 @@ export function TableLayers({
   // The UI scale (ui-scale.ts): the layers' sizes below are Medium's times it.
   const s = useUiScale();
   const w = useWords();
+  const short = useSizeClass().short;
   const menuZone = touch(s, MENU_BUTTON) + BAR_PAD * s;
   // The settings panel reads the settings itself; no state of the game renders this view (the panels that
   // read the game below subscribe to it on their own, and only while they are open).
@@ -301,8 +304,12 @@ export function TableLayers({
   const width = settingsOpen || pausesOpen ? wideWidth : Math.max(READING_MIN * s, box.width);
   const foot = Math.max(insets.bottom, EDGE * s);
   // The Island Map's panel is wider than the reading frame, so its words stand beside the grid (island-table.ts); the "Choice waiting" line under it takes its room from the height.
-  const shown = held?.kind === "island" ? islandPanelWidth(width, widest, s) : gridDial ? Math.max(width, Math.min(widest, GRID_WIDE * s)) : width;
+  // The Log has a list of rounds beside its lines where the window has the room.
+  const logFrame = logWidth(width, widest, short, s);
+  const shown = held?.kind === "log" ? logFrame.width : held?.kind === "island" ? islandPanelWidth(width, widest, s) : gridDial ? Math.max(width, Math.min(widest, GRID_WIDE * s)) : width;
   const room = screen.height - barBottom - foot - EDGE * s;
+  // The Log keeps its full height on a short round: its round buttons stay under the finger, never over the scrim, where a second tap would close it.
+  const logTop = held?.kind === "log" ? screen.height - foot - room : undefined;
   return (
     <>
       {peek.words ? <PeekBanner words={peek.words} top={barBottom + PEEK_TOP * s} left={insets.left} width={canvas} onBack={peek.back} /> : null}
@@ -317,7 +324,7 @@ export function TableLayers({
         </>
       ) : null}
       {reading ? <Pressable testID="reading-scrim" accessibilityRole="button" accessibilityLabel={w.a11yClosePanel} onPress={close} style={{ position: "absolute", top: barBottom, left: 0, right: 0, bottom: 0 }} /> : null}
-      <TrayFrame open={reading != null} surface={surface} testID="reading" onClose={close} place={{ right: insets.right, width: shown, bottom: foot, maxHeight: room }}>
+      <TrayFrame open={reading != null} surface={surface} testID="reading" onClose={close} place={{ right: insets.right, width: shown, bottom: foot, maxHeight: room, top: logTop }}>
         {held?.kind === "pile" ? (
           <PileReading
             store={store}
@@ -340,7 +347,7 @@ export function TableLayers({
         {held?.kind === "deckList" ? <DeckListReading store={store} ctx={ctx} deck={held.deck} seat={seat} nameOf={nameOf} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "setAside" ? <SetAsideReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
-        {held?.kind === "log" ? <LogReading store={store} logNames={logNames} latest={held.latest === true} onClose={close} /> : null}
+        {held?.kind === "log" ? <LogReading store={store} log={log} latest={held.latest === true} wide={logFrame.wide} onClose={close} /> : null}
         {held?.kind === "threat" ? <ThreatReading store={store} ctx={ctx} names={names} seat={held.seat} onClose={close} /> : null}
         {held?.kind === "dial" ? <DialReading store={store} ctx={ctx} nameOf={nameOf} id={held.id} choice={choice} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "island" ? <IslandReading store={store} ctx={ctx} width={shown} maxHeight={room - (trayShown ? WAITING * s : 0)} onRead={onPreview} onClose={close} /> : null}

@@ -1,4 +1,4 @@
-// The wide-screen layouts (docs/design-system.md, Tablets). A Column is a centred reading or list column; a TwoPane is a list and its
+// The wide-screen layouts (docs/design-system.md, Tablets). A Column is a reading or list column; a TwoPane is a list and its
 // detail, or a page and its supporting pane. In compact both are the plain phone tree: a Column adds no cap and a TwoPane is not used
 // (a screen branches on the size class and renders its phone layout). Re-exported by chrome.tsx.
 import { useState, type ReactNode } from "react";
@@ -7,12 +7,16 @@ import { View, type LayoutChangeEvent } from "react-native";
 import { capWidth, measuredWidth, paneWidths, type PaneKind } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 
-/** A column centred in the screen, no wider than a reading column (640) or a wide one (1040) at the scale; the full width in compact. */
-export function Column({ children, max = "readable", testID }: { children: ReactNode; max?: "readable" | "wide"; testID?: string }) {
-  const { size, s } = useSizeClass();
+/**
+ * A column no wider than a reading column (640) or a wide one (1040) at the scale; the full width in compact. It starts at the page
+ * inset beside a rail or sidebar and is centred in a medium window, unless `align` says (a floating sheet stays centred).
+ */
+export function Column({ children, max = "readable", align, testID }: { children: ReactNode; max?: "readable" | "wide"; align?: "center" | "start"; testID?: string }) {
+  const { size, s, rail } = useSizeClass();
   const cap = capWidth(size, max, s);
+  const start = align === "start" || (align == null && rail);
   return (
-    <View testID={testID} style={cap == null ? undefined : { width: "100%", maxWidth: cap, alignSelf: "center" }}>
+    <View testID={testID} style={cap == null ? undefined : { width: "100%", maxWidth: cap, alignSelf: start ? "flex-start" : "center" }}>
       {children}
     </View>
   );

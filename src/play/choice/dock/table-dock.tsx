@@ -10,7 +10,7 @@ import { showsReason } from "./fit.ts";
 import { PauseReasonLine } from "./pause-reason-line.tsx";
 import { DockButtons, type DockExtra } from "./buttons.tsx";
 import { lineCount } from "./armed-room.ts";
-import { isDense, labelChars, PILL_PT, planWords, rowsRoom, smallPictures, trayRoom, wordsWindow } from "./budget.ts";
+import { isDense, labelChars, PILL_PT, planWords, rowsRoom, smallPictures, TITLE_PX, trayRoom, wordsWindow } from "./budget.ts";
 import { RowsRoom } from "./rows-room.ts";
 import { dockLines } from "./lines.ts";
 import { useReaderMoment } from "./use-reader-moment.ts";
@@ -23,7 +23,8 @@ import type { Dock, DockButton } from "../table-choice.ts";
 import { useFocusRing } from "../../../ui/focus-ring.ts";
 import { CONTROL_RADIUS } from "../../../ui/radius.ts";
 import { withAlphaHex } from "../../../ui/tokens.ts";
-import { capLines, touchSlop, useUiScale } from "../../../ui/ui-scale.ts";
+import { capLines, touch, touchSlop, useUiScale } from "../../../ui/ui-scale.ts";
+import { useSmallTable } from "../../../ui/use-size-class.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Text } from "../../../ui/text.tsx";
 import { useWords } from "../../../ui/words/index.ts";
@@ -34,6 +35,8 @@ function ReadoutView({ readout, tight = false, oneLine = false, onNumbers }: { r
   // The result keeps its three lines at the phone's default text size and larger text grows it (the pinned block is measured, room.block and
   // fit.ts); a dense dock with the rows open keeps it one line at every size, a fixed slot: a cut result is whole behind the "i".
   const { fontScale } = useWindowDimensions();
+  // A small phone's column is narrower, so the same words take a line more.
+  const lines = useSmallTable() ? 4 : 3;
   return (
     <View testID={`readout-${readout.kind}`} className="px-2">
       {readout.stats.length > 0 ? (
@@ -47,7 +50,7 @@ function ReadoutView({ readout, tight = false, oneLine = false, onNumbers }: { r
         </View>
       ) : null}
       {readout.result ? (
-        <Text testID="readout-result" numberOfLines={oneLine ? 1 : capLines(3, fontScale)} accessibilityLabel={readout.result} className={`${tight ? "" : "mt-0.5"} text-center text-label text-muted`}>
+        <Text testID="readout-result" numberOfLines={oneLine ? 1 : capLines(lines, fontScale)} accessibilityLabel={readout.result} className={`${tight ? "" : "mt-0.5"} text-center text-label text-muted`}>
           {readout.result}
         </Text>
       ) : null}
@@ -174,6 +177,7 @@ export function TableDock({
   const { height: screenHeight, fontScale } = useWindowDimensions();
   const dense = isDense(screenHeight, s);
   const cap = lineCap ?? (dense ? 1 : 2);
+  const smallTable = useSmallTable();
   const lines = dockLines({ guide, note, unavailable, chars: cap * labelChars(room.text - PILL_PT * s, s, fontScale) }, w);
   // The words' window (budget in dock/budget.ts): the title keeps the lines that fit above the folded line and the buttons (and, with the
   // choice open, above one row), and the rest of it waits behind the "i", which sits on the title row when the room cannot hold a
@@ -185,6 +189,8 @@ export function TableDock({
   // The lines the folded line takes: its words at the width of a label line, at most the cap.
   const lineRows = lines.first ? Math.min(cap, lineCount(lines.first.text, labelChars(room.text - PILL_PT * s, s, fontScale))) : 1;
   const plan = planWords({ space, dense, clamp: trayOpen, title: lead + title, textWidth: room.text, hasLine: !trayOpen && lines.first != null, foldable: lines.foldable || (trayOpen && lines.first != null) || cutWords, text: fontScale, lineRows }, s);
+  // On a small phone the round is as tall as the title's line, so it does not push the numbers down or lose its foot under them.
+  const pillSize = (smallTable ? TITLE_PX : PILL) * s;
   const pill = plan.pill ? (
     // The "i" button (`dock-more`) opens the full title and every line; the More pill (`dock-more-actions`) folds the reading aids.
     // 26 pt round with a 44 pt target that stays clear of the line's words (6 pt gap) and inside the dock's padding.
@@ -195,10 +201,10 @@ export function TableDock({
       collapsable={false}
       accessibilityRole="button"
       accessibilityLabel={w.a11yMoreMoment}
-      hitSlop={{ top: touchSlop(s, PILL * s), bottom: touchSlop(s, PILL * s), left: 6 * s, right: 12 * s }}
+      hitSlop={{ top: touchSlop(s, pillSize), bottom: touchSlop(s, pillSize), left: 6 * s, right: Math.max(12 * s, touch(s, 44) - pillSize - 6 * s) }}
       onPress={() => pillRef.current?.measureInWindow((_x, y) => onLines?.(Math.round(y)))}
     >
-      <View className="items-center justify-center" style={{ width: PILL * s, height: PILL * s, borderRadius: CONTROL_RADIUS, backgroundColor: withAlphaHex(t.bone, 0.1), ...pillRing.style }}>
+      <View className="items-center justify-center" style={{ width: pillSize, height: pillSize, borderRadius: CONTROL_RADIUS, backgroundColor: withAlphaHex(t.bone, 0.1), ...pillRing.style }}>
         <Text className="text-label font-semibold" style={{ color: t.bone }}>
           i
         </Text>

@@ -55,7 +55,7 @@ export type DealtGame = { world: World; loadout: StandaloneLoadout; difficulty: 
 /** The configuration of an online table: the session's, and the game it dealt. */
 export type OnlineSessionConfig = SessionConfig & { dealt: () => DealtGame | null };
 
-export type OnlineConfigDeps = { worldFor: WorldFor; nonce: string; openSpec?: OpenSpec; difficulty?: Difficulty };
+export type OnlineConfigDeps = { worldFor: WorldFor; nonce: string; openSpec?: OpenSpec; difficulty?: Difficulty; foldRounds?: SessionConfig["foldRounds"] };
 
 /** The configuration of one table. It holds the world of the last deal it opened. */
 export function onlineConfig(deps: OnlineConfigDeps): OnlineSessionConfig {
@@ -73,6 +73,7 @@ export function onlineConfig(deps: OnlineConfigDeps): OnlineSessionConfig {
     },
     nonce: deps.nonce,
     ...(deps.openSpec ? { openSpec: deps.openSpec } : {}),
+    ...(deps.foldRounds ? { foldRounds: deps.foldRounds } : {}),
     open(deal: Deal, room: RoomView | null, game?: GameName): ScenarioState {
       // A guest learns the scenario and its difficulty from the room's picture, which comes with the deal; a table opened from a stored copy has the copy's name of the game instead.
       const named = room ?? game;

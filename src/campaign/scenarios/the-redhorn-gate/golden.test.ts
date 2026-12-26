@@ -63,8 +63,8 @@ describe("The Redhorn Gate golden", () => {
       } else {
         expect(cardsOf(state, "04014").map((card) => card.zone).every((zone) => zone !== "play"), golden.name).toBe(true);
         expect(seats.every((seat) => seat.threat < 50 && seat.heroes.length > 0), golden.name).toBe(true);
-        // Stage 3B discards her as it begins (a card of the encounter discard pile: she is an objective), Snow-Giant discards her from the first player's play area to his discard pile.
-        expect(cardsOf(state, "04014")[0]?.zone, golden.name).toBe(golden.difficulty === "Nightmare" ? "discard" : "encounterDiscard");
+        // Stage 3B discards her as it begins, Snow-Giant from the first player's play area: she is an objective, so she goes to the encounter discard pile both ways.
+        expect(cardsOf(state, "04014")[0]?.zone, golden.name).toBe("encounterDiscard");
         if (golden.difficulty !== "Nightmare") expect(codeOf(state, state.questStage), golden.name).toBe("04013");
       }
     },

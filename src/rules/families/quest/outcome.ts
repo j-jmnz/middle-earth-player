@@ -1,7 +1,7 @@
 // Rules: rr.step-3-4, rr.delayed-effects (data/rules/entries.json).
 // What each committed character hears when the quest resolves ("After ~ quests successfully", "After resolving a quest to which
 // ~ was committed"), and the delayed effects that wait for the players to quest successfully (19112:A:1). The committed
-// characters are read before the quest resolves, since resolving it clears their commitment.
+// characters are read before the quest resolves, since what it resolves can discard them or remove them from the quest.
 import { pushEffectFrame } from "../../interpret/effect-frames.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";

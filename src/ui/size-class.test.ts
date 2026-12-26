@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { EXPANDED_MIN, MEDIUM_MIN, READABLE, WIDE, capWidth, columnsFor, gutter, isShortWindow, isTabletScreen, measuredWidth, paneWidths, showsRail, sizeClass } from "./size-class.ts";
+import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fieldCap, SEARCH_WIDTH, fillsWidth, gutter, isLargeWindow, heightUnderKeyboard, isShortWindow, isSmallPhone, isSmallTable, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -49,10 +49,54 @@ describe("size class", () => {
     expect(isShortWindow(560, 1.15)).toBe(false);
   });
 
+  it("calls a small phone upright small, and no phone on its side or taller one", () => {
+    for (const [width, height] of [[320, 568], [360, 640], [375, 667]] as const) {
+      expect(isSmallPhone(width, height, 0.875), `${width}x${height}`).toBe(true);
+      expect(isSmallPhone(height, width, 0.875), `${height}x${width}`).toBe(false);
+    }
+    expect(isSmallPhone(390, 844, 0.875)).toBe(false);
+    expect(isSmallPhone(390, 844)).toBe(false);
+    // The room decides: the same phone at a large UI scale has a small one's.
+    expect(isSmallPhone(390, 844, 1.15)).toBe(true);
+    expect(isSmallPhone(700, 700, 0.875)).toBe(false);
+    // A browser's keyboard hides the foot of the page and changes neither phone.
+    expect(isSmallPhone(412, heightUnderKeyboard(500, 800), 0.875)).toBe(false);
+    expect(isSmallPhone(375, heightUnderKeyboard(367, 667), 0.875)).toBe(true);
+    expect(heightUnderKeyboard(667, 0)).toBe(667);
+  });
+
+  it("calls a table small under 380 points tall, however wide", () => {
+    expect([320, 360, 375, 379].map((height) => isSmallTable(height))).toEqual([true, true, true, true]);
+    expect([380, 390, 744].map((height) => isSmallTable(height))).toEqual([false, false, false]);
+  });
+
   it("shows the rail only when expanded", () => {
     expect(showsRail("compact")).toBe(false);
     expect(showsRail("medium")).toBe(false);
     expect(showsRail("expanded")).toBe(true);
+  });
+
+  it("calls a window large from 1200 logical points, unless it is short", () => {
+    expect(isLargeWindow(LARGE_MIN - 1, 800)).toBe(false);
+    expect(isLargeWindow(LARGE_MIN, 800)).toBe(true);
+    expect(isLargeWindow(1920, 1080)).toBe(true);
+    expect(isLargeWindow(1440, 470)).toBe(false);
+    expect(isLargeWindow(1366, 800, 1.15)).toBe(false);
+    expect(isLargeWindow(1380, 800, 1.15)).toBe(true);
+    expect(isLargeWindow(1050, 800, 0.875)).toBe(true);
+    expect(sizeClass(LARGE_MIN)).toBe("expanded");
+  });
+
+  it("takes the sidebar from the room of a large window only", () => {
+    expect(roomWidth(1440, true)).toBe(1440 - SIDEBAR);
+    expect(roomWidth(1440, true, 1.15)).toBeCloseTo(1440 - SIDEBAR * 1.15, 6);
+    expect(roomWidth(1000, false)).toBe(1000);
+  });
+
+  it("starts a column at the page inset beside a rail, and centres it else", () => {
+    expect(sidePads(77, false)).toEqual({ left: 77, right: 77 });
+    expect(sidePads(77, true)).toEqual({ left: 0, right: 154 });
+    expect(sidePads(0, true)).toEqual({ left: 0, right: 0 });
   });
 
   it("caps a column outside compact, scaled", () => {
@@ -134,5 +178,82 @@ describe("measured width", () => {
   it("keeps the last width when a hidden screen reports 0", () => {
     expect(measuredWidth(1280, 0)).toBe(1280);
     expect(measuredWidth(0, 0)).toBe(0);
+  });
+
+  it("keeps a height the same way, less a bottom inset that leaves none", () => {
+    expect(measuredWidth(700, 0 - 34)).toBe(700);
+    expect(measuredWidth(700, 500 - 34)).toBe(466);
+  });
+});
+
+describe("control widths", () => {
+  it("fills the width in compact, wherever the control stands", () => {
+    expect(fillsWidth("compact", "page")).toBe(true);
+    expect(fillsWidth("compact", "sheet")).toBe(true);
+  });
+
+  it("is as wide as its words outside compact, on a page or in a sheet", () => {
+    for (const size of ["medium", "expanded"] as const) {
+      expect(fillsWidth(size, "page")).toBe(false);
+      expect(fillsWidth(size, "sheet")).toBe(false);
+      expect(fillsWidth(size, "parent")).toBe(true);
+      expect(fillsWidth(size, "page", true)).toBe(true);
+    }
+  });
+
+  it("keeps the minimum under the group's cap and a compact window", () => {
+    expect(BUTTON_MIN).toBeLessThan(ACTION_GROUP);
+    expect(BUTTON_MIN).toBeLessThan(MEDIUM_MIN / 2);
+  });
+});
+
+describe("settingLineStyles", () => {
+  it("is a wrapping row whose words keep a minimum, at the UI scale", () => {
+    const line = settingLineStyles(1.5);
+    expect(line.box).toMatchObject({ flexDirection: "row", flexWrap: "wrap" });
+    expect(line.words.flexBasis).toBe(SETTING_WORDS_MIN * 1.5);
+    expect(line.control.width).toBeUndefined();
+  });
+
+  it("gives a control with no width of its own the one asked for", () => {
+    expect(settingLineStyles(2, 280).control.width).toBe(560);
+  });
+});
+
+describe("rowPads", () => {
+  it("starts an un-inset row at the page inset beside a rail or sidebar", () => {
+    expect(rowPads(0, true, 24)).toEqual({ paddingLeft: 24, paddingRight: 24 });
+    expect(rowPads(200, true, 24)).toEqual({ paddingLeft: 24, paddingRight: 376 });
+  });
+
+  it("centres a capped column elsewhere, never under the page inset", () => {
+    expect(rowPads(80, false, 24)).toEqual({ paddingHorizontal: 80 });
+    expect(rowPads(10, false, 36)).toEqual({ paddingHorizontal: 36 });
+    expect(rowPads(0, false, 24)).toBeUndefined();
+  });
+});
+
+describe("barFrame", () => {
+  it("leaves a compact window's bar as it was", () => {
+    expect(barFrame("compact", false, undefined)).toBeNull();
+    expect(barFrame("compact", false, "sheet")).toBeNull();
+  });
+
+  it("stands the group at the start of the page's column, as wide as what it holds", () => {
+    expect(barFrame("medium", false, undefined)).toEqual({ column: { width: "100%", maxWidth: READABLE, alignSelf: "center" }, group: { alignSelf: "flex-start", maxWidth: MEDIUM_ACTION_GROUP }, slot: "page" });
+    expect(barFrame("expanded", true, undefined, 2)).toEqual({ column: { width: "100%", maxWidth: 2 * READABLE, alignSelf: "flex-start" }, group: { alignSelf: "flex-start", maxWidth: 2 * ACTION_GROUP }, slot: "page" });
+    expect(barFrame("expanded", true, "fill")?.column).toEqual({});
+  });
+
+  it("centres the group under a floating sheet", () => {
+    expect(barFrame("expanded", true, "sheet")).toEqual({ column: {}, group: { alignSelf: "center", maxWidth: ACTION_GROUP }, slot: "sheet" });
+  });
+});
+
+describe("fieldCap", () => {
+  it("leaves a phone's field alone and caps a wider window's", () => {
+    expect(fieldCap("compact", 1)).toBeUndefined();
+    expect(fieldCap("medium", 1)).toEqual({ maxWidth: SEARCH_WIDTH });
+    expect(fieldCap("expanded", 1.5, 420)).toEqual({ maxWidth: 630 });
   });
 });

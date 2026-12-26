@@ -49,6 +49,7 @@ function contextOf(change: Change = {}): PieceContext {
     inactive: () => false,
     // A new object for every call, as slotNumbers makes one for every card on every state.
     info: (_game, _seat, id) => numbersOf(willpowerOf(id)),
+    stats: () => null,
     fonts,
     backs,
     tokens,

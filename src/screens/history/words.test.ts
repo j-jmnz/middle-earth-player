@@ -1,7 +1,8 @@
+import { TABLES } from "../../ui/words";
 import { describe, expect, it } from "vitest";
 
 import type { RunRecord } from "../../campaign/runs";
-import { durationSpoken, durationWords, playtimeSpoken, playtimeWords, resultWords, runDetail, runLabel } from "./words";
+import { dateWords, durationSpoken, durationWords, playtimeSpoken, playtimeWords, resultWords, runDetail, runLabel } from "./words";
 
 const MIN = 60000;
 const HOUR = 60 * MIN;
@@ -36,6 +37,10 @@ function run(overrides: Partial<RunRecord> = {}): RunRecord {
 }
 
 describe("durationWords", () => {
+  it("writes the short Portuguese date without its two de", () => {
+    expect(dateWords(Date.UTC(2026, 11, 23, 12), TABLES.pt)).toBe("23 dez. 2026");
+  });
+
   it("writes minutes, hours and days", () => {
     expect(durationWords(0)).toBe("<1 min");
     expect(durationWords(59999)).toBe("<1 min");

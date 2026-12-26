@@ -53,6 +53,7 @@ import { avatarPictureBox, discPictureBox } from "./avatars/avatar-geometry.ts";
 import { FanLayer } from "./avatars/avatar-fan.native.tsx";
 import { fanHostOf, fanSlots, fannedOf } from "../layout/avatar-fan.ts";
 import { asCard } from "./avatars/avatar-ghost.ts";
+import { useSmallOption } from "./band/use-small-option.ts";
 import { useAvatarOf, useAvatarsOn, usePortraitFactor } from "./avatars/use-avatar-of.ts";
 import { TokenFx } from "../motion/token-fx.native.tsx";
 import { showPlace, type RevealHit } from "../motion/reveal.ts";
@@ -139,9 +140,10 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   // The Avatars look (docs/design-system-table.md, Avatars): the layout sizes each card that is an avatar as its frame; the Cards look passes nothing.
   const avatarOf = useAvatarOf(store, avatars);
   const portraitFactor = usePortraitFactor();
+  const small = useSmallOption(store, avatars);
   const layout = useMemo(
-    () => tableLayout(width, height, views, piles, { raised, deckTop, deckShown, attacker, preview: fight, bottomInset, scale: s, keep, look: strip, lookLeavesStaging: discovered.length > 0, stacks, column, reach: reach ?? 0, ...(avatarOf ? { avatars: avatarOf, portraitFactor } : {}) }),
-    [width, height, views, piles, raised, deckTop, deckShown, attacker, fight, bottomInset, s, keep, strip, discovered, stacks, column, reach, avatarOf, portraitFactor],
+    () => tableLayout(width, height, views, piles, { raised, deckTop, deckShown, attacker, preview: fight, bottomInset, scale: s, keep, look: strip, lookLeavesStaging: discovered.length > 0, stacks, column, small, reach: reach ?? 0, ...(avatarOf ? { avatars: avatarOf, portraitFactor } : {}) }),
+    [width, height, views, piles, raised, deckTop, deckShown, attacker, fight, bottomInset, s, keep, strip, discovered, stacks, column, reach, small, avatarOf, portraitFactor],
   );
   // The row of attachments a tap on an avatar opened, over the avatar: in the list a tap finds, and in none that moves (the motions, the pops and the spotlight read the table's own).
   const fanned = useMemo(() => {
@@ -157,7 +159,8 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
     onRowFeet?.({ staging: feet.staging, engaged: feet.engaged });
   }, [onRowFeet, feet.staging, feet.engaged]);
   // Sphere totals over the shown seat's deck and discard pile, while the setting is on and the play row leaves room above them (sphere-tally.ts).
-  const tallyAt = look?.sphereTally ? tallyBox(layout.piles.deck, layout.piles.discard, layout.zones.play.y, s, (piles.deck.attached?.length ?? 0) > 0) : null;
+  // A small phone's piles stand under the encounter pair, with no room for the totals over them (docs/design-system-table.md, Small phones).
+  const tallyAt = look?.sphereTally && !small ? tallyBox(layout.piles.deck, layout.piles.discard, layout.zones.play.y, s, (piles.deck.attached?.length ?? 0) > 0) : null;
   const tally = tallyAt ? { box: tallyAt, entries: sphereTotals(layout.slots, sphereOf) } : null;
   // The canvas draws under the command column too.
   const drawnWidth = width + (column ?? 0);
@@ -245,7 +248,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const stageFacts = areaFacts(game);
   const stageMarks = stageFacts ? { pill: areaWordsOf(stageFacts.who).pill(stageFacts), apart: !stageFacts.together } : null;
   // Everything a card's drawing reads, for this render; a card whose props did not change is not drawn again (table-piece.ts).
-  const ctx: PieceContext = { stageMarks, highlight, targetIds, looking, peeking, beating, liftedId: lifted?.id ?? null, motions: moves.motions, clock, images, game, seat, owner, contrast, nameOf, sphereOf, inactive, info, fonts, backs, tokens, t, s };
+  const ctx: PieceContext = { stageMarks, highlight, targetIds, looking, peeking, beating, liftedId: lifted?.id ?? null, motions: moves.motions, clock, images, game, seat, owner, contrast, nameOf, sphereOf, inactive, info, stats: avatars, fonts, backs, tokens, t, s };
   // The lifted copy draws the same picture, name and sphere as its card on the table.
   const lift = lifted ? bodyProps(lifted, ctx) : null;
   const piece = (slot: CardSlot) => <TablePiece key={`${slot.kind}:${slot.id}`} {...pieceProps(slot, ctx)} />;
@@ -361,10 +364,11 @@ function RowFeetProbe({ store, width, height, column, onRowFeet, facts, bottomIn
   const s = useUiScale();
   const avatarOf = useAvatarOf(store, avatars);
   const portraitFactor = usePortraitFactor();
+  const small = useSmallOption(store, avatars);
   const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat, state.mySeat));
   const { views, piles } = useViews(store, seat, facts);
   const stacks = useStore(store, stacksUnder);
-  const feet = rowFeet(tableLayout(width, height, views, piles, { bottomInset, scale: s, stacks, column, ...(avatarOf ? { avatars: avatarOf, portraitFactor } : {}) }));
+  const feet = rowFeet(tableLayout(width, height, views, piles, { bottomInset, scale: s, stacks, column, small, ...(avatarOf ? { avatars: avatarOf, portraitFactor } : {}) }));
   useLayoutEffect(() => {
     onRowFeet?.({ staging: feet.staging, engaged: feet.engaged });
   }, [onRowFeet, feet.staging, feet.engaged]);

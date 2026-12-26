@@ -1,13 +1,14 @@
 // The hero list a campaign briefing opens for a seat (docs/design-system.md, Briefing): a fallen hero's place, or a trade of a living hero, filled
 // for this campaign only. The choice is a hero swap in the save's log (src/campaign/heroes/hero-swaps.ts); the saved deck is never changed, and the
 // briefing's checklist counts the change and its +1 penalty (ltp.fellowship-of-heroes).
-import { FlashList } from "@shopify/flash-list";
+import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
-import { useDeferredValue, useState } from "react";
+import { useDeferredValue, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { swapBar, withSwap } from "../../campaign/heroes/hero-swaps";
 import { unownedCodes } from "../../catalog/collection";
+import { useReduceMotion } from "../../ui/motion-run";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
 import { collectionPacks } from "../collection/sets";
@@ -15,9 +16,13 @@ import { useNotOwned } from "../collection/store";
 import { useDatabases } from "../data/databases";
 import { useSave } from "../data/use-save";
 import { BodyText, NavBar, Screen, ScreenTitle, SearchField, Section, ToggleChip, sphereLabel } from "../kit/chrome";
+import { usePalette } from "../kit/palette-hook";
 import { RadioTile } from "../kit/radio-tile";
 import { goBack } from "../nav/go-back";
 import { useListGutter } from "../nav/list-gutter";
+import { textSize } from "../../ui/ui-scale";
+import { PAGE_INSET } from "../../ui/size-class";
+import { useSizeClass } from "../../ui/use-size-class";
 import { poolOf, type PoolEntry } from "../pool/cache";
 import { matchCard, searchIndexOf, searchTerms } from "../pool/card-search";
 import { HeroPainting } from "./card-thumb";
@@ -35,6 +40,7 @@ export function HeroChoice({
   out,
   party,
   others,
+  free,
 }: {
   saveId: string;
   // The briefing Back returns to when there is no history (a reload on the web).
@@ -43,11 +49,17 @@ export function HeroChoice({
   out: string | null;
   party: readonly string[];
   others: readonly string[];
+  // The scenario's campaign card waives the +1 penalty, and with it the limit of 1 trade (142019:A:2).
+  free: boolean;
 }) {
   const router = useRouter();
   const w = useWords();
   const list = useListGutter("readable", 0);
-  const pad = list.inset > 0 ? { paddingHorizontal: Math.max(list.inset, 24) } : undefined;
+  const pad = list.rowPad;
+  // Beside a rail or sidebar Back is at the page inset too (docs/design-system.md, Tablets).
+  const { rail, s, small } = useSizeClass();
+  const palette = usePalette();
+  const edge = PAGE_INSET * s;
   const { catalog } = useDatabases();
   const { save, loaded, update } = useSave(saveId);
   // The React Compiler memoizes these on their inputs (the pool's rows are the same objects for a catalog's life).
@@ -64,6 +76,8 @@ export function HeroChoice({
   const fallen = save?.log.fallenHeroesBySeat.flat() ?? [];
   // A trade names the hero it gives up first: one the seat plays that has not fallen.
   const [traded, setTraded] = useState<string | null>(null);
+  const listRef = useRef<FlashListRef<Shown>>(null);
+  const reduceMotion = useReduceMotion();
   const replaced = out ?? traded;
   const tradable = party.filter((code) => !fallen.includes(code));
   const nameOf = (code: string): string => byCode.get(code)?.name ?? code;
@@ -89,18 +103,25 @@ export function HeroChoice({
     back();
   }
 
+  // A row that waits on the hero to trade answers a tap with the line that says so, over the list.
+  function toTheTop(): void {
+    listRef.current?.scrollToOffset({ offset: 0, animated: !reduceMotion });
+  }
+
   function renderRow({ item }: { item: Shown }) {
     const { hero, bar } = item;
-    // Until a trade names its hero, every row waits on it.
-    const reason = bar ?? (replaced ? null : w.heroPickTradeFirst);
     return (
       <View className="px-6 pb-2" style={pad}>
-        <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={reason} spoken={w.a11yChooseHero({ name: hero.name, pack: detailOf(hero.code) })} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
+        <HeroRow face={hero} testID={`hero-choice-${hero.code}`} detail={detailOf(hero.code)} reason={bar} waits={replaced ? null : w.heroPickTradeFirst} onWait={toTheTop} spoken={w.a11yChooseHero({ name: hero.name, pack: detailOf(hero.code) })} onPress={() => choose(hero.code)} onShow={() => openCard(hero.code)} />
       </View>
     );
   }
 
-  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={w.partyChooseHero} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
+  const trade = free ? w.heroWordsTradeFree : w.heroWordsTrade;
+  const penalty = free ? w.briefingPenaltyWaived : w.heroWordsPenalty;
+  const title = out ? w.heroInPlaceOf({ name: nameOf(out) }) : w.partyTrade;
+  // The bar says the title once; only a replacement on a larger window has both, what to do in the bar and whose place it is under it.
+  const nav = <NavBar backLabel={w.navBriefing} backTestID="hero-choice-back" title={small || !out ? title : w.partyChooseHero} wrap={small} subtitle={w.seatTitleSeat({ seat: seat + 1 })} onBack={back} />;
   if (loaded && !save) {
     return (
       <Screen scene="calm">
@@ -114,23 +135,47 @@ export function HeroChoice({
 
   const head = (
     <View className="px-6 pb-2" style={pad}>
-      <ScreenTitle>{out ? w.heroInPlaceOf({ name: nameOf(out) }) : w.partyTrade}</ScreenTitle>
+      {small || !out ? null : <ScreenTitle>{title}</ScreenTitle>}
       <BodyText tone="muted" className="mt-1">
-        {`${out ? w.heroWordsFell({ name: nameOf(out) }) : w.heroWordsTrade} ${w.heroWordsPenalty}`}
+        {`${out ? w.heroWordsFell({ name: nameOf(out) }) : trade} ${penalty}`}
       </BodyText>
       {out ? null : (
-        <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.heroToTrade}>
-          <Section title={w.heroToTrade} />
-          {tradable.map((code) => (
-            <RadioTile key={code} selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-14 flex-row items-center gap-3 px-3 py-2">
-              <HeroPainting face={faceOf(code)} />
-              <View className="min-w-0 flex-1">
-                <Text className="font-display text-heading text-bone">{nameOf(code)}</Text>
-                <Text className="text-label text-muted">{detailOf(code)}</Text>
-              </View>
-              {traded === code ? <Text className="text-label font-semibold text-accent">{w.selectedMark}</Text> : null}
-            </RadioTile>
-          ))}
+        <View testID="hero-trade-out" className="mt-4 gap-2" accessibilityRole="radiogroup" accessibilityLabel={w.heroPickTradeFirst}>
+          <Section title={w.heroPickTradeFirst} />
+          {small ? (
+            // Two to a row, by face and name, so the heroes to choose from start on the first screen.
+            <View className="flex-row flex-wrap justify-between gap-y-2">
+              {tradable.map((code) => (
+                <View key={code} className="flex-row" style={{ width: "48.5%" }}>
+                  <RadioTile selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-touch flex-1 flex-row items-center gap-2 px-2 py-1">
+                    <View>
+                      <HeroPainting face={faceOf(code)} />
+                      {/* On the painting's corner: beside the name it would leave too little room for one word. */}
+                      {traded === code ? (
+                        <View className="absolute items-center justify-center rounded-full bg-accent" style={{ right: 0, bottom: 0, width: 20 * s, height: 20 * s }}>
+                          <Text style={{ color: palette.onAccent, fontSize: textSize(s, 13), lineHeight: 17 * s, fontWeight: "700" }}>✓</Text>
+                        </View>
+                      ) : null}
+                    </View>
+                    <Text className="min-w-0 flex-1 font-display text-body text-bone" numberOfLines={2}>
+                      {nameOf(code)}
+                    </Text>
+                  </RadioTile>
+                </View>
+              ))}
+            </View>
+          ) : (
+            tradable.map((code) => (
+              <RadioTile key={code} selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-14 flex-row items-center gap-3 px-3 py-2">
+                <HeroPainting face={faceOf(code)} />
+                <View className="min-w-0 flex-1">
+                  <Text className="font-display text-heading text-bone">{nameOf(code)}</Text>
+                  <Text className="text-label text-muted">{detailOf(code)}</Text>
+                </View>
+                {traded === code ? <Text className="text-label font-semibold text-accent">{w.selectedMark}</Text> : null}
+              </RadioTile>
+            ))
+          )}
         </View>
       )}
       <View className="mt-4 flex-row flex-wrap items-center gap-2">
@@ -147,9 +192,9 @@ export function HeroChoice({
 
   return (
     <Screen scene="calm" inset={false}>
-      <View className="px-6">{nav}</View>
+      <View className="px-6" style={rail ? { paddingHorizontal: edge } : undefined}>{nav}</View>
       <View className="min-h-0 flex-1" onLayout={list.onLayout}>
-        <FlashList data={shown} keyExtractor={(item) => item.hero.code} renderItem={renderRow} ListHeaderComponent={head} ListFooterComponent={<View className="pb-safe" />} extraData={replaced} style={{ flex: 1 }} />
+        <FlashList ref={listRef} data={shown} keyExtractor={(item) => item.hero.code} renderItem={renderRow} ListHeaderComponent={head} ListFooterComponent={<View className="pb-safe" />} extraData={replaced} style={{ flex: 1 }} />
       </View>
     </Screen>
   );

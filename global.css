@@ -49,6 +49,8 @@ html {
    export paints in Night before it hydrates. The root layout sets the active theme's variables on its own View from there. */
 :root {
   color-scheme: dark;
+  /* The smallest type: 11 points times the UI scale, never under 11 (TEXT_FLOOR, src/ui/ui-scale.ts). */
+  --text-small: max(11px, 0.785714rem);
   --night: 3 4 5;
   --dusk: 6 7 8;
   --raised: 10 12 14;
@@ -73,6 +75,7 @@ html {
   --ink: 238 242 236;
   --inkMuted: 166 173 181;
   --inkLabel: 143 168 148;
+  --inkDanger: 232 145 123;
   --inkLine: 107 115 122;
   --cardPaper: 230 220 198;
   --cardInk: 34 30 23;

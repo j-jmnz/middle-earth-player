@@ -4,7 +4,7 @@
 // the only writer of the game; how a tap becomes an intent is src/play/choice/use-table-choice.ts.
 import { useRouter, type Href } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
-import { useWindowDimensions, View, type LayoutChangeEvent } from "react-native";
+import { View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useStore } from "zustand";
 
@@ -62,6 +62,7 @@ import { ledgerLine, sideText } from "../../play/cards/ledger";
 import { ruleTip, scenarioRuleDoc } from "../rules/glossary";
 import { notApplied } from "../../play/cards/not-applied";
 import { BodyText, NavBar, Screen } from "../kit/chrome";
+import { TableFrame } from "./frame";
 import { usePausesBridge } from "./use-pauses-bridge";
 import { useTableBack } from "./use-table-back";
 import { TableTopBar } from "./top-bar";
@@ -70,10 +71,11 @@ import { useTableLayout } from "./use-table-layout";
 import { goBack } from "../nav/go-back";
 import { useTablePictures } from "./use-table-pictures";
 import { pictureAt, useCardLookups } from "./card-lookups";
-import { useLogNames } from "./use-log-names";
+import { useLog } from "./use-log";
 import { useImageRevision } from "../images/store";
 import type { World } from "../../campaign/world";
 import type { CardFacts } from "../session/open-game";
+import { useTableWindow } from "../../ui/use-size-class";
 import { commandWidth as commandWidthOf } from "./command";
 import { useDialSpots } from "./dial-boxes";
 import type { PlayClock } from "../session/play-clock";
@@ -112,11 +114,11 @@ export type { OnlineBits, OnlineRequest } from "./online-bits";
 // The dock with nothing to press: the line stands in its title.
 const NO_DOCK: Dock = { primary: null, why: null, secondary: [], single: false };
 
-export function TableView({ session, store, clock, nav, intents, online }: { session: OpenedTable; store: TableStore; clock: PlayClock; nav: TableNav; intents: GameStateSource["intents"]; online?: OnlineBits }) {
+export function TableView({ session, difficulty, store, clock, nav, intents, online }: { session: OpenedTable; difficulty: string | null; store: TableStore; clock: PlayClock; nav: TableNav; intents: GameStateSource["intents"]; online?: OnlineBits }) {
   usePlayClock(clock);
   const router = useRouter();
   const insets = useSafeAreaInsets();
-  const screen = useWindowDimensions();
+  const screen = useTableWindow();
   const s = useUiScale();
   const t = useTableTokens();
   // The canvas wrapper's size (the command column lies over its right edge), and its left edge in the row.
@@ -177,7 +179,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   usePausesBridge(pausesOpen, setReading);
   const w = useWords();
   const stopAhead = useMemo(() => stopAheadOf(game, { stopsOn, stops }), [game, stopsOn, stops]);
-  const logNames = useLogNames(session, game, names, nameOf);
+  const log = useLog(session, game, names, nameOf, difficulty);
 
   // A menu row closes the menu and then acts (use-menu-row.ts).
   const [resigning, setResigning] = useState(false);
@@ -185,14 +187,14 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup") }, online?.resign ?? localResign(w), online ? () => setResigning(true) : undefined, online?.hands);
   const onOutcome = useCallback(() => router.replace(nav.outcome), [router, nav]);
   // The printed facts, the preview opener, the pile taps, the Heading dial and the Island Map chip (use-table-wiring.ts).
-  const { facts, success, onPreview, onPile, headingDial, island } = useTableWiring({ store, ctx, game, setReading, setPreview });
+  const { facts, success, onPreview, onPile, detailsOf, headingDial, island } = useTableWiring({ store, ctx, game, setReading, setPreview });
   // The stage the quest just advanced to, shown large until Progress (src/play/readouts/quest-advance.ts); the table answers nothing meanwhile.
   const advance = useQuestAdvance(store);
   const choice = useTableChoice({ store, ctx, names, beats, onPreview, onPile, onOutcome, hold: advance.held });
   // A card shown large reads its picture from the cache, so it is described again when a file lands (pictureAt) while it is up.
   const revision = useImageRevision(preview != null || advance.shown != null);
   // The quiet pills: Undo and up to two others, or Undo and More, or every one behind More at a larger text size when the room is short (dock/extras.ts); More opens a popover (dock/more.tsx).
-  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockTextWidth(commandWidthOf(screen.width, s), s), trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras: choice.extras, w });
+  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockTextWidth(commandWidthOf(screen.width, s, screen.small), s), trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras: choice.extras, w });
   const pills = dockPills(choice.extras, aidsFolded);
   const request = online?.request ?? null;
   const line = request?.title ?? online?.line ?? null;
@@ -213,6 +215,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
       overlay: choice.closeOverlay,
       panel: choice.fold,
     },
+    log: { open: reading?.kind === "log", show: () => setReading({ kind: "log" }) },
     undo: choice.undo,
     leave: leaveTable,
   });
@@ -296,8 +299,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
   }
 
   return (
-    // Bleed: the view below insets itself (barTop), so the top inset is not added twice (user report, 2026-10-30).
-    <Screen testID="table" scene="table" bleed onKeyDown={onKeyDown}>
+    <TableFrame onKeyDown={onKeyDown}>
       {/* Never flattened: with "auto" alone this view is layout-only and the renderer drops it, so the menu or a popover turning
           it to "no-hide-descendants" would add a native view and move the canvas into it, and the canvas would flash. */}
       <View className="flex-1" collapsable={false} importantForAccessibility={menuOpen || more.open || more.lines ? "no-hide-descendants" : "auto"} style={{ paddingTop: barTop, paddingLeft: insets.left, paddingRight: insets.right }}>
@@ -305,7 +307,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
         {seatNotice ? <SeatNoticeBand notice={seatNotice} compact top={insets.top + connectionRoom} left={0} right={0} /> : null}
         <TableTopBar
           threats={threats}
-          seatNames={seatNames}
+          seatNames={seatNames} ally={game.ally}
           mySeat={mySeat}
           acting={peek.acting}
           viewed={peek.viewed}
@@ -386,7 +388,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
               picked={choice.picked} unavailable={choice.unavailable}
               readout={line ? null : dockReadout(choice.readout, meterShown)}
               refusal={request?.problem ?? refusal}
-              dock={request ? { primary: request.primary, why: request.why ?? null, secondary: request.secondary, single: false } : line ? NO_DOCK : online?.offline ? { ...choice.dock, why: online.offline, held: true } : choice.dock}
+              dock={request ? { primary: request.primary, why: request.why ?? null, secondary: request.secondary, single: false } : line ? NO_DOCK : online?.offline ? { ...choice.dock, why: online.offline, held: true, quiet: undefined } : choice.dock}
               onButton={request ? request.answer : choice.onButton}
               onArm={online?.arm}
               extras={pills.pills}
@@ -420,7 +422,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
         choice={choice}
         reading={reading}
         onReading={setReading}
-        logNames={logNames}
+        log={log}
         screen={screen}
         insets={insets}
         barBottom={barBottom}
@@ -470,7 +472,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
           usable={choice.usable}
           onUse={choice.onUse}
           closeRef={previewClose}
-          onDetails={(code) => router.push({ pathname: "/card/[code]", params: { code } })}
+          onDetails={(code, id) => router.push({ pathname: "/card/[code]", params: detailsOf(code, id) })}
           rule={ruleTip}
           onOpenRule={(id) => (setPreview(null), router.push({ pathname: "/rule/[id]", params: { id } }))}
         />
@@ -483,7 +485,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
           onClose={() => setListed(null)}
           ownsBack={false}
           closeRef={previewClose}
-          onDetails={(code) => router.push({ pathname: "/card/[code]", params: { code } })}
+          onDetails={(code, id) => router.push({ pathname: "/card/[code]", params: detailsOf(code, id) })}
         />
       ) : null}
       {/* Last, so the layer Back closes first is the one on top. */}
@@ -492,7 +494,7 @@ export function TableView({ session, store, clock, nav, intents, online }: { ses
       <MorePopoverView more={more} items={pills.more} words={{ title: choice.header.lead + choice.header.title, guide: choice.guide, note: choice.header.note, unavailable: choice.unavailable, result: choice.readout?.result, refusal }} commandWidth={commandWidth} insetRight={insets.right} onClose={more.close} />
       {/* Since your last move comes after the quest advance screen: that layer makes every other layer of the page inert while it is open (src/ui/web/modal-layers.ts), so a sheet opened over it could not be pressed. */}
       {advance.shown ? null : (online?.since?.(line ?? choice.header.title) ?? null)}
-    </Screen>
+    </TableFrame>
   );
 }
 

@@ -3,6 +3,7 @@
 // an objective's guard, the prisoner, an Orc Guard's card, Iron Shackles on a deck; and of A Storm on Cobas Haven, a tower the players control and the Ship enemy a location holds out of play. The engine decided each; nothing here changes one.
 import { capPreview, lockholesPreview } from "../readouts/standalone-scenarios/scouring.ts";
 import { mumakDetail } from "../readouts/haradrim/orcs.ts";
+import { breeDetail } from "../readouts/fell-summer/bree.ts";
 import { serpentDetail } from "../readouts/haradrim/serpent.ts";
 import { carriesWords } from "../words/scenarios/haradrim/serpent-table.ts";
 import { poisonDetail } from "./poison-preview.ts";
@@ -115,6 +116,9 @@ function ownDetail(game: ScenarioState, ctx: ReduceContext, cardId: string, name
   // Iârion under Rescue Iârion, the hands under Lost in the Wilderness, Protect the Innocent and the current quest are told before the Captives' words, which would call a card held under a side quest a hero's Captive.
   const angmar = angmarDetail(game, ctx, cardId, name);
   if (angmar) return angmar;
+  // The cards under Thieves in the Night and a turned ally (Strange News in Bree).
+  const bree = breeDetail(game, ctx, cardId, name);
+  if (bree) return bree;
   // Gríma on The Islet or in a play area and Ill Tidings in a hand (The Fords of Isen).
   const ringMaker = ringMakerDetail(game, ctx, cardId, name);
   if (ringMaker) return ringMaker;

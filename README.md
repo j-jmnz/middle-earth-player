@@ -126,14 +126,14 @@ With no network, you can play every scenario and campaign, build decks and use t
   </tr>
 </table>
 
-Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made Oaths of the Rohirrim scenarios from A Long-extended Party are playable too, with their player cards, and so are ALeP's standalone scenarios The Scouring of the Shire, The Nine are Abroad and The Siege of Erebor. The [roadmap](guide/roadmap.md) lists the fan-made scenarios still to come. There is no online multiplayer, and there won't be: the app is built for one device.
+Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made Oaths of the Rohirrim scenarios from A Long-extended Party are playable too, with their player cards, and so are the six released scenarios of ALeP's Fell Summer cycle and its standalone scenarios The Scouring of the Shire, The Nine are Abroad, The Siege of Erebor, The Hobbit and The Mirror of Galadriel. The [roadmap](guide/roadmap.md) lists the fan-made scenarios still to come. There is no online multiplayer, and there won't be: the app is built for one device.
 
 ## Private by design
 
 <table>
   <tr>
     <td width="33%" valign="top"><strong>No tracking, no account needed</strong><br>No ads, no crash reports, no identifier. The app says &ldquo;in use&rdquo; once a day, with no identifier (Settings turns it off), and shares finished games only if you say yes. An account is optional, and only for the online save.</td>
-    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck, to check once a day for a new version (Settings turns that off), to tell the project it is in use (Settings, Community turns that off) and, if you sign in, for your online save. The web app asks its own site for its files and checks nothing else.</td>
+    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck, to check for a new version when it opens (Settings turns that off), to tell the project it is in use (Settings, Community turns that off) and, if you sign in, for your online save. The web app asks its own site for its files and checks nothing else.</td>
     <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device. Settings backs them up to a file and restores them. If you want them on another device, you can sign in on Settings, Saves to keep one online copy, and delete it there. On Android the app asks for two permissions, <code>INTERNET</code> and <code>VIBRATE</code>; on iOS and desktop, none.</td>
   </tr>
 </table>

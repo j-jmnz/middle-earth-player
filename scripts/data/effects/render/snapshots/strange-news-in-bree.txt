@@ -1,0 +1,484 @@
+Scenario piles that place cards with no record (quest: 308034 Something's Amiss; quest: 308035 Creeping Shadow; quest: 308036 The Final Plot; staging: 308022 Bree Crowd; staging: 308023 Control the Town; activeLocation: 308021 The Prancing Pony; setAside: 308018 Susie the Spider; setAside: 308019 Orc-eyes; setAside: 308020 Tribute to Gaur; encounterDeck2: 308012 A Web of Lies; encounterDeck2: 308013 Control the Market; encounterDeck2: 308014 Isolated and Lost; encounterDeck2: 308015 Seditious Rumors; encounterDeck2: 308016 They’re Everywhere!; encounterDeck2: 308017 Thieves in the Night)
+
+## 308012 A Web of Lies
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+308012:A:1 (front): When Revealed: Add Susie the Spider to the staging area. The highest printed cost ally controlled by each player gains turncoat.
+  308012:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - one set-aside card with code 308018 joins the staging area (it is not revealed)
+    - for each player, first player first:
+      - the acting player's ally of the highest printed cost (no cost or X counts 0) gains turncoat; the first player picks among a tie
+
+308012:A:2 (front): Forced: At the end of the round, remove X progress from Control the Town. X is equal to half of Susie the Spider's remaining hit points (rounded up).
+  308012:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - remove half of Susie the Spider's remaining hit points (rounded up) progress from "Control the Town"
+
+308012:A:3 (front): When Susie the Spider is destroyed, the players defeat this quest.
+  308012:forced:2: Forced after an enemy is destroyed (heard about enemy (any player controls) named "Susie the Spider")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players defeat this side quest, as a full one is defeated
+
+## 308013 Control the Market
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+308013:A:1 (front): Forced: When a player plays a card from their hand, either raise that player's threat by 1, or increase the cost to play that card by 1.
+  308013:forced:1: Forced after this card is played (heard about card (any player controls) or in the staging area or the active location)
+    only if not (the card was played from somewhere else than a hand)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "threat":
+        - raise threat by 1 (the acting player)
+      * option "resource" (only if the acting player has a hero who could pay 1 more resource for the played card):
+        - the acting player spends 1 more resource from a hero who could pay for the played card
+
+308013:A:2 (front): Forced: At the end of the round, remove X progress from Control the Town. X is equal to the printed cost of the highest printed cost card controlled by the first player.
+  308013:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - remove the highest printed cost among the cards the first player controls progress from "Control the Town"
+
+## 308014 Isolated and Lost
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+308014:A:1 (front): Characters lose ranged and sentinel.
+  308014:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each character (any player controls): stat loseRanged 1, while this card is in play
+    - each character (any player controls): stat loseSentinel 1, while this card is in play
+
+308014:A:2 (front): Forced: When an ally commits to the quest, either deal 1 damage to it, or it gets -1 Willpower until the end of the phase.
+  308014:forced:1: Forced after a card is committed to the quest (heard about ally (any player controls))
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the acting player chooses one of:
+      * option "damage":
+        - deal 1 damage to the card the event is about
+      * option "willpower":
+        - the card the event is about: stat willpower minus 1, until the end of the phase
+
+308014:A:3 (front): Forced: At the end of the round, remove X progress from Control the Town. X is equal to the tens digit of the threat of the player with the highest threat.
+  308014:forced:2: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - remove the highest threat among the living players divided by 10, rounded down progress from "Control the Town"
+
+## 308015 Seditious Rumors
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+308015:A:1 (front): Forced: At the end of the round, each player discards the top card of their deck and raises their threat by the printed cost of the discarded card. The first player also removes progress from Control the Town equal to the printed cost of the card they discarded.
+  308015:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - the top 1 card(s) of the acting player's deck go to their discard pile
+      - choose card (you control) in the discard pile [also {"discardedHere":true}]
+      - raise threat by printed cost of the picked card (the acting player)
+      - then, if the actor holds the first player token (checked when this step runs, after the steps above; not tied to whether they did anything): remove printed cost of the picked card progress from "Control the Town"
+
+## 308016 They’re Everywhere!
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+308016:A:1 (front): Forced: At the end of the round, remove X progress from Control the Town. X is equal to the number of Wolf-cult enemies in play. Discard 1 Per Player cards from the encounter deck and add each Wolf-cult enemy discarded this way to the staging area.
+  308016:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove the number of Wolf-cult enemy (any player controls) or in the staging area progress from "Control the Town"
+    - discard the number of players card(s) from the top of the encounter deck
+    - add the discarded Wolf-cult enemies to the staging area
+
+## 308017 Thieves in the Night
+(the scenario deals it into the encounterDeck2 pile; the piles place it, no record does)
+
+308017:A:1 (front): Forced: At the end of the round, each player places 1 random card from their hand under this quest. Remove X progress from Control the Town. X is equal to the printed cost of the highest printed cost card under this quest.
+  308017:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each player places 1 random card of their hand faceup under this card, still its owner's
+    - remove the highest printed cost among the cards under this card progress from "Control the Town"
+
+308017:A:2 (front): Forced: When this quest is defeated, each player returns up to 2 of their cards from under this quest to their hand. Discard the rest.
+  308017:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about this card)
+    who acts: the acting player is the player who revealed the side quest
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - for each of the player's own under this card card (any player controls) or in the staging area or the active location (up to 2 chosen):
+        - the picked card under this card goes back to its owner's hand
+    - every card still under this card goes to its owner's discard pile
+
+## 308018 Susie the Spider
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+308018:A:1 (front): Cannot have attachments. Cannot take damage while at least 1 printed ally with turncoat is in play.
+  308018:constant:1: Constant
+    - this card: stat cannotHaveAttachments 1, while this card is in play
+  308018:constant:2: Constant
+    only if the number of enemy (any player controls) or in the staging area [also {"turnedAlly":true}] is at least 1
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+## 308019 Orc-eyes
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+308019:A:1 (front): Immune to player card effects. Cannot leave the staging area.
+  (the keyword part is owned by the card's keywords; the records cover: Cannot leave the staging area.)
+  308019:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+308019:A:2 (front): Forced: If an attack by Orc-eyes would destroy a printed ally, that character gains turncoat instead.
+  308019:constant:2: Constant
+    - this card: stat breeTurnsSlain (when an attack by this enemy would destroy a printed ally or objective-ally, no damage is placed: it gains turncoat instead) 1, while this card is in play
+
+## 308020 Tribute to Gaur
+(the scenario deals it into the setAside pile; the piles place it, no record does)
+
+308020:A:1 (front): Control the Town cannot be flipped.
+  308020:constant:1: Constant
+    - the table: stat breeTownLocked (Control the Town cannot be flipped, by its Forced effect or by its Response) 1, while this card is in play
+
+308020:A:2 (front): Forced: When this quest is chosen as the current quest, trigger the Last Gasp effect of each Wolf-cult enemy in play.
+  308020:forced:1: Forced on the event becameCurrentQuest (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - trigger the Last Gasp of each of Wolf-cult enemy (any player controls) or in the staging area, the set fixed as this starts, one after another in the order the first player chooses; the engaged player, else the first player, resolves each
+
+308020:A:3 (front): Forced: When this quest would be defeated, flip it over instead.
+  308020:forced:2: Forced when a side quest is defeated, while it is still in play (what it holds in force still holds) (heard about this card only: with no subject, an event about one card is heard by that card alone)
+    who acts: the acting player is the first player (an encounter side quest is no player's: its defeat names no player)
+    - marker: when this side quest is defeated it is not added to the victory display; it shows side B in the staging area and the When Revealed effects of side B resolve in the first player's name
+
+308020:B:1: Sentinel.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+308020:B:2 (back): The first player gains control of Wolfsbane Jack.
+  308020:constant:2: Constant
+    - this card is controlled by the first player while this holds (a card in the staging area joins that player's play area, faceup and ready), and passes to each new first player when the token moves
+
+308020:B:3 (back): If Wolfsbane Jack leaves play, the players lose the game.
+  308020:triggered:1: Triggered (mandatory, not printed as Forced) after a card leaves play (heard about card (any player controls) or in the staging area or the active location, named "Wolfsbane Jack")
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - the players lose the game
+
+## 308021 The Prancing Pony
+(the scenario deals it into the activeLocation pile; the piles place it, no record does)
+
+308021:A:1 (front): Forced: At the end of the round, remove 2 progress from Control the Town.
+  308021:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - remove 2 progress from "Control the Town"
+
+308021:A:2 (front): Forced: When The Prancing Pony leaves play, reveal a card from the Scheme Deck. Each player searches the encounter deck and discard pile for a different Wolf-cult enemy and adds it to the staging area. Shuffle the encounter deck.
+  308021:forced:2: Forced after a card leaves play (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player reveals the top card of the side quest deck as an encounter card, its When Revealed effects resolve (they cannot be canceled), and it lies in the staging area (nothing with an empty deck or in a game that dealt none)
+    - for each player, first player first:
+      - the acting player finds one Wolf-cult enemy in the encounter deck or its discard pile and adds it to the staging area (it is not revealed); its title must differ from every card an earlier search of this effect found
+    - shuffle the encounter deck
+
+## 308022 Bree Crowd
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+308022:A:1 (front): X is 1 Per Player. Immune to player card effects. Cannot leave the staging area.
+  308022:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat the number of players, while this card is in play
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+308022:B:1 (back): X is 2 Per Player. Immune to player card effects. Cannot leave the staging area.
+  308022:constant:2: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat threat the number of players x 2, while this card is in play
+    - this card: stat cannotLeaveStaging (nothing moves it out of the staging area: not an engagement, a return, a discard or an effect) 1, while this card is in play
+    - this card: stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - this card: stat cannotTakeDamage 1, while this card is in play
+
+308022:B:2 (back): Bree Crowd is considered to be engaged with each player with a threat of 35 or higher.
+  308022:constant:3: Constant
+    - this card: stat engagedByCost (in the staging area it is considered engaged with each player with a threat of 35 or higher, read live; engagement cost modifiers change that number), while this card is in play
+
+## 308023 Control the Town
+(the scenario deals it into the staging pile; the piles place it, no record does)
+
+308023:A:1 (front): The people of Bree control the town. Cannot have more than 10 progress. After this side of Control the Town is flipped faceup, place 6 progress on it.
+  308023:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card: stat progressCeiling 10, while this card is in play
+    - marker: each time this side is flipped faceup, 6 progress is placed on it
+
+308023:A:2 (front): Forced: If there are no progress tokens on this quest, flip it and Bree Crowd.
+  308023:constant:2: Constant
+    - marker: whenever this side holds no progress after Setup, in the middle of another effect too, this card and Bree Crowd flip
+
+308023:B:1 (back): The Wolf-cult controls the town. After this side of Control the Town is flipped faceup, place 4 progress on it.
+  308023:constant:3: Constant
+    - marker: each time this side is flipped faceup, 4 progress is placed on it
+
+308023:B:2 (back): Forced: When a card effect would remove more progress tokens from this quest than there are on it, each player also raises their threat by 1.
+  308023:constant:4: Constant
+    - this card: stat breeShortfall (when a card effect would remove more progress than this card holds, each player raises their threat by 1) 1, while this card is in play
+
+308023:B:3 (back): Response: After placing progress on this quest, if there are 10 or more progress tokens on it, remove all progress from it and flip this quest and Bree Crowd.
+  308023:response:1: Response after progress is placed on this card, the placement that explores it included (X is the amount placed; the card may have left play) (heard about this card)
+    only if all of: (this card is a card (any player controls) or in the staging area or the active location, with at least 10 progress on it) and (the table does not hold the flag breeTownLocked)
+    - remove all progress from this card and flip it and Bree Crowd; nothing while the card cannot be flipped
+
+## 308024 Bree Vigilante
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308024:A:1: Surge.
+  (keyword line: the card's keywords own it, read by the engine from the card; no record)
+
+308024:A:2 (front): Forced: When Bree Vigilante engages you, deal 2 damage to either a Wolf-cult enemy engaged with you, or a character you control.
+  308024:forced:1: Forced after an enemy engages a player (by an engagement check, by the player choosing to engage it, or by an effect that engages it or puts it into play engaged; a move to another player is heard only when its effect announces it) (heard about this card)
+    who acts: the acting player is the player the enemy engaged
+    - the acting player chooses one of:
+      * option "enemy" (only if there is a Wolf-cult that can take damage enemy (any player controls) engaged with you to choose):
+        - choose Wolf-cult that can take damage enemy (any player controls) engaged with you
+        - deal 2 damage to the picked card
+      * option "character":
+        - choose character (you control)
+        - deal 2 damage to the picked card
+
+308024:A:3 (shadow): Shadow: Deal 1 damage to the attacking enemy and to the defending character.
+  308024:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - deal 1 damage to the attacking enemy
+    - deal 1 damage to the defender
+
+## 308025 Shady Collector
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308025:A:1 (front): Last Gasp: Discard 1 resource from a hero you control and remove 2 progress from Control the Town.
+  308025:forced:1: Forced Last Gasp: when the enemy is destroyed, or an effect triggers it, resolved by the player engaged with it, else the first player (alep.last-gasp) (heard about this card)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose hero (you control) with resources on it
+    - 1 resource(s) come off the resource pool of the picked card (discarded, not spent)
+    - remove 2 progress from "Control the Town"
+
+## 308026 Dark Alleyway
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308026:A:1 (front): While Dark Alleyway is the active location, place 1 progress on Control the Town (bypassing any active location) each time a Wolf-cult enemy is destroyed.
+  308026:forced:1: Forced after an enemy is destroyed (heard about Wolf-cult enemy (any player controls))
+    only if this card is the active location
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - 1 progress token(s) are placed on the card in play with the title Control the Town (the staging area counts as play), in one placement: the cards that hear progress placed hear it once; with no such card in play nothing happens
+
+308026:A:2 (front): Travel: Discard 1 Per Player cards from the encounter deck. Add each enemy discarded in this way to the staging area.
+  308026:travel:1: Travel
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - discard the number of players card(s) from the top of the encounter deck
+    - add the discarded enemies to the staging area
+
+308026:A:3 (shadow): Shadow: Either raise your threat by 3, or remove 1 progress from Control the Town.
+  308026:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "threat":
+        - raise threat by 3 (the acting player)
+      * option "town" (only if the number of card (any player controls) or in the staging area or the active location, named "Control the Town", with at least 1 progress on it is at least 1):
+        - remove 1 progress from "Control the Town"
+
+## 308027 Bree Market
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308027:A:1 (front): Response: After you travel to Bree Market, place 1 Per Player progress on Control the Town (bypassing any active location).
+  308027:response:1: Response after the players travel (heard about this card)
+    only if Control the Town can take more progress
+    - the number of players progress token(s) are placed on the card in play with the title Control the Town (the staging area counts as play), in one placement: the cards that hear progress placed hear it once; with no such card in play nothing happens
+
+308027:A:2 (front): Travel: Each player must pay 1 resource.
+  308027:travel:1: Travel
+    - each player, the first player first, spends 1 resource(s) from his own heroes' pools (he chooses the hero for each resource); the players cannot travel here while any player holds fewer than that in all
+
+## 308028 Bree Guardhouse
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308028:A:1 (front): Response: When Bree Guardhouse is explored, place 2 progress on Control the Town.
+  308028:response:1: Response on the event locationExplored (heard about this card)
+    only if there is an active location or Control the Town can take more progress
+    - place 2 progress on Control the Town, on the active location first as far as it can take it
+
+308028:A:2 (shadow): Shadow: Defending character gets +1 Defense.
+  308028:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the defender: stat defense 1, until the end of the attack
+
+## 308029 Town Square
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308029:A:1 (front): While Town Square is in the staging area, Wolf-cult enemies get +1 Threat and +1 Attack. This effect does not stack with other copies of Town Square.
+  308029:constant:1: Constant
+    only if this card is in the staging area
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each Wolf-cult enemy (any player controls) or in the staging area: stat threat 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
+    - each Wolf-cult enemy (any player controls) or in the staging area: stat attack 1, while this card is in play (does not stack: only the oldest copy of this card in play whose condition holds gives it)
+
+308029:A:2 (front): Travel: Remove 2 progress from a side quest in play.
+  308029:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no card matches the line's choose step (read by the fellsummer family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose card (any player controls) or in the staging area or the active location, a side quest of either kind (player or encounter), with at least 2 progress on it
+    - remove 2 progress from the picked card
+
+308029:A:3 (shadow): Shadow: Either remove 2 progress from Control the Town, or attacking enemy gets +2 Attack.
+  308029:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - the acting player chooses one of:
+      * option "town" (only if the number of card (any player controls) or in the staging area or the active location, named "Control the Town", with at least 2 progress on it is at least 1):
+        - remove 2 progress from "Control the Town"
+      * option "attack":
+        - the attacking enemy: stat attack 2, until the end of the attack
+
+## 308030 Tavern
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308030:A:1 (front): X is equal to the number of heroes committed to the quest.
+  308030:constant:1: Constant
+    - this card: stat threat the number of hero (any player controls) committed to the quest, while this card is in play
+
+308030:A:2 (front): Travel: Bree Crowd makes an immediate attack against the first player.
+  308030:travel:1: Travel
+    note: this Travel effect is a cost: the engine refuses the travel to this location while the players cannot pay it, that is, when no enemy matches the choose step (read by the angmar family)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - choose enemy (any player controls) in the staging area only, named "Bree Crowd"
+    - the picked enemy attacks the first player now, from the staging area, dealt a shadow card
+
+308030:A:3 (shadow): Shadow: Add Tavern to the staging area and place 2 progress on Control the Town.
+  308030:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - this card goes to the staging area (it is not revealed)
+    - place 2 progress on Control the Town, on the active location first as far as it can take it
+
+## 308031 Riot!
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308031:A:1 (front): When Revealed: Bree Crowd makes an immediate attack against each player in turn order.
+  308031:whenRevealed:1: When revealed
+    - for each player, first player first:
+      - choose enemy (any player controls) in the staging area only, named "Bree Crowd"
+      - the picked enemy attacks the acting player now, from the staging area, dealt a shadow card
+
+308031:A:2 (shadow): Shadow: Trigger the Last Gasp effect of the attacking enemy.
+  308031:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - trigger the Last Gasp effect (alep.last-gasp) of the attacking enemy, with the player engaged with it resolving it, else the first player; the card stays where it is, and the effect notes the option lastGasp when any was triggered
+
+## 308032 Rumors of Gaur
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308032:A:1 (front): When Revealed: Each player triggers the Last Gasp effect on each Wolf-cult enemy engaged with them. If no Last Gasp effects were triggered in this way, this card gains surge.
+  308032:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - for each player, first player first:
+      - trigger the Last Gasp of each of Wolf-cult enemy (any player controls) engaged with you, the set fixed as this starts, one after another in the order that player chooses, who resolves them
+    - then, if not (the running effect took the option "lastGasp" (a choice made earlier in it, or the stage picked at random)) (checked when this step runs, after the steps above; not tied to whether they did anything): this card gains surge (one more encounter card is revealed when it has been resolved)
+
+308032:A:2 (shadow): Shadow: Attacking enemy gets +1 Attack (+3 Attack if the Wolf-cult controls the town).
+  308032:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of card (any player controls) or in the staging area or the active location, named "Control the Town", showing side A is at least 1: the attacking enemy: stat attack 1, until the end of the attack
+    - then, if the number of card (any player controls) or in the staging area or the active location, named "Control the Town", showing side A is at most 0 (checked when this step runs, after the steps above; not tied to whether they did anything): the attacking enemy: stat attack 3, until the end of the attack
+
+## 308033 All According to Plan
+(the scenario deals it into the encounter pile; the piles place it, no record does)
+
+308033:A:1 (front): When Revealed: The first player either removes X progress from Control the Town, or deals X damage among characters they control. X is the number of progress tokens on Control the Town.
+  308033:whenRevealed:1: When revealed
+    who acts: the acting player is the first player (the record names the first player, not the player who revealed the card)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the rest of the effect is carried out by the first player
+    - the first player chooses one of:
+      * option "town":
+        - remove progress of "Control the Town" progress from "Control the Town"
+      * option "damage" (only if the first player's characters can take as much damage as Control the Town holds progress):
+        - the acting player assigns progress of "Control the Town" damage among the character (you control), one at a time
+
+308033:A:2 (shadow): Shadow: Remove 2 progress from Control the Town.
+  308033:shadow:1: Shadow
+    who acts: the acting player is the defending player (the player the attack is against)
+    - remove 2 progress from "Control the Town"
+
+## 308034 Something's Amiss
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+308034:A:1 (front): Setup: Search the encounter deck for the 6 Scheme side quests, shuffle them together, and place them next to the quest deck. This is the Scheme Deck. Place Susie the Spider, Orc-eyes, and Tribute to Gaur aside, out of play. Make The Prancing Pony the active location. Add Bree Crowd to the staging area, Nervous side faceup. Add Control the Town to the staging area, Bree side faceup, and place 6 progress tokens on it.
+  308034:setup:1: Setup
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - every set-aside copy of the cards with codes 308012, 308013, 308014, 308015, 308016 and 308017 goes facedown into the sideQuests deck, and the deck's discard pile starts empty (the shuffle is a record's own)
+    - shuffle the sideQuests deck
+    - 6 progress token(s) are placed on the card in play with the title Control the Town (the staging area counts as play), in one placement: the cards that hear progress placed hear it once; with no such card in play nothing happens
+
+308034:B:1 (back): Forced: After a Scheme side quest is defeated, advance to stage 2A.
+  308034:forced:1: Forced after a side quest is defeated (its progress reached its quest points) (heard about Scheme card (any player controls) or in the staging area or the active location)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    - advance to the next quest stage
+
+## 308035 Creeping Shadow
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+308035:A:1 (front): When Revealed: Reveal a card from the Scheme Deck. Add Orc-eyes to the staging area. If the people of Bree control the town, each player either reduces their threat by 3 or chooses 1 character they control and heals all damage from it.
+  308035:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - the acting player reveals the top card of the side quest deck as an encounter card, its When Revealed effects resolve (they cannot be canceled), and it lies in the staging area (nothing with an empty deck or in a game that dealt none)
+    - one set-aside card with code 308019 joins the staging area (it is not revealed)
+    - for each player, first player first:
+      - the acting player chooses one of:
+        * option "threat" (only if the number of card (any player controls) or in the staging area or the active location, named "Control the Town", showing side A is at least 1):
+          - lower threat by 3 (the acting player)
+        * option "heal" (only if all of: (the number of card (any player controls) or in the staging area or the active location, named "Control the Town", showing side A is at least 1) and (there is a damaged character (you control) to choose)):
+          - choose damaged character (you control)
+          - heal all damage from the picked card
+
+308035:B:1 (back): Forced: At the beginning of the combat phase, the first player must choose: either Orc-eyes makes an immediate attack against them or raise each player's threat by 2.
+  308035:forced:1: Forced when a phase begins
+    only if it is the Combat phase
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - the first player chooses one of:
+      * option "attack":
+        - choose enemy (any player controls) in the staging area only, named "Orc-eyes"
+        - the picked enemy attacks the first player now, from the staging area, dealt a shadow card
+      * option "threat":
+        - raise threat by 2 (each player)
+
+308035:B:2 (back): Forced: After a Scheme side quest is defeated, if there are 3 Scheme side quests in the victory display, advance to stage 3A. Otherwise, reveal a card from the Scheme Deck.
+  308035:forced:2: Forced after a side quest is defeated (its progress reached its quest points) (heard about Scheme card (any player controls) or in the staging area or the active location)
+    who acts: the acting player is the player the event happened to (the first player when the event names no player)
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - if the number of Scheme card (any player controls) in the victory display is at least 3: advance to the next quest stage
+    - then, if the number of Scheme card (any player controls) in the victory display is at most 2 (checked when this step runs, after the steps above; not tied to whether they did anything): the acting player reveals the top card of the side quest deck as an encounter card, its When Revealed effects resolve (they cannot be canceled), and it lies in the staging area (nothing with an empty deck or in a game that dealt none)
+
+## 308036 The Final Plot
+(the scenario deals it into the quest pile; the piles place it, no record does)
+
+308036:A:1 (front): When Revealed: If the people of Bree control the town, remove all progress from Control the Town. Add Tribute to Gaur to the staging area.
+  308036:whenRevealed:1: When revealed
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - remove all the progress from each card (any player controls) or in the staging area or the active location, named "Control the Town", showing side A
+    - one set-aside card with code 308020 joins the staging area (it is not revealed)
+
+308036:B:1 (back): Orc-eyes is considered to be engaged with each player.
+  308036:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
+    - each enemy (any player controls) in the staging area only, named "Orc-eyes": stat engagedWithAll (it stays in the staging area but is considered engaged with each player: it attacks each of them in turn in the combat phase, dealt a shadow card for each attack, and none engages it) 1, while this card is in play
+    - each enemy (any player controls) in the staging area only, named "Orc-eyes": stat cannotBeEngaged (no player engages it: not optionally, not by an engagement check, not by an effect) 1, while this card is in play
+    - each enemy (any player controls) in the staging area only, named "Orc-eyes": stat attackableByAny (any character may be declared as an attacker against it) 1, while this card is in play
+
+308036:B:2 (back): Forced: At the end of the round, each player who is not engaged with at least 1 non-unique enemy must discard cards from the encounter deck until a Wolf-cult enemy is discarded and puts that enemy into play engaged with them.
+  308036:forced:1: Forced at the end of the round
+    who acts: the acting player is the first player (a phase has no player of its own)
+    - for each player, first player first:
+      - if the number of non-unique enemy (any player controls) engaged with you is at most 0: cards are discarded from the top of the encounter deck until an enemy with the trait Wolf-cult is discarded, or the deck is empty (a deck that runs out has the encounter discard pile shuffled into it first, when it holds one); that card becomes the picked card
+      - then, if the number of non-unique enemy (any player controls) engaged with you is at most 0 (checked when this step runs, after the steps above; not tied to whether they did anything): the picked card is put into play engaged with the acting player (it is not revealed; it has engaged that player)
+
+308036:B:3 (back): If the people of Bree control the town, the players have won the game.
+  308036:constant:2: Constant
+    only if the number of card (any player controls) or in the staging area or the active location, named "Control the Town", showing side A is at least 1
+    - the players win the game
+
+(rendered pieces: 303 by template, 2 as JSON)

@@ -289,7 +289,7 @@ export function goldenSuite<G extends SuiteGolden<D>, D extends string, P extend
           expect(Object.values(state.cards).some((card) => card.zone === "campaign")).toBe(false);
           expect(state.resolutionLog.xp).toBeUndefined();
           const score = scoreOf(state, world.cards);
-          expect(standaloneRun(spec, state, world.cards), golden.name).toMatchObject({ result: "won", lossCause: null, rounds: score.rounds, score: score.score, reward: null, scenarioId: spec.scenario.id, seatCount: state.seatCount });
+          expect(standaloneRun(spec, state, world.cards), golden.name).toMatchObject({ result: "won", lossCause: null, rounds: score.rounds, score: score.score, reward: null, scenarioId: spec.scenario.id, seatCount: golden.seatCount });
           return;
         }
         const xp = spec.expectedXp?.(state, golden, world);

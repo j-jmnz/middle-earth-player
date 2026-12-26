@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { briefingBurglarOn, briefingMirrorOn, burglarChoice, burglarOffered, keptBurglar, mirrorOffered, seatFolded, seatState, type SeatStateInput } from "./seat-state";
+import { briefingBurglarOn, briefingMirrorOn, burglarChoice, burglarOffered, keptBurglar, mirrorOffered, seatFolded, seatRowFold, seatState, type SeatStateInput } from "./seat-state";
 
 const deck = { id: "d1", heroes: ["h1", "h2", "h3"] };
 const base: SeatStateInput = { seeded: "ready", deck, fallen: [], nameOf: (code) => `Hero ${code}`, readiness: new Map([["d1", { ready: true, text: "" }]]), short: null, missingRingBearer: false };
@@ -28,6 +28,31 @@ describe("a briefing seat's folded state", () => {
     expect(seatFolded(true, seatState(base))).toBe(true);
     expect(seatFolded(true, seatState({ ...base, deck: null }))).toBe(false);
     expect(seatFolded(false, seatState(base))).toBe(false);
+  });
+});
+
+describe("a small phone's seat row", () => {
+  const ready = seatState(base);
+  const row = { picked: false, changing: false, listOpen: false, hasDecks: true, stored: true, state: seatState({ ...base, deck: null }) };
+
+  it("keeps the list of an empty seat folded until its row is tapped", () => {
+    expect(seatRowFold(row)).toEqual({ folded: true, toggles: true });
+    expect(seatRowFold({ ...row, listOpen: true })).toEqual({ folded: false, toggles: true });
+  });
+
+  it("shows the way out at once where no deck is saved", () => {
+    expect(seatRowFold({ ...row, hasDecks: false })).toEqual({ folded: false, toggles: false });
+  });
+
+  it("follows a picked deck's stored fold, also for a deck the editor hands back while the list was open", () => {
+    expect(seatRowFold({ ...row, picked: true, state: ready })).toEqual({ folded: true, toggles: true });
+    expect(seatRowFold({ ...row, picked: true, listOpen: true, state: ready })).toEqual({ folded: true, toggles: true });
+    expect(seatRowFold({ ...row, picked: true, stored: false, state: ready })).toEqual({ folded: false, toggles: true });
+  });
+
+  it("stays open, with nothing to fold, while the deck is changed or needs the player", () => {
+    expect(seatRowFold({ ...row, picked: true, changing: true, state: ready })).toEqual({ folded: false, toggles: false });
+    expect(seatRowFold({ ...row, picked: true, state: seatState({ ...base, missingRingBearer: true }) })).toEqual({ folded: false, toggles: false });
   });
 });
 

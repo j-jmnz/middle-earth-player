@@ -13,6 +13,7 @@ import { fateEngageNote, fateResponseNote } from "../words/scenarios/fate.ts";
 import { villagerResponseNote } from "../readouts/against-the-shadow/amon-din.ts";
 import { gundabadResponseNote } from "../words/scenarios/gundabad.ts";
 import type { HideNumbers, SheetNames, TriggerOption } from "./sheet-types.ts";
+import { forAlly, isAllySeat } from "../words/seat.ts";
 
 export function hideNumbers(game: ScenarioState, ctx: ReduceContext, frame: Frame | undefined): HideNumbers | null {
   for (let index = game.stack.length - 1; index >= 0; index -= 1) {
@@ -76,11 +77,11 @@ export function optionalEngageNote(game: ScenarioState, ctx: ReduceContext, name
   return parts.join(" ");
 }
 
-// Who chooses among enemies tied by the rules: the attacked seat for an attack (the engine gives it that seat, `enemyStep`), the first player for an engagement.
-export function chooseEnemyNote(game: Pick<ScenarioState, "seatCount" | "firstPlayer">, window: { reason: "engagement" | "attack"; seat: number }): string {
-  if (game.seatCount <= 1) return "Choose among the enemies tied by the rules.";
+// Who chooses among enemies tied by the rules, under a title that asks which enemy: the attacked seat for an attack (the engine gives it that seat, `enemyStep`), the first player for an engagement.
+export function chooseEnemyNote(game: Pick<ScenarioState, "seatCount" | "firstPlayer" | "ally">, window: { reason: "engagement" | "attack"; seat: number }): string {
+  if (game.seatCount <= 1) return "These enemies are tied by the rules.";
   const seat = window.reason === "attack" ? window.seat : game.firstPlayer;
-  return `Player ${seat + 1} chooses among enemies tied by the rules.`;
+  return `These enemies are tied by the rules. ${isAllySeat(game, seat) ? forAlly(game) : `Player ${seat + 1} chooses`}.`;
 }
 
 // What a look window shows: a shadow card dealt to an enemy, the top of a player's deck, or the top of the encounter deck.

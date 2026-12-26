@@ -371,7 +371,8 @@ export function buildScenarios(raw: RawData, cards: readonly Card[], overrides: 
       const onlyControlled = (name: string) => placed.every((item) => canon(byCode.get(item.code)?.encounterSet ?? "") !== canon(name) || item.pile === "quest" || controlled.some((code) => same(code, item.code)));
       for (const [key, name] of printedSets) if (!listedSets.has(key) && !onlyControlled(name)) local.push(`${id}: the load list deals ${name} cards, which the booklet's encounter sets do not name`);
     } else if (JSON.stringify(booklet.map(canon).sort()) !== JSON.stringify(hobSets.map(canon).sort())) local.push(`${id}: encounter sets: booklet ${booklet.join(", ")} / Hall of Beorn ${hobSets.join(", ")}`);
-    const setNames = hobSets;
+    // A set is named as its dealt cards print it (DragnCards writes "Shire’s Edge" with a typographic apostrophe, Hall of Beorn a straight one).
+    const setNames = hobSets.map((name) => placed.filter((item) => item.pile !== "quest").map((item) => byCode.get(item.code)?.encounterSet).find((set) => set != null && canon(set) === canon(name)) ?? name);
     const encounterSets = setNames.map((name) => ({
       name,
       count: placed

@@ -7,7 +7,9 @@
 import steps from "../../../data/rules/steps.json";
 
 import { flagged, type ModeName, type ScenarioState } from "../../rules/core/state.ts";
+import { commitClosed } from "../../rules/quest/commit-once.ts";
 import { offTurnPlanner } from "./planning-turn.ts";
+import { isAllySeat } from "../words/seat.ts";
 
 import { UNDEFENDED_VILLAGERS_GUIDE } from "../words/scenarios/against-the-shadow/amon-din.ts";
 import { UNDEFENDED_GUIDE as OSGILIATH_GUIDE } from "../words/scenarios/against-the-shadow/osgiliath.ts";
@@ -24,7 +26,7 @@ export type ReferencePhase = { phase: string; steps: readonly ReferenceStep[] };
 const DECISIONS: Readonly<Record<string, string>> = {
   "0.0": "The round begins.",
   "1.R": "Each hero gains 1 resource of its sphere; each player draws 1 card.",
-  "2.P": "Play allies and attachments, paid from heroes of their sphere.",
+  "2.P": "Pay for each card from heroes of its sphere.",
   "3.2": "Commit characters to the quest: they exhaust and add their willpower.",
   "3.3": "Each player reveals 1 encounter card; its threat joins staging.",
   "3.4": "Willpower against staging threat: progress, or your threat rises by the difference.",
@@ -139,11 +141,15 @@ const WINDOW_GUIDE = "An action window: play an event or use an Action, or pass 
  * and what an action window is for (`caveActions`: the cave Actions a Glittering Caves Travel window offers). Null when the moment has no line. `key` counts how often it was shown.
  */
 export function guideLine(game: ScenarioState, window: boolean, stat?: QuestStat, caveActions = 0): { key: string; text: string } | null {
+  // Once the seat's turn to commit is over (faq.commit-at-once) the step has no decision left: the window's own note says so.
+  if (game.mode === "questCommit" && game.window?.kind === "pass" && commitClosed(game, game.activeSeat)) return null;
   // The Glittering Caves' Travel window names the cave moves and searches that wait behind Actions, with their count.
   if (window) return { key: "window", text: caveActions > 0 ? travelActionsGuide(caveActions) : WINDOW_GUIDE };
   const step = stepOf(game);
   // In another player's planning turn the seat is asked for its actions only (rr.step-2-2): the line is the action window's, not planning's.
   if (offTurnPlanner(game) != null) return { key: "window", text: WINDOW_GUIDE };
+  // The Bree-landers have no hand: in their planning turn the step's line would be wrong, and the sheet's own note says what is open.
+  if (step === "2.P" && isAllySeat(game, game.activeSeat)) return null;
   const decision = step ? decisionOf(step, stat, game) : undefined;
   if (!step || !decision || game.window?.kind == null || ASKS[step] !== game.window.kind) return null;
   return { key: step, text: decision };

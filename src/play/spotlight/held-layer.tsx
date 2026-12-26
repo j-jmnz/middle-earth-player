@@ -1,4 +1,5 @@
-// The web's spotlight layer once CanvasKit is loaded (spotlight/layer.tsx imports it): spotlight/layer.native.tsx's layer with one difference. A web
+// The web's spotlight layer once CanvasKit is loaded (spotlight/layer.tsx imports it): spotlight/layer.native.tsx's layer with two differences. It holds
+// the table's pictures while it draws them, since the web frees a replaced one at once (ui/skia/image-free.ts). And a web
 // canvas compiles a pipeline the first time it draws with it, and a new canvas would compile them all again at every spotlight, so here the canvas
 // stays mounted, transparent and idle between spotlights, and once the table has settled it draws a warm plan through it (warm-spotlight.tsx), so
 // even the first spotlight finds them built. It stays only while a spotlight can play (not with Attack replays off, reduced motion or a
@@ -11,6 +12,7 @@ import { memo, useCallback, useEffect, useId, useMemo, useState } from "react";
 import { useStore } from "zustand";
 
 import { sphereIcon } from "../../ui/icon-map.ts";
+import { holdImages } from "../../ui/skia/image-free.ts";
 import { CARD_BACK_FILES, ICON_FILES } from "../../ui/icons/files.generated.ts";
 import { Spotlight } from "./spotlight.native.tsx";
 import { burnEffect } from "./burn.native.tsx";
@@ -67,6 +69,8 @@ export const HeldSpotlightLayer = memo(function HeldSpotlightLayer({ handoff, pi
   const [generation, setGeneration] = useState(0);
   useEffect(() => watchLostContext(hostId, () => setGeneration((n) => n + 1)), [hostId]);
   const live = playing && plan != null && progress != null;
+  // The table's pictures are its snapshot from when the plan came: the table may replace one while the spotlight still draws it, so they are held until it ends.
+  useEffect(() => (live ? holdImages(tableImages.values()) : undefined), [live, tableImages]);
   if (!live && !canPlay) return null;
   const t = stageTokensFor(theme);
   return (

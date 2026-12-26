@@ -3,8 +3,8 @@
 import type { LegalIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { modifiedStat } from "../../rules/core/keywords.ts";
 import { engagementCostOf } from "../../rules/quest/quest.ts";
-import { isReanimatedCode, printedOf } from "../../rules/core/printed.ts";
-import { inPlay, type CardInstance } from "../../rules/core/state.ts";
+import { hasType, isReanimatedCode, printedOf } from "../../rules/core/printed.ts";
+import { flagged, inPlay, type CardInstance } from "../../rules/core/state.ts";
 
 import type { RowStat } from "../words/asks.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
@@ -12,18 +12,20 @@ import { islandTell } from "../words/scenarios/uncharted.ts";
 import { STEP_WORDS } from "../phases/rail.ts";
 import type { SheetNames, SheetOption, SheetStat } from "./sheet-types.ts";
 import { pseudoHostWords } from "../cards/host-words.ts";
+import { seatInText, seatName, seatOwns } from "../words/seat.ts";
 
 export function step(game: ScenarioState): string {
   return STEP_WORDS[game.mode] ?? game.phase;
 }
 
-type StatName = "willpower" | "attack" | "defense" | "threat";
-const STAT_WORDS: Record<StatName, string> = { willpower: "Willpower", attack: "Attack", defense: "Defense", threat: "Threat" };
+type StatName = "willpower" | "attack" | "defense" | "threat" | "hitPoints";
+const STAT_WORDS: Record<StatName, string> = { willpower: "Willpower", attack: "Attack", defense: "Defense", threat: "Threat", hitPoints: "Printed hit points" };
 
 /** One of a card's stats as the engine reads it now (modifiers applied), for a sheet tile or header. */
 export function statOf(game: ScenarioState, ctx: ReduceContext, id: string, stat: StatName): SheetStat[] {
   const card = game.cards[id];
-  return card ? [{ icon: stat, value: modifiedStat(game, card, stat, ctx.cards), word: STAT_WORDS[stat] }] : [];
+  // `hitPoints` is the printed number: an attack that reads it reads no damage or modifier (307059:A:1).
+  return card ? [{ icon: stat, value: stat === "hitPoints" ? (printedOf(ctx.cards, card.code).health ?? 0) : modifiedStat(game, card, stat, ctx.cards), word: STAT_WORDS[stat] }] : [];
 }
 
 /** The stats an asks entry's `rowStats` puts on each row of its pick: the Threat and the engagement cost of an enemy the players choose among (17132:A:1), the Threat and quest points of a location (21077:A:1), each as the engine reads it now, and the Willpower, Attack or Defense a racing test counts (22075:B:2). */
@@ -31,7 +33,7 @@ export function rowStats(game: ScenarioState, ctx: ReduceContext, id: string, ki
   const card = game.cards[id];
   if (!kinds || !card) return [];
   const cost = engagementCostOf(game, card, ctx.cards);
-  const points = printedOf(ctx.cards, card.code).type === "location" ? modifiedStat(game, card, "questPoints", ctx.cards) : null;
+  const points = hasType(printedOf(ctx.cards, card.code), "location") ? modifiedStat(game, card, "questPoints", ctx.cards) : null;
   return kinds.flatMap((kind): SheetStat[] => {
     if (kind === "threat" || kind === "willpower" || kind === "attack" || kind === "defense") return statOf(game, ctx, id, kind);
     if (kind === "questPoints") return points == null ? [] : [{ icon: "questPoints", value: points, word: "Quest points" }];
@@ -54,7 +56,7 @@ export function cardLabel(game: ScenarioState, names: SheetNames, id: string): s
 
 /** "engaged with Player 2" (a game of several players) or "engaged with you", for an enemy engaged with `seat`. */
 export function engagedWords(game: ScenarioState, seat: number): string {
-  return game.seatCount > 1 && seat >= 0 ? `engaged with Player ${seat + 1}` : "engaged with you";
+  return game.seatCount > 1 && seat >= 0 ? `engaged with ${seatInText(game, seat)}` : "engaged with you";
 }
 
 /** The seat a card belongs to for a row: its owner, or its controller where no owner is set (an attachment's or a card's owner is `owner ?? controller`). Null when it has neither. */
@@ -66,7 +68,7 @@ export function belongsTo(card: CardInstance): number | null {
 export function ownerTag(game: ScenarioState, card: CardInstance, options: readonly string[]): string | null {
   const seat = belongsTo(card);
   const seats = new Set(options.map((other) => (game.cards[other] ? belongsTo(game.cards[other]) : null)).filter((one) => one != null));
-  return seat != null && seats.size > 1 ? `Player ${seat + 1}` : null;
+  return seat != null && seats.size > 1 ? seatName(game, seat) : null;
 }
 
 /** Where a Captive lies: "guarded by Uruk of Mordor" (a hero an Orc guards), "staging area" (a hero no card holds), "Captive" (a hero a card holds under it). */
@@ -96,7 +98,7 @@ export function stagedAllyLabel(game: ScenarioState, ctx: ReduceContext, names: 
   const card = game.cards[id];
   if (card?.zone !== "staging" || card.controller != null || card.owner == null || printedOf(ctx.cards, card.code).type !== "ally") return undefined;
   const owners = new Set(options.map((other) => game.cards[other]?.owner).filter((owner) => owner != null));
-  return owners.size > 1 ? `${names.card(id)} · Player ${card.owner + 1}'s ally` : undefined;
+  return owners.size > 1 ? `${names.card(id)} · ${seatOwns(game, card.owner)} ally` : undefined;
 }
 
 /** The seat a card of a pick belongs to: the player an enemy is engaged with, the player who controls a character in play, or the owner of a captured or rescued card. Null when it belongs to no seat. */
@@ -118,10 +120,10 @@ function seatOfCard(game: ScenarioState, id: string): number | null {
 /**
  * The row of a card in a pick of Intruders in Chetwood whose options belong to more than one player (Borders of Bree-land's enemy, Angmar Orc's ally): the owner is named on each row, "Angmar Orc \u00b7 engaged with Player 2",
  * "Gimli \u00b7 Player 1's ally". An attachment names the card it lies on and whose that is, so two of one name read apart ("A Fell Dread \u00b7 on Aragorn, Player 2's hero", "Possession \u00b7 on Reanimated Dead, Player 1's card", "... on Orc Archer, enemy engaged with Player 1");
- * one lying on a card no seat owns has no label. Undefined for any other row, and in a game with one seat or none of the side quest rules (or of the Setup line that has the first player pick among every player's heroes, `seatedRows`).
+ * one lying on a card no seat owns has no label. Undefined for any other row, and in a game with one seat or none of the side quest rules (or of a scenario whose picks span seats, `seatedRows`: families/encounter/seated.ts).
  */
 export function seatedLabel(game: ScenarioState, ctx: ReduceContext, names: SheetNames, id: string, options: readonly string[]): string | undefined {
-  if ((game.sideQuests !== true && game.seatedRows !== true) || game.seatCount < 2) return undefined;
+  if ((game.sideQuests !== true && game.seatedRows !== true && game.ally == null) || game.seatCount < 2) return undefined;
   const seat = seatOfCard(game, id);
   if (seat == null || seat < 0) return undefined;
   const seats = new Set(options.map((other) => seatOfCard(game, other)).filter((other) => other != null && other >= 0));
@@ -132,13 +134,13 @@ export function seatedLabel(game: ScenarioState, ctx: ReduceContext, names: Shee
   if (host) {
     const hostName = names.card(host.id);
     const hostType = printedOf(ctx.cards, host.code).type;
-    const on = isReanimatedCode(host.code) ? `${hostName}, Player ${seat + 1}'s card` : hostType === "enemy" ? `${hostName}, enemy engaged with Player ${seat + 1}` : `${hostName}, Player ${seat + 1}'s ${hostType}`;
+    const on = isReanimatedCode(host.code) ? `${hostName}, ${seatOwns(game, seat)} card` : hostType === "enemy" ? `${hostName}, enemy engaged with ${seatInText(game, seat)}` : `${hostName}, ${seatOwns(game, seat)} ${hostType}`;
     return `${names.card(id)} \u00b7 on ${on}`;
   }
   // An objective-hero (printed type objective) among a seat's heroes is a hero (The Long Arm of Mordor).
   const amongHeroes = game.cards[id]?.zone === "heroes";
   const kind = type === "hero" || type === "attachment" || type === "event" || type === "treasure" ? type : type === "player-side-quest" ? "side quest" : amongHeroes ? "hero" : "ally";
-  return type === "enemy" ? `${names.card(id)} \u00b7 engaged with Player ${seat + 1}` : `${names.card(id)} \u00b7 Player ${seat + 1}'s ${kind}`;
+  return type === "enemy" ? `${names.card(id)} \u00b7 engaged with ${seatInText(game, seat)}` : `${names.card(id)} \u00b7 ${seatOwns(game, seat)} ${kind}`;
 }
 
 /**
@@ -185,7 +187,7 @@ export function copyLabel(game: ScenarioState, names: SheetNames, id: string, op
 
 export function option(game: ScenarioState, names: SheetNames, id: string): SheetOption {
   // The staging area, where a Trap or a Guarded attachment is played, and a seat's play area (src/rules/families/attachments/play.ts).
-  const place = pseudoHostWords(id, false);
+  const place = pseudoHostWords(id, false, game.ally);
   if (place) return { id, label: place, code: null };
   const card = game.cards[id];
   // Lost Islands share one name: what tells them apart (progress, place in staging) follows it.
@@ -202,3 +204,13 @@ export function has(legal: readonly LegalIntent[], type: LegalIntent["type"]): b
 export function firstOf(options: readonly string[], first: string | undefined): readonly string[] {
   return first != null && options.includes(first) ? [first, ...options.filter((id) => id !== first)] : options;
 }
+
+/** The row of a location that takes progress before the active location (08052:A:3, 310103:A:1) when the options hold another copy: its progress tells them apart. Undefined for any other row. */
+export function beforeActiveLabel(game: ScenarioState, names: SheetNames, id: string, options: readonly string[]): string | undefined {
+  const card = game.cards[id];
+  if (!card || !flagged(game, id, "progressBeforeActive") || options.filter((other) => game.cards[other]?.code === card.code).length < 2) return undefined;
+  return `${names.card(id)} \u00b7 ${card.progress} progress`;
+}
+
+// The Brandywine Pursuit's rows that say whose Raft (readouts/fell-summer/brandywine.ts).
+export { brandywineRowLabel } from "../readouts/fell-summer/brandywine.ts";

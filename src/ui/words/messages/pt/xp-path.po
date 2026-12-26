@@ -1,0 +1,213 @@
+# The Xp-path words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "xpTitle"
+msgstr "Gastar XP"
+
+#. js-lingui-explicit-id
+msgid "xpNone"
+msgstr "Esta partida não tem XP para gastar."
+
+#. js-lingui-explicit-id
+msgid "xpGained"
+msgstr "Ganho"
+
+#. js-lingui-explicit-id
+msgid "xpSpent"
+msgstr "Gasto"
+
+#. js-lingui-explicit-id
+msgid "xpUnspent"
+msgstr "Não gasto"
+
+#. js-lingui-explicit-id
+msgid "xpIntro"
+msgstr "Um XP marca uma caixa ao lado de uma carta. Uma carta escalável é tão forte quanto suas caixas marcadas; uma carta aprimorável é aprimorada quando todas as caixas estão marcadas. O XP só é gasto antes ou depois de um cenário."
+
+#. js-lingui-explicit-id
+msgid "xpScenarioOpen"
+msgstr "Um cenário está aberto. Termine ou saia dele antes de gastar XP."
+
+#. js-lingui-explicit-id
+msgid "xpScalable"
+msgstr "Cartas escaláveis"
+
+#. js-lingui-explicit-id
+msgid "xpUpgradable"
+msgstr "Cartas aprimoráveis"
+
+#. js-lingui-explicit-id
+msgid "xpClear"
+msgstr "Limpar escolhas"
+
+#. js-lingui-explicit-id
+msgid "xpMarkNone"
+msgstr "Marcar caixas"
+
+#. js-lingui-explicit-id
+msgid "xpMark"
+msgstr "Marcar {picked} {picked, plural, one {caixa} other {caixas}}"
+
+#. js-lingui-explicit-id
+msgid "xpUndo"
+msgstr "Desfazer"
+
+#. js-lingui-explicit-id
+msgid "xpOnlyBetween"
+msgstr "O XP só é gasto antes ou depois de um cenário"
+
+#. js-lingui-explicit-id
+msgid "xpCannotPick"
+msgstr "Essa carta não aceita outra caixa"
+
+#. js-lingui-explicit-id
+msgid "xpRowFull"
+msgstr "{label}, todas as caixas marcadas"
+
+#. js-lingui-explicit-id
+msgid "xpRowMark"
+msgstr "Marcar uma caixa ao lado de {label}"
+
+#. js-lingui-explicit-id
+msgid "xpTakeBack"
+msgstr "Desfazer a caixa escolhida ao lado de {name}"
+
+#. js-lingui-explicit-id
+msgid "xpInspect"
+msgstr "Examinar {name}"
+
+#. js-lingui-explicit-id
+msgid "xpLevel"
+msgstr "Nível {level}"
+
+#. js-lingui-explicit-id
+msgid "xpUpgraded"
+msgstr "Aprimorada"
+
+#. js-lingui-explicit-id
+msgid "xpOfBoxes"
+msgstr "{marked} de {boxes}"
+
+#. js-lingui-explicit-id
+msgid "xpAfter"
+msgstr "Depois de {scenario}"
+
+#. js-lingui-explicit-id
+msgid "xpNoUpgraded"
+msgstr "Lado aprimorado ausente das fontes"
+
+#. js-lingui-explicit-id
+msgid "xpPending"
+msgstr ", {picked} a marcar"
+
+#. js-lingui-explicit-id
+msgid "xpBoxesOf"
+msgstr "{boxes} caixas"
+
+#. js-lingui-explicit-id
+msgid "xpNoneLeft"
+msgstr "Não resta XP para gastar."
+
+#. js-lingui-explicit-id
+msgid "xpToSpend"
+msgstr "{left} XP para gastar. Escolha uma carta para marcar uma caixa ao lado dela."
+
+#. js-lingui-explicit-id
+msgid "xpPicked"
+msgstr "{picked, plural, one {# caixa escolhida} other {# caixas escolhidas}}, {left} XP de sobra. As caixas marcadas não podem ser desfeitas."
+
+#. js-lingui-explicit-id
+msgid "xpMarkedLabel"
+msgstr "{name}, {marked} de {boxes} caixas marcadas"
+
+#. js-lingui-explicit-id
+msgid "xpGainedLine"
+msgstr "XP ganho: {gained}, não gasto: {unspent}"
+
+#. js-lingui-explicit-id
+msgid "pathSubtitle"
+msgstr "{seats} · {done} de {total} concluídos"
+
+#. js-lingui-explicit-id
+msgid "pathStages"
+msgstr "Estágios: {names}"
+
+#. js-lingui-explicit-id
+msgid "pathRounds"
+msgstr "{rounds} rodadas"
+
+#. js-lingui-explicit-id
+msgid "pathScore"
+msgstr "{score} pontos"
+
+#. js-lingui-explicit-id
+msgid "pathReplay"
+msgstr "Jogar de novo"
+
+#. js-lingui-explicit-id
+msgid "pathReplayLabel"
+msgstr "Jogar {name} de novo"
+
+#. js-lingui-explicit-id
+msgid "pathNothingEarned"
+msgstr "Nada obtido ainda."
+
+#. js-lingui-explicit-id
+msgid "pathNone"
+msgstr "Nada."
+
+#. js-lingui-explicit-id
+msgid "pathNoneDiscovered"
+msgstr "Nada descoberto."
+
+#. js-lingui-explicit-id
+msgid "pathSpendAfter"
+msgstr "Gaste depois deste cenário."
+
+#. js-lingui-explicit-id
+msgid "pathSpendXp"
+msgstr "Gastar XP"
+
+#. js-lingui-explicit-id
+msgid "pathCards"
+msgstr "Cartas de campanha"
+
+#. js-lingui-explicit-id
+msgid "pathNewCampaign"
+msgstr "Começar uma nova campanha"
+
+#. js-lingui-explicit-id
+msgid "pathCompleted"
+msgstr "Concluído"
+
+#. js-lingui-explicit-id
+msgid "pathScenarioEyebrow"
+msgstr "Cenário {number} · {word}"
+
+#. js-lingui-explicit-id
+msgid "pathResumes"
+msgstr "Retoma a partida que está na mesa"
+
+#. js-lingui-explicit-id
+msgid "pathOpensBriefing"
+msgstr "Abre o briefing para começar"
+
+#. js-lingui-explicit-id
+msgid "pathWon"
+msgstr "{name}: vitória."
+
+#. js-lingui-explicit-id
+msgid "ccEvery"
+msgstr "Todas as cartas da campanha"
+
+#. js-lingui-explicit-id
+msgid "ccScenarioFrom"
+msgstr "Cenários {from} a {to}"
+
+#. js-lingui-explicit-id
+msgid "ccMissing"
+msgstr "Essa campanha não está no app."

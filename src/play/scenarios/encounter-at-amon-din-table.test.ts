@@ -6,7 +6,8 @@ import { describe, expect, it } from "vitest";
 import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 import { modifiedStat } from "../../rules/core/keywords.ts";
-import { legalIntents } from "../../rules/engine/reduce.ts";
+import { legalIntents, type EngineStep } from "../../rules/engine/reduce.ts";
+import { noteRise } from "../../rules/engine/step-notes.ts";
 import { idOf, revealFromTop, send, start, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { CODES, quested, runSettled, table, undefendedAtRescued, withVillagers } from "../../../test/scenarios/encounter-at-amon-din/table.ts";
 
@@ -26,9 +27,9 @@ import { advanceWords } from "../readouts/quest-advance.ts";
 import { readoutFor } from "../readouts/readout.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { discardLoss, damageOutcome, lossWords, outcomeWords } from "../store/foresight.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { momentOf } from "../store/outcome.ts";
-import { nextRoundSteps } from "../store/store.ts";
+import { NO_ROUNDS, nextRounds } from "../store/log/rounds.ts";
 import { pictureCode } from "../canvas/picture-key.ts";
 import { NO_HIGHLIGHT } from "../store/peek.ts";
 import { cardSpeech, type CardSpeechDeps } from "../words/card-speech.ts";
@@ -204,14 +205,29 @@ describe("the villager tokens in the banner and the log (06066:B:2, 06068:A:1)",
     const made = table({ staging: [rescued, dead], deck: [CODES.marauding, "f0"] });
     const state = withVillagers(made.state, savagery, 5);
     const run = quested(made, state);
-    const kept = nextRoundSteps([], state, run.state, run.steps, made.ctx);
+    const kept = nextRounds(NO_ROUNDS, state, run.state, run.steps, made.ctx).roundSteps;
     const names: LogNames = { card: idName(made, run.state), code: nameOf(made), effectCard: () => null, rule: () => null, line: () => null };
     const text = logLines(kept, names).map((line) => line.text);
     expect(text).toContain("Savagery of the Orcs: 5 → 3 villager tokens");
     expect(text).toContain("Rescued Villagers: 0 → 2 villager tokens");
     const other = { ...run.state, scenarioId: "the-stewards-fear" };
-    const plain = logLines(nextRoundSteps([], { ...state, scenarioId: "the-stewards-fear" }, other, run.steps, made.ctx), names).map((line) => line.text);
+    const plain = logLines(nextRounds(NO_ROUNDS, { ...state, scenarioId: "the-stewards-fear" }, other, run.steps, made.ctx).roundSteps, names).map((line) => line.text);
     expect(plain.some((line) => /villager/.test(line))).toBe(false);
+  });
+
+  it("the log lists villager tokens that changed as a round ended under that round, not after the next round's first steps", () => {
+    const made = table({ staging: [rescued, dead], deck: [CODES.marauding, "f0"] });
+    const state = withVillagers(made.state, savagery, 5);
+    const run = quested(made, state);
+    // The same moves, read as the end of the round: the round rises on the table they leave, and the next round's draw follows in the same reduce.
+    const risen = { ...run.state, round: state.round + 1 };
+    const steps: EngineStep[] = [...run.steps, { kind: "draw", seat: 0, cardId: "next", cause: { rule: "rr.step-1-3" } }];
+    noteRise(steps, risen, run.steps.length);
+    const kept = nextRounds(NO_ROUNDS, state, risen, steps, made.ctx);
+    const names: LogNames = { card: idName(made, run.state), code: nameOf(made), effectCard: () => null, rule: () => null, line: () => null };
+    expect(kept.earlier.map((one) => one.round)).toEqual([state.round]);
+    expect(logLines(kept.earlier[0]?.steps ?? [], names).map((line) => line.text)).toContain("Savagery of the Orcs: 5 → 3 villager tokens");
+    expect(logLines(kept.roundSteps, names).map((line) => line.text)).toEqual(["Player 1 draws a card"]);
   });
 });
 

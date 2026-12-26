@@ -16,7 +16,7 @@ import { eliminateEmpties } from "../core/eliminate.ts";
 import { lastPicked, otherSeat, seatsFor } from "./player-verbs.ts";
 import { queueEvent } from "../windows/queue.ts";
 import { queueFront } from "../families/play/refs.ts";
-import { printedOf, isPlayerCard } from "../core/printed.ts";
+import { printedOf, isPlayerCard, hasType } from "../core/printed.ts";
 import { engageEnemy, engageWith, stagingEnemies } from "../quest/quest.ts";
 import { placeEffectProgress } from "../families/quest/effect-progress.ts";
 import { immuneBuffer } from "./immune-targets.ts";
@@ -371,7 +371,7 @@ function discardUntilEnemies(state: ScenarioState, count: number, ctx: ReduceCon
     if (!top) break;
     next = updateCard(moveCard(next, top, { zone: "encounterDiscard" }), top, { face: turnedUp(next, top) });
     discarded.push(top);
-    if (printedOf(ctx.cards, next.cards[top]?.code ?? "").type === (cardType ?? "enemy") && (trait == null || hasTrait(next, top, trait, ctx))) enemies.push(top);
+    if (hasType(printedOf(ctx.cards, next.cards[top]?.code ?? ""), cardType ?? "enemy") && (trait == null || hasTrait(next, top, trait, ctx))) enemies.push(top);
   }
   // The cards that did not count go back into the deck, shuffled in (04086:B:1); the counted ones stay for the move below.
   if (returnOthers) {

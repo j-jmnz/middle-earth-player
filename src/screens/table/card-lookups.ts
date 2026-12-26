@@ -15,7 +15,7 @@ import type { OpenedTable } from "./view";
 // What the table view asks of a card by its picture key: the name it shows, its sphere, the picture it is drawn from, whether a
 // printed line of it is not applied. A Lost Island lying on its Lost Island side (dcce.uncharted) answers as that side only.
 
-// By picture key (src/play/canvas/picture-key.ts): the held Italian picture of the key, else its bundled picture, else its downloaded file (images/lookup.ts). `exact`: that picture only, never the other side's: a
+// By picture key (src/play/canvas/picture-key.ts): the key's held picture in the chosen language, else its bundled picture, else its downloaded file (images/lookup.ts). `exact`: that picture only, never the other side's: a
 // Lost Island's side B never shows the real side behind it (dcce.uncharted), and a card on its B side that has a side B picture to download (a quest stage
 // turned to 1B) never shows side A meanwhile; until the file lands the card is drawn on paper. Otherwise a key with neither falls back to side A's English picture: side A's
 // Italian picture is never drawn for a side B.

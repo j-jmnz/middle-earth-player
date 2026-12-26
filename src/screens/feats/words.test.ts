@@ -90,7 +90,7 @@ describe("what a screen reader hears", () => {
       expect(TIER_SECTIONS[tier]).toBeTruthy();
     }
     // The subtitles the user chose (user instruction, 2026-12-10).
-    expect(TIER_SECTIONS).toEqual({ stone: "The road begins", silver: "Many paths", gold: "Songs of renown", nightmare: "Shadows deepen", slayer: "Bane of the Enemy", kindred: "Fellowship of kin", mithril: "Beyond all price" });
+    expect(TIER_SECTIONS).toEqual({ stone: "The road begins", silver: "Many paths", gold: "Songs of renown", nightmare: "Shadows deepen", slayer: "Bane of the Enemy", kindred: "Fellowship of kin", progression: "One step at a time", multiplayer: "Two at one table", mithril: "Beyond all price" });
     for (const one of FEATS) {
       expect(cellLabel(one)).toContain(one.name);
       expect(cellLabel(one)).toContain(`${TIER_WORDS[one.tier].toLowerCase()} feat`);
@@ -120,21 +120,19 @@ describe("the sheet's rows", () => {
 
   it("gives an earned feat its date, scenario, decks and game, and none of what the run does not know", () => {
     const names = (code: string) => ({ a: "Aragorn", b: "Legolas", c: "Gimli", d: "Boromir" })[code] ?? code;
-    expect(earnedRows(Date.UTC(2026, 11, 2, 12), run, "Journey Along the Anduin", names)).toEqual([
+    expect(earnedRows(feat("the-three-hunters"), Date.UTC(2026, 11, 2, 12), run, "Journey Along the Anduin", names)).toEqual([
       { id: "earned", label: "Earned", value: "2 December 2026" },
       { id: "scenario", label: "Scenario", value: "Journey Along the Anduin" },
       { id: "decks", label: "Decks", value: "Aragorn, Legolas, Gimli / Boromir" },
       { id: "game", label: "Game", value: "Two-handed · Normal · 9 rounds" },
     ]);
-    expect(earnedRows(Date.UTC(2026, 11, 2, 12), null, null, names)).toEqual([{ id: "earned", label: "Earned", value: "2 December 2026" }]);
+    expect(earnedRows(feat("the-three-hunters"), Date.UTC(2026, 11, 2, 12), null, null, names)).toEqual([{ id: "earned", label: "Earned", value: "2 December 2026" }]);
   });
 
-  it("gives a feat ahead the four lines, with None yet until a game counts, and no limit and no unlock", () => {
+  it("gives a feat ahead the two lines, with None yet until a game counts", () => {
     const rows = aheadRows(feat("a-hundred-victories"), { have: 0, need: 100 });
-    expect(rows.map((row) => row.label)).toEqual(["How to earn it", "From your games", "Time limit", "Does it unlock anything"]);
+    expect(rows.map((row) => row.label)).toEqual(["How to earn it", "From your games"]);
     expect(rows[1]?.value).toBe("None yet");
-    expect(rows[2]?.value).toBe("None. It never expires.");
-    expect(rows[3]?.value).toBe("No. It is a record only.");
     expect(aheadRows(feat("a-hundred-victories"), { have: 14, need: 100 })[1]?.value).toBe("14 of 100 wins");
   });
 
@@ -181,8 +179,8 @@ describe("the list view", () => {
     expect(cellLine(at, { have: 3, need: 5 })).toEqual({ text: "2 Dec 2026", tone: "text-accent" });
     expect(cellLine(null, { have: 12, need: 25 })).toEqual({ text: "12 / 25", tone: "text-muted" });
     expect(cellLine(null, { have: 0, need: 100 })).toEqual({ text: "0 / 100", tone: "text-muted" });
-    expect(cellLine(null, { have: 0, need: 1 })).toEqual({ text: NOT_EARNED, tone: "text-muted" });
-    expect(cellLine(null, undefined)).toEqual({ text: NOT_EARNED, tone: "text-muted" });
+    expect(cellLine(null, { have: 0, need: 1 })).toBeNull();
+    expect(cellLine(null, undefined)).toBeNull();
   });
 
   it("says a cell's progress to a screen reader as the cell shows it, and only for a counted feat not earned", () => {
@@ -249,5 +247,13 @@ describe("the words in Italian", () => {
     const run = runOf({ id: "r1", scenarioId: "journey-along-the-anduin", seatCount: 1, rounds: 3, heroes: [["a"]], setup: { difficulty: "Nightmare", modeCard: null, seats: [] } });
     expect(gameWords(run, en)).toBe("True solo · Nightmare · 3 rounds");
     expect(gameWords(run, italian)).toBe(`${italian.seatSolo} · Incubo · 3 round`);
+  });
+
+  it("says on the sheet of any feat but a Progression one that its game was dealt from a progression", () => {
+    const run = runOf({ id: "r1", seatCount: 1, rounds: 9, heroes: [["a"]], setup: { difficulty: "Normal", modeCard: null, seats: [], progression: { id: "p1", step: "core-set" } } });
+    const line = (id: string, w = en) => earnedRows(feat(id), 0, run, null, (code) => code, w).find((row) => row.id === "game")?.value;
+    expect(line("swift-arrows")).toBe("True solo · Normal · Progression · 9 rounds");
+    expect(line("swift-arrows", italian)).toContain(italian.progKindProgression);
+    expect(line("first-milestone")).toBe("True solo · Normal · 9 rounds");
   });
 });

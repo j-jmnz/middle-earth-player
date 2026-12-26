@@ -8,6 +8,7 @@ import { z } from "zod";
 import type { EngineStep } from "../../rules/core/intents.ts";
 import { isCharacterType, isLocationCard, printedOf, type PrintedCard } from "../../rules/core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../rules/core/state.ts";
+import { humanSeats } from "../../rules/core/state.ts";
 
 import type { ReplayObserver } from "../replay.ts";
 import { marksFold, type Marks } from "./marks.ts";
@@ -29,7 +30,7 @@ export const PLAY_FACTS_VERSION = 3;
  * - `destroyedIn`: the same by name, as `<round>:<phase>` of each destruction (two enemies destroyed in one phase of one round). Missing before version 3.
  * - `questSizes`: the distinct numbers of characters committed to a quest that succeeded, ascending. Missing before version 3 (`fewestCommitted` still holds the least).
  * - `marks`: the counters only a printed achievement reads (marks.ts). Missing before version 3.
- * - `explored`: the locations explored. `heroesDestroyed`, `alliesDestroyed`: the characters of the players' destroyed. `heroesLeft`: each seat's heroes in play at the end.
+ * - `explored`: the locations explored; a location that is also an enemy counts here, and in `destroyed` as well when damage explored it. `heroesDestroyed`, `alliesDestroyed`: the characters of the players' destroyed. `heroesLeft`: each seat's heroes in play at the end.
  */
 export type PlayFacts = {
   version: 1 | 2 | typeof PLAY_FACTS_VERSION;
@@ -204,7 +205,7 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
           const seats = covered.get(`${open.round}:${step.targetId}`) ?? new Set<number>();
           seats.add(open.seat);
           covered.set(`${open.round}:${step.targetId}`, seats);
-          if (after.seatCount >= 2 && seats.size >= after.seatCount) coveredEveryPlayer = true;
+          if (humanSeats(after) === 2 && [...seats].filter((seat) => seat !== after.ally).length === 2) coveredEveryPlayer = true;
           return;
         }
         case "damage":
@@ -222,7 +223,8 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
           if (isLocationCard(printed)) {
             const placed = (before.cards[step.targetId]?.progress ?? 0) + (progress.get(step.targetId) ?? 0);
             if (placed > 0 && (printed.questPointsX || placed >= (printed.questPoints ?? 0))) explored += 1;
-            return;
+            // A location that is also an enemy is a destroyed enemy too when damage explores it (alep.faq-secrets-of-the-old-forest: its quest points are its hit points for defeating it).
+            if (!step.asEnemy) return;
           }
           if (printed.type !== "enemy") return;
           destroyedAt.set(printed.name, [...(destroyedAt.get(printed.name) ?? []), before.round]);
@@ -263,7 +265,7 @@ export function factsFold(cards: ReadonlyMap<string, PrintedCard>): FactsFold {
       const printed = printedFor(cards, card.code);
       if (printed?.type === "enemy") for (const trait of printed.traits) endTraits.add(trait);
     }
-    const heroesLeft = last ? Array.from({ length: last.seatCount }, (_, seat) => Object.values(last?.cards ?? {}).filter((card) => card.zone === "heroes" && card.controller === seat).length) : [];
+    const heroesLeft = last ? Array.from({ length: humanSeats(last) }, (_, seat) => Object.values(last?.cards ?? {}).filter((card) => card.zone === "heroes" && card.controller === seat).length) : [];
     return {
       version: PLAY_FACTS_VERSION,
       bestMargin,

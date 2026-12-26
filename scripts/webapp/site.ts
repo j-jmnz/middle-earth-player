@@ -14,7 +14,7 @@ export { ROOMS_SITE };
 
 /**
  * The web app's CSP: the desktop's directives (one definition, desktop/serve.ts) with the web app's `connect-src`, which names the app's own origin and the RingsDB deck
- * import the account server (the Saves page's online save), the stats server (the count signal, game reports and totals) and the room server (an online table's WebSocket) and the Italian pictures' bucket (the page fetches one there in CORS mode when the player taps Download, src/screens/images/language/web-backend.ts), and no release address (the update check does not run here: src/ui/update/offer.ts, releaseChecksOffered), and `manifest-src` for the manifest.
+ * import the account server (the Saves page's online save), the stats server (the count signal, game reports and totals) and the room server (an online table's WebSocket) and the Italian pictures' bucket (the page fetches one there in CORS mode when the player downloads them, src/screens/images/language/web-backend.ts), and no release address (the update check does not run here: src/ui/update/offer.ts, releaseChecksOffered), and `manifest-src` for the manifest.
  */
 export const WEBAPP_CSP = contentSecurityPolicy({ connectSrc: `'self' https://ringsdb.com ${ACCOUNT_SITE} ${STATS_SITE} ${ROOMS_SITE} ${ITALIAN_BUCKET}`, extra: ["manifest-src 'self'"] });
 

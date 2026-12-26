@@ -34,5 +34,83 @@
   "sha256": "2d56ffa67bb90803c62b22c807cd54f4074ed7cc088e910f4b3c42537ab8f614",
   "status": "agrees",
   "test": "src/campaign/scenarios/the-redhorn-gate/lines.test.ts"
+ },
+ {
+  "id": "2.87",
+  "sha256": "7accd5200d5e1f8bb80092d7634a91045fc093ee90de32e4e9f328e457ab5ea1",
+  "status": "agrees",
+  "test": "src/campaign/player-cards/the-thing-in-the-depths.test.ts"
+ },
+ {
+  "id": "3.244",
+  "sha256": "7bf8d61e23f9e53c54e6cced83b2df96e92e7c284f93d2aff2cfe9726389afe6",
+  "status": "agrees",
+  "test": "src/campaign/player-cards/the-thing-in-the-depths.test.ts"
+ },
+ {
+  "id": "3.371",
+  "sha256": "bc1eb2d2d3eded01bf6f594198e63c3ce38ff4b82850977fe185e24d66492c00",
+  "status": "agrees",
+  "test": "src/rules/families/defense/strike-back.test.ts"
+ },
+ {
+  "id": "3.110",
+  "sha256": "94ef3142d04e179344ad1e2707d99ac0ad0ba17cce393faea8d6fa4af5361595",
+  "status": "agrees",
+  "test": "src/rules/quest/surge-lost.test.ts"
+ },
+ {
+  "id": "3.146",
+  "sha256": "388f49630876b5f3d0e61cff9d006df32cde3548d7666f08374103c7133ec6ba",
+  "status": "not-applicable",
+  "reason": "Ruling 3.368 (8 June 2021) replaces it: the Forced effect of Eastern Crows does shuffle it back after Thalin destroys it."
+ },
+ {
+  "id": "2.49",
+  "sha256": "dc8a3a9d0350590c872ea75f223db457ef742516fdf612f0def8d01b3518fe8e",
+  "status": "agrees",
+  "test": "src/rules/quest/surge-lost.test.ts"
+ },
+ {
+  "id": "3.079",
+  "sha256": "df9521339ca790c326274469e9bef8878627ab5c997d3a67a6144548713144a4",
+  "status": "agrees",
+  "test": "src/rules/quest/surge-lost.test.ts"
+ },
+ {
+  "id": "3.368",
+  "sha256": "b80b260b228a7040a23d4266f45cc5a45dbfb3c0cc98a01379104d6654fe3347",
+  "status": "agrees",
+  "test": "src/rules/quest/surge-lost.test.ts"
+ },
+ {
+  "id": "1.06",
+  "sha256": "3091390a5aa53a0db15b06667f33209914a31c09a1d22a2018a9fec8f62f8f34",
+  "status": "agrees",
+  "test": "src/rules/interpret/discard-encounter-attachment.test.ts"
+ },
+ {
+  "id": "3.031",
+  "sha256": "f4a491a18a8b3849deb00fe42fdabe4fb239f7e7568650df518608b7d6a21e5c",
+  "status": "agrees",
+  "test": "src/rules/interpret/discard-encounter-attachment.test.ts"
+ },
+ {
+  "id": "3.154",
+  "sha256": "d8f117fbcece7c04c6cca065b08cf28bd7cb2340e21f1a42562a3ea152f55951",
+  "status": "agrees",
+  "test": "src/rules/interpret/discard-encounter-attachment.test.ts"
+ },
+ {
+  "id": "2.90",
+  "sha256": "fec34aef0b35aef8c626f2b354354696a3a78de3f3f9cf7bb2596352f152b263",
+  "status": "agrees",
+  "test": "src/campaign/campaign.test.ts"
+ },
+ {
+  "id": "2.93",
+  "sha256": "2a9bb146ada58154e20d4992df9177555619a355c5b0086a6ac719564adc79a2",
+  "status": "agrees",
+  "test": "src/campaign/campaign.test.ts"
  }
 ]

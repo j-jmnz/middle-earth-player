@@ -87,11 +87,14 @@ function playerListing(game: ScenarioState, seat: number): (card: CardInstance, 
   };
 }
 
+// The printing a derived code was made from (rules/core/derived-card.ts); any other code is its own.
+const printedCode = (code: string): string => fallenBase(reanimatedBase(code));
+
 // The code a card is listed by: its own printing. A card the engine shows under a derived code (a Reanimated Dead, a Ship-objective, a turncoat: rules/core/derived-card.ts) is the
 // card it was made from, so a facedown Reanimated Dead stays on its seat's row and the list never says what lies under it (mec108.reanimated-dead). A card that shows another side
 // now (a Grotto location, families/uncharted/grotto.ts) is listed by the side it was dealt on, the lower code of its two.
 function listedCode(card: CardInstance): string {
-  const code = fallenBase(reanimatedBase(card.code));
+  const code = printedCode(card.code);
   return card.other != null && card.other < code ? card.other : code;
 }
 
@@ -124,6 +127,32 @@ export function deckContents(game: ScenarioState, ctx: ReduceContext, deck: List
   if (deck === "encounterDeck") return memoOf(ENCOUNTER, game, ctx, () => build(game, ctx, deck, seat));
   const all = memoOf(PLAYERS, game, ctx, () => game.seats.map((_, at) => build(game, ctx, "deck", at)));
   return all[seat] ?? EMPTY;
+}
+
+/**
+ * The copies of a card in this game, for the card screen (docs/brief.md, Deck lists): the cards of the encounter list, or of a player's list, that print the title and type of `code`
+ * (a copy is by title, rr.unique-cards). So copies printed under a code each count as copies (Forgotten Shade, 304118 to 304120), and a two-sided card counts for the title on either
+ * side (a Grotto location turned to its Underwater side). `cardId` is the copy on the table that was read, whose own seat's list is counted; a card read from a list by its code alone
+ * counts in the list of `seat`, the shown one. Null for a card no list holds: a hero, a quest card, a card that left its seat.
+ */
+export function cardCopies(game: ScenarioState, ctx: ReduceContext, code: string, seat: number, cardId?: string): { count: number; deck: ListedDeck } | null {
+  const read = ctx.cards.get(printedCode(code));
+  if (!read) return null;
+  const deck: ListedDeck = scenarioOwned(read) ? "encounterDeck" : "deck";
+  const from = deck === "deck" && cardId != null && game.cards[cardId] ? seatsOf(game)(cardId) : seat;
+  if (from == null) return null;
+  const listing = deck === "encounterDeck" ? encounterListing(asideSorter(game, ctx)) : playerListing(game, from);
+  const prints = (side: string | undefined) => {
+    const printed = side == null ? undefined : ctx.cards.get(printedCode(side));
+    return printed?.name === read.name && printed.type === read.type;
+  };
+  const count = Object.values(game.cards).filter((card) => {
+    if (!prints(card.code) && !prints(card.other)) return false;
+    const dealt = listedCode(card);
+    const printed = ctx.cards.get(dealt);
+    return printed != null && listing(card, printed, dealt) != null;
+  }).length;
+  return count > 0 ? { count, deck } : null;
 }
 
 /**

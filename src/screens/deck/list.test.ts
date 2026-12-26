@@ -75,6 +75,8 @@ describe("the deck Filter sheet", () => {
     expect(deckListThreats(list, faces)).toEqual([14, 23]);
     expect(deckListTraits(list, faces)).toEqual(["Dwarf", "Hobbit", "Noble", "Warrior"]);
     expect(deckFilterCount({ ...emptyDeckListFilter, sphere: "lore" })).toBe(0);
+    // A small phone's sheet holds the sphere and the source too.
+    expect(deckFilterCount({ ...emptyDeckListFilter, sphere: "lore", source: "official", trait: "Dwarf" }, true)).toBe(3);
     expect(deckFilterCount({ ...emptyDeckListFilter, threat: { min: null, max: 30 }, trait: "Dwarf", applied: true })).toBe(3);
     expect(deckListFiltered({ ...emptyDeckListFilter, applied: true })).toBe(true);
   });

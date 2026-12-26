@@ -47,8 +47,44 @@ async function load(options: { rows?: ItalianFile[]; backend: Backend | null; we
   const available = await import("./available");
   const session = await import("./session");
   const images = await import("../store");
-  return { ...available, ...session, ...images };
+  const { tableSettings } = await import("../../../ui/table-settings");
+  return { ...available, ...session, ...images, tableSettings };
 }
+
+describe("the picture language", () => {
+  const HELD: [string, number][] = [["b".repeat(64), 1000]];
+
+  it("is the first language on the device until the player chooses, and a choice downloads nothing and redraws the table", async () => {
+    const files = backend({}, HELD);
+    const loaded = await load({ backend: files });
+    const chosen = () => loaded.tableSettings.getState().settings.pictureLanguage;
+    loaded.startLanguage();
+    const held = () => loaded.languageQueue?.store.getState().held ?? new Map();
+    await vi.waitFor(() => expect(loaded.shownPictureLanguage(chosen(), held())).toBe("it"));
+    const { revision } = loaded.imageSnapshotView();
+    loaded.choosePictureLanguage("en");
+    expect(loaded.shownPictureLanguage(chosen(), held())).toBe("en");
+    expect(loaded.imageSnapshotView().revision).toBe(revision + 1);
+    expect(loaded.tableSettings.getState().settings.language).toBe("en");
+    expect(files.fetches).toEqual([]);
+  });
+
+  it("follows Download, stays on Resume, and is English again when its pictures are removed", async () => {
+    const loaded = await load({ backend: backend({}, HELD) });
+    const chosen = () => loaded.tableSettings.getState().settings.pictureLanguage;
+    loaded.startLanguage();
+    await vi.waitFor(() => expect(loaded.languageQueue?.store.getState().scanned).toBe(true));
+    loaded.downloadLanguage("it");
+    expect(chosen()).toBe("it");
+    loaded.pauseLanguage("it");
+    loaded.choosePictureLanguage("en");
+    loaded.resumeLanguage("it");
+    expect(chosen()).toBe("en");
+    loaded.choosePictureLanguage("it");
+    await loaded.removeLanguage("it");
+    expect(chosen()).toBe("en");
+  });
+});
 
 describe("the Italian session", () => {
   it("is off with no rows and with no backend, and the web app downloads in the page", async () => {

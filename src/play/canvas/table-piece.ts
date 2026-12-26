@@ -13,9 +13,11 @@ import type { Clock } from "../motion/card-motion.native.tsx";
 import type { BackImages, Fonts, TokenImages } from "./pieces.native.tsx";
 import type { CardSlot } from "../layout/layout.ts";
 import { shownBounds } from "../layout/hits.ts";
+import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
+import { besideBand, litStat } from "./band/stat-band.ts";
 import { footStop } from "./badge-room.ts";
 import { nameRows, placeholderName } from "./placeholder-name.ts";
-import { underRect } from "./under-mark.ts";
+import { snugNameLines, underRect } from "./under-mark.ts";
 import { AT_REST, still, type Motion } from "../motion/motion.ts";
 import type { OptionMark } from "../choice/sheet-types.ts";
 import type { StagePill } from "../words/scenarios/stormcaller.ts";
@@ -68,6 +70,10 @@ export type PieceProps = BodyProps & {
   stageMarks: StageMarksView | null;
   /** The engine's numbers on the card, or null where none are drawn (a hand card, the deck, a face-down card). */
   info: SlotNumbers | null;
+  /** What the stat band at the foot of a small phone's card shows (stat-band.ts), or null on a card with none. */
+  stats: AvatarStats | null;
+  // The stat of that band which counts in the open moment (stat-band.ts).
+  litStat: string | null;
   optionMark: OptionMark | undefined;
   /** A face-up card with a printed line the app does not apply. */
   inactive: boolean;
@@ -105,6 +111,7 @@ export type PieceContext = {
   sphereOf: (code: string) => string | null;
   inactive: (key: string) => boolean;
   info: (game: ScenarioState, seat: number, cardId: string) => SlotNumbers;
+  stats: (game: ScenarioState, cardId: string) => AvatarStats | null;
   fonts: Fonts;
   backs: BackImages;
   tokens: TokenImages;
@@ -132,7 +139,8 @@ export function footStopOf(slot: CardSlot, info: SlotNumbers | null, optionMark:
   if (!info) return null;
   const rect = shownBounds(slot);
   const under = info.under ? { height: underRect(rect, slot.zone === "hand", s).h, counted: info.under.count != null, strip: underLifted(info, slot.resources), stripRow: info.questPoints != null, belowName: info.under.belowName === true, nameRows } : null;
-  const plain = info.engagement != null || info.fire != null || info.side?.loses != null || info.loss != null;
+  // A location that is also an enemy draws its own pill in place of the engagement mark (AlsoEnemyMark).
+  const plain = (info.engagement != null && info.also == null) || info.fire != null || info.side?.loses != null || info.loss != null;
   return footStop(rect.h, s, { under, lifted: slot.kind === "card" && optionMark != null, plain, committed: info.willpower != null, combat: info.combat != null });
 }
 
@@ -174,17 +182,21 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
   const card = slot.kind === "card";
   // A staging card with more than one card under it shows one peek and how many: "×2" (layout.ts, placeStaging).
   const numbered = card && !slot.faceDown && slot.zone !== "hand" && slot.zone !== "deck";
-  const info = numbered ? ctx.info(ctx.game, ctx.seat, slot.id) : handInfo(slot, ctx);
+  const stats = slot.statBand != null ? ctx.stats(ctx.game, slot.id) : null;
+  const known = numbered ? ctx.info(ctx.game, ctx.seat, slot.id) : handInfo(slot, ctx);
+  const info = known && stats ? besideBand(known, stats) : known;
   const pills = info ? info.effects.stats.length + info.effects.flags.length : 0;
   const body = bodyProps(slot, ctx);
   // A card lying sideways has its tokens and foot pills upright over the turned name: the name stops above the highest foot pill.
   const nameFoot = slot.exhausted && body.image == null ? footStopOf(slot, info, ctx.highlight.marks.get(slot.id), ctx.s) : null;
   // A card with effect pills names itself on one line, since the pills stand down its left edge; a name that does not fit one line, even shrunk to the floor, takes a second and the pills start under it (the rest wait behind "N more").
-  const box = { name: body.name, w: slot.w, s: ctx.s, shown: slot.shown ?? null, lines: 1, damage: slot.damage > 0, sideways: slot.exhausted, foot: nameFoot, measure: (text: string) => ctx.fonts.names.getTextWidth(text) };
+  const box = { name: body.name, w: slot.w, s: ctx.s, shown: slot.shown ?? null, lines: 1, damage: slot.damage > 0, tokenRoom: slot.tokenRoom ?? null, sideways: slot.exhausted, foot: nameFoot, measure: (text: string) => ctx.fonts.names.getTextWidth(text) };
   // A name that does not fit one line takes the lines it needs, at most three where the card is tall enough to hold them over its pills (two on a short card).
   const rows = pills > 0 && body.image == null && !slot.faceDown ? nameRows(box, slot.h >= 80 * ctx.s ? 3 : 2) : 1;
   // A quest area's stage wears its number pill above its progress strip: its title keeps one line (shrunk, then cut) so the pill never covers a second.
-  const nameLines = rows > 1 ? rows : pills > 0 || slot.stormcaller === "stage" ? 1 : slot.zone === "questStage" || slot.zone === "activeLocation" ? 2 : undefined;
+  const taken = rows > 1 ? rows : pills > 0 || slot.stormcaller === "stage" ? 1 : slot.zone === "questStage" || slot.zone === "activeLocation" ? 2 : undefined;
+  // A snug pill ("Turncoat") on a small table's card drawn as its name: the name stops above it (under-mark.ts, snugUnderBox).
+  const nameLines = info?.under?.snug === true && slot.statBand != null && body.image == null ? Math.min(taken ?? 3, snugNameLines(shownBounds(slot).h, ctx.s)) : taken;
   return {
     ...body,
     ...(nameLines != null ? { nameLines } : {}),
@@ -199,6 +211,8 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
     veiledHand: card && ((ctx.peeking && slot.zone === "hand") || slot.stormcaller === "apart"),
     stageMarks: slot.stormcaller === "stage" ? ctx.stageMarks : null,
     info,
+    stats,
+    litStat: known && stats ? litStat(known, stats) : null,
     optionMark: ctx.highlight.marks.get(slot.id),
     inactive: card && !slot.faceDown && ctx.inactive(slot.picture ?? slot.code),
     owner: slot.zone === "questStage" ? ctx.owner : null,
@@ -248,11 +262,16 @@ const SLOT_FIELDS = Object.keys({
   shown: true,
   coveredFrom: true,
   coveredStep: true,
+  tokenRoom: true,
   fan: true,
   points: true,
   faded: true,
   covered: true,
   underRow: true,
+  bare: true,
+  statBand: true,
+  statLeft: true,
+  statRoom: true,
 } satisfies Record<keyof CardSlot, true>) as (keyof CardSlot)[];
 
 /** True when two slots are the same card in the same place and state: layout makes a new object for every slot whenever it runs. */
@@ -348,6 +367,8 @@ const SAME: { readonly [K in keyof PieceProps]-?: (a: PieceProps[K], b: PiecePro
   veiledHand: same,
   stageMarks: sameData,
   info: sameNumbers,
+  stats: sameData,
+  litStat: Object.is,
   optionMark: sameData,
   inactive: same,
   owner: same,

@@ -1,7 +1,8 @@
 // Card pictures for the web table canvas: the phone's table-images.native.ts (metro.config.js serves this file in its place on the web platform), the
-// same queue order, sizes, parking and release, with two changes: the browser decodes each picture and brings it down to its card's size off the
+// same queue order, sizes and parking, with three changes: the browser decodes each picture and brings it down to its card's size off the
 // main thread (createImageBitmap), where the phone's way, a decode in CanvasKit's wasm and halving steps on CPU surfaces, held the main thread for
-// 40 to 50 ms a picture, more than a frame; and so a few decodes run at once instead of one per frame. scripts/checks/web-copies.test.ts holds the copy to the phone's file (docs/architecture.md, Images).
+// 40 to 50 ms a picture, more than a frame; a few decodes run at once instead of one per frame; and a
+// replaced copy is released only when the committed map does not draw it, since CanvasKit frees at once (web/retired.ts). scripts/checks/web-copies.test.ts holds the copy to the phone's file (docs/architecture.md, Images).
 import { Skia, type SkImage } from "@shopify/react-native-skia";
 import { useEffect, useEffectEvent, useState } from "react";
 import { Image as RNImage, PixelRatio } from "react-native";
@@ -9,6 +10,7 @@ import { Image as RNImage, PixelRatio } from "react-native";
 import { encodedSize } from "../../ui/skia/encoded-size.ts";
 import type { PictureSource } from "./table-canvas-types.ts";
 import { boxesKey, coverPixels, pixelBoxes, redecode, SLACK, sourceId, type Box, type SourceId } from "./table-pictures.ts";
+import { splitRetired } from "./web/retired.ts";
 
 function uriOf(source: PictureSource): string | null {
   if (typeof source !== "number") return source.uri;
@@ -146,10 +148,10 @@ class Pictures {
     this.pump();
   }
 
-  /** Disposes the copies the canvas has stopped drawing: called once the map without them is committed. */
-  disposeRetired(): void {
-    const done = this.retired;
-    this.retired = [];
+  /** Disposes the copies the canvas has stopped drawing: called once `drawn` is committed. One replaced since that map was announced is still in it, and waits for the next (web/retired.ts). */
+  disposeRetired(drawn: ReadonlyMap<string, SkImage>): void {
+    const { done, kept } = splitRetired(this.retired, drawn);
+    this.retired = kept;
     for (const image of done) image.dispose();
   }
 
@@ -167,7 +169,7 @@ class Pictures {
     this.announce(NONE);
     for (const copy of this.held.values()) copy.image.dispose();
     this.held.clear();
-    this.disposeRetired();
+    this.disposeRetired(NONE);
   }
 
   private announceSoon(): void {
@@ -243,7 +245,7 @@ export function useTableImages(boxes: ReadonlyMap<string, Box>, picture: (code: 
   const key = boxesKey(boxes, kept);
 
   useEffect(() => {
-    pictures.disposeRetired();
+    pictures.disposeRetired(images);
   }, [images, pictures]);
 
   // Tells the pictures what the table wants now. It runs when the boxes' key or the cache revision changes, and reads the latest boxes and `picture`.

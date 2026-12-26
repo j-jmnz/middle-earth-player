@@ -56,5 +56,5 @@ const SPACE_ROOM = 50;
 
 /** Whether the primary's word leaves room at both ends for the Space label, so the label never lies over the word: one line, centred, at `width`. */
 export function spaceFits(label: string, width: number, s: number): boolean {
-  return (label.length * PRIMARY_LETTER + 2 * SPACE_ROOM) * s <= width;
+  return label.length * PRIMARY_LETTER * s + 2 * SPACE_ROOM * Math.max(s, 1) <= width;
 }

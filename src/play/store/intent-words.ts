@@ -17,7 +17,7 @@ export function intentWords(intent: PlayerIntent, card: (cardId: string) => stri
     case "Pass":
       return "Passed";
     case "PlayCard":
-      return intent.hostId ? playWords(card(intent.cardId), hostName(card, intent.hostId), intent.hostId, into?.(intent.cardId), before?.seatCount ?? 1, true) : `Played ${card(intent.cardId)}`;
+      return intent.hostId ? playWords(card(intent.cardId), hostName(card, intent.hostId, before?.ally), intent.hostId, into?.(intent.cardId), before?.seatCount ?? 1, true, before?.ally) : `Played ${card(intent.cardId)}`;
     case "Commit":
       return `${listed(intent.cardIds, card)} committed to the ${before && askingToCommit(before) ? "Sailing test" : "quest"}`;
     case "CommitHide":

@@ -4,6 +4,7 @@
 // ui/buttons.tsx). No rule is implemented here.
 import { describe, expect, it } from "vitest";
 
+import { isSmallTable } from "../../../ui/size-class.ts";
 import { capLines, UI_SCALES } from "../../../ui/ui-scale.ts";
 import type { Readout } from "../../readouts/readout.ts";
 import type { Dock, DockButton } from "../table-choice.ts";
@@ -25,8 +26,9 @@ function moment(a: { primary: string; why?: string; answers?: readonly string[];
   return { dock, readout: a.readout ?? null, refusal: a.refusal ?? null, aids: ["Undo", "Read"], hasExtras: true };
 }
 
-// The width of the dock's words at the screen's width (command.ts: 30% of the screen, 210 to 280 pt).
-const widthAt = (width: number, s: number) => dockTextWidth(Math.round(Math.min(280, Math.max(210, (width / s) * 0.3)) * s), s);
+// The width of the dock's words in the column (command.ts, which src/play cannot import): 30% of the screen, 210 to 280 pt, or a small phone's 28%, 182 pt or more.
+const columnAt = (size: { width: number; height: number }, s: number) => (isSmallTable(size.height) ? Math.min(280 * s, Math.max(182 * s, size.width * 0.28)) : Math.min(280, Math.max(210, (size.width / s) * 0.3)) * s);
+const widthAt = (size: { width: number; height: number }, s: number) => dockTextWidth(Math.round(columnAt(size, s)), s);
 const SIZES = [
   { width: 844, height: 390 },
   { width: 667, height: 375 },
@@ -37,7 +39,7 @@ const WORST = moment({ primary: "Leave undefended", why: "Choose at least one ab
 const PLAIN = moment({ primary: "Pass", answers: ["Cancel"], readout: ATTACK });
 
 function fitAt(a: { size: (typeof SIZES)[number]; s: number; text: number; content: DockContent; folded: boolean }) {
-  return dockFit({ height: a.size.height, s: a.s, text: a.text, insets: NO_INSETS, width: widthAt(a.size.width, a.s), content: a.content, trayOpen: true, folded: a.folded, title: LONG });
+  return dockFit({ height: a.size.height, s: a.s, text: a.text, insets: NO_INSETS, width: widthAt(a.size, a.s), content: a.content, trayOpen: true, folded: a.folded, title: LONG });
 }
 
 describe("the real column", () => {
@@ -95,13 +97,13 @@ describe("the choice's rows at the phone's text size", () => {
     expect(foldAids(args)).toBe(true);
     // A tall screen has the room; no row open takes less.
     expect(foldAids({ ...args, height: 844 })).toBe(false);
-    // Folding that saves nothing is not done: More wraps to a row of its own beside a full answers row.
-    expect(foldAids(foldArgs(SIZES[1], 1, 2, PLAIN, true))).toBe(false);
+    // Folding that saves nothing is not done: in a column 200 pt wide, More wraps to a row of its own beside a full answers row.
+    expect(foldAids({ ...foldArgs(SIZES[1], 1, 2, PLAIN, true), width: dockTextWidth(200, 1) })).toBe(false);
   });
 });
 
 function foldArgs(size: (typeof SIZES)[number], s: number, text: number, content: DockContent, trayOpen: boolean) {
-  return { height: size.height, s, text, insets: NO_INSETS, width: widthAt(size.width, s), trayOpen, dock: content.dock, readout: content.readout, refusal: content.refusal, extras: [UNDO, READ] };
+  return { height: size.height, s, text, insets: NO_INSETS, width: widthAt(size, s), trayOpen, dock: content.dock, readout: content.readout, refusal: content.refusal, extras: [UNDO, READ] };
 }
 
 describe("the line caps", () => {

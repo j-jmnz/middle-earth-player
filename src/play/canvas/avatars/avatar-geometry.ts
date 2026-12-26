@@ -128,6 +128,16 @@ export function badgeSpots(art: Rect, s: number, shape: "round" | "arch" = "roun
   };
 }
 
+/**
+ * Where a portrait's small word badges stand ("1 held", "Engaged"): centred at the top of the portrait, above the line of the hit points badge, one under the other. Lower down they would cover the foot badge,
+ * the attachment diamonds or their "+n". `widths` are the pills' widths; each value is a pill's top left corner.
+ */
+export function wordSpots(art: Rect, widths: readonly number[], s: number, shape: "round" | "arch"): { x: number; y: number }[] {
+  const step = (BADGE.height + 1) * s;
+  const under = badgeSpots(art, s, shape).hitPoints.y;
+  return widths.map((width, index) => ({ x: art.x + (art.w - width) / 2, y: under - (widths.length - index) * step }));
+}
+
 // The point of the opening's circle at an angle (degrees from the right, counter-clockwise): the whole box's ellipse for a round opening, the half circle on an arch's width for its top.
 function circlePoint(art: Rect, shape: "round" | "arch", degrees: number): { x: number; y: number } {
   const rx = art.w / 2;

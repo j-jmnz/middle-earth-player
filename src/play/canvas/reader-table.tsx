@@ -16,6 +16,7 @@ import { lookIdsOf, lookWordOf } from "../words/look-strip.ts";
 import { beatIds } from "../store/beat-store.ts";
 import { handHidden, NO_HIGHLIGHT } from "../store/peek.ts";
 import { readerActionsOf, runReaderAction, subscribeReaderActions, type ReaderActions } from "../store/reader-actions.ts";
+import { seenTop } from "../store/seen-top.ts";
 import { useReaderGateEnd } from "../spotlight/reader-gate.ts";
 import { useReaderRevealEnd } from "../motion/reveal-hold.ts";
 import { tableVisibility } from "../choice/panel-visibility.ts";
@@ -169,8 +170,9 @@ export function ReaderTable({ store, width, height, bottomInset, nameOf, inactiv
     store.getState().setCrowded(false);
   }, [store]);
   const deckFaceUp = useStore(store, (state) => state.faceUpDecks.includes(seat));
+  const knownTop = useStore(store, (state) => seenTop(state)?.id ?? null);
   const hideHand = useStore(store, (state) => handHidden(state.mySeat, seat, state.openHands, state.spectating));
-  const rows = readerRows(game, seat, { facts, cards: readerSeed.cards, nameOf, playable: highlight.tappable, discover, lookWord, deckFaceUp, hideHand });
+  const rows = readerRows(game, seat, { facts, cards: readerSeed.cards, nameOf, playable: highlight.tappable, discover, lookWord, deckFaceUp, knownTop, hideHand });
   const deps: CardSpeechDeps = { nameOf, inactive, facts, info, highlight, cards: readerSeed.cards, sheet: readerSeed.sheet, peeking };
   return (
     <ScrollView testID="reader-table" importantForAccessibility={tableVisibility(Platform.OS, panelOpen)} style={{ width, height }} contentContainerStyle={{ padding: 12 * s, paddingBottom: 12 * s + bottomInset }}>

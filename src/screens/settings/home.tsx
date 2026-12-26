@@ -9,7 +9,7 @@ import { categoriesFor, categoryOf, categorySummary, quickSetups, searchSettings
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import { storageDetail, useFanMadeSummary } from "./fan-made-summary";
 import { statsDetail, useStatsLine } from "../stats/summary";
-import { languageDetail, useHeldLanguages } from "./language-summary";
+import { languageDetail, usePictureLanguageName } from "./language-summary";
 import { SCREEN_PLATFORM } from "./platform";
 import type { AlwaysRow } from "../../play/chrome/settings-words";
 import { announce } from "../../ui/announce";
@@ -28,8 +28,8 @@ export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings
   const fanLine = useFanMadeSummary();
   const w = useWords();
   const statsLine = useStatsLine();
-  // The Language row names the languages whose card pictures are on the device.
-  const heldLanguages = useHeldLanguages();
+  // The Language row names the menus' language and the language the cards show their pictures in.
+  const pictureLanguage = usePictureLanguageName(settings.pictureLanguage);
   return (
     <View testID="app-settings-categories">
       {categoriesFor(SCREEN_PLATFORM, w).map((category) => (
@@ -37,7 +37,7 @@ export function CategoryList({ settings, aboutLine, picked, onOpen }: { settings
           key={category.id}
           testID={`app-settings-open-${category.id}`}
           label={category.title}
-          detail={category.id === "updates" ? aboutLine : (storageDetail(category.id, fanLine) ?? languageDetail(category.id, settings, heldLanguages, w) ?? statsDetail(category.id, statsLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}
+          detail={category.id === "updates" ? aboutLine : (storageDetail(category.id, fanLine) ?? languageDetail(category.id, settings, pictureLanguage, w) ?? statsDetail(category.id, statsLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}
           selected={picked === undefined ? undefined : picked === category.id}
           onPress={() => onOpen(category.id)}
         />
@@ -74,11 +74,11 @@ function SetupRow({ setup, settings, onChange }: { setup: QuickSetup; settings: 
   );
 }
 
-/** The quick presets: each changes several settings at once and says In use while all of them have its values. */
-export function QuickSetups({ settings, onChange }: { settings: TableSettings; onChange: (change: Change) => void }) {
+/** The quick presets: each changes several settings at once and says In use while all of them have its values. `first`: they lead the column. */
+export function QuickSetups({ settings, onChange, first = false }: { settings: TableSettings; onChange: (change: Change) => void; first?: boolean }) {
   const w = useWords();
   return (
-    <View testID="app-settings-setups" className="mt-4">
+    <View testID="app-settings-setups" className={first ? undefined : "mt-4"}>
       <Section title={w.presetsTitle} />
       <Label className="pb-1">{w.presetsLine}</Label>
       {quickSetups(SETTINGS_PLATFORM, w).map((setup) => (

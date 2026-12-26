@@ -171,12 +171,57 @@ msgid "dialShowCard"
 msgstr "Show the card"
 
 #. js-lingui-explicit-id
-msgid "tableLogTitle"
-msgstr "Log"
-
-#. js-lingui-explicit-id
 msgid "logEmpty"
 msgstr "Nothing has happened this round yet."
+
+#. js-lingui-explicit-id
+msgid "logSetup"
+msgstr "Setup"
+
+#. js-lingui-explicit-id
+msgid "logPrevious"
+msgstr "Previous round"
+
+#. js-lingui-explicit-id
+msgid "logNext"
+msgstr "Next round"
+
+#. values: willpower: number, threat: number
+#. js-lingui-explicit-id
+msgid "logAgainst"
+msgstr "{willpower} against {threat}"
+
+#. js-lingui-explicit-id
+msgid "logRounds"
+msgstr "Rounds"
+
+#. js-lingui-explicit-id
+msgid "logBeginning"
+msgstr "Beginning of round"
+
+#. js-lingui-explicit-id
+msgid "logEnding"
+msgstr "End of round"
+
+#. js-lingui-explicit-id
+msgid "logLost"
+msgstr "Lost"
+
+#. js-lingui-explicit-id
+msgid "logBest"
+msgstr "Best win"
+
+#. js-lingui-explicit-id
+msgid "logFilterLabel"
+msgstr "Lines to show"
+
+#. js-lingui-explicit-id
+msgid "logFilterAll"
+msgstr "All"
+
+#. js-lingui-explicit-id
+msgid "logNothing"
+msgstr "Nothing of this kind in this round."
 
 #. js-lingui-explicit-id
 msgid "threatTitle"
@@ -191,6 +236,11 @@ msgstr "{threat} of {limit}"
 #. js-lingui-explicit-id
 msgid "threatRule"
 msgstr "At the engagement checks, each enemy in staging whose engagement cost is at or below your threat engages you. At {limit} you are eliminated."
+
+#. values: name: string
+#. js-lingui-explicit-id
+msgid "threatFirstPlayer"
+msgstr "First player: {name}"
 
 #. js-lingui-explicit-id
 msgid "threatNoEnemy"

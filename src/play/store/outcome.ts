@@ -6,7 +6,7 @@
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 
-import type { LogMark } from "./log.ts";
+import type { LogMark } from "./log/log.ts";
 import { plural } from "../words/list.ts";
 import { raceTestLine, raceTestTitle } from "../words/scenarios/mordor/race-test.ts";
 import { reshuffleWords } from "./pile-ids.ts";
@@ -29,6 +29,7 @@ import { discoverLines, discoverTitle, POOL_COPY } from "../words/scenarios/wild
 import { poisonLine, unconsciousLine } from "../words/scenarios/the-hobbit/poison.ts";
 import { STAT_WORD } from "../cards/card-effects.ts";
 import { progressAttack, willpowerAttack } from "../readouts/against-the-shadow/druadan.ts";
+import { damageIsProgress } from "../readouts/fell-summer/oldforest.ts";
 import { controlChanges, changeWords } from "../readouts/against-the-shadow/osgiliath.ts";
 import { stateBeats } from "./state-beats.ts";
 import { leftPlayVerb } from "./left-play.ts";
@@ -41,6 +42,7 @@ import { tellEngage } from "../words/engage-line.ts";
 import { HIDDEN_TITLE } from "../words/scenarios/against-the-shadow/blood.ts";
 import { NO_HERO_DAMAGE, VILLAGERS_TITLE } from "../words/scenarios/against-the-shadow/amon-din.ts";
 import { releasedWords, UNDERWORLD_TITLE } from "../words/scenarios/against-the-shadow/stewards-fear.ts";
+import { seatInText, seatName, seatOwns } from "../words/seat.ts";
 
 // `cards`: the cards a line touches (the shadow card, the card damaged or destroyed), ringed on the table while the last move's line shows it.
 export type MomentLine = { text: string; mark: LogMark; cards?: readonly string[] };
@@ -53,7 +55,6 @@ export const MOST = 5;
 // stage that say how it is won or held (not its When Revealed effects), or null.
 // `revealed` gives the printed When Revealed lines of a card (the Stormcaller's stage the C side of which was just revealed), or null.
 const SIDE_QUEST_TITLE = "End of the planning phase";
-
 type Names = { spotlit?: (targetId: string) => boolean; seat?: number; card: (cardId: string) => string; typeOf?: (cardId: string) => string | null; back?: (cardId: string) => { name: string | null; typeName?: string; traits?: readonly string[] } | undefined; questStat?: (before: ScenarioState) => "willpower" | "attack" | "defense"; passes?: (cardId: string) => boolean; shadow?: (cardId: string) => string | null; stage?: (cardId: string) => string | null; revealed?: (cardId: string) => string | null; stageName?: (cardId: string) => string | null; mustBypass?: (cardId: string) => string | null; atStaging?: (cardId: string) => boolean; fate?: FateNames; forestAdvance?: (before: ScenarioState, after: ScenarioState, stageId: string) => string | null; immuneProgress?: (before: ScenarioState, step: Extract<EngineStep, { kind: "progress" }>) => string | null };
 
 // "stage 3 of 4" for the Stormcaller's stage `cardId` (the area's current stage once it has advanced), or "its next stage" for a state that moved on.
@@ -62,9 +63,7 @@ function stormcallerStageWords(state: ScenarioState, cardId: string): string {
   return area && area.stage === cardId ? `stage ${area.number} of ${area.number + area.deck.length}` : "its next stage";
 }
 
-function seatWord(state: ScenarioState, seat: number): string {
-  return state.seatCount > 1 ? `Player ${seat + 1} threat` : "Threat";
-}
+const seatWord = (state: ScenarioState, seat: number): string => (state.seatCount > 1 ? `${seatName(state, seat)} threat` : "Threat");
 
 // `whole`: the group's lines are kept together, uncut, and come last (Discover's, whose last line lays the look strip). `firm`: the group's lines are never cut, the cut falls on the other lines (a location taken or lost in Assault on Osgiliath).
 // `early`: the group is told right after the lead, ahead of the other groups (the villager tokens of Encounter at Amon Dîn, which the quest result moved).
@@ -238,8 +237,8 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
         // The damage the strike placed comes before the next attack: say so when there is none.
         const rest = steps.slice(index + 1);
         const end = rest.findIndex((later) => later.kind === "strike" || later.kind === "attack");
-        // Progress the attack placed on the enemy (stage 3 of The Drúadan Forest) is what it dealt: no "No damage" line after it.
-        const placed = (end < 0 ? rest : rest.slice(0, end)).some((later) => (later.kind === "damage" || (later.kind === "progress" && progressAttack(before))) && later.amount > 0 && (later.targetId === step.targetId || valeOf(later)?.for === step.targetId));
+        // Progress the attack placed on the enemy (stage 3 of The Drúadan Forest, Secrets of the Old Forest) is what it dealt: no "No damage" line after it.
+        const placed = (end < 0 ? rest : rest.slice(0, end)).some((later) => (later.kind === "damage" || (later.kind === "progress" && (progressAttack(before) || damageIsProgress(before)))) && later.amount > 0 && (later.targetId === step.targetId || valeOf(later)?.for === step.targetId));
         // An undefended attack on Rescued Villagers (06067:B:1) damages no hero: the villager tokens it discards come in their own beat below.
         if (!placed) line(onVillagers(before, step.targetId) ? NO_HERO_DAMAGE : "No damage", null, [], spot && !onVillagers(before, step.targetId));
         // The enemy that takes no damage until he has attacked says why (The Fate of Wilderland).
@@ -318,7 +317,7 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
       case "engage": {
         if (joined.has(index) || turnedEngaged.has(step.enemyId)) return;
         const valeEngage = valeStepWords(step, names.card, null, { count: after.seatCount });
-        tellEngage({ id: step.enemyId, name: names.card(step.enemyId), seat: step.seat }, after.seatCount, manyEngaged, valeEngage, valeOf(step)?.by != null, { open, line: (text, mark, cards) => line(text, mark, cards, valeEngage == null && onTable(step.enemyId)), title: () => current?.title });
+        tellEngage({ id: step.enemyId, name: names.card(step.enemyId), seat: step.seat, ...(after.ally === step.seat ? { ally: true as const } : {}) }, after.seatCount, manyEngaged, valeEngage, valeOf(step)?.by != null, { open, line: (text, mark, cards) => line(text, mark, cards, valeEngage == null && onTable(step.enemyId)), title: () => current?.title });
         const count = boarded.get(index);
         // The ship's ring follows this beat.
         if (count) line(boardingWords({ ship: names.card(step.enemyId), count, seat: step.seat, seats: after.seatCount }), null, [step.enemyId]);
@@ -425,7 +424,7 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
       for (const id of after.seats[seat]?.staging ?? []) {
         const was = before.cards[id];
         if (was?.zone !== "engaged" || was.controller == null || was.controller === seat) continue;
-        groups.push({ rank: 5, title: `${names.card(id)} leaves Player ${was.controller + 1}`, tone: "plain", lines: [{ text: after.seatCount > 1 ? `It is in Player ${seat + 1}'s staging area now` : "It is in the staging area now", mark: null }], ...(drawn(seat) ? { seen: true as const } : {}) });
+        groups.push({ rank: 5, title: `${names.card(id)} leaves ${seatInText(after, was.controller)}`, tone: "plain", lines: [{ text: after.seatCount > 1 ? `It is in ${seatOwns(after, seat)} staging area now` : "It is in the staging area now", mark: null }], ...(drawn(seat) ? { seen: true as const } : {}) });
       }
     }
   } else if (after.activeLocation && after.activeLocation !== before.activeLocation && after.activeLocation !== before.secondActiveLocation && before.staging.includes(after.activeLocation)) {
@@ -463,15 +462,6 @@ function compose(groups: readonly Group[], most: number | null): Moment | null {
   const cut = loose.length - (kept.length - firm.length);
   if (cut > 0) kept.push({ text: `And ${cut} more in the log`, mark: null });
   return { title: lead.title || "This turn", tone: lead.tone, lines: [...kept, ...shown.filter((group) => group.whole).flatMap(told)] };
-}
-
-/** The steps of a reduce that belong to the round it finished: up to and including the refresh's threat (rr.step-7-3). */
-export function finishedRoundSteps(steps: readonly EngineStep[]): readonly EngineStep[] {
-  let cut = -1;
-  steps.forEach((step, index) => {
-    if (step.kind === "threat" && "rule" in step.cause && step.cause.rule === "rr.step-7-3") cut = index;
-  });
-  return cut < 0 ? steps : steps.slice(0, cut + 1);
 }
 
 /**

@@ -2,11 +2,10 @@
 // comparison, each named by its provider, the later one first, marked Latest and over the lighter wash, and under them one button for each, named by the account it keeps. A button asks in place
 // what it deletes before it joins, so the answer is the player's.
 import { useState } from "react";
-import { View } from "react-native";
 
 import { joinAsk, joinLine, keepSave, type Say } from "../../account/words";
 import { AskInPlace } from "../../kit/ask-in-place";
-import { BodyText, PrimaryButton, SecondaryButton, SideTile, SideTiles, TitledSection } from "../../kit/chrome";
+import { BodyText, PrimaryButton, SecondaryButton, SideBySide, SideTile, SideTiles, TitledSection } from "../../kit/chrome";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useWords } from "../../../ui/words";
 import { joinPlan, type JoinState } from "./plan";
@@ -44,12 +43,12 @@ export function JoinRow({ state, now, said, busy, onChoose, onCancel }: Props) {
           keep={{ testID: "app-settings-online-join-keep", accessibilityLabel: w.a11yKeepsBothAccounts, onPress: () => setChoosing(null) }}
         />
       ) : (
-        <View style={{ gap: 8 * s }}>
+        <SideBySide gap={8 * s}>
           {plan.map((choice) => {
             const keep = { label: keepSave(choice.kept, w), testID: `app-settings-online-join-${choice.side}`, accessibilityLabel: `${keepSave(choice.kept, w)}. ${choice.text}`, accessibilityHint: w.a11yAsksBeforeDeleteOther, disabled: busy, onPress: () => setChoosing(choice.side) };
             return choice.latest ? <PrimaryButton key={choice.side} {...keep} /> : <SecondaryButton key={choice.side} {...keep} tone="bone" />;
           })}
-        </View>
+        </SideBySide>
       )}
       <SecondaryButton label={w.acctCancel} tone="bone" testID="app-settings-online-cancel" accessibilityHint={w.a11yKeepsBothAccounts} disabled={busy} onPress={onCancel} />
       <Said said={said} />

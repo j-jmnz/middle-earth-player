@@ -13,6 +13,8 @@ import type { ReduceContext } from "../../../rules/engine/reduce.ts";
 import { inPlay, type ScenarioState } from "../../../rules/core/state.ts";
 import { shadowCards } from "../../../rules/core/zones.ts";
 import { portraitOf, type Portrait } from "../../../ui/art/portrait.ts";
+import { willowMark } from "../../readouts/fell-summer/oldforest.ts";
+import { consideredChip } from "../../readouts/haradrim/serpent.ts";
 
 /** The kind of piece a card in play is. */
 export type AvatarCardKind = "hero" | "ally" | "enemy" | "location" | "objective";
@@ -44,7 +46,7 @@ export type AvatarStats = {
   progress: number | null;
   /** The quest points of the active location, which its progress badge reads against ("3/4"); null elsewhere. Its strip then holds no quest points number. */
   questPointsTotal: number | null;
-  /** The enemy's engagement cost, only while it is in the staging area. */
+  /** The enemy's engagement cost, only while it is in the staging area (a location that is also an enemy shows it wherever it lies). */
   engagementCost: { printed: number; current: number } | null;
   /** The stat the quest counts for a committed character (willpower unless the quest says otherwise). */
   commitStat: "willpower" | "attack" | "defense";
@@ -56,6 +58,10 @@ export type AvatarStats = {
   attachments: readonly AvatarAttachment[];
   /** The face-down shadow cards dealt to the card: the disc at its lower left counts them. */
   shadows: number;
+  /** Fell Summer's small badges, top to bottom: Old Man Willow's held allies ("1 held") and the chip of a card considered engaged ("Engaged"); absent with none. */
+  badges?: readonly string[];
+  /** A location that is also an enemy (Secrets of the Old Forest): an enemy's frame and numbers, a location's picture, and its "progress/quest points" where an enemy's hit points stand. */
+  alsoLocation?: true;
 };
 
 const AVATARS: StateMemo<Map<string, AvatarStats | null>> = new WeakMap();
@@ -71,6 +77,7 @@ export function avatarStats(game: ScenarioState, ctx: ReduceContext, cardId: str
 
 function kindOf(card: ScenarioState["cards"][string], printed: PrintedCard): AvatarCardKind | null {
   if (card.zone === "heroes") return "hero";
+  if (printed.alsoLocation) return "enemy";
   if (isLocationCard(printed)) return printed.type === "location" ? "location" : "objective";
   switch (printed.type) {
     case "hero":
@@ -92,14 +99,24 @@ function masterOf(kind: AvatarCardKind, printed: PrintedCard): AvatarMaster {
   return printed.health != null || printed.back?.typeName === "Objective Ally" ? "objectiveAlly" : "objectiveLocation";
 }
 
-// The data type the portrait crop is keyed by: a ship is cut from its own printed layout.
+// The data type the portrait crop is keyed by: a ship is cut from its own printed layout, and a location that is also an enemy from the location's, which it is printed on (307081:A:1).
 function portraitType(printed: PrintedCard): string {
+  if (printed.alsoLocation) return "location";
   return printed.ship === "enemy" ? "ship-enemy" : printed.ship === "objective" ? "ship-objective" : printed.type;
+}
+
+// The marks a full card wears as pills that a portrait has no room to draw on its picture: Secrets of the Old Forest's, and the chip Sundown on the Shire gives Packleader and Bloodfeather (docs/design-system-table.md, Avatars).
+function badgesOf(game: ScenarioState, ctx: ReduceContext, cardId: string, also: boolean): string[] {
+  if (!also && game.scenarioId !== "sundown-on-the-shire") return [];
+  return [willowMark(game, ctx, cardId)?.text, consideredChip(game, cardId)?.chip].filter((text): text is string => text != null);
 }
 
 const CHARACTER: readonly AvatarStatName[] = ["willpower", "attack", "defense"];
 const ENEMY: readonly AvatarStatName[] = ["threat", "attack", "defense"];
 const PLACE: readonly AvatarStatName[] = ["threat", "questPoints"];
+
+/** The stats a card of the master shows, in order (`AvatarStats.stats`). */
+export const statNamesOf = (master: AvatarMaster): readonly AvatarStatName[] => (master === "enemy" ? ENEMY : master === "location" || master === "objectiveLocation" ? PLACE : CHARACTER);
 
 function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): AvatarStats | null {
   const card = game.cards[cardId];
@@ -108,7 +125,7 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
   const kind = kindOf(card, printed);
   if (kind === null) return null;
   const master = masterOf(kind, printed);
-  const shown = master === "enemy" ? ENEMY : master === "location" || master === "objectiveLocation" ? PLACE : CHARACTER;
+  const shown = statNamesOf(master);
   const stats: AvatarStat[] = [];
   for (const stat of shown) {
     if (printed[stat] == null) continue;
@@ -120,7 +137,9 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
   }
   const health = printed.health == null ? null : printedStat(printed, "hitPoints", card.face);
   const hitPoints = health == null ? null : { printed: health, current: modifiedStat(game, card, "hitPoints", ctx.cards), damage: card.damage, left: Math.max(0, modifiedStat(game, card, "hitPoints", ctx.cards) - card.damage) };
-  const cost = card.zone === "staging" && kind === "enemy" ? engagementCostOf(game, card, ctx.cards) : null;
+  const also = printed.alsoLocation === true;
+  const cost = (card.zone === "staging" || also) && kind === "enemy" ? engagementCostOf(game, card, ctx.cards) : null;
+  const badges = badgesOf(game, ctx, cardId, also);
   const takesProgress = printed.questPoints != null || printed.questPointsX;
   const active = card.zone === "activeLocation" || card.zone === "secondActiveLocation";
   // The active location has one "progress/quest points" badge; any other card shows progress only once it holds some.
@@ -134,8 +153,10 @@ function statsOfCard(game: ScenarioState, ctx: ReduceContext, cardId: string): A
     stats: against ? stats.filter((one) => one.stat !== "questPoints") : stats,
     hitPoints,
     resources: kind === "hero" ? card.resources : card.resources > 0 && kind === "objective" ? card.resources : null,
-    progress: takesProgress && (card.progress > 0 || active) ? card.progress : null,
-    questPointsTotal: against ? total : null,
+    progress: takesProgress && (card.progress > 0 || active || also) ? card.progress : null,
+    questPointsTotal: also ? questPointsOf(game, card, ctx.cards) : against ? total : null,
+    ...(also ? { alsoLocation: true as const } : {}),
+    ...(badges.length > 0 ? { badges } : {}),
     engagementCost: cost == null ? null : { printed: printedStat(printed, "engagementCost", card.face), current: cost },
     commitStat: questStatOf(game, cardId, ctx.cards),
     committed: card.committed || committedInStaging(game, cardId),

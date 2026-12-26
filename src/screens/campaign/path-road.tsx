@@ -1,7 +1,7 @@
 // The campaign path's road (docs/design-system.md, Campaign path): one round stop per scenario, zig-zagging down the page, joined by
 // segments drawn from centre to centre. A won stop has a lit ring and a solid lit segment behind it; the scenario to play is larger,
 // ringed twice and glowing; a locked one is greyed under a veil, its segment dashed. Under each stop its name and a tag in small
-// capitals: Won · score, Next, Locked, Coming soon (a scenario the app cannot deal yet: faint under the veil, not pressable). The stops are laid out here (`roadLayout`), the screen decides what a tap does.
+// capitals: Won · score, Next, Coming soon (a scenario the app cannot deal yet: faint under the veil, not pressable). The stops are laid out here (`roadLayout`), the screen decides what a tap does.
 import { Pressable, View } from "react-native";
 
 import type { PathNode } from "../../campaign/path";
@@ -9,16 +9,12 @@ import { SceneArt } from "../art/art";
 import { useAheadLine } from "../kit/chrome";
 import { usePalette } from "../kit/palette-hook";
 import { withAlphaHex } from "../../ui/tokens";
-import { useUiScale } from "../../ui/ui-scale";
+import { textSize, useUiScale } from "../../ui/ui-scale";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
+import { roadColumns } from "./road-columns";
 import { stopLabel, stopState } from "./road-speech";
-
-
-/** Where the stops sit across the road, as fractions of its width: two columns on a phone, a wandering line on a wide screen. */
-const NARROW = [0.27, 0.73];
-const WIDE = [0.16, 0.4, 0.62, 0.78, 0.44, 0.18, 0.5, 0.82];
 
 export type RoadStop = { node: PathNode; x: number; y: number; size: number };
 
@@ -28,14 +24,14 @@ export type RoadStop = { node: PathNode; x: number; y: number; size: number };
  * one path. Returns the stops and the road's height.
  */
 export function roadLayout(nodes: readonly PathNode[], width: number, stop: number, current: number, label: number, wide: boolean): { stops: RoadStop[]; height: number } {
-  const columns = wide ? WIDE : NARROW;
+  const { columns, wandering } = roadColumns(width, current, wide);
   const stops: RoadStop[] = [];
   let top = 0;
   nodes.forEach((node, index) => {
     const size = node.status === "current" ? current : stop;
     const x = columns[index % columns.length]! * width;
     stops.push({ node, x, y: top + size / 2, size });
-    top += (size + label) * (wide ? 0.55 : 0.62);
+    top += (size + label) * (wandering ? 0.55 : 0.62);
   });
   const last = stops[stops.length - 1];
   return { stops, height: last ? last.y + last.size / 2 + label : 0 };
@@ -92,7 +88,8 @@ export function Road({ stops, height, width, label, onStop, scores, go = null }:
   const palette = usePalette();
   const s = useUiScale();
   const w = useWords();
-  const tags = { completed: w.statusWon, ended: w.histEnded, current: w.nextWordNext, locked: w.roadLocked, soon: w.comingSoon };
+  // A locked stop has no tag: its veil, its muted name and its dashed segment say it, and a screen reader hears it (`stopLabel`).
+  const tags = { completed: w.statusWon, ended: w.histEnded, current: w.nextWordNext, locked: null, soon: w.comingSoon };
   return (
     <View style={{ width, height }} testID="path-road">
       {stops.slice(1).map((stop, index) => (
@@ -121,12 +118,14 @@ export function Road({ stops, height, width, label, onStop, scores, go = null }:
               </View>
             </Pressable>
             <View importantForAccessibility="no-hide-descendants" style={{ minHeight: label, alignItems: "center", paddingTop: 8 * s }}>
-              <Text className="text-center font-display" style={{ fontSize: 15 * s, lineHeight: 18 * s, color: node.status === "locked" || node.status === "soon" ? palette.faint : palette.bone }} numberOfLines={2}>
+              <Text className="text-center font-display" style={{ fontSize: 15 * s, lineHeight: 18 * s, color: node.status === "locked" || node.status === "soon" ? palette.muted : palette.bone }} numberOfLines={2}>
                 {node.name}
               </Text>
-              <Text testID={`node-${node.id}-status`} className="mt-1 font-bold uppercase" style={{ fontSize: 11 * s, lineHeight: 14 * s, letterSpacing: 1.6 * s, color: tone }}>
-                {tag}
-              </Text>
+              {tag ? (
+                <Text testID={`node-${node.id}-status`} className="mt-1 font-bold uppercase" style={{ fontSize: textSize(s, 11), lineHeight: 14 * s, letterSpacing: 1.6 * s, color: tone }}>
+                  {tag}
+                </Text>
+              ) : null}
             </View>
           </View>
         );

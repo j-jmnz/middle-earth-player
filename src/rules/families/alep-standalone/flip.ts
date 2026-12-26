@@ -6,6 +6,7 @@ import { pushCardEffects } from "../../interpret/effect-frames.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { recordsOfFace } from "../dreamchaser/faces.ts";
+import { hasSideB, sideBCode } from "../fellsummer/side-b.ts";
 
 /** Whether a side quest with this code holds the marker `FlipToBackWhenDefeated`. */
 export function flipsToBackWhenDefeated(ctx: ReduceContext, code: string): boolean {
@@ -16,7 +17,8 @@ export function flipsToBackWhenDefeated(ctx: ReduceContext, code: string): boole
 export function flipToBack(state: ScenarioState, id: string, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const card = state.cards[id];
   if (!card || card.face === "B") return state;
-  const flipped0 = updateCard(state, id, { face: "B", controller: null, progress: 0, committed: false, exhausted: false });
+  // Shared engine: a card whose side B is another card takes its code (fellsummer/side-b.ts).
+  const flipped0 = updateCard(state, id, { ...(hasSideB(card.code) ? { code: sideBCode(card.code) } : {}), face: "B", controller: null, progress: 0, committed: false, exhausted: false });
   const flipped: ScenarioState = { ...flipped0, modifiers: flipped0.modifiers.filter((modifier) => !(modifier.instanceId === id && modifier.stat === "currentQuest")) };
   const revealed = recordsOfFace(flipped.cards[id] ?? card, effectsOf(ctx, card.code)).filter((effect) => effect.timing === "whenRevealed");
   return revealed.length > 0 ? pushCardEffects(flipped, "whenRevealed", id, state.firstPlayer, false, revealed, ctx, steps) : flipped;

@@ -92,9 +92,9 @@ export function wordsWindow(a: { room: number; block: number; dense?: boolean },
   return Math.max(0, (a.room - a.block) / scale - (a.dense ? DOCK_PAD_DENSE_PX : DOCK_PAD_PX)) * scale;
 }
 
-/** How many lines a title takes in `width` points, at most two (the title is never more than two lines unfolded). */
-export function titleLinesOf(title: string, width: number, scale = 1, text = 1): number {
-  return Math.min(2, lineCount(title, Math.max(8, Math.floor(width / scale / (TITLE_CHAR_PT * text)))));
+/** How many lines a title takes in `width` points, at most `most`: two over a folded line or the rows, three where the title stands alone. */
+export function titleLinesOf(title: string, width: number, scale = 1, text = 1, most: 2 | 3 = 2): number {
+  return Math.min(most, lineCount(title, Math.max(8, Math.floor(width / scale / (TITLE_CHAR_PT * text)))));
 }
 
 /** The characters a label-type line holds in `width` points. */
@@ -129,7 +129,9 @@ export function planWords(a: { space: number; dense: boolean; clamp?: boolean; t
   const titlePx = TITLE_PX * text;
   const labelPx = LABEL_PX * text;
   // Off a dense screen with the rows closed the title keeps its own lines, unless the room cannot hold them: then it is clamped like the others.
-  const own = titleLinesOf(a.title, textWidth, 1, text);
+  // With no line under it the title may take a third line: nothing else would give the end of it.
+  const most = a.hasLine || a.foldable || a.clamp ? 2 : 3;
+  const own = titleLinesOf(a.title, textWidth, 1, text, most);
   if (!a.dense && !a.clamp && own * titlePx <= space) {
     return { titleLines: own, cut: false, showLine: a.hasLine, pill: a.foldable, pillOnTitle: !a.hasLine && a.foldable };
   }
@@ -140,7 +142,7 @@ export function planWords(a: { space: number; dense: boolean; clamp?: boolean; t
   const fits = Math.max(1, Math.floor(room / titlePx));
   const onTitle = !showLine;
   // The button takes the title row's right end when it sits there; count against what it leaves.
-  const count = (pillThere: boolean) => titleLinesOf(a.title, textWidth - (pillThere ? PILL_PT : 0), 1, text);
+  const count = (pillThere: boolean) => titleLinesOf(a.title, textWidth - (pillThere ? PILL_PT : 0), 1, text, most);
   let natural = count(onTitle && (a.foldable || a.hasLine));
   if (onTitle && !(a.foldable || a.hasLine) && natural > fits) natural = count(true);
   const titleLines = Math.min(natural, fits);

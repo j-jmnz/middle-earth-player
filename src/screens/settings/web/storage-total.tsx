@@ -9,6 +9,7 @@ import { useUiScale } from "../../../ui/ui-scale";
 import { sizeWords } from "../../images/storage/plan";
 import { useWords, type Words } from "../../../ui/words";
 import { shareTotal, shareWidths, type Shares } from "../../images/storage/rows";
+import { removeAllLine } from "../../images/web/words";
 import { Label } from "../../kit/chrome";
 import { withAlphaHex } from "../../../ui/tokens";
 import { usePalette } from "../../kit/palette-hook";
@@ -21,18 +22,27 @@ const MUSIC_ALPHA = 0.55;
 const BOOKLETS_ALPHA = 0.3;
 const SEGMENT_GAP = 2;
 
-export function StorageTotal({ shares }: { shares: Shares }) {
+/** `empty`: the build's size list is read and nothing is downloaded; one sentence says it, in place of a zero for the total and for each kind. */
+export function StorageTotal({ shares, empty }: { shares: Shares; empty: boolean }) {
   const s = useUiScale();
   const w = useWords();
   const palette = usePalette();
   const tone = { pictures: palette.accent, music: withAlphaHex(palette.accent, MUSIC_ALPHA), booklets: withAlphaHex(palette.accent, BOOKLETS_ALPHA) };
   const widths = shareWidths(shares);
   const total = shareTotal(shares);
+  if (empty) {
+    return (
+      <View testID="storage-total" style={{ gap: 6 * s, paddingVertical: 6 * s }}>
+        <Label testID="storage-total-none">{removeAllLine(0, w)}</Label>
+        <Label testID="storage-not-here">{w.storageNotHere}</Label>
+      </View>
+    );
+  }
   return (
     <View testID="storage-total" style={{ gap: 6 * s, paddingVertical: 6 * s }}>
       <View className="flex-row flex-wrap items-end" style={{ columnGap: 8 * s }}>
         <Text testID="storage-total-size" className="font-display text-title text-bone">
-          {total === 0 ? w.sizeMb({ megabytes: 0 }) : sizeWords(total, w)}
+          {sizeWords(total, w)}
         </Text>
         <Label>{w.storageOnDevice}</Label>
       </View>

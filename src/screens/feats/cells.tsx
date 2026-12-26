@@ -5,7 +5,7 @@ import { Pressable, useWindowDimensions, View } from "react-native";
 
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
-import { capLines, useUiScale } from "../../ui/ui-scale";
+import { capLines, textSize, useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
 import { Label } from "../kit/chrome";
 import type { Tier } from "../../campaign/feats/catalogue";
@@ -20,7 +20,7 @@ const LINE_GAP = 6;
 
 /**
  * One feat: its seat (`fit.seat`, lit when earned, empty when not), its name in Marcellus SC (12 / 16 on a phone, larger in a wider grid) centred, up to two lines at the phone's default text size and the whole
- * name above it, and the date in the accent, or the progress or Not earned, muted.
+ * name above it, and the date in the accent, or the progress, muted (nothing for another feat not earned).
  */
 function BadgeCell({ cell, progress, fit, onPress }: { cell: FamilyCell; progress: Progress | undefined; fit: GridFit; onPress: () => void }) {
   const w = useWords();
@@ -33,13 +33,15 @@ function BadgeCell({ cell, progress, fit, onPress }: { cell: FamilyCell; progres
   return (
     <Pressable testID={`feat-cell-${feat.id}`} collapsable={false} accessibilityRole="button" accessibilityLabel={cellSpoken(feat, earnedAt, progress, w)} accessibilityHint={w.a11yOpensFeat} onPress={withSound(onPress, "ui.pick")} className="min-w-0 flex-1 items-center" style={{ minHeight: 44 * s, paddingVertical: 4 * s }}>
       <FeatSeat id={feat.id} tier={feat.tier} seat={fit.seat} earned={earned} />
-      <Text numberOfLines={capLines(2, fontScale)} className={`text-center font-display ${nameTone(earned)}`} style={{ marginTop: 8 * s, fontSize: fit.name * s, lineHeight: lineHeight * s, minHeight: 2 * lineHeight * s }}>
+      <Text numberOfLines={capLines(2, fontScale)} className={`text-center font-display ${nameTone(earned)}`} style={{ marginTop: 8 * s, fontSize: textSize(s, fit.name), lineHeight: lineHeight * s, minHeight: 2 * lineHeight * s }}>
         {featName(feat, w)}
       </Text>
       {/* The name box holds two lines in every cell, so the lines under the names of a row align, and a gap under it keeps a two-line name off its line. */}
-      <Text testID={`feat-cell-line-${feat.id}`} className={`text-center text-label ${line.tone}`} style={{ marginTop: LINE_GAP * s }}>
-        {line.text}
-      </Text>
+      {line ? (
+        <Text testID={`feat-cell-line-${feat.id}`} className={`text-center text-label ${line.tone}`} style={{ marginTop: LINE_GAP * s }}>
+          {line.text}
+        </Text>
+      ) : null}
     </Pressable>
   );
 }

@@ -21,6 +21,7 @@ import { livingSeats } from "../../rules/core/state.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
+import { piesDockWords, piesStrength, piesUndefended } from "./fell-summer/pies.ts";
 import { damageOutcome, enemiesToFace, lossWords, outcomeWords } from "../store/foresight.ts";
 import { defenseQuestResult } from "../words/scenarios/fortress.ts";
 import { defenseOutcome, stageHasDefense } from "./fortress.ts";
@@ -53,6 +54,7 @@ import { escapeNumbers } from "../choice/escape-notes.ts";
 import { choiceFor, type Choice } from "../choice/table-choice.ts";
 import { commitOptions } from "../choice/commit-limit.ts";
 import { progressReadout } from "./against-the-shadow/druadan.ts";
+import { huntWords } from "./fell-summer/sundown.ts";
 import { questStatNow, questStatWord, type QuestStat } from "../phases/quest-stat.ts";
 
 // `join` is the word between two numbers: "against" (willpower against threat), or "then" for the staging threat before and
@@ -114,6 +116,8 @@ function pickedInAttack(game: ScenarioState, sheet: Sheet | null, choice: Choice
 // Ring-bearer takes The One Ring with him); while the shadow card is still to come, how much more would destroy it.
 function destroyedWords(game: ScenarioState, ctx: ReduceContext, cardId: string, damage: number, cardName: (cardId: string) => string, shadowNext: boolean): string {
   if (!game.cards[cardId]) return "";
+  const food = piesDockWords(game, ctx, cardId, damage, cardName);
+  if (food != null) return food;
   const words = outcomeWords(damageOutcome(game, ctx, cardId, damage), cardName(cardId), shadowNext);
   return words ? `; ${words}` : "";
 }
@@ -173,6 +177,8 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The one hero the damage may go on (Gollum's attack from the riddle area, a shadow effect that names the hero) is named before it is picked.
     const only = attack.onlyHeroes?.length === 1 && !attack.undefended ? attack.onlyHeroes[0] : undefined;
     if (only && game.cards[only]) return { kind: "defense", stats: [ATTACK(strength)], result: `Undefended, ${cardName(only)} takes ${strength}${shadowNote}` };
+    const food = piesUndefended(game, ctx, strength, cardName);
+    if (food) return { kind: "defense", stats: [ATTACK(strength)], result: food };
     return { kind: "defense", stats: [ATTACK(strength)], result: attack.undefended ? `Undefended: ${strength} damage${shadowNote}${undefendedLocationsReadout(game, ctx)}` : `Undefended, a hero takes ${strength}${undefendedLocationsReadout(game, ctx)}` };
   }
   // The players attack: the attackers picked (or declared) against the enemy's defense.
@@ -207,7 +213,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The Escort of The Gap of Rohan: the damage goes to the Snowbanks as progress, or is not dealt yet (readouts/eorl/gap.ts).
     const escort = escortAttackResult(game, ctx, enemyId, Math.max(0, total - defense));
     if (escort) return { kind: "attack", stats: [ATTACK(total), DEFENSE(defense)], result: escort };
-    return { kind: "attack", stats: [spectral ? WILL(total) : ATTACK(total), DEFENSE(defense)], result: `${spectralNote}${damageWords(total, defense, placed, toughness)}${after}` };
+    return { kind: "attack", stats: [piesStrength(game, ctx, enemyId, total) ?? (spectral ? WILL(total) : ATTACK(total)), DEFENSE(defense)], result: `${spectralNote}${damageWords(total, defense, placed, toughness)}${after}` };
   }
   // Travel: the staging threat now and after the picked location leaves staging, and the progress it takes first (rr.travel).
   if (sheet?.kind === "pick" && game.window?.kind === "travel") {
@@ -257,7 +263,9 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const willpower = committedWillpower(game, ctx.cards, seat) + added;
     const threat = stagingThreatNow(game, ctx, seat);
     const stat = questStatNow(game, ctx);
-    if (game.mode === "questCommit") return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${commitWords(game, ctx, picked, cardName)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}` };
+    // Sundown on the Shire: the progress that holds Packleader back is said before anything else, so a short dock still shows it.
+    const hunted = huntWords(game, ctx, willpower - threat);
+    if (game.mode === "questCommit") return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${hunted ? `${hunted}. ` : ""}${commitWords(game, ctx, picked, cardName)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}` };
     // A stage with Defense (mec112.defense): the Threat that beats the Willpower is progress the encounter deck places, so no player's threat rises and no elimination is warned of.
     if (stageHasDefense(game)) return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: defenseQuestResult(willpower, threat, defenseOutcome(game, ctx)) };
     // Stage 3B of The Battle of the Pelennor Fields (Assault) places no progress on the stage and damages Minas Tirith instead of raising threat, and stage 4B deals the progress as damage: neither warns of an elimination.
@@ -272,7 +280,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The Old Forest's stage 3B: progress that would fill it, and the card that holds the win.
     // Fog on the Barrow-downs' stage 3B: the progress it takes none of while a Great Barrow is in play, and the defeat it holds until every player is at it with Standing Stones in the victory display.
     const holds = forestHoldWords(game, ctx, willpower - threat) ?? downsHoldWords(game, ctx, willpower - threat) ?? beaconHoldWords(game, ctx, willpower - threat) ?? mountHoldWords(game, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code) ?? aldburgCapWords(game, willpower - threat);
-    return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (held ? `${held} if nothing changes` : questResult(willpower, threat))}${holds ? `; ${holds}` : ""}${eliminationWords(game, ctx, threat - willpower, seat)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}${addsNoThreatNotes(game, seat ?? 0, cardName)}` };
+    return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (held ? `${held} if nothing changes` : questResult(willpower, threat))}${holds ? `; ${holds}` : ""}${hunted ? `; ${hunted}` : ""}${eliminationWords(game, ctx, threat - willpower, seat)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}${addsNoThreatNotes(game, seat ?? 0, cardName)}` };
   }
   return null;
 }

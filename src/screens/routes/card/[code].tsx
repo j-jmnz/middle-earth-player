@@ -7,11 +7,12 @@ import { useSafeAreaInsets } from "react-native-safe-area-context";
 import Animated, { useAnimatedStyle, useSharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { BodyText, Chip, NavBar, Screen, ScreenScroll, ScreenTitle, TwoPane } from "../../kit/chrome";
+import { BodyText, Chip, NavBar, Screen, ScreenScroll, ScreenTitle } from "../../kit/chrome";
 import { CardFacts, CardName, CardPicture, DeckUse, useCardRow } from "../../pool/card-detail";
+import { copiesLine } from "../../pool/card-copies";
 import { CardSideSwitch, useCardSide } from "../../pool/card-side";
 import { useListPreview } from "../../pool/list-preview";
-import { pictureMaxWidth, type PicturePane } from "../../pool/card-picture";
+import { CARD_SPREAD, cardSpread, pictureMaxWidth, type PicturePane } from "../../pool/card-picture";
 import { DECORATIVE_ALT } from "../../../ui/decorative";
 import { useWords } from "../../../ui/words";
 import { cachePolicyFor } from "../../../ui/image-cache";
@@ -22,6 +23,7 @@ import { useArtGround } from "../../art/art";
 import { goBack } from "../../nav/go-back";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
+import { PANE_GAP, measuredWidth } from "../../../ui/size-class";
 
 function clampPan(value: number, size: number, nextScale: number): number {
   "worklet";
@@ -94,12 +96,12 @@ export default function CardScreen() {
   const art = useArtGround();
   const s = useUiScale();
   const router = useRouter();
-  const params = useLocalSearchParams<{ code: string; side?: string }>();
+  const params = useLocalSearchParams<{ code: string; side?: string; copies?: string; copiesIn?: string }>();
   const code = routeCode(params.code);
   const { size, width: windowWidth } = useSizeClass();
   const insets = useSafeAreaInsets();
-  // Expanded: the picture has a pane of its own, measured, and is sized by its height.
-  const [pane, setPane] = useState<PicturePane | null>(null);
+  // Expanded: the picture and the details stand side by side in a spread, measured, and the picture is sized by its height.
+  const [spread, setSpread] = useState<PicturePane | null>(null);
   const row = useCardRow(code);
   // A two-sided card shows one side at a time (card-side.tsx). `side=B` (the Spend XP rows of a card with an Upgraded side) opens it on side B.
   const { twoSided, side, setSide, shown, picture: shownPicture } = useCardSide(row, routeCode(params.side) === "B" ? "B" : "A");
@@ -113,7 +115,11 @@ export default function CardScreen() {
     else preview.openCode(code);
   };
   // A quest card is printed sideways.
-  const maxWidth = pictureMaxWidth(size, windowWidth, s, pane, intrinsic != null && intrinsic.height < intrinsic.width);
+  const landscape = intrinsic != null && intrinsic.height < intrinsic.width;
+  const columns = size === "expanded" && spread ? cardSpread(spread.width, spread.height, s, landscape) : null;
+  const maxWidth = size === "expanded" ? (columns?.picture ?? null) : pictureMaxWidth(size, windowWidth, s, null, landscape);
+  // Beside the picture the name starts where its text does.
+  const align = size === "expanded" ? "start" : undefined;
 
   if (!code) throw new Error("Missing route code");
 
@@ -126,11 +132,13 @@ export default function CardScreen() {
         )}
       />
     ) : null;
+  // The table counted the copies of the title it opened, so a side B with a title of its own (Storm the Castle, 22161) does not wear the count.
+  const counted = shown?.name === row?.name;
   const details = row && shown ? (
     <>
-      {twoSided ? <CardSideSwitch side={side} onSide={setSide} /> : null}
-      <CardName row={shown} />
-      <CardFacts row={shown} noteUnapplied={side === "A"} />
+      {twoSided ? <CardSideSwitch side={side} onSide={setSide} align={align} /> : null}
+      <CardName row={shown} align={align} copies={counted ? copiesLine(params, w) : null} />
+      <CardFacts row={shown} noteUnapplied={side === "A"} align={align} />
       <DeckUse code={row.code} />
     </>
   ) : (
@@ -160,32 +168,32 @@ export default function CardScreen() {
         right={row?.name ? <Chip label={row.code} tone="faint" /> : undefined}
       />
       {size === "expanded" && row && previewSource ? (
-        <TwoPane
-          kind="supporting"
-          side="end"
-          range={{ min: 360, max: 560 }}
+        <View
           testID="card-panes"
-          start={
-            <View
-              testID="card-picture-pane"
-              className="min-h-0 flex-1 items-center justify-center"
-              style={{ paddingBottom: insets.bottom }}
-              onLayout={(event: LayoutChangeEvent) => {
-                const { width, height: outer } = event.nativeEvent.layout;
-                const height = outer - insets.bottom;
-                setPane((current) => (current && current.width === width && current.height === height ? current : { width, height }));
-              }}
-            >
-              {picture}
-            </View>
-          }
-          end={
-            <ScreenScroll top={0}>
-              {details}
-              <View className="pb-safe" />
-            </ScreenScroll>
-          }
-        />
+          className="min-h-0 w-full flex-1 flex-row"
+          style={{ maxWidth: CARD_SPREAD * s, gap: PANE_GAP * s }}
+          onLayout={(event: LayoutChangeEvent) => {
+            const { width, height: outer } = event.nativeEvent.layout;
+            setSpread((current) => {
+              const next = { width: measuredWidth(current?.width ?? 0, width), height: measuredWidth(current?.height ?? 0, outer - insets.bottom) };
+              return current && current.width === next.width && current.height === next.height ? current : next;
+            });
+          }}
+        >
+          {columns ? (
+            <>
+              <View testID="card-picture-pane" style={{ width: columns.picture, paddingBottom: insets.bottom }}>
+                {picture}
+              </View>
+              <View className="min-h-0" style={{ width: columns.details }}>
+                <ScreenScroll top={0}>
+                  {details}
+                  <View className="pb-safe" />
+                </ScreenScroll>
+              </View>
+            </>
+          ) : null}
+        </View>
       ) : (
         <ScreenScroll top={16} max="readable">
           {picture}

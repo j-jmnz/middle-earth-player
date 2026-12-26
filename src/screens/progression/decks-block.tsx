@@ -4,6 +4,7 @@ import { useRouter } from "expo-router";
 import { View } from "react-native";
 
 import type { Progression } from "../../campaign/progression/row";
+import type { PoolReach } from "../../campaign/progression/pool";
 import type { ProgressionPath } from "../../campaign/progression/schema";
 import { useWords } from "../../ui/words";
 import { DeckRow, heroFace } from "../art/hero-tile";
@@ -12,9 +13,10 @@ import { editSavedDeck, startNewDeck } from "../deck/draft";
 import { newDeckName } from "../deck/status";
 import { BodyText, Label, Section } from "../kit/chrome";
 import { DeckOffers } from "./deck-offers";
+import { reachWord } from "./step-words";
 import { useProgressionDecks } from "./use-decks";
 
-export function ProgressionDecksBlock({ progression, path, poolStep, through }: { progression: Progression; path: ProgressionPath; poolStep: string; through: string }) {
+export function ProgressionDecksBlock({ progression, path, poolStep, through }: { progression: Progression; path: ProgressionPath; poolStep: string; through: PoolReach }) {
   const w = useWords();
   const router = useRouter();
   const { decks, offers, faces, names, add } = useProgressionDecks(progression, path, poolStep);
@@ -22,7 +24,7 @@ export function ProgressionDecksBlock({ progression, path, poolStep, through }: 
     <View testID="progression-decks">
       <Section title={w.tabDecks} className="mt-3" />
       <Label tone="muted" className="mb-2" testID="progression-decks-line">
-        {w.progOnlyUpTo({ step: through })}
+        {w.progOnlyUpTo({ step: reachWord(through, w) })}
       </Label>
       {decks.length === 0 ? (
         <BodyText tone="muted" className="mb-2" testID="progression-decks-empty">

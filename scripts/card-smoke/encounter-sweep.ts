@@ -11,7 +11,7 @@ import { problemsOf, smokeScenario } from "./encounter.ts";
 // The games a scenario plays here: the first of each kind (strong, weak and tense heroes alone, brittle heroes two-handed).
 export const SWEEP_GAMES = 4;
 // Vitest runs a file in one worker, so the sweep is split across SWEEP_SHARDS files (encounter-sweep-<n>.test.ts) that run side by side. A shard takes every SWEEP_SHARDS-th scenario.
-export const SWEEP_SHARDS = 4;
+export const SWEEP_SHARDS = 12;
 
 export function encounterShard(shard: number): void {
   const ids = PLAYABLE_SCENARIOS.filter((_, index) => index % SWEEP_SHARDS === shard - 1);

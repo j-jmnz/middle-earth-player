@@ -1,6 +1,7 @@
 // Rules: rr.forced, rr.triggered-ability, rr.in-play-and-out-of-play, rr.timing-of-ability-resolution (data/rules/entries.json).
 import type { Effect } from "../../catalog/boundary.ts";
 import { burnAtRoundEnd } from "../families/aflame/sweep.ts";
+import { lastGaspSeat } from "../families/fellsummer/shared/last-gasp.ts";
 import { mireAtRefreshEnd } from "../families/mire/index.ts";
 import { timeAtRefreshEnd } from "../families/angmar/time.ts";
 
@@ -30,7 +31,9 @@ export type Found = { effect: Effect; instance: CardInstance };
 // Whose a Forced effect is: a player card's, its controller's ("Forced: After ~ attacks, discard ~ or discard a card from your
 // hand"); an encounter card's, the player the event happened to, or, when the event is no player's and the areas are isolated by a stage (Fog on the Barrow-downs, Flies and Spiders, not the captured areas of Escape from Mount Gram), the first player of the area the card lies in
 // ("the resolution of each phase occurs as if only the player or players that share any given staging area are currently present in the game", hob.staging-area-creating).
-function forcedActor(state: ScenarioState, instance: CardInstance, event: GameEvent, ctx: ReduceContext): number {
+function forcedActor(state: ScenarioState, instance: CardInstance, event: GameEvent, ctx: ReduceContext, effect?: Effect): number {
+  // A Last Gasp is the engaged player's, whoever bears the text (alep.last-gasp).
+  if (effect?.trigger === "lastGasp") return lastGaspSeat(state, event);
   const player = instance.controller != null && isPlayerType(printedOf(ctx.cards, instance.code));
   if (player) return instance.controller ?? state.firstPlayer;
   return event.seat ?? (state.isolated === true && state.capture == null ? (sideOf(state, instance) ?? state.firstPlayer) : state.firstPlayer);
@@ -54,7 +57,7 @@ function collect(state: ScenarioState, event: GameEvent, ctx: ReduceContext, tim
       if (effect.timing !== timing || !hears(state, effect, instance, event, ctx)) continue;
       // A Forced effect an encounter card gains in a player's hand works from there (`fromHand`, 18026:A:1).
       if (!inPlay(instance.zone) && !leftItself && !hearsFromAnywhere(effect, instance, event) && !hearsFromSetAside(instance, event) && !(effect.fromHand === true && instance.zone === "hand") && !(effect.fromVictory === true && instance.zone === "victory")) continue;
-      const owner = forcedActor(state, instance, event, ctx);
+      const owner = forcedActor(state, instance, event, ctx, effect);
       const scope = { actor: owner, sourceId: instance.id, returned: 0, phase: event.phase, eventSeat: event.seat, ...(aboutCard(event) ? { subject: aboutCard(event) } : {}), ...subjectLeftPlayOf(state, event, effect, ctx), ...(event.other ? { other: event.other } : {}), ...(event.trigger === "damaged" && event.amount != null ? { dealt: event.amount } : {}), ...(event.explored ? { explored: true } : {}), ...(event.byPlayerCard ? { byPlayerCard: true } : {}), ...(event.fromStaging ? { fromStaging: true } : {}), ...(event.asActive ? { asActive: true } : {}), ...(event.exhaustedToDefend ? { exhaustedToDefend: true } : {}), ...(event.notTop ? { notTop: true } : {}), ...(event.shadowBlank ? { shadowBlank: true } : {}), ...(event.attackDestroyed ? { attackDestroyed: true } : {}) };
       if (effect.condition && !holds(state, effect.condition, scope, ctx)) continue;
       // A Forced effect with a limit ("Limit once per game", 01130:A:4) does not fire once its uses are spent.
@@ -77,7 +80,7 @@ function pushForced(from: ScenarioState, collected: readonly Found[], event: Gam
   const first = found.find((one) => one.instance.id === orderOptions(found)[0]) ?? found[0];
   if (!first) return state;
   // An effect with a limit spends its use as it triggers, so an effect that waits for the order cannot fire a second time meanwhile ("Limit once per round").
-  const spent = found.reduce((current, one) => noteForcedUse(current, one.effect, one.instance.id, forcedActor(state, one.instance, event, ctx)), state);
+  const spent = found.reduce((current, one) => noteForcedUse(current, one.effect, one.instance.id, forcedActor(state, one.instance, event, ctx, one.effect)), state);
   return pushEffectFrame(
     spent,
     {
@@ -168,7 +171,7 @@ export function pushCounted(state: ScenarioState, found: readonly Found[], event
 function pushFrames(state: ScenarioState, found: readonly Found[], event: GameEvent, ctx: ReduceContext, steps: EngineStep[], spend: boolean): ScenarioState {
   let next = state;
   for (const { effect, instance } of [...found].reverse()) {
-    const actor = forcedActor(state, instance, event, ctx);
+    const actor = forcedActor(state, instance, event, ctx, effect);
     next = announceAbility(spend ? noteForcedUse(next, effect, instance.id, actor) : next, instance.id, actor, ctx);
     next = pushEffectFrame(
       next,
@@ -216,6 +219,19 @@ export function fireForced(state: ScenarioState, event: GameEvent, ctx: ReduceCo
   return pushFound(marker, triggered, event, ctx, steps);
 }
 
+/** Only the triggered effects of the event: an effect that acts as a card is revealed (families/encounter/as-revealed.ts). The state itself when nothing hears it. */
+export function fireTriggered(state: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const triggered = ctx.effects.length === 0 ? [] : collect(state, event, ctx, "triggered");
+  return triggered.length === 0 ? state : pushFound(state, triggered, event, ctx, steps);
+}
+
+/** Only the Forced effects of the event, for one whose triggered effects have acted already. Those of the card `except` are left out. */
+export function fireForcedOnly(state: ScenarioState, event: GameEvent, ctx: ReduceContext, steps: EngineStep[], except: string | null = null): ScenarioState {
+  if (ctx.effects.length === 0) return state;
+  const found = collect(state, event, ctx, "forced");
+  return pushForced(state, except == null ? found : found.filter(({ instance }) => instance.id !== except), event, ctx, steps);
+}
+
 // The marker frame sits under the triggered effects. When they are done it pushes the Forced ones.
 export function eventStep(state: ScenarioState, frame: Frame, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   if (frame.data.kind !== "event") throw new Error("Event frame lost its event");
@@ -225,8 +241,8 @@ export function eventStep(state: ScenarioState, frame: Frame, ctx: ReduceContext
 }
 
 // Called whenever the phase may have moved. When it has, the phase that ended fires its Forced
-// effects and its delayed effects. They resolve in this order: Forced at the end of the phase,
-// Forced at the end of the round, delayed at the end of the phase, delayed at the end of the round.
+// effects and its delayed effects. They resolve in this order: delayed at the end of the phase,
+// delayed at the end of the round, Forced at the end of the phase, Forced at the end of the round (rr.delayed-effects; ruling 3.231, answer 1).
 export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   // Constant effects follow the cards in play, so they are brought up to date before anything else runs.
   const synced = syncConstants(state, ctx);
@@ -237,7 +253,12 @@ export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: E
   // The frames the refresh phase's first player token pass pushed (Gollum follows the token, rr.step-7-4) resolve before the phase's end (rr.step-7-5).
   if (state.boundaryPhase === "Refresh" && state.stack.length > 0) return state;
   const ended = state.boundaryPhase;
-  const { lapsedModifiers, ...settled } = state;
+  // The delayed effects resolve completely before the Forced effects and the Responses of the same moment are collected, so those read the table as it then is: a card Sneak Attack returned to the hand is not heard. Until the frames are done the phase has not crossed;
+  // a frame that already waited below (the beginning of the next phase) stays below the Forced ones.
+  if (state.endingDepth != null && state.stack.length > state.endingDepth) return state;
+  const due = pushDue(pushDue(state, ended, "endOfRound", steps), ended, "endOfPhase", steps);
+  if (due !== state) return { ...due, endingDepth: state.stack.length };
+  const { lapsedModifiers, endingDepth: _depth, ...settled } = state;
   let next: ScenarioState = { ...settled, boundaryPhase: state.phase, ...(instance > 0 ? { boundarySeq: instance } : {}) };
   if (ctx.effects.length === 0 && next.delayed.length === 0) return next;
   // The Forced effects of the end of a phase or round are collected while the lasting effects that ended with it still hold ("until the end of the phase" includes that phase's own end).
@@ -249,8 +270,6 @@ export function crossBoundary(state: ScenarioState, ctx: ReduceContext, steps: E
     return { ...done, modifiers: done.modifiers.filter((modifier) => !lapsed.includes(modifier)) };
   };
   const forcedAtEnd = (current: ScenarioState, event: GameEvent): ScenarioState => holdingLapsed(current, (held) => fireForced(held, event, ctx, steps));
-  next = pushDue(next, ended, "endOfRound", steps);
-  next = pushDue(next, ended, "endOfPhase", steps);
   // The effects delayed to the beginning of the travel phase (148004:B:2) come due as it begins.
   if (next.phase === "Travel" && next.delayed.length > 0) next = pushDue(next, ended, "beginningOfTravel", steps);
   // Mire X: each Mire location in the staging area gets a mire token as the refresh phase ends, before the Forced effects of that moment (families/mire/index.ts).

@@ -101,9 +101,10 @@ export function deckListThreats(decks: readonly ListedDeck[], heroes: HeroFacts)
   return [...threats].sort((left, right) => left - right);
 }
 
-/** How many of the sheet's fields are set, for the Filter button's badge. */
-export function deckFilterCount(filter: DeckListFilter): number {
-  return (filter.threat.min != null || filter.threat.max != null ? 1 : 0) + (filter.trait ? 1 : 0) + (filter.applied ? 1 : 0);
+/** How many of the sheet's fields are set, for the Filter button's badge. On a `small` phone the sheet holds the sphere and the source too. */
+export function deckFilterCount(filter: DeckListFilter, small = false): number {
+  const moved = small ? (filter.sphere !== null ? 1 : 0) + (filter.source !== "any" ? 1 : 0) : 0;
+  return moved + (filter.threat.min != null || filter.threat.max != null ? 1 : 0) + (filter.trait ? 1 : 0) + (filter.applied ? 1 : 0);
 }
 
 /** The spheres of the heroes in these decks, in the game's order, with their printed names: the list's sphere chips. */
@@ -137,14 +138,20 @@ export function deckListFiltered(filter: DeckListFilter): boolean {
   return filter.query.trim().length > 0 || filter.favourites || filter.status !== "all" || filter.source !== "any" || filter.sphere !== null || deckFilterCount(filter) > 0;
 }
 
-// Cards: the hero pictures above each deck. List: one compact row per deck. Kept while the app is open.
+// Cards: the hero pictures above each deck. List: one compact row per deck. Kept while the app is open. Until the player picks one, each
+// screen shows its own default (the briefing's picker shows rows in a large window).
 export type DeckListView = "Cards" | "List";
 
-const deckListView = sessionSetting<DeckListView>("Cards");
+const deckListView = sessionSetting<DeckListView | null>(null);
 
-export const setDeckListView = deckListView.set;
-export const getDeckListView = deckListView.get;
-export const useDeckListView = deckListView.useValue;
+export const setDeckListView = (view: DeckListView) => deckListView.set(view);
+export const getDeckListView = (): DeckListView => deckListView.get() ?? "Cards";
+
+/** The view the player picked, else `fallback` ("Cards" when a screen names none). */
+export function useDeckListView(fallback?: DeckListView): DeckListView {
+  const chosen = deckListView.useValue();
+  return chosen ?? fallback ?? "Cards";
+}
 
 /** The gap between two covers in the Cards view's grid, in Medium's points. */
 export const COVER_GAP = 12;

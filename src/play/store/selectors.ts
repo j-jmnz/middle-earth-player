@@ -9,6 +9,7 @@ import { live as erelas, lootUnder as erelasLoot } from "../readouts/eorl/erelas
 import { underAlleyway } from "../readouts/haradrim/umbar.ts";
 import { BLACK_GATE } from "../../rules/families/harad/under.ts";
 import { live as stewardsFear, stackUnder } from "../readouts/against-the-shadow/stewards-fear.ts";
+import { homeSeat } from "../words/seat.ts";
 import { isReanimatedCode } from "../../rules/core/printed.ts";
 import type { ReduceContext } from "../../rules/engine/reduce.ts";
 import { flagged, hostsCaptives, inPlay, type CardInstance, type ScenarioState } from "../../rules/core/state.ts";
@@ -23,6 +24,7 @@ import { prisonersOfSeat } from "../../rules/families/prisoner/index.ts";
 import { declaredDefenders } from "../../rules/families/defense/defenders.ts";
 import { activeOf, areaOf, isSeparate, parkedStage, sharedStaging, stageOf, stagingOf } from "../../rules/families/breaking/areas.ts";
 
+import { tokenSeat } from "./first-player.ts";
 import { threatRows } from "./foresight.ts";
 import { isDiscardPile, opensList, pileIds, PILE_WORDS, PILES, SECOND_PILES, secondPilesOf, type BasePileId, type PileId, type SecondPileId, type VictoryPileId } from "./pile-ids.ts";
 import { areaGroup, areaRoleOf, type AreaRole } from "./stormcaller-table.ts";
@@ -308,17 +310,18 @@ export function pileSelector(pile: PileId, seat: number): (game: ScenarioState) 
   };
 }
 
-export type SeatThreat = { seat: number; threat: number; eliminated: boolean };
+/** `first`: the seat holds the first player token; absent on every seat while no token is drawn (first-player.ts). */
+export type SeatThreat = { seat: number; threat: number; eliminated: boolean; first?: boolean };
 
-/** Threat of every seat in the save, the numbers the threat overlay draws. Same array while no threat changed. */
+/** Threat of every seat in the save, the numbers the threat overlay draws. Same array while no threat changed and the first player token stayed. */
 export function threatSelector(): (game: ScenarioState) => readonly SeatThreat[] {
   let previous: readonly SeatThreat[] = [];
   let lastGame: ScenarioState | null = null;
   return (game) => {
     if (game === lastGame) return previous;
     lastGame = game;
-    const next = game.seats.slice(0, game.seatCount).map((seat, index) => ({ seat: index, threat: seat.threat, eliminated: seat.eliminated }));
-    const same = next.length === previous.length && next.every((row, index) => row.threat === previous[index]?.threat && row.eliminated === previous[index]?.eliminated);
+    const next = game.seats.slice(0, game.seatCount).map((seat, index) => ({ seat: index, threat: seat.threat, eliminated: seat.eliminated, ...(tokenSeat(game) != null ? { first: index === game.firstPlayer } : {}) }));
+    const same = next.length === previous.length && next.every((row, index) => row.threat === previous[index]?.threat && row.eliminated === previous[index]?.eliminated && row.first === previous[index]?.first);
     if (same) return previous;
     previous = next;
     return next;
@@ -386,7 +389,7 @@ export function questSeat(game: ScenarioState): number | undefined {
  * sends reads `actingSeat`. At an online table `home` is the player's own seat and stands where the acting seat does.
  */
 export function shownSeat(game: ScenarioState, viewed: number | null, home?: number | null): number {
-  return viewed != null && viewed >= 0 && viewed < game.seatCount ? viewed : (home ?? actingSeat(game));
+  return viewed != null && viewed >= 0 && viewed < game.seatCount ? viewed : home != null ? homeSeat(game, home) : actingSeat(game);
 }
 
 /**

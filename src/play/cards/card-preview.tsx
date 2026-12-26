@@ -20,12 +20,14 @@ import { CardTextView } from "./card-text-view.tsx";
 import { drawnKeywords, type PreviewKeyword } from "./preview-keywords.ts";
 import { focusChip, KeywordBubble, KeywordChips, type PickChip } from "./keyword-tips.tsx";
 import type { Bubble, RuleTip } from "./keyword-tip-types.ts";
+import { changeOf, numberText, type PreviewNumber } from "./preview/preview-numbers.ts";
+import { PreviewStats } from "./preview/preview-stats.tsx";
 import type { PressableRef } from "../../ui/popover-frame.tsx";
 import type { NotApplied } from "./not-applied.ts";
 import { NotAppliedView } from "./not-applied-view.tsx";
 import { springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
-import { PREVIEW_Z, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
+import { numberRows, PREVIEW_Z, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
 import { clampStep, swipeStep } from "./preview-swipe.ts";
 import { listHeading, previewValue, type ReadyState } from "./preview-words.ts";
 import { useWords } from "../../ui/words/index.ts";
@@ -57,6 +59,8 @@ export type PreviewCard = {
   // Quest cards are printed sideways.
   landscape?: boolean;
   text?: string | null;
+  // Its numbers now, when it is in play (preview-numbers.ts): the printed ones changed by the effects on it, and its hit points left.
+  numbers?: readonly PreviewNumber[];
   // The effects on the card now, in words, when it is on the table.
   effects?: readonly string[];
   // The tokens on it now (table-preview.ts, tokenLines): "2 damage", "1 progress", "3 resources", "Exhausted".
@@ -134,7 +138,8 @@ export function CardPreview({
   // back.ts) and calls the animated close through `closeRef`.
   ownsBack?: boolean;
   closeRef?: { current: (() => void) | null };
-  onDetails?: ((code: string) => void) | null;
+  // `id`: the card's instance, when it is on the table.
+  onDetails?: ((code: string, id?: string) => void) | null;
   // What the keyword chips quote: the span's words for a rule id. With none, no chips are drawn (the pool and deck lists' previews).
   rule?: (id: string) => RuleTip | null;
   onOpenRule?: (id: string) => void;
@@ -176,7 +181,7 @@ export function CardPreview({
   // The tokens line is two lines at the phone's default text size and as many as its words take at a larger one (preview-size.ts, previewStrip).
   const tokenRows = Math.max(0, ...all.map((item) => ((item.tokens ?? []).length > 0 ? tokenLines((item.tokens ?? []).join(" · "), roomW - 32 * s, s, screen.fontScale) : 0)));
   const keywordRow = rule != null && all.some((item) => drawnKeywords(item.keywords, timingTips).length > 0);
-  const strip = !wide ? previewStrip({ chips: all.length > 1, tokenRows, keywords: keywordRow }, s, screen.fontScale) : 0;
+  const strip = !wide ? previewStrip({ chips: all.length > 1, tokenRows, keywords: keywordRow, numberRows: Math.max(0, ...all.map((item) => numberRows((item.numbers ?? []).map((one) => (changeOf(one) == null ? numberText(one) : `${numberText(one)} \u25B2`)), roomW - 32 * s, s, screen.fontScale))) }, s, screen.fontScale) : 0;
   const size = wide ? previewSideSize(roomW, roomH, sideways, s) : previewSize(screen.width, roomH - strip, sideways, s);
 
   useEffect(() => {
@@ -275,7 +280,7 @@ export function CardPreview({
       accessibilityLabel={w.cpOpen({ name: shown.name })}
       onPress={() => {
         onClose();
-        onDetails(shown.code);
+        onDetails(shown.code, shown.id);
       }}
     />
   ) : null;
@@ -306,6 +311,7 @@ export function CardPreview({
       </Text>
       {shown.detail ? <Text testID="card-preview-detail" className="text-label text-muted">{shown.detail}</Text> : null}
       {shown.role ? <Text className="text-label text-muted">{shown.role}</Text> : null}
+      {(shown.numbers ?? []).length > 0 ? <View className="mt-1"><PreviewStats numbers={shown.numbers ?? []} /></View> : null}
       {(shown.tokens ?? []).length > 0 ? (
         <Text testID="card-preview-tokens" className="mt-1 text-body text-accent">
           {(shown.tokens ?? []).join(" · ")}
@@ -396,6 +402,11 @@ export function CardPreview({
           </Animated.View>
         ) : (
           <>
+            {(shown.numbers ?? []).length > 0 ? (
+              <Animated.View style={[{ marginTop: 12 * s, maxWidth: roomW - 32 * s }, buttonsStyle]}>
+                <PreviewStats numbers={shown.numbers ?? []} centred />
+              </Animated.View>
+            ) : null}
             {(shown.tokens ?? []).length > 0 ? (
               <Animated.View style={[{ marginTop: 12 * s, maxWidth: roomW - 32 * s }, buttonsStyle]}>
                 <Text testID="card-preview-tokens" numberOfLines={capLines(2, screen.fontScale)} className="text-center text-body text-accent">

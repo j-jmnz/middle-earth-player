@@ -314,16 +314,16 @@ msgid "heroWordsTrade"
 msgstr "Tra uno scenario e l'altro, un giocatore può scambiare 1 eroe con uno di nome diverso. Il tuo mazzo salvato non cambia."
 
 #. js-lingui-explicit-id
+msgid "heroWordsTradeFree"
+msgstr "Prima di questo scenario, ogni giocatore può scambiare un numero qualsiasi dei suoi eroi con altri di nome diverso. Il tuo mazzo salvato non cambia."
+
+#. js-lingui-explicit-id
 msgid "heroWordsPenalty"
-msgstr "Ogni giocatore subisce una penalità permanente di +1 alla minaccia iniziale, a meno che la carta campagna non la annulli."
+msgstr "Ogni giocatore subisce una penalità permanente di +1 alla minaccia iniziale."
 
 #. js-lingui-explicit-id
 msgid "heroPickTradeFirst"
 msgstr "Prima scegli l'eroe da scambiare"
-
-#. js-lingui-explicit-id
-msgid "heroToTrade"
-msgstr "Eroe da scambiare"
 
 #. js-lingui-explicit-id
 msgid "heroSearch"
@@ -444,6 +444,10 @@ msgstr "{count} {count, plural, one {scenario} other {scenari}}"
 #. js-lingui-explicit-id
 msgid "dealNeedsDeck"
 msgstr "Scegli un mazzo salvato per il giocatore {seat}."
+
+#. js-lingui-explicit-id
+msgid "dealNeedsDecks"
+msgstr "Scegli un mazzo per ogni giocatore."
 
 #. js-lingui-explicit-id
 msgid "briefingHowYouPlay"

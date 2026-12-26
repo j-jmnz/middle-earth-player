@@ -28,8 +28,10 @@ module.exports = {
         heading: [rem(17), { lineHeight: rem(22), letterSpacing: rem(0.2) }],
         body: [rem(15), { lineHeight: rem(20) }],
         label: [rem(13), { lineHeight: rem(17) }],
-        eyebrow: [rem(11), { lineHeight: rem(16), letterSpacing: rem(2.6) }],
-        micro: [rem(11), { lineHeight: rem(14), letterSpacing: rem(0.4) }],
+        // The two smallest never go under 11 pt (TEXT_FLOOR, src/ui/ui-scale.ts). The size is a variable of global.css, since NativeWind
+        // drops a `max()` written as the font size itself and reads one behind a variable on both platforms (tailwind-config.test.ts).
+        eyebrow: ["var(--text-small)", { lineHeight: rem(16), letterSpacing: rem(2.6) }],
+        micro: ["var(--text-small)", { lineHeight: rem(14), letterSpacing: rem(0.4) }],
       },
       // Four radii (docs/design-system.md, Spacing, radius, border; src/ui/radius.ts holds the same numbers for a style written by hand): a
       // control is a capsule, an item inside a container 12, a floating container 20, the top of a parchment sheet 24.

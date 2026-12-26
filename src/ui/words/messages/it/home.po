@@ -25,6 +25,22 @@ msgid "tabRules"
 msgstr "Regole"
 
 #. js-lingui-explicit-id
+msgid "navGroupPlay"
+msgstr "Gioca"
+
+#. js-lingui-explicit-id
+msgid "navGroupBuild"
+msgstr "Costruisci"
+
+#. js-lingui-explicit-id
+msgid "navGroupReference"
+msgstr "Consulta"
+
+#. js-lingui-explicit-id
+msgid "navOnlineTables"
+msgstr "Tavoli online"
+
+#. js-lingui-explicit-id
 msgid "clearSearch"
 msgstr "Cancella la ricerca"
 
@@ -251,6 +267,18 @@ msgstr "Indipendenti"
 #. js-lingui-explicit-id
 msgid "scnNumber"
 msgstr "Scenario {number}"
+
+#. js-lingui-explicit-id
+msgid "scnSetUp"
+msgstr "Prepara"
+
+#. js-lingui-explicit-id
+msgid "scnPaneEmpty"
+msgstr "Scegli uno scenario per vederlo qui."
+
+#. js-lingui-explicit-id
+msgid "scnShowsBeside"
+msgstr "Lo mostra accanto all'elenco"
 
 #. js-lingui-explicit-id
 msgid "scnQuestStages"

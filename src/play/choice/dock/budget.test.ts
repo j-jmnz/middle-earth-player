@@ -118,10 +118,16 @@ describe("the words window with the choice's rows open", () => {
     expect(titleLinesOf(LONG, 168)).toBe(2);
     const tight = planWords({ space: TITLE_PX + 4, dense: false, title: LONG, textWidth: 168, hasLine: false, foldable: false });
     expect(tight).toMatchObject({ titleLines: 1, cut: true, pill: true });
-    const roomy = planWords({ space: 2 * TITLE_PX, dense: false, title: LONG, textWidth: 168, hasLine: false, foldable: false });
-    expect(roomy).toMatchObject({ titleLines: 2, cut: false, pill: false });
+    const roomy = planWords({ space: 3 * TITLE_PX, dense: false, title: LONG, textWidth: 168, hasLine: false, foldable: false });
+    expect(roomy).toMatchObject({ titleLines: 3, cut: false, pill: false });
     // No measured room yet: the title keeps its lines.
-    expect(planWords({ space: Infinity, dense: false, title: LONG, textWidth: 168, hasLine: false, foldable: false })).toMatchObject({ titleLines: 2, cut: false });
+    expect(planWords({ space: Infinity, dense: false, title: LONG, textWidth: 168, hasLine: false, foldable: false })).toMatchObject({ titleLines: 3, cut: false });
+  });
+
+  it("a title alone in the words takes a third line on a short phone, or gets the button when that line does not fit", () => {
+    const alone = { dense: true, title: "Player 1 · Play allies and attachments", textWidth: 130, hasLine: false, foldable: false };
+    expect(planWords({ ...alone, space: 3 * TITLE_PX })).toMatchObject({ titleLines: 3, cut: false, pill: false });
+    expect(planWords({ ...alone, space: 2 * TITLE_PX })).toMatchObject({ titleLines: 2, cut: true, pill: true, pillOnTitle: true });
   });
 
   it("leaves a two-line title whole when the room holds it", () => {

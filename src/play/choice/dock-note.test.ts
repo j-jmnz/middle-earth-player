@@ -1,7 +1,7 @@
 // Rules: rr.optional-engagement (data/rules/entries.json). The dock keeps one line of a sheet's note, so a card name the title already says is left out of it (table-choice.ts, `dockNote`).
 import { describe, expect, it } from "vitest";
 
-import { dockNote } from "./table-choice.ts";
+import { dockNote } from "./dock/words.ts";
 
 describe("the dock's note", () => {
   it("leaves out the card's name when the title already says it, and keeps any other note", () => {

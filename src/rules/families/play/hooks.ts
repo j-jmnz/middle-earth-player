@@ -15,14 +15,15 @@ import { hasTrait } from "../../interpret/conditions.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 
 // Whether an effect's trigger hears an event: its own trigger, either half of "enters or leaves play" (Gwaihir, 22108:A:3), "enters a player's play area" as an entry into play or a change of control (Alagos, 302038:A:2), the exploring of the active location as "a location is explored" (12092:B:2), or a location
-// leaving play as the Wizardry line's trigger (mec112.wizardry; the record's own condition asks that it left explored), and resources added to or moved to a pool as a gain.
+// leaving play as the Wizardry line's trigger (mec112.wizardry; the record's own condition asks that it left explored), resources added to or moved to a pool as a gain, and an enemy's destruction as its Last Gasp (alep.last-gasp).
 export function triggerHears(trigger: Trigger | undefined, heard: Trigger): boolean {
-  return trigger === heard || (trigger === "enteredOrLeftPlay" && (heard === "enteredPlay" || heard === "leftPlay")) || (trigger === "enteredPlayArea" && (heard === "enteredPlay" || heard === "changedControl")) || (trigger === "locationExplored" && heard === "activeExplored") || (trigger === "exploredInStaging" && heard === "locationExplored") || (trigger === "wizardry" && heard === "leftPlay") || (trigger === "resourcesGained" && (heard === "resourcesAdded" || heard === "resourcesMoved"));
+  return trigger === heard || (trigger === "enteredOrLeftPlay" && (heard === "enteredPlay" || heard === "leftPlay")) || (trigger === "enteredPlayArea" && (heard === "enteredPlay" || heard === "changedControl")) || (trigger === "locationExplored" && heard === "activeExplored") || (trigger === "exploredInStaging" && heard === "locationExplored") || (trigger === "wizardry" && heard === "leftPlay") || (trigger === "lastGasp" && heard === "enemyDestroyed") || (trigger === "resourcesGained" && (heard === "resourcesAdded" || heard === "resourcesMoved"));
 }
 
 // The threat a seat is treated as having: its dial, or the number a `threatConsidered` it holds names ("your threat is considered to be 20 until the end of the round", 310075:A:1; the latest one wins),
 // or less while a `threatCeiling` it holds is lower ("Until the end of the phase, if your threat is higher than 20, treat your threat as if it is 20", 12011:A:2). The dial itself does not move.
 export function seatThreat(state: ScenarioState, seat: number): number {
+  if (seat === state.ally) return seatThreat(state, state.firstPlayer);
   let threat = state.seats[seat]?.threat ?? 0;
   for (const modifier of state.modifiers) {
     if (modifier.stat === "threatConsidered" && modifier.instanceId === `seat:${seat}` && modifierActive(state, modifier)) threat = modifier.amount;

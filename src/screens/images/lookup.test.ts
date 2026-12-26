@@ -5,6 +5,7 @@ import { pictureAt } from "../table/card-lookups";
 import { hasSideB } from "../pool/card-back";
 import { hasPictureHere, languagePicture, pictureFor } from "./lookup";
 import { shownCardImage } from "./policy";
+import { DEFAULT_SETTINGS, tableSettings } from "../../ui/table-settings";
 import { scanAssets } from "./scan-map";
 import { publishCachedImage, withdrawCachedImage } from "./store";
 
@@ -14,6 +15,7 @@ const italianB = { uri: "file:///it/01119B.jpg", width: 550, height: 780 };
 
 const KEYS = ["es:01001", "de:01001", "es:01119", "01001", "01119", "it:01119", "01119.B", "01001.scene", "it:01001", "it:01119.B", "it:01001.scene"];
 afterEach(() => {
+  tableSettings.getState().hydrate(DEFAULT_SETTINGS);
   for (const key of KEYS) {
     withdrawCachedImage(key);
     delete scanAssets[key];
@@ -80,6 +82,20 @@ describe("pictureFor", () => {
     withdrawCachedImage("es:01001");
     expect(pictureFor("01001").cached).toBe(german);
     expect(pictureFor("01001", true)).toEqual({ cached: null, bundled: null });
+  });
+
+  it("draws the language the player chose and no other, whatever the menus say", () => {
+    const spanish = { uri: "file:///es/01001.jpg", width: 336, height: 480 };
+    publishCachedImage("01001", english);
+    publishCachedImage("it:01001", italian);
+    publishCachedImage("es:01001", spanish);
+    tableSettings.getState().update({ language: "it", pictureLanguage: "es" });
+    expect(pictureFor("01001").cached).toBe(spanish);
+    // German is chosen and has no picture of this card: the English one, never the Italian or the Spanish.
+    tableSettings.getState().update({ pictureLanguage: "de" });
+    expect(pictureFor("01001").cached).toBe(english);
+    tableSettings.getState().update({ pictureLanguage: "en" });
+    expect(pictureFor("01001").cached).toBe(english);
   });
 
   it("skips the Italian picture when asked for the English one", () => {

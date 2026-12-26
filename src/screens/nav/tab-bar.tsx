@@ -1,16 +1,18 @@
 // The tabs (docs/design-system.md, Navigation): a dock at the foot of a phone and a tablet in portrait, a rail down the left edge of an
-// expanded window. Five hubs: Campaigns, Scenarios, Decks, Cards, Rules. Settings is a pushed screen, opened by the gear at the top
-// right of each hub (`GearButton`) or, beside the rail, by the rail's own Settings at its foot. Re-exported by chrome.tsx.
+// expanded window. Five hubs: Campaigns, Scenarios, Decks, Cards, Rules. News, History, Feats, Profile and Settings
+// are pushed screens, opened by the menu at the top right of each hub (hub-menu.tsx); beside the rail, News and Settings are at its foot. Re-exported by chrome.tsx.
 import { type ComponentProps, type ReactElement, type ReactNode } from "react";
-import { Pressable, ScrollView, View } from "react-native";
+import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { useRouter, type Tabs } from "expo-router";
 
 import { GearMark } from "../kit/chrome-marks";
+import { HubMenuButton } from "./hub-menu";
 import { TabBadge } from "./tab-badge";
-import { IconButton } from "../kit/chrome-buttons";
 import { useTitleShadow } from "../kit/chrome-text";
 import { usePalette } from "../kit/palette-hook";
+import { NewsIcon } from "../news/news-icon";
+import { useNewsLine } from "../news/store";
 import { GameIcon } from "../../ui/game-icon";
 import { playSound, withSound } from "../../ui/sound/sound";
 import { iconAspect, type IconName } from "../../ui/icon-map";
@@ -18,7 +20,7 @@ import { raisedEdgeOf } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { RAIL } from "../../ui/size-class";
-import { useUiScale } from "../../ui/ui-scale";
+import { shrinkFloor, textSize, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
@@ -83,11 +85,13 @@ export function tabItem(props: TabBarProps, route: TabBarProps["state"]["routes"
 }
 
 /**
- * The tabs: a dock at the foot of the screen, or in an expanded window (a tablet in landscape) a rail down the left edge
- * (docs/design-system.md, Navigation). The tabs/_layout.tsx puts the bar where this draws it. Same tabs, testIDs and `tablist` role.
+ * The tabs: a dock at the foot of the screen, or in an expanded window (a tablet in landscape) a rail down the left edge, and nothing
+ * in a large one (docs/design-system.md, Navigation). The tabs/_layout.tsx puts the bar where this draws it. Same tabs, testIDs and `tablist` role.
  */
 export function AppTabBar(props: TabBarProps) {
-  const { rail } = useSizeClass();
+  const { rail, large } = useSizeClass();
+  // A large window draws none: the sidebar beside the root stack holds the tabs (sidebar.tsx).
+  if (large) return null;
   return rail ? <RailTabBar {...props} /> : <DockTabBar {...props} />;
 }
 
@@ -102,6 +106,7 @@ function DockTabBar(props: TabBarProps) {
   const s = useUiScale();
   // The words stay at Medium's size at Large and Extra large, so five fit across a narrow phone.
   const labelScale = Math.min(s, 1);
+  const { fontScale } = useWindowDimensions();
   const t = useTableTokens();
   const light = t.depth === "light";
   return (
@@ -137,11 +142,11 @@ function DockTabBar(props: TabBarProps) {
                 </View>
                 <Text
                   className="font-display"
-                  style={{ fontSize: 12 * labelScale, lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint }}
+                  style={{ fontSize: textSize(labelScale, 12), lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint }}
                   numberOfLines={1}
                   // Kept: five equal slots across a narrow phone, so a word the phone's larger text would widen shrinks to its slot; the bar grows in height only.
                   adjustsFontSizeToFit
-                  minimumFontScale={0.8}
+                  minimumFontScale={shrinkFloor(textSize(labelScale, 12), fontScale, 0.8)}
                 >
                   {word}
                 </Text>
@@ -156,7 +161,7 @@ function DockTabBar(props: TabBarProps) {
 
 /**
  * The rail: 88 pt wide plus the left safe inset, a dark band falling off to its right. Each item is 72 pt tall, its icon over its 12 pt
- * word; Settings sits at the foot and pushes the Settings screen. The items scroll when the window is too short for them. The current
+ * word; News and Settings sit at the foot and push their screens. The items scroll when the window is too short for them. The current
  * item has a 2 pt accent bar along its leading edge and a wash fading to the right.
  */
 function RailTabBar(props: TabBarProps) {
@@ -165,9 +170,11 @@ function RailTabBar(props: TabBarProps) {
   const router = useRouter();
   const w = useWords();
   const s = useUiScale();
+  const news = useRailNews();
   const insets = useSafeAreaInsets();
   const labelScale = Math.min(s, 1);
-  const label = (focused: boolean) => ({ fontSize: 12 * labelScale, lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint });
+  const { fontScale } = useWindowDimensions();
+  const label = (focused: boolean) => ({ fontSize: textSize(labelScale, 12), lineHeight: 15 * labelScale, letterSpacing: 0.4 * labelScale, color: focused ? palette.bone : palette.faint });
   const t = useTableTokens();
   const light = t.depth === "light";
   const item = (key: string, focused: boolean, icon: ReactElement | undefined, word: string, button: object, badge = 0) => (
@@ -186,7 +193,7 @@ function RailTabBar(props: TabBarProps) {
             {badge > 0 ? <TabBadge count={badge} /> : null}
           </View>
           {/* Kept: the rail's tab is a fixed-width slot, as the dock's tabs are. */}
-          <Text className="font-display" style={label(focused)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={0.85}>
+          <Text className="font-display" style={label(focused)} numberOfLines={1} adjustsFontSizeToFit minimumFontScale={shrinkFloor(textSize(labelScale, 12), fontScale, 0.85)}>
             {word}
           </Text>
         </>
@@ -211,6 +218,7 @@ function RailTabBar(props: TabBarProps) {
           return item(route.key, focused, options.tabBarIcon?.({ focused, color: focused ? palette.bone : palette.faint, size: RAIL_ICON * s }) as ReactElement | undefined, word, button, badge);
         })}
         <View className="mt-auto">
+          {item("news", false, <NewsIcon size={RAIL_ICON * s} tint="faint" />, w.newsTitle, news)}
           {item("settings", false, <GearMark color={palette.faint} size={RAIL_ICON * s} />, w.settingsTitle, {
             testID: "settings-open",
             collapsable: false,
@@ -224,25 +232,25 @@ function RailTabBar(props: TabBarProps) {
   );
 }
 
-/** Settings' press, from the rail or the gear: its open sound, then the Settings page. */
+/** Settings' press from the rail: its open sound, then the Settings page. */
 export function pressSettings(router: ReturnType<typeof useRouter>): () => void {
   return withSound(() => router.push("/settings"), "ui.open");
 }
 
-/** The round gear at the top right of a hub: it pushes Settings. Beside the rail it is not drawn, since the rail holds Settings. */
-export function GearButton() {
+/** The News button of a rail: what it says to a screen reader, with what is new, and its press. */
+export function useRailNews(): object {
   const router = useRouter();
-  const { rail } = useSizeClass();
   const w = useWords();
-  if (rail) return null;
-  return <IconButton label={w.settingsTitle} testID="settings-open" mark={GearMark} sound="ui.open" onPress={() => router.push("/settings")} />;
+  const news = useNewsLine();
+  return { testID: "news-open", collapsable: false, accessibilityRole: "button", accessibilityLabel: news ? `${w.newsTitle}, ${news}` : w.newsTitle, onPress: withSound(() => router.push("/news"), "ui.open") };
 }
 
 /**
- * The head of a hub: its title in Marcellus SC (24 pt on a phone, 30 on a tablet) on the left, the hub's own controls and the gear on
- * the right. No line under the title (user request, 2026-11-08: no filler subtitles).
+ * The head of a hub: its title in Marcellus SC (24 pt on a phone, 30 on a tablet) on the left, the hub's own controls and the menu on
+ * the right. `beside` is a control that stands right after the title (the Cards tab's switch outside compact). No line under the title
+ * (user request, 2026-11-08: no filler subtitles).
  */
-export function HubHeader({ title, children }: { title: string; children?: ReactNode }) {
+export function HubHeader({ title, beside, children }: { title: string; beside?: ReactNode; children?: ReactNode }) {
   const { size, s } = useSizeClass();
   const shadow = useTitleShadow();
   const big = size === "compact" ? 24 : 30;
@@ -252,14 +260,15 @@ export function HubHeader({ title, children }: { title: string; children?: React
         <Text accessibilityRole="header" numberOfLines={1} className="shrink-0 font-display text-bone" style={{ fontSize: big * s, lineHeight: big * 1.25 * s, letterSpacing: 0.5 * s, ...shadow }}>
           {title}
         </Text>
-        {/* The hub's controls wrap among themselves; the gear stays beside them, never alone on a row of its own. */}
+        {beside == null ? null : <View style={{ marginLeft: 16 * s }}>{beside}</View>}
+        {/* The hub's controls wrap among themselves; the menu stays beside them, never alone on a row of its own. */}
         <View className="ml-auto max-w-full shrink flex-row items-center justify-end" style={{ gap: 8 * s }}>
           {children == null ? null : (
             <View className="shrink flex-row flex-wrap items-center justify-end" style={{ gap: 8 * s, rowGap: 8 * s }}>
               {children}
             </View>
           )}
-          <GearButton />
+          <HubMenuButton />
         </View>
       </View>
     </View>

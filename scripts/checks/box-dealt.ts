@@ -2,7 +2,7 @@ import type { Card } from "../../src/catalog/card-facts.ts";
 
 // A card of a box that a campaign's scenarios never deal (and no campaign, scenario or deck names) is a card whose
 // lines no scenario's coverage ever sees. The check names every such card.
-const PLAYER_TYPES: ReadonlySet<string> = new Set(["hero", "ally", "attachment", "event", "player-side-quest", "contract"]);
+const PLAYER_TYPES: ReadonlySet<string> = new Set(["hero", "ally", "attachment", "event", "player-side-quest", "player-objective", "contract"]);
 
 // The packs the codes' cards are printed in, `Nightmare` excluded (its deck is dealt on Nightmare only).
 export function boxPacks(cards: readonly Card[], codes: Iterable<string>): Set<string> {

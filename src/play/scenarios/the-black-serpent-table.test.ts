@@ -15,7 +15,7 @@ import { bandBounds, hitSlot } from "../layout/hits.ts";
 import { tableLayout, type LayoutViews, type PileViews } from "../layout/layout.ts";
 import { PILES, TABLE_ZONES, pileSelector, secondPilesOf, zoneSelector } from "../store/selectors.ts";
 import { zoneFactsOf } from "../store/zone-facts.ts";
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import { momentOf } from "../store/outcome.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import { ASKS } from "../words/asks/the-black-serpent.ts";
@@ -134,7 +134,7 @@ describe("The Defeat note", () => {
     const without = sheetFor(lost, t.ctx, [], names);
     const kept = sheetFor(lost, t.ctx, [], names, new Set(heroes));
     expect(without).toMatchObject({ kind: "outcome", note: "Every player is eliminated." });
-    expect(kept).toMatchObject({ kind: "outcome", note: "Every player is eliminated. Player 1's last hero was destroyed." });
+    expect(kept).toMatchObject({ kind: "outcome", note: "Player 1's last hero was destroyed." });
   });
 });
 

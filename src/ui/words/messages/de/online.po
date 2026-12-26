@@ -362,7 +362,7 @@ msgstr "Weiterspielen"
 
 #. js-lingui-explicit-id
 msgid "onOpenHandsLobbyLine"
-msgstr "„Offene Hände“ ist an diesem Tisch eingeschaltet. Jeder Spieler kann das Deck und die Hand des anderen lesen."
+msgstr "„Offene Hände“: Jeder Spieler kann das Deck und die Hand des anderen lesen."
 
 #. js-lingui-explicit-id
 msgid "onSpectatePostLobbyLine"
@@ -379,10 +379,6 @@ msgstr "Schließen"
 #. js-lingui-explicit-id
 msgid "onDeckSheetTitle"
 msgstr "Deck von {name}"
-
-#. js-lingui-explicit-id
-msgid "onOpenHandsSheetLine"
-msgstr "„Offene Hände“ ist an diesem Tisch eingeschaltet. Jeder Spieler kann das Deck des anderen lesen."
 
 #. js-lingui-explicit-id
 msgid "onHeroesTitle"

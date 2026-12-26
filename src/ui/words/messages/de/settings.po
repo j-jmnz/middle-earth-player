@@ -249,10 +249,6 @@ msgid "setLineTheme"
 msgstr "Ringwraith ist dunkel, Rivendell ist hell, Mordor ist dunkel und rot. Auto folgt deinem Gerät."
 
 #. js-lingui-explicit-id
-msgid "setLineScale"
-msgstr "Die Größe von Text, Buttons und Karten in der ganzen App."
-
-#. js-lingui-explicit-id
 msgid "setLineContrastIos"
 msgstr "Dickere Umrisse bei Symbolen und Zählern. Auto folgt „Kontrast erhöhen“ auf deinem Gerät."
 
@@ -290,15 +286,11 @@ msgstr "„Bewegung reduzieren“ hält den bewegten Hintergrund schon an."
 
 #. js-lingui-explicit-id
 msgid "setLineSpeed"
-msgstr "Wie schnell sich Karten, Angriffe und Effekte bewegen. „Schnell“ überspringt auch die Phasentitel."
-
-#. js-lingui-explicit-id
-msgid "setLineRevealSpeed"
-msgstr "Wie schnell sich eine aufgedeckte Begegnungskarte in die Mitte bewegt und wie lange sie dort bleibt."
+msgstr "„Schnell“ überspringt auch die Phasentitel."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealWait"
-msgstr "„Auf Tipp warten“ ist „Jede Karte anhalten“: Jede Begegnungskarte wartet, bis du auf „Weiter“ tippst. „Automatisch“ zeigt die nächste Karte von selbst."
+msgstr "Bei „Auf Tipp warten“ bleibt jede Begegnungskarte, bis du auf „Weiter“ tippst."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealReduced"
@@ -310,7 +302,7 @@ msgstr "Kürzt die meisten Animationen, den bewegten Hintergrund und Angriffs-Wi
 
 #. js-lingui-explicit-id
 msgid "setLineSpotlight"
-msgstr "Eine kurze Wiederholung jedes Angriffs, der Schaden verursacht oder abwehrt. Tippe, um sie zu überspringen."
+msgstr "Zeigt, wie jeder Angriff Schaden verursacht oder abwehrt. Tippe, um es zu überspringen."
 
 #. js-lingui-explicit-id
 msgid "setLineHaptics"
@@ -322,7 +314,7 @@ msgstr "Kurze Töne, wenn etwas Wichtiges passiert."
 
 #. js-lingui-explicit-id
 msgid "setLineMusic"
-msgstr "Musik für die Menüs und jedes Szenario.{audio, select, true { Sie pausiert, während eine andere App Audio abspielt.} other {}}"
+msgstr "{audio, select, true {Sie pausiert, während eine andere App Audio abspielt.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineMenuShuffle"
@@ -334,11 +326,11 @@ msgstr "Nicht in Gebrauch, solange Musik aus ist."
 
 #. js-lingui-explicit-id
 msgid "setLineStopOtherAudio"
-msgstr "Bei „Ja“ stoppt deine Musik oder dein Podcast, wenn das Spiel startet. Bei „Nein“ läuft sie unter den Spieltönen weiter."
+msgstr "Bei „Nein“ läuft deine Musik oder dein Podcast unter den Spieltönen weiter."
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Ein kurzer Hinweis, wenn du einen Schritt der Runde zum ersten und zweiten Mal erreichst."
+msgstr "Hinweise, wenn du einen Schritt der Runde zum ersten und zweiten Mal erreichst, und wie du jede Wahl triffst und sendest."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -362,7 +354,7 @@ msgstr "Fügt dem Tischmenü „Spielstatus kopieren“ hinzu, um ein Spiel in e
 
 #. js-lingui-explicit-id
 msgid "setLineAwake"
-msgstr "Hält den Bildschirm während eines Spiels an.{battery, select, true { Verbraucht mehr Akku.} other {}}"
+msgstr "{battery, select, true {Verbraucht mehr Akku.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineTableListIos"
@@ -378,15 +370,15 @@ msgstr "Zeigt Karten und Auswahlmöglichkeiten als Textliste statt des gezeichne
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "„Passen“, „Fertig“ und ähnliche Buttons verlangen einen zweiten Tipp. Wähle, wie lange sie warten. „Ein Tipp“ braucht keinen zweiten Tipp, außer bei einer Wahl, die etwas aufgibt."
+msgstr "Wie lange „Passen“, „Fertig“ und ähnliche Buttons auf einen zweiten Tipp warten. „Ein Tipp“ sendet sofort, außer bei einer Wahl, die etwas aufgibt."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
-msgstr "Sucht einmal am Tag nach einer neuen Version. Es wird nichts über dich oder deine Spiele gesendet."
+msgstr "Sucht bei jedem Öffnen der App nach einer neuen Version. Es wird nichts über dich oder deine Spiele gesendet."
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"
-msgstr "Ja: Am Ende eines Spiels siehst du die Taten, die es gebracht hat. Leise: Nichts wird gezeigt, und der Bildschirm „Taten“ bleibt. Nein: Auch der Taten-Chip ist ausgeblendet."
+msgstr "„Leise“ zeigt am Ende eines Spiels keine Taten. „Nein“ blendet auch den Taten-Chip aus."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"
@@ -414,7 +406,7 @@ msgstr "Taten werden in jedem Modus erfasst, daher geht nichts verloren, wenn du
 
 #. js-lingui-explicit-id
 msgid "wordsLanguage"
-msgstr "sprache deutsch german englisch english übersetzung übersetzen menü menüs"
+msgstr "sprache deutsch german englisch english übersetzung übersetzen menü menüs français português"
 
 #. js-lingui-explicit-id
 msgid "wordsTheme"
@@ -590,15 +582,15 @@ msgstr "Zeigt das Symbol jeder Sphäre und ihre Ressourcen insgesamt über deine
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
-msgstr "„Porträts“ zeigt jede Karte im Spiel als ihr Bild in einem Rahmen, mit den Werten darunter. Deine Hand und die Abenteuerkarte bleiben volle Karten."
+msgstr "„Porträts“ zeigt das Bild einer Karte mit den Werten darunter. Deine Hand und die Abenteuerkarte bleiben volle Karten."
 
 #. js-lingui-explicit-id
 msgid "setLinePortraitSize"
-msgstr "Wie groß die Porträts am Tisch sind. Ein voller Tisch macht sie trotzdem kleiner, damit jede Karte passt."
+msgstr "Ein voller Tisch macht sie trotzdem kleiner, damit jede Karte passt."
 
 #. js-lingui-explicit-id
 msgid "setLineFullCard"
-msgstr "„Beim Darüberfahren“ zeigt die volle Karte, wenn der Zeiger kurz auf einer Karte ruht. Ein Klick zeigt sie immer."
+msgstr "Ein Klick zeigt sie immer."
 
 #. js-lingui-explicit-id
 msgid "setLineFullCardAlt"
@@ -617,12 +609,8 @@ msgid "setLineMarks"
 msgstr "Zeigt mit seinem Namen, was der andere Spieler ansieht, wählt, bewegt und anzeigt. „Nein“ blendet diese Markierungen aus."
 
 #. js-lingui-explicit-id
-msgid "setLineMarkColor"
-msgstr "Die Farbe der Markierungen des anderen Spielers an deinem Tisch."
-
-#. js-lingui-explicit-id
 msgid "setLinePeekReturn"
-msgstr "Wenn du dir den Bereich des anderen Spielers ansiehst, bleibt die Ansicht dort, bis du zurückgehst. Bei „Ja“ geht sie zu deinem Bereich zurück, wenn deine Entscheidung ansteht."
+msgstr "Bei „Nein“ bleibt die Ansicht im Bereich des anderen Spielers, bis du zurückgehst."
 
 #. js-lingui-explicit-id
 msgid "setLineDecisionSound"

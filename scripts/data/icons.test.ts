@@ -7,6 +7,7 @@ import { describe, expect, it } from "vitest";
 import { CARD_BACKS as BACK_RECORDS, ICONS } from "../../src/ui/icons/generated.ts";
 import { SPHERE_TINT, sphereIcon, typeIcon } from "../../src/ui/icon-map.ts";
 import { tableTokens } from "../../src/ui/tokens.ts";
+import { DRAWN_ICONS } from "./icons-drawn.ts";
 import { backAsset, buildIcons, CARD_BACK_BAR, cardBackRecords, flipPathY, flippedViewBox, iconRecords, MEC111_ICONS, parseIconCss, RASTER_ICONS, VECTOR_ICONS } from "./icons.ts";
 import { ROOT } from "./paths.ts";
 
@@ -22,7 +23,7 @@ function files(dir: string): Map<string, Buffer> {
 describe("icons", () => {
   it("are committed, one file per icon the generated map names, and nothing else", () => {
     const names = Object.keys(ICONS).sort();
-    expect(names).toEqual([...VECTOR_ICONS.map((icon) => icon.name), ...MEC111_ICONS.map((icon) => icon.name), "nightmare", ...RASTER_ICONS.map((icon) => icon.name)].sort());
+    expect(names).toEqual([...VECTOR_ICONS.map((icon) => icon.name), ...MEC111_ICONS.map((icon) => icon.name), ...DRAWN_ICONS.map((icon) => icon.name), ...RASTER_ICONS.map((icon) => icon.name)].sort());
     const committed = readdirSync(ASSETS).sort();
     const backs = Object.values(BACK_RECORDS).map((back) => backAsset(back.name));
     expect(committed).toEqual([...names.map((name) => `${name}.${ICONS[name as keyof typeof ICONS].kind === "vector" ? "svg" : "png"}`), ...backs].sort());
@@ -33,7 +34,7 @@ describe("icons", () => {
   it("clear the bar: vectors with a real box, rasters at their bar on the short side, each with its source", () => {
     for (const icon of Object.values(ICONS)) {
       // The Eye of Sauron is drawn for the app (scripts/data/icons.ts); every other icon names the URL it was cut from.
-      expect(icon.source).toMatch(icon.name === "nightmare" ? /^drawn for the app/ : /^https:\/\//);
+      expect(icon.source).toMatch(DRAWN_ICONS.some((drawn) => drawn.name === icon.name) ? /^drawn for the app/ : /^https:\/\//);
       if (icon.kind === "vector") {
         expect(icon.viewBox[2]).toBeGreaterThan(0);
         expect(icon.viewBox[3]).toBeGreaterThan(0);

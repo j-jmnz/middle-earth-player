@@ -3,12 +3,14 @@ import type { Base, Deal, Seat, Stamp } from "../protocol/index.ts";
 
 import { openBase, freshActive, rebasedActive } from "./base.ts";
 import type { GameName, StoredCopy } from "./copy.ts";
-import type { Fault, Session, SessionConfig } from "./types.ts";
+import type { Fault, LogRounds, Session, SessionConfig } from "./types.ts";
+
+const NO_ROUNDS: LogRounds = { earlier: [], roundSteps: [] };
 
 /** The session before any socket: it has no table until the room says the game is dealt (or a copy brings the deal). */
 export function emptySession(config: SessionConfig): Session {
   return {
-    config, up: false, joined: false, everJoined: false, seat: null, room: null, deal: null, start: null, startN: 0, base: null, entries: [], applied: 0, confirmed: null, shown: null, active: null, stack: [], tail: {},
+    config, up: false, joined: false, everJoined: false, seat: null, room: null, deal: null, start: null, startN: 0, base: null, entries: [], applied: 0, confirmed: null, shown: null, active: null, stack: [], rounds: NO_ROUNDS, tail: {},
     pending: null, held: null, resumed: false, rebuilding: false, stamp: "same", replay: null, mismatchAt: null, reported: false, resultSent: false, repair: null, copySent: null, setFrom: null, stop: null,
     mustUpdate: null, ended: null, faults: [], counter: 0, resumeAt: null,
   };
@@ -27,7 +29,7 @@ export const fault = (s: Session, found: Fault): Session => (s.faults.some((one)
 
 /** A table that opens on a deal, or on a repair's state copy of it, with an empty log. A deal the session cannot open, or a copy that fails the check, stops it and says why. */
 export function startOver(s: Session, deal: Deal, base: Base | null, game?: GameName): Session {
-  const common = { ...s, deal, entries: [], pending: null, stack: [], tail: {}, held: null, rebuilding: false, replay: null, mismatchAt: null, reported: false, repair: null, copySent: null };
+  const common = { ...s, deal, entries: [], pending: null, stack: [], rounds: NO_ROUNDS, tail: {}, held: null, rebuilding: false, replay: null, mismatchAt: null, reported: false, repair: null, copySent: null };
   if (base) {
     const opened = openBase(base, s.config);
     if (!opened.ok) return fault({ ...common, start: null, startN: 0, base: null, applied: 0, confirmed: null, shown: null, active: null, stop: "check" }, { kind: "check", n: base.n, reason: opened.reason });

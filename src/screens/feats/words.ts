@@ -10,7 +10,7 @@ import { difficultyParts } from "../data/difficulty-words";
 import { seatLabel } from "../data/seats";
 
 /** The tier words in English, which the share card and the Discord bot print and what a screen reader hears says; the screens show `tierWord`. */
-export const TIER_WORDS: Readonly<Record<Tier, string>> = { stone: TABLES.en.ftTierStone, silver: TABLES.en.ftTierSilver, gold: TABLES.en.ftTierGold, nightmare: TABLES.en.ftTierNightmare, slayer: TABLES.en.ftTierSlayer, kindred: TABLES.en.ftTierKindred, mithril: TABLES.en.ftTierMithril };
+export const TIER_WORDS: Readonly<Record<Tier, string>> = { stone: TABLES.en.ftTierStone, silver: TABLES.en.ftTierSilver, gold: TABLES.en.ftTierGold, nightmare: TABLES.en.ftTierNightmare, slayer: TABLES.en.ftTierSlayer, kindred: TABLES.en.ftTierKindred, progression: TABLES.en.ftTierProgression, multiplayer: TABLES.en.ftTierMultiplayer, mithril: TABLES.en.ftTierMithril };
 
 /** The subtitle of each family in English, under its tier word (user instruction, 2026-12-10). */
 export const TIER_SECTIONS: Readonly<Record<Tier, string>> = {
@@ -20,18 +20,20 @@ export const TIER_SECTIONS: Readonly<Record<Tier, string>> = {
   nightmare: TABLES.en.ftSectionNightmare,
   slayer: TABLES.en.ftSectionSlayer,
   kindred: TABLES.en.ftSectionKindred,
+  progression: TABLES.en.ftSectionProgression,
+  multiplayer: TABLES.en.ftSectionMultiplayer,
   mithril: TABLES.en.ftSectionMithril,
 };
 
 /** The tier word as the player's language says it. */
 export function tierWord(tier: Tier, w: Words = wordsNow()): string {
-  const words: Readonly<Record<Tier, string>> = { stone: w.ftTierStone, silver: w.ftTierSilver, gold: w.ftTierGold, nightmare: w.ftTierNightmare, slayer: w.ftTierSlayer, kindred: w.ftTierKindred, mithril: w.ftTierMithril };
+  const words: Readonly<Record<Tier, string>> = { stone: w.ftTierStone, silver: w.ftTierSilver, gold: w.ftTierGold, nightmare: w.ftTierNightmare, slayer: w.ftTierSlayer, kindred: w.ftTierKindred, progression: w.ftTierProgression, multiplayer: w.ftTierMultiplayer, mithril: w.ftTierMithril };
   return words[tier];
 }
 
 /** The subtitle of a family as the player's language says it. */
 export function tierSection(tier: Tier, w: Words = wordsNow()): string {
-  const words: Readonly<Record<Tier, string>> = { stone: w.ftSectionStone, silver: w.ftSectionSilver, gold: w.ftSectionGold, nightmare: w.ftSectionNightmare, slayer: w.ftSectionSlayer, kindred: w.ftSectionKindred, mithril: w.ftSectionMithril };
+  const words: Readonly<Record<Tier, string>> = { stone: w.ftSectionStone, silver: w.ftSectionSilver, gold: w.ftSectionGold, nightmare: w.ftSectionNightmare, slayer: w.ftSectionSlayer, kindred: w.ftSectionKindred, progression: w.ftSectionProgression, multiplayer: w.ftSectionMultiplayer, mithril: w.ftSectionMithril };
   return words[tier];
 }
 
@@ -87,6 +89,8 @@ export function unitOf(feat: Feat, count = 2, w: Words = wordsNow()): string {
       return w.ftUnitEnemies({ trait: condition.trait, count });
     case "cover":
       return condition.nightmare ? w.ftUnitNightmareScenarios({ count }) : w.ftUnitScenarios({ count });
+    case "path":
+      return condition.test === "whole" ? w.ftUnitScenarios({ count }) : w.ftUnitSteps({ count });
     case "log":
       return w.ftUnitCampaigns({ count });
     case "all":
@@ -130,12 +134,12 @@ export const badgeLine = (at: number | null, w: Words = wordsNow()): string => (
 export const nameTone = (earned: boolean): string => (earned ? "text-bone" : "text-muted");
 
 /**
- * The line under a cell's name: the date earned, in the accent; for a counted feat not earned its progress, "12 / 25"; else "Not earned". Those two are muted, not faint: the Feats pages are under the
+ * The line under a cell's name: the date earned, in the accent; for a counted feat not earned its progress, "12 / 25"; else none, since the dimmed picture and the muted name say it (`cellSpoken` says it in words). The progress is muted, not faint: the Feats pages are under the
  * reading scrim, where faint text is not set (docs/design-system.md, Backdrops).
  */
-export function cellLine(at: number | null, progress: Progress | undefined, w: Words = wordsNow()): { text: string; tone: string } {
+export function cellLine(at: number | null, progress: Progress | undefined, w: Words = wordsNow()): { text: string; tone: string } | null {
   if (at != null) return { text: shortDay(at, w), tone: "text-accent" };
-  return { text: isCounted(progress) ? `${progress.have} / ${progress.need}` : w.ftNotEarned, tone: "text-muted" };
+  return isCounted(progress) ? { text: `${progress.have} / ${progress.need}`, tone: "text-muted" } : null;
 }
 
 /** What the polite live region says when the Feats earned group is added. */
@@ -151,7 +155,7 @@ export function howToEarn(feat: Feat, w: Words = wordsNow()): string {
     case "run":
       return w.ftHowRun;
     case "earlier":
-      return w.ftHowEarlier;
+      return condition.relation === "lostBeforeInProgression" ? w.ftHowEarlierProgression : w.ftHowEarlier;
     case "count": {
       if (condition.of === "runs") return w.ftHowRuns;
       const nightmare = condition.checks.some((check) => check.check === "difficulty");
@@ -163,6 +167,8 @@ export function howToEarn(feat: Feat, w: Words = wordsNow()): string {
       return condition.nightmare ? w.ftHowCoverNightmare : w.ftHowCover;
     case "log":
       return w.ftHowLog;
+    case "path":
+      return condition.test === "whole" ? w.ftHowPathWhole : w.ftHowPathSteps;
     case "printedList":
       return w.ftHowPrintedList;
     case "all":
@@ -173,11 +179,14 @@ export function howToEarn(feat: Feat, w: Words = wordsNow()): string {
 /** The From your games row: how far the player's games already count, or "None yet". */
 export const fromYourGames = (feat: Feat, progress: Progress | undefined, w: Words = wordsNow()): string => (isCounted(progress) && progress.have > 0 ? progressWords(feat, progress, w) : w.ftNoneYet);
 
-/** The words of a run's game: "Two-handed · Normal · 9 rounds", with what the run knows; a house rule number says so ("Easy, 3 resources each · House rule"). */
-export function gameWords(run: RunRecord, w: Words = wordsNow()): string {
+/** Whether a feat says that the game that earned it was dealt from a progression: every feat but the Progression family's, whose conditions say it (docs/brief.md, Feats). */
+export const progressionMark = (feat: Feat, run: RunRecord): boolean => feat.tier !== "progression" && run.setup?.progression !== undefined;
+
+/** The words of a run's game: "Two-handed · Normal · 9 rounds", with what the run knows; a house rule number says so ("Easy, 3 resources each · House rule"). `marked` adds that the game was dealt from a progression ("Normal · Progression"). */
+export function gameWords(run: RunRecord, w: Words = wordsNow(), marked: boolean = false): string {
   const setup = run.setup;
   const difficulty = setup ? difficultyParts(setup.difficulty, setup.startingResources, w) : [];
-  return [seatLabel(run.seatCount, w), ...difficulty, run.rounds != null ? w.histRounds({ count: run.rounds }) : null].filter((part): part is string => part != null).join(" · ");
+  return [seatLabel(run.seatCount, w), ...difficulty, marked ? w.progKindProgression : null, run.rounds != null ? w.histRounds({ count: run.rounds }) : null].filter((part): part is string => part != null).join(" · ");
 }
 
 /** The heroes of each seat of a run, by name: "Aragorn, Legolas, Gimli", seats told apart by a slash. */
@@ -187,21 +196,19 @@ export const decksWords = (run: RunRecord, nameOf: (code: string) => string): st
 export type SheetRow = { id: string; label: string; value: string };
 
 /** The record an earned feat's sheet shows, top to bottom. `run` is the game that earned it, or null for a feat of no run or a run that is gone. */
-export function earnedRows(at: number, run: RunRecord | null, scenario: string | null, nameOf: (code: string) => string, w: Words = wordsNow()): SheetRow[] {
+export function earnedRows(feat: Feat, at: number, run: RunRecord | null, scenario: string | null, nameOf: (code: string) => string, w: Words = wordsNow()): SheetRow[] {
   const rows: SheetRow[] = [{ id: "earned", label: w.ftEarned, value: dayWords(at, w) }];
   if (scenario) rows.push({ id: "scenario", label: w.ftRowScenario, value: scenario });
   if (run && run.heroes.some((seat) => seat.length > 0)) rows.push({ id: "decks", label: w.ftRowDecks, value: decksWords(run, nameOf) });
-  if (run) rows.push({ id: "game", label: w.ftRowGame, value: gameWords(run, w) });
+  if (run) rows.push({ id: "game", label: w.ftRowGame, value: gameWords(run, w, progressionMark(feat, run)) });
   return rows;
 }
 
-/** The four rows of a feat ahead. */
+/** The two rows of a feat ahead. */
 export function aheadRows(feat: Feat, progress: Progress | undefined, w: Words = wordsNow()): SheetRow[] {
   return [
     { id: "how-to-earn-it", label: w.ftRowHow, value: howToEarn(feat, w) },
     { id: "from-your-games", label: w.ftRowFrom, value: fromYourGames(feat, progress, w) },
-    { id: "time-limit", label: w.ftRowTime, value: w.ftTimeValue },
-    { id: "does-it-unlock-anything", label: w.ftRowUnlock, value: w.ftUnlockValue },
   ];
 }
 

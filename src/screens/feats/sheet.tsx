@@ -1,6 +1,6 @@
 // A feat's sheet (docs/design-system-feats.md, A feat's sheet): a parchment `PaperSheet` (a dark one on the Dark theme) in a `SheetModal`, opened from a cell of a family's page or of the search results, a Latest badge or a Feats
 // earned row, closed with Done, the scrim, Back or the escape gesture. Centred, top to bottom: the picture on its seat (144), a button that shows it large (enlarged.tsx), the tier and state, the name, the condition. An earned feat adds its record (the date, the scenario, the decks, the game) and See this
-// game in History; a feat ahead its progress and four lines. The sheet scrolls under a pinned Done; at 200% text the rows stack. The model is built by `earnedModel` and `aheadModel` (pure, sheet-model.ts).
+// game in History; a feat ahead its progress and two lines. The sheet scrolls under a pinned Done; at 200% text the rows stack. The model is built by `earnedModel` and `aheadModel` (pure, sheet-model.ts).
 import { useEffect, useRef, useState, type ComponentRef } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 

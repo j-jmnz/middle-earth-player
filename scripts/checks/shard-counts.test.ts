@@ -5,9 +5,9 @@ import { describe, expect, it } from "vitest";
 
 import { ROOT } from "./tracked.ts";
 
-// A sharded set of game files (`<name>-1.test.ts` .. `<name>-N.test.ts`, each one call of the set's shard function) covers its work only when the files are
+// A sharded set of slow files (`<name>-1.test.ts` .. `<name>-N.test.ts`, each one call of the set's shard function) covers its work only when the files are
 // exactly the N its constant names and each calls the function with its own number. A constant raised without a new file, or a file called with another
-// shard's number, leaves part of the work unplayed and every test green. The constants are read from the helper's source, so the check imports no game.
+// shard's number, leaves part of the work unplayed and every test green. The constants are read from the helper's source, so the check runs none of the work.
 
 type Sharded = { constant: string; helper: string; dir: string; name: string; call: string };
 
@@ -16,6 +16,7 @@ const SETS: readonly Sharded[] = [
   { constant: "NIGHTMARE_SHARDS", helper: "test/shards/nightmare-shards.ts", dir: "src/campaign", name: "nightmare-games", call: "nightmareShard" },
   { constant: "SMOKE_SHARDS", helper: "scripts/card-smoke/suite.ts", dir: "scripts/card-smoke", name: "suite", call: "smokeShard" },
   { constant: "SWEEP_SHARDS", helper: "scripts/card-smoke/encounter-sweep.ts", dir: "scripts/card-smoke", name: "encounter-sweep", call: "encounterShard" },
+  { constant: "COMPILER_SHARDS", helper: "test/shards/compiler-shards.ts", dir: "src/play", name: "compiler", call: "compilerShard" },
 ];
 
 const read = (file: string): string => readFileSync(path.join(ROOT, file), "utf8");

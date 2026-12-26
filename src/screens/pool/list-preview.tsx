@@ -23,7 +23,7 @@ import { pictureFor } from "../images/lookup";
 /** One side of a card to show: side B reads its own picture (`<code>.B`, picture-key.ts) and its ledger lines. `label` is the line over its name ("Stage 2B"). */
 export type CardSide = { code: string; side: "A" | "B"; label?: string };
 
-// The picture a card shows now, read on the tap: its held Italian picture, else its downloaded file or bundled scan, else its remote picture (images/lookup.ts).
+// The picture a card shows now, read on the tap: its held picture in the chosen language, else its downloaded file or bundled scan, else its remote picture (images/lookup.ts).
 function pictureNow(code: string, imagesrc: string | null): PictureSource | null {
   const { source } = shownCardImage({ ...pictureFor(code), imagesrc });
   if (source) return source;

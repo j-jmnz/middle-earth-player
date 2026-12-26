@@ -375,7 +375,7 @@ msgstr "Keep playing"
 
 #. js-lingui-explicit-id
 msgid "onOpenHandsLobbyLine"
-msgstr "Open hands is on at this table. Each player can read the other's deck and hand."
+msgstr "Open hands: each player can read the other's deck and hand."
 
 #. js-lingui-explicit-id
 msgid "onSpectatePostLobbyLine"
@@ -393,10 +393,6 @@ msgstr "Close"
 #. js-lingui-explicit-id
 msgid "onDeckSheetTitle"
 msgstr "{name}'s deck"
-
-#. js-lingui-explicit-id
-msgid "onOpenHandsSheetLine"
-msgstr "Open hands is on at this table. Each player can read the other's deck."
 
 #. values: count: number
 #. js-lingui-explicit-id

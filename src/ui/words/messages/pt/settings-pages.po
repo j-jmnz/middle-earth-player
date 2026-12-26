@@ -1,0 +1,537 @@
+# The Settings-pages words in Portuguese (Brazil).
+msgid ""
+msgstr ""
+"Language: pt\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "settingsTitle"
+msgstr "Ajustes"
+
+#. js-lingui-explicit-id
+msgid "settingsFound"
+msgstr "Encontrados"
+
+#. js-lingui-explicit-id
+msgid "settingsSearch"
+msgstr "Buscar ajustes"
+
+#. js-lingui-explicit-id
+msgid "settingsNoMatch"
+msgstr "Nenhum ajuste corresponde a “{query}”."
+
+#. js-lingui-explicit-id
+msgid "settingsInCategory"
+msgstr "Em {category}"
+
+#. js-lingui-explicit-id
+msgid "settingsOpenCategory"
+msgstr "Abrir {category}"
+
+#. js-lingui-explicit-id
+msgid "settingsVersion"
+msgstr "Versão {version}"
+
+#. js-lingui-explicit-id
+msgid "catTitleLook"
+msgstr "Aparência"
+
+#. js-lingui-explicit-id
+msgid "catTitleLanguage"
+msgstr "Idioma"
+
+#. js-lingui-explicit-id
+msgid "catTitleMotion"
+msgstr "Animação e vibração"
+
+#. js-lingui-explicit-id
+msgid "catTitleSound"
+msgstr "Som"
+
+#. js-lingui-explicit-id
+msgid "catTitlePlaying"
+msgstr "Jogo"
+
+#. js-lingui-explicit-id
+msgid "catTitleAccessibility"
+msgstr "Acessibilidade"
+
+#. js-lingui-explicit-id
+msgid "catTitlePerformance"
+msgstr "Desempenho"
+
+#. js-lingui-explicit-id
+msgid "catTitleSaves"
+msgstr "Jogos salvos"
+
+#. js-lingui-explicit-id
+msgid "catTitleStorage"
+msgstr "Armazenamento"
+
+#. js-lingui-explicit-id
+msgid "catTitleOnline"
+msgstr "Jogo online"
+
+#. js-lingui-explicit-id
+msgid "catTitleCommunity"
+msgstr "Comunidade"
+
+#. js-lingui-explicit-id
+msgid "catTitleUpdates"
+msgstr "Atualizações"
+
+#. js-lingui-explicit-id
+msgid "catTitleAbout"
+msgstr "Sobre"
+
+#. js-lingui-explicit-id
+msgid "catWordsLook"
+msgstr "aparência visual tela exibição tema look display"
+
+#. js-lingui-explicit-id
+msgid "catWordsLanguage"
+msgstr "idioma idiomas língua línguas tradução traduzir menu menus italiano espanhol alemão inglês francês português portugues brasileiro brasil imagens baixar language languages translate translation italian spanish german español deutsch pictures download french portuguese français francais"
+
+#. js-lingui-explicit-id
+msgid "catWordsMotion"
+msgstr "movimento animação vibração sensação motion feel"
+
+#. js-lingui-explicit-id
+msgid "catWordsSound"
+msgstr "áudio som volume música efeitos audio"
+
+#. js-lingui-explicit-id
+msgid "catWordsPlaying"
+msgstr "jogar jogo mesa partida playing game table play"
+
+#. js-lingui-explicit-id
+msgid "catWordsAccessibility"
+msgstr "acessibilidade acesso a11y access"
+
+#. js-lingui-explicit-id
+msgid "catWordsPerformance"
+msgstr "bateria velocidade lento lentidão travando travamento quente desempenho battery speed slow lag stutter hot"
+
+#. js-lingui-explicit-id
+msgid "catWordsSaves"
+msgstr "backup cópia de segurança restaurar exportar importar arquivo jogos salvos back up restore export import file"
+
+#. js-lingui-explicit-id
+msgid "catWordsStorage"
+msgstr "imagens baixar download offline armazenamento música folhetos espaço pictures storage music booklets space"
+
+#. js-lingui-explicit-id
+msgid "catWordsOnline"
+msgstr "online jogar mesa nome bloquear bloqueado bloqueados jogadores desbloquear conta chat bate-papo marcas play table name display block blocked players unblock account marks"
+
+#. js-lingui-explicit-id
+msgid "catWordsCommunity"
+msgstr "comunidade estatísticas privacidade análise contagem compartilhar jogadores partidas sinal community statistics privacy analytics count share players games signal"
+
+#. js-lingui-explicit-id
+msgid "catWordsUpdates"
+msgstr "versão atualizar atualização atualizações nova novidade verificar agora reiniciar baixar version update updates new release check now restart download"
+
+#. js-lingui-explicit-id
+msgid "catWordsAbout"
+msgstr "versão privacidade suporte apoiar créditos licença restaurar padrão redefinir version privacy support credits licence license restore defaults reset"
+
+#. js-lingui-explicit-id
+msgid "catWordsSavesWeb"
+msgstr "instalar tela inicial install home screen"
+
+#. js-lingui-explicit-id
+msgid "accessibilityNote"
+msgstr "Ajustes de visão, controle e movimento. Alguns também aparecem em outras categorias."
+
+#. js-lingui-explicit-id
+msgid "panelPace"
+msgstr "Ritmo"
+
+#. js-lingui-explicit-id
+msgid "panelSoundAndFeedback"
+msgstr "Som e vibração"
+
+#. js-lingui-explicit-id
+msgid "panelSound"
+msgstr "Som"
+
+#. js-lingui-explicit-id
+msgid "panelFeedback"
+msgstr "Vibração"
+
+#. js-lingui-explicit-id
+msgid "panelHelp"
+msgstr "Ajuda"
+
+#. js-lingui-explicit-id
+msgid "panelDisplay"
+msgstr "Tela"
+
+#. js-lingui-explicit-id
+msgid "panelPerformance"
+msgstr "Desempenho"
+
+#. js-lingui-explicit-id
+msgid "panelOnline"
+msgstr "Mesa online"
+
+#. js-lingui-explicit-id
+msgid "summaryLook"
+msgstr "{theme} · Texto {scaleLower} · Títulos {carved, select, true {entalhados} other {simples}} · {tableLook}"
+
+#. js-lingui-explicit-id
+msgid "summaryLanguage"
+msgstr "Menus: {menus}{pictures, select, null {} other { · Imagens: {pictures}}}"
+
+#. js-lingui-explicit-id
+msgid "summarySpeed"
+msgstr "Velocidade {speedLower}"
+
+#. js-lingui-explicit-id
+msgid "summaryReveals"
+msgstr "Revelação {speedLower}"
+
+#. js-lingui-explicit-id
+msgid "summaryRevealsWait"
+msgstr "Revelação com espera"
+
+#. js-lingui-explicit-id
+msgid "summaryReplays"
+msgstr "Replays: {on, select, true {sim} other {não}}"
+
+#. js-lingui-explicit-id
+msgid "summaryVibration"
+msgstr "Vibração: {on, select, true {sim} other {não}}"
+
+#. js-lingui-explicit-id
+msgid "summaryEffects"
+msgstr "Efeitos: {volume}"
+
+#. js-lingui-explicit-id
+msgid "summaryEffectsOff"
+msgstr "Efeitos: não"
+
+#. js-lingui-explicit-id
+msgid "summaryMusic"
+msgstr "Música: {volume}"
+
+#. js-lingui-explicit-id
+msgid "summaryMusicOff"
+msgstr "Música: não"
+
+#. js-lingui-explicit-id
+msgid "summaryPlaying"
+msgstr "Dicas: {hints, select, true {sim} other {não}} · Pausas: {pauses, select, true {sim} other {não}} · Ajuda de palavras-chave: {keywordHelp, select, true {sim} other {não}}"
+
+#. js-lingui-explicit-id
+msgid "summaryList"
+msgstr "Lista: {mode}"
+
+#. js-lingui-explicit-id
+msgid "summaryReduceMotion"
+msgstr "Reduzir movimento: {mode}"
+
+#. js-lingui-explicit-id
+msgid "summaryOutlines"
+msgstr "Contornos: {mode}"
+
+#. js-lingui-explicit-id
+msgid "summaryPerformance"
+msgstr "Qualidade {qualityLower} · Fundo: {background, select, true {sim} other {não}}"
+
+#. js-lingui-explicit-id
+msgid "summarySaves"
+msgstr "Fazer backup e restaurar"
+
+#. js-lingui-explicit-id
+msgid "summaryStorage"
+msgstr "Imagens das cartas, música e folhetos"
+
+#. js-lingui-explicit-id
+msgid "summaryOnline"
+msgstr "Chat: {chat, select, true {sim} other {não}} · Marcas: {marks, select, null {não} other {{marks}}} · Nome, lembretes, jogadores bloqueados"
+
+#. js-lingui-explicit-id
+msgid "summaryCommunity"
+msgstr "Contagem de jogadores e partidas compartilhadas"
+
+#. js-lingui-explicit-id
+msgid "summaryUpdates"
+msgstr "Versão, Verificar agora"
+
+#. js-lingui-explicit-id
+msgid "summaryAbout"
+msgstr "Créditos, privacidade, suporte"
+
+#. js-lingui-explicit-id
+msgid "presetsTitle"
+msgstr "Predefinições rápidas"
+
+#. js-lingui-explicit-id
+msgid "presetsLine"
+msgstr "Cada uma muda alguns ajustes de uma vez. Você ainda pode mudar qualquer um deles."
+
+#. js-lingui-explicit-id
+msgid "presetInUse"
+msgstr "Em uso"
+
+#. js-lingui-explicit-id
+msgid "presetUse"
+msgstr "Usar"
+
+#. js-lingui-explicit-id
+msgid "presetReadTitle"
+msgstr "Mais fácil de ler"
+
+#. js-lingui-explicit-id
+msgid "presetReadLine"
+msgstr "Texto grande, títulos simples e contornos mais fortes."
+
+#. js-lingui-explicit-id
+msgid "presetCalmTitle"
+msgstr "Mesa calma"
+
+#. js-lingui-explicit-id
+msgid "presetCalmLine"
+msgstr "Menos animação, sem replays de ataques e mais tempo para confirmar."
+
+#. js-lingui-explicit-id
+msgid "presetSmootherTitle"
+msgstr "Mais fluido"
+
+#. js-lingui-explicit-id
+msgid "presetSmootherLine"
+msgstr "Imagens de menor qualidade e sem fundo animado, para um computador lento."
+
+#. js-lingui-explicit-id
+msgid "presetBatteryTitle"
+msgstr "Economizar bateria"
+
+#. js-lingui-explicit-id
+msgid "presetBatteryLine"
+msgstr "Imagens de menor qualidade, sem fundo animado, e a tela pode apagar."
+
+#. js-lingui-explicit-id
+msgid "aboutAppVersion"
+msgstr "Versão do app {version}"
+
+#. js-lingui-explicit-id
+msgid "aboutCatalogVersion"
+msgstr "Versão dos dados das cartas {version}"
+
+#. js-lingui-explicit-id
+msgid "aboutPrivacy"
+msgstr "Política de privacidade"
+
+#. js-lingui-explicit-id
+msgid "aboutResetTitle"
+msgstr "Redefinir"
+
+#. js-lingui-explicit-id
+msgid "aboutResetAsk"
+msgstr "Redefinir todos os ajustes? Suas partidas, seus baralhos e sua coleção são mantidos."
+
+#. js-lingui-explicit-id
+msgid "aboutResetConfirm"
+msgstr "Redefinir"
+
+#. js-lingui-explicit-id
+msgid "aboutResetButton"
+msgstr "Redefinir todos os ajustes"
+
+#. js-lingui-explicit-id
+msgid "officialCreditsTitle"
+msgstr "Cartas, dados e fontes"
+
+#. js-lingui-explicit-id
+msgid "officialCredits"
+msgstr "Os dados das cartas vêm de RingsDB, Hall of Beorn e DragnCards. As fontes são Marcellus SC e Barlow Semi Condensed, sob a SIL Open Font License."
+
+#. js-lingui-explicit-id
+msgid "englishPictureCredits"
+msgstr "Imagens das cartas em inglês: as digitalizações em 600 dpi de u/LepcisMagna, tratadas por JvZijp e também hospedadas em lotr.cardgame.tools; as cartas de campanha para imprimir da Fantasy Flight Games; os proxies de Pesadelo da comunidade; e, para o restante, RingsDB, Hall of Beorn e DragnCards."
+
+#. js-lingui-explicit-id
+msgid "italianCredits"
+msgstr "Imagens das cartas em italiano: de Nickfilth (Discord), fornecidas pelo servidor da própria comunidade italiana de LOTR LCG."
+
+#. js-lingui-explicit-id
+msgid "spanishCredits"
+msgstr "Imagens das cartas em espanhol: digitalizações de Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), fornecidas por ringsplayer.app."
+
+#. js-lingui-explicit-id
+msgid "germanCredits"
+msgstr "Imagens das cartas em alemão: fotos da HdR-LCG Wiki (hdr-lcg.fandom.com/de), fornecidas por ringsplayer.app."
+
+#. js-lingui-explicit-id
+msgid "languageCreditsTitle"
+msgstr "Créditos das imagens"
+
+#. js-lingui-explicit-id
+msgid "thisAppTitle"
+msgstr "Este app"
+
+#. js-lingui-explicit-id
+msgid "unofficialNotice"
+msgstr "Este é um app não oficial, feito por fãs. Ele não foi criado, endossado nem patrocinado pela Fantasy Flight Games ou pela Asmodee."
+
+#. js-lingui-explicit-id
+msgid "supportAppLabel"
+msgstr "Apoiar este app"
+
+#. js-lingui-explicit-id
+msgid "fanMadeCreditsTitle"
+msgstr "Conteúdo fan-made"
+
+#. js-lingui-explicit-id
+msgid "fanMadeSupportLabel"
+msgstr "Apoiar {short}"
+
+#. js-lingui-explicit-id
+msgid "fanMadeCredits"
+msgstr "Os cenários e as cartas fan-made são de {name} ({short}), usados com permissão. O dinheiro doado a este app não chega a {short}: para dar apoio, toque em Apoiar {short}."
+
+#. js-lingui-explicit-id
+msgid "fanMadeSiteLabel"
+msgstr "Site: {short}"
+
+#. js-lingui-explicit-id
+msgid "backupTitle"
+msgstr "Arquivo de backup"
+
+#. js-lingui-explicit-id
+msgid "backupMake"
+msgstr "Fazer backup"
+
+#. js-lingui-explicit-id
+msgid "backupRestore"
+msgstr "Restaurar"
+
+#. js-lingui-explicit-id
+msgid "backupNote"
+msgstr "Um arquivo com suas campanhas, partidas, baralhos e resultados. Restaurar substitui tudo neste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "backupReplaceAsk"
+msgstr "Substituir tudo neste dispositivo por {name}?"
+
+#. js-lingui-explicit-id
+msgid "backupReplace"
+msgstr "Substituir"
+
+#. js-lingui-explicit-id
+msgid "backupLast"
+msgstr "Último backup: {time}"
+
+#. js-lingui-explicit-id
+msgid "backupNone"
+msgstr "Nenhum backup ainda"
+
+#. js-lingui-explicit-id
+msgid "placeComputer"
+msgstr "este computador"
+
+#. js-lingui-explicit-id
+msgid "placeDevice"
+msgstr "este dispositivo"
+
+#. js-lingui-explicit-id
+msgid "backupReadyToSave"
+msgstr "{name} está pronto para salvar. Ele contém todas as campanhas, partidas, baralhos e resultados deste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "backupSaved"
+msgstr "{name} foi salvo. Ele contém todas as campanhas, partidas, baralhos e resultados deste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "backupReady"
+msgstr "{name} está pronto. Ele contém todas as campanhas, partidas, baralhos e resultados deste dispositivo."
+
+#. js-lingui-explicit-id
+msgid "backupFailed"
+msgstr "Não foi possível fazer o backup."
+
+#. js-lingui-explicit-id
+msgid "backupRestoredReload"
+msgstr "Restaurado. O app está recarregando."
+
+#. js-lingui-explicit-id
+msgid "backupRestoredReloadMore"
+msgstr "Restaurado. O app está recarregando. {more}"
+
+#. js-lingui-explicit-id
+msgid "backupRestoredRestart"
+msgstr "Restaurado. O app está reiniciando."
+
+#. js-lingui-explicit-id
+msgid "backupRestoredRestartMore"
+msgstr "Restaurado. O app está reiniciando. {more}"
+
+#. js-lingui-explicit-id
+msgid "backupRestoredLine"
+msgstr "{name} foi restaurado. Agora tudo neste dispositivo vem desse backup."
+
+#. js-lingui-explicit-id
+msgid "refusalNotDatabase"
+msgstr "Esse arquivo não é um backup do Middle-earth Player."
+
+#. js-lingui-explicit-id
+msgid "refusalNoSaves"
+msgstr "Esse arquivo não tem jogos salvos, então não é um backup do Middle-earth Player."
+
+#. js-lingui-explicit-id
+msgid "refusalNewer"
+msgstr "Esse backup é de uma versão mais nova do app. Atualize o app e depois restaure o backup."
+
+#. js-lingui-explicit-id
+msgid "refusalDamaged"
+msgstr "Esse backup está danificado e não pode ser lido."
+
+#. js-lingui-explicit-id
+msgid "refusalUnreadable"
+msgstr "Parte desse backup não pode ser lida, então nada mudou."
+
+#. js-lingui-explicit-id
+msgid "refusalFailed"
+msgstr "A restauração não terminou, então nada mudou."
+
+#. js-lingui-explicit-id
+msgid "keyboardTitle"
+msgstr "Teclado"
+
+#. js-lingui-explicit-id
+msgid "shortcutsTitle"
+msgstr "Atalhos de teclado"
+
+#. js-lingui-explicit-id
+msgid "shortcutsLine"
+msgstr "Espaço aciona o botão principal, e 1 a 9, os outros. As setas e Enter jogam da mão, Z desfaz e ? mostra a lista. Com Não, só Esc e Ctrl+Z ou Cmd+Z funcionam."
+
+#. js-lingui-explicit-id
+msgid "keyLabelsTitle"
+msgstr "Teclas nos botões"
+
+#. js-lingui-explicit-id
+msgid "keyLabelsLine"
+msgstr "Mostra em cada botão da barra inferior a tecla dele."
+
+#. js-lingui-explicit-id
+msgid "fitTitle"
+msgstr "Ajustar a mesa à janela"
+
+#. js-lingui-explicit-id
+msgid "fitLine"
+msgstr "Desenha a mesa maior em uma janela grande, como um só bloco no centro. Com Não, a mesa ocupa a janela inteira, no Tamanho do texto e dos botões."
+
+#. js-lingui-explicit-id
+msgid "fullScreenTitle"
+msgstr "Tela cheia"
+
+#. js-lingui-explicit-id
+msgid "fullScreenLine"
+msgstr "Mostra o app na tela inteira, sem barra de menus. Desative aqui ou com a tecla F11."
+
+#. js-lingui-explicit-id
+msgid "catWordsAccount"
+msgstr "conta login entrar fazer login online nuvem google discord sincronização sincronizar account sign in cloud sync"

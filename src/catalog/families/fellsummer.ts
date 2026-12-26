@@ -6,7 +6,15 @@ import type { CatalogFamily } from "../family-manifest.ts";
 import { amountSchema, positiveAmountSchema } from "../effect-schema-amount.ts";
 import { conditionSchema, when } from "../effect-schema-conditions.ts";
 import { pickSchema } from "../effect-schema-pick.ts";
+import * as shared from "./fellsummer/shared.ts";
+import * as pies from "./fellsummer/pies.ts";
+import * as sundown from "./fellsummer/sundown.ts";
+import * as oldforest from "./fellsummer/oldforest.ts";
+import * as bree from "./fellsummer/bree.ts";
+import * as fangs from "./fellsummer/fangs.ts";
+import * as brandywine from "./fellsummer/brandywine.ts";
 
+// The player cards' verbs; the cycle's scenarios each add their own in fellsummer/<name>.ts.
 const VERBS = [
   // A constant marker on an attachment ("Attached card gains turncoat", 308010:A:1): while the source is attached to a printed enemy, the enemy holds turncoat (alep.turncoat-enemies): it is an ally under the control of the source's controller. The settle sweep of the family turns the enemy and turns it back
   // (families/fellsummer/turncoat.ts). A card cannot have two instances of turncoat (alep.turncoat-faq-2): a second attachment that grants it changes nothing.
@@ -42,10 +50,17 @@ const VERBS = [
   // A constant on a card in play ("exhaust either Galadriel or The Gifts of Galadriel to attach it to a character that would be ineligible due to its Traits or resource icons", 505062:B:2): while a card that matches `payers` can pay (the controller has one that is ready) and the Forced record `response` has uses left,
   // the hosts offered for an attachment the controller plays or puts into play also hold the characters that fail only on Traits or resource icons (families/fellsummer/gifts.ts, alep.faq-505062). `response` then pays and gives the draw or the resource when it is attached there.
   z.strictObject({ verb: z.literal("AttachBeyondTraits"), payers: pickSchema, response: z.string().min(1), ...when }),
+  ...shared.VERBS,
+  ...pies.VERBS,
+  ...sundown.VERBS,
+  ...oldforest.VERBS,
+  ...bree.VERBS,
+  ...fangs.VERBS,
+  ...brandywine.VERBS,
 ] as const;
 
 // `tokenWillpower`, `tokenAttack`, `tokenDefense`: the count of attribute tokens of that kind a card holds, an engine mark kept beside the stat modifier each token adds. `questThreatCut`: held by a seat until the end of the round (ReduceQuestThreat). `eliminationRaise`: held by a seat, it raises the seat's threat elimination level by that number (309037:A:1); eliminationLevel (rules/core/eliminate.ts) reads it. `betweenWalls`: held by an ally an arrangement of Ring Wall A put between the Walls (ClearWallRow ends the arrangement). `fearAttached`: held by an enemy an Oathbreaker ally is attached to as a Fear attachment (the pick filter fearAttached). `discardGrantPlays`: held by a seat until the end of the round, the plays of a DiscardPlayGrant it has made.
 // `threatConsidered`: held by a seat until the end of the round, the threat the seat is considered to have ("your threat is considered to be 20", 310075:A:1); seatThreat (families/play/hooks.ts) reads it. `damageIncreaseOffer`: held by an enemy that carries a card with an `IncreaseDamageDealt` Response (310081:A:3): the damage placed on it is offered to that Response even when Toughness left none (core/damage.ts).
-const FLAGS = ["threatConsidered", "damageIncreaseOffer", "tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls", "fearAttached", "discardGrantPlays", "artifactsBound"] as const;
+const FLAGS = ["threatConsidered", "damageIncreaseOffer", "tokenWillpower", "tokenAttack", "tokenDefense", "questThreatCut", "eliminationRaise", "betweenWalls", "fearAttached", "discardGrantPlays", "artifactsBound", ...shared.FLAGS, ...pies.FLAGS, ...sundown.FLAGS, ...oldforest.FLAGS, ...bree.FLAGS, ...fangs.FLAGS, ...brandywine.FLAGS] as const;
 
-export const manifest = { name: "fellsummer", verbs: VERBS, triggers: [], flags: FLAGS } as const satisfies CatalogFamily;
+export const manifest = { name: "fellsummer", verbs: VERBS, triggers: [...shared.TRIGGERS, ...pies.TRIGGERS, ...sundown.TRIGGERS, ...oldforest.TRIGGERS, ...bree.TRIGGERS, ...fangs.TRIGGERS, ...brandywine.TRIGGERS], flags: FLAGS } as const satisfies CatalogFamily;

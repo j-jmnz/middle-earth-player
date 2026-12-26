@@ -10,7 +10,7 @@ import { useFocusRing } from "../../ui/focus-ring.ts";
 import { POPOVER_PAD, PopoverFrame, type PressableRef } from "../../ui/popover-frame.tsx";
 import { chipSurface } from "../../ui/surfaces.ts";
 import { withAlphaHex } from "../../ui/tokens.ts";
-import { touch, useUiScale } from "../../ui/ui-scale.ts";
+import { touch, textSize, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
 import { useWords, type Words } from "../../ui/words/index.ts";
@@ -77,7 +77,7 @@ function Chip({ chip, onPick }: { chip: PreviewKeyword; onPick: PickChip }) {
             {chip.word}
           </Text>
           <View accessible={false} importantForAccessibility="no-hide-descendants" style={{ width: 14 * s * text, height: 14 * s * text, borderRadius: 7 * s * text, borderWidth: 1, borderColor: t.muted, alignItems: "center", justifyContent: "center" }}>
-            <Text className="font-display text-muted" style={{ fontSize: 9 * s, lineHeight: 11 * s }}>
+            <Text className="font-display text-muted" style={{ fontSize: textSize(s, 9), lineHeight: textSize(s, 11) }}>
               i
             </Text>
           </View>

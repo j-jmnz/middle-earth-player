@@ -1,0 +1,416 @@
+{
+  "Title": "Fangs in the Dark",
+  "Slug": "Fangs-in-the-Dark",
+  "Product": "Fangs in the Dark",
+  "Number": 2,
+  "QuestCards": [
+    {
+      "Title": "The Hunt Begins",
+      "Slug": "The-Hunt-Begins-FitD",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fangs-in-the-Dark/The-Hunt-Begins-1A.png",
+        "Stats": {
+          "StageNumber": "1A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Setup: Create the Bree-landers deck and the play area containing Wolfsbane Jack (see rules). Add Follow the Trail to the staging area. Set Girdley Island and Pack Matriarch aside, out of play. Each player (including the Bree-landers) searches the encounter deck for a copy of Stalking Wolf and adds it to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Wolfsbane Jack believes an evil wolf-god worshipping cult called the Children of Gaur has a secret hideout somewhere near the Shire. If you-re quick and quiet, you may be able to track Orc-eyes, one of the high-ranking cultists, as he flees."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fangs-in-the-Dark/The-Hunt-Begins-1B.png",
+        "Stats": {
+          "StageNumber": "1B",
+          "QuestPoints": "7"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: At the end of the quest phase, if no progress was placed here this phase, each player exhausts a character they control and deals 1 damage to it.\nForced: At the end of the round, raise each player-s threat by 1 for each enemy in the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Even at a good pace, the trek along the Great East Road to the Shire will take at least a week. You-re only a few hours into your journey when you hear the howling of wolves in the distance. \u201CThey have our scent,\u201D says Jack."
+      },
+      "CardSet": "Fangs in the Dark",
+      "EncounterInfo": {
+        "EncounterSet": "Fangs in the Dark",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Bree-landers",
+          "Wolves",
+          "Shire\u0027s Edge"
+        ],
+        "StageNumber": 1,
+        "StageLetter": "A"
+      },
+      "Number": 71,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Thrown to the Wolves",
+      "Slug": "Thrown-to-the-Wolves-FitD",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fangs-in-the-Dark/Thrown-to-the-Wolves-2A.png",
+        "Stats": {
+          "StageNumber": "2A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Add 4 time counters to Follow the Trail. Shuffle the encounter discard pile into the encounter deck. Each player discards cards until an enemy is discarded and adds it to the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "Jack stops you suddenly. \u201CLook here; I nearly missed it. A hidden trail veers off the road and into the wilderness. And see these tracks?\u201D He stoops and gestures at the fresh dirt. \u201CA man passed through here less than a day ago.\u201D"
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fangs-in-the-Dark/Thrown-to-the-Wolves-2B.png",
+        "Stats": {
+          "StageNumber": "2B",
+          "QuestPoints": "14"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Forced: At the end of the quest phase, if this stage was in play for the entire phase and no progress was placed here this phase, each player discards an ally they control.\nForced: At the end of the round, raise each player-s threat by 1 for each enemy in the staging area.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u201CBe on your guard,\u201D says Jack. \u201CWe-re in the wolves- territory now.\u201D"
+      },
+      "CardSet": "Fangs in the Dark",
+      "EncounterInfo": {
+        "EncounterSet": "Fangs in the Dark",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Bree-landers",
+          "Wolves",
+          "Shire\u0027s Edge"
+        ],
+        "StageNumber": 2,
+        "StageLetter": "A"
+      },
+      "Number": 72,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    },
+    {
+      "Title": "Caught in the Trap",
+      "Slug": "Caught-in-the-Trap-FitD",
+      "IsUnique": false,
+      "CardType": "Quest",
+      "CardSubType": "None",
+      "Sphere": null,
+      "Front": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fangs-in-the-Dark/Caught-in-the-Trap-3A.png",
+        "Stats": {
+          "StageNumber": "3A"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "When Revealed: Add 3 time counters to Follow the Trail. Discard any active location and make Girdley Island the active location. The first player adds Pack Matriarch to the staging area. Each other player searches the encounter deck and discard pile for the enemy with the highest Attack and adds it to the staging area. The enemy in the staging area with the highest Attack makes an immediate attack against the Bree-landers player.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "You see a man fording the Brandywine River; a pack of wolves lurks on the bank."
+      },
+      "Back": {
+        "Subtitle": null,
+        "ImagePath": "https://s3.amazonaws.com/hallofbeorn-resources/Images/Cards/Fangs-in-the-Dark/Caught-in-the-Trap-3B.png",
+        "Stats": {
+          "StageNumber": "3B",
+          "QuestPoints": "-"
+        },
+        "Traits": [],
+        "Keywords": [],
+        "Text": [
+          "Locations other than Girdley Island cannot become the active location.\nForced: At the end of the quest phase, if this stage was in play the entire phase and no progress was placed here this phase, remove 1 time counter from Follow the Trail.\nIf both Orc-eyes and Pack Matriarch are in the victory display, the players win the game.\n"
+        ],
+        "Shadow": null,
+        "FlavorText": "\u201CThat-s Orc-eyes!\u201D shouts Jack. \u201CWe-ve got to reach that island!\u201D"
+      },
+      "CardSet": "Fangs in the Dark",
+      "EncounterInfo": {
+        "EncounterSet": "Fangs in the Dark",
+        "EasyModeQuantity": 0,
+        "IncludedEncounterSets": [
+          "Bree-landers",
+          "Wolves",
+          "Shire\u0027s Edge"
+        ],
+        "StageNumber": 3,
+        "StageLetter": "A"
+      },
+      "Number": 73,
+      "Quantity": 1,
+      "Artist": "Midjourney",
+      "HasErrata": false,
+      "OctgnGuid": null,
+      "RingsDbCardId": null,
+      "RingsDbPopularity": 0,
+      "RingsDbVotes": 0,
+      "Categories": null
+    }
+  ],
+  "ScenarioCards": [
+    {
+      "EncounterSet": "Bree-landers",
+      "Title": "Bree-landers",
+      "Slug": "Bree-landers-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Bree-landers",
+      "Title": "Buckland Adventurer",
+      "Slug": "Buckland-Adventurer-FitD",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Bree-landers",
+      "Title": "Northern Hunter",
+      "Slug": "Northern-Hunter-FitD",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Bree-landers",
+      "Title": "Vigilant Road-warden",
+      "Slug": "Vigilant-Road-warden-FitD",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Bree-landers",
+      "Title": "White Wolf-pelt Cloak",
+      "Slug": "White-Wolf-pelt-Cloak-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Bree-landers",
+      "Title": "Wolf-biter",
+      "Slug": "Wolf-biter-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Bree-landers",
+      "Title": "Wolfsbane Jack",
+      "Slug": "Wolfsbane-Jack-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Bree-landers",
+      "Title": "Woman of the Woods",
+      "Slug": "Woman-of-the-Woods-FitD",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Ancient Dwarven Post",
+      "Slug": "Ancient-Dwarven-Post-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Bone-white Cliffs",
+      "Slug": "Bone-white-Cliffs-FitD",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Cover of Darkness",
+      "Slug": "Cover-of-Darkness-FitD",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Eyes in the Moonlight",
+      "Slug": "Eyes-in-the-Moonlight-FitD",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Follow the Trail",
+      "Slug": "Follow-the-Trail-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Girdley Island",
+      "Slug": "Girdley-Island-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Hunting Grounds",
+      "Slug": "Hunting-Grounds-FitD",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Midnight Ambush",
+      "Slug": "Midnight-Ambush-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Orc-eyes",
+      "Slug": "Orc-eyes-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Pack Matriarch",
+      "Slug": "Pack-Matriarch-FitD",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Stalking Wolf",
+      "Slug": "Stalking-Wolf-FitD",
+      "NormalQuantity": 5,
+      "EasyQuantity": 5,
+      "NightmareQuantity": 5
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Tracked by Scent",
+      "Slug": "Tracked-by-Scent-FitD",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Fangs in the Dark",
+      "Title": "Unnatural Aggression",
+      "Slug": "Unnatural-Aggression-FitD",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Shire\u0027s Edge",
+      "Title": "Brandy-stream",
+      "Slug": "Brandy-stream-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Shire\u0027s Edge",
+      "Title": "Buckland Homestead",
+      "Slug": "Buckland-Homestead-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 3,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Shire\u0027s Edge",
+      "Title": "Watchful Wood",
+      "Slug": "Watchful-Wood-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Great Wolf",
+      "Slug": "Great-Wolf-TSR",
+      "NormalQuantity": 1,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 1
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Hunter Wolf",
+      "Slug": "Hunter-Wolf-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Pack Defender",
+      "Slug": "Pack-Defender-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Savage Pup",
+      "Slug": "Savage-Pup-TSR",
+      "NormalQuantity": 3,
+      "EasyQuantity": 1,
+      "NightmareQuantity": 3
+    },
+    {
+      "EncounterSet": "Wolves",
+      "Title": "Scout Wolf",
+      "Slug": "Scout-Wolf-TSR",
+      "NormalQuantity": 2,
+      "EasyQuantity": 2,
+      "NightmareQuantity": 2
+    }
+  ]
+}

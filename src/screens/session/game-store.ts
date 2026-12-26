@@ -22,7 +22,7 @@ export type GameStoreParts<H extends Held, O> = {
   initial: H;
   cache: SessionCache<O>;
   /** The session as the cache keeps it once the table's game has moved on to `saved`. */
-  reopened: (saved: H, now: Pick<ReplayedGame, "game" | "roundSteps" | "history" | "destroyedHeroes">) => O;
+  reopened: (saved: H, now: Pick<ReplayedGame, "game" | "earlier" | "roundSteps" | "roundNotes" | "history" | "destroyedHeroes">) => O;
   /** One statement each: an accepted intent, an Undo (the checkpoint behind the game goes with it) and a checkpoint. */
   writers: { active: (saved: H) => void; undone: (saved: H) => void; checkpoint: (id: string, checkpoint: Checkpoint) => void };
   /** A lost game: the caller writes its run now (a win waits for its Resolution choices). */
@@ -52,8 +52,8 @@ export function gameStore<H extends Held, O>({ session, landed, initial, cache, 
   };
   // Asked for the game later (the Resolution, the outcome screen), the cache reads this table's game as it stands now; the row it must match is `saved`.
   const follow = () => {
-    const { game, roundSteps, history, destroyedHeroes } = store.getState();
-    cache.follow(saved.id, () => ({ fingerprint: fingerprintOf(saved, CATALOG_VERSION), session: reopened(saved, { game, roundSteps, history, destroyedHeroes }) }));
+    const { game, earlier, roundSteps, roundNotes, history, destroyedHeroes } = store.getState();
+    cache.follow(saved.id, () => ({ fingerprint: fingerprintOf(saved, CATALOG_VERSION), session: reopened(saved, { game, earlier, roundSteps, roundNotes, history, destroyedHeroes }) }));
   };
   // The move that ends the game is stamped with its time and outcome, written with it: the run of a game left later is dated to this move, and History says how it ended (replay.ts, ActiveScenario.ended).
   const ended = (held: H, game: ScenarioState): H => {

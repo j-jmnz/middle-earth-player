@@ -10,6 +10,7 @@ import { escapeValueOf } from "../../../rules/families/escape/value.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { syncConstants } from "../../../rules/interpret/constants.ts";
 import { updateCard, type ScenarioState } from "../../../rules/core/state.ts";
+import { moveCard } from "../../../rules/core/zones.ts";
 import { placeQuestProgress } from "../../../rules/quest/quest.ts";
 import { fireForced } from "../../../rules/windows/triggers.ts";
 import { afterProgress } from "../../../rules/quest/stage-reveal.ts";
@@ -23,6 +24,18 @@ describe("02105:A:1 Setup", () => {
     // The two cards revealed are two of the three enemies; one stays in the deck.
     expect(idsOf(done.state, "f0").filter((id) => done.state.cards[id]?.zone === "staging")).toHaveLength(2);
     expect(done.state.encounterDeck).toHaveLength(1);
+  });
+});
+
+describe("02107:A:1 Gollum and Sneak Attack", () => {
+  it("02107:A:1 an ally that Sneak Attack put into play is back in the hand before the escape test at the end of the quest phase (ruling 3.231, answer 1)", () => {
+    const made = table({ stage: "02105", phase: "Quest", staging: ["02107"], hand: ["01073"], deck: ["f0", "f0", "f0"] }, { extra: ["01073"] });
+    const gandalf = first(made.state, "01073");
+    const sneaked = moveCard(made.state, gandalf, { zone: "play", seat: 0 });
+    const waiting = { id: "d0", until: "endOfPhase" as const, sourceId: null, seat: 0, phase: "Quest" as const, instructions: [{ verb: "ReturnToHand" as const, target: "picked" as const }], uncancelable: null, subjectId: gandalf };
+    const ended = settle({ ...sneaked, delayed: [waiting], phase: "Travel", mode: "travel", window: null }, made.ctx, []);
+    expect(ended.window?.kind).toBe("escapeCommit");
+    expect(zoneOf(ended, "01073")).toBe("hand");
   });
 });
 

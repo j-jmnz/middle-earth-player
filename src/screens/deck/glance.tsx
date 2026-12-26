@@ -22,6 +22,8 @@ import { touch, useUiScale } from "../../ui/ui-scale";
 import { Text, TextInput } from "../../ui/text";
 import { useWords } from "../../ui/words";
 
+const NO_JUMPS: readonly Jump[] = [];
+
 // How far the head's top runs before the deck's own words: Back's row over the fan. The editor watches the scroll past it.
 export const BANNER_HEIGHT = 196;
 
@@ -222,9 +224,10 @@ export function DeckGlance({
   casualHint,
   onShare,
   onCopy,
-  jumps,
+  jumps = NO_JUMPS,
   onJump,
   top,
+  headRoom,
   side,
   wide = false,
   onPreview,
@@ -233,7 +236,8 @@ export function DeckGlance({
   cards: readonly { code: string; count: number }[];
   faces: ReadonlyMap<string, Pick<DeckFace, "cost" | "sphereCode" | "sphereName" | "typeCode">>;
   name: string;
-  onName: (next: string) => void;
+  // Absent: the name is words, not a field (the Decks tab's pane).
+  onName?: (next: string) => void;
   ready: boolean;
   minimum: number;
   threat: number | null;
@@ -244,20 +248,21 @@ export function DeckGlance({
   starterNote: string | null;
   // The cards outside the player's collection, named (notOwnedNote in src/screens/collection/view.ts), and Edit collection's tap.
   notOwnedNote: string | null;
-  onEditCollection: () => void;
+  onEditCollection?: () => void;
   // A deck of a progression's list that holds cards from later packs: the note names them, and Remove them takes them out. It stands in place of the Not owned note.
   later: { note: string; count: number; onRemove: () => void } | null;
   // A deck of a progression's list: "Only cards up to {step}", under its name, so the limit is known before a card is added.
   onlyUpTo: string | null;
   // The Casual deck size setting would make the deck ready (deck/minimum.ts, casualWouldHelp): the editor points to it (casual-hint.tsx).
   casualHint: boolean;
-  // Share as text and Copy text: the deck as RingsDB's text export (export-text.ts, send-text.ts).
-  onShare: () => void;
-  onCopy: () => void;
-  jumps: readonly Jump[];
-  onJump: (jump: Jump) => void;
-  // The top inset (useTopInset), and the page's side padding.
+  // Share as text and Copy text: the deck as RingsDB's text export (export-text.ts, send-text.ts). Absent, neither is drawn.
+  onShare?: () => void;
+  onCopy?: () => void;
+  jumps?: readonly Jump[];
+  onJump?: (jump: Jump) => void;
+  // The top inset (useTopInset), the room under it in points (Back's row over the fan, unless a pane says less), and the side padding.
   top: number;
+  headRoom?: number;
   side: { paddingLeft: number; paddingRight: number };
   // The larger fan of a tablet.
   wide?: boolean;
@@ -269,29 +274,35 @@ export function DeckGlance({
   const shadow = useTitleShadow();
   const t = useWords();
   return (
-    <View style={{ paddingTop: top + 56 * s }}>
+    <View style={{ paddingTop: top + (headRoom ?? 56) * s }}>
       <View style={side}>
         {heroes.length > 0 ? <HeroFan heroes={heroes} wide={wide} onPreview={onPreview} /> : null}
         {/* A long name wraps and the field grows with it, so the threat below never sits under the name's words. Return still finishes
             the name (no new line), and a pasted line break becomes a space. */}
-        <TextInput
-          testID="deck-name"
-          value={name}
-          onChangeText={(next) => onName(next.replace(/\s*[\r\n]+\s*/g, " "))}
-          placeholder={t.dkNamePlaceholder}
-          placeholderTextColor={palette.faint}
-          accessibilityLabel={t.a11yDeckName}
-          selectTextOnFocus
-          multiline
-          scrollEnabled={false}
-          submitBehavior="blurAndSubmit"
-          blurOnSubmit
-          onSubmitEditing={finishName}
-          returnKeyType="done"
-          textAlignVertical="center"
-          className="mt-3 w-full text-center font-display text-bone"
-          style={{ minHeight: touch(s, 44), paddingVertical: 6 * s, paddingHorizontal: 0, fontSize: 26 * s, lineHeight: 32 * s, ...shadow, ...GROW_ON_WEB }}
-        />
+        {onName == null ? (
+          <Text testID="deck-pane-name" accessibilityRole="header" className="mt-3 text-center font-display text-bone" style={{ fontSize: 26 * s, lineHeight: 32 * s, ...shadow }}>
+            {name}
+          </Text>
+        ) : (
+          <TextInput
+            testID="deck-name"
+            value={name}
+            onChangeText={(next) => onName(next.replace(/\s*[\r\n]+\s*/g, " "))}
+            placeholder={t.dkNamePlaceholder}
+            placeholderTextColor={palette.faint}
+            accessibilityLabel={t.a11yDeckName}
+            selectTextOnFocus
+            multiline
+            scrollEnabled={false}
+            submitBehavior="blurAndSubmit"
+            blurOnSubmit
+            onSubmitEditing={finishName}
+            returnKeyType="done"
+            textAlignVertical="center"
+            className="mt-3 w-full text-center font-display text-bone"
+            style={{ minHeight: touch(s, 44), paddingVertical: 6 * s, paddingHorizontal: 0, fontSize: 26 * s, lineHeight: 32 * s, ...shadow, ...GROW_ON_WEB }}
+          />
+        )}
         {onlyUpTo ? (
           <Text testID="deck-only-up-to" className="mt-1 text-center text-label text-muted">
             {onlyUpTo}
@@ -304,7 +315,7 @@ export function DeckGlance({
         )}
         {/* The deck as RingsDB's text: shared through the system sheet, or copied, for RingsDB's Import or a post. A deck with no
             hero and no card has nothing to send. */}
-        {heroes.length > 0 || cards.length > 0 ? (
+        {onShare && onCopy && (heroes.length > 0 || cards.length > 0) ? (
           <>
             <View className="mt-3 flex-row flex-wrap justify-center gap-2">
               <PillButton testID="deck-share-text" label={t.dkShareText} accessibilityHint={t.a11yShareDeckHint} onPress={onShare} />
@@ -347,14 +358,16 @@ export function DeckGlance({
             <Label testID="deck-not-owned" tone="muted">
               {notOwnedNote}
             </Label>
-            <TextButton testID="deck-edit-collection" label={t.dkEditCollection} tone="accent" small onPress={onEditCollection} />
+            {onEditCollection ? <TextButton testID="deck-edit-collection" label={t.dkEditCollection} tone="accent" small onPress={onEditCollection} /> : null}
           </View>
         ) : null}
         {casualHint ? <CasualHint testID="deck-casual-hint" /> : null}
         {/* Jump to a heading: the deck stays one list (every card reachable by scrolling), and these shorten the trip. */}
-        <View className="mt-2 flex-row flex-wrap gap-x-1.5">
-          <JumpChips jumps={jumps} onJump={onJump} />
-        </View>
+        {onJump ? (
+          <View className="mt-2 flex-row flex-wrap gap-x-1.5">
+            <JumpChips jumps={jumps} onJump={onJump} />
+          </View>
+        ) : null}
       </View>
     </View>
   );

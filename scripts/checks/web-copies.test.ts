@@ -40,7 +40,7 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     edits: [
       ["import { announce } from \"../../../ui/announce.ts\";\n", "import { announce } from \"../../../ui/announce.ts\";\nimport { buttonKey } from \"../../../ui/web/table-shortcuts.ts\";\nimport { KeyHint, useDockKeys } from \"./web/dock-keys.tsx\";\n"],
       ["    setArmed(null);\n    onButton(button);\n  };\n", "    setArmed(null);\n    onButton(button);\n  };\n  // Space and 1 to 9 run the same press (web/dock-keys.tsx).\n  const keysHere = useDockKeys(dock, press);\n"],
-      ["          <PrimaryButton\n            label={primary.label}\n            testID={primary.testID}\n            dock\n            tone={primary.reach ? \"phase\" : \"accent\"}\n            compact={dense}\n            disabled={!ready}\n            accessibilityHint={primaryHint}\n            onFocusChange={setPrimaryFocus}\n            onPress={() => press(primary)}\n          />\n", "          <KeyHint label={ready ? (w.shortcutKeys.space ?? null) : null} here={keysHere} word={primary.label}>\n            <PrimaryButton\n              label={primary.label}\n              testID={primary.testID}\n              dock\n              tone={primary.reach ? \"phase\" : \"accent\"}\n              compact={dense}\n              disabled={!ready}\n              accessibilityHint={primaryHint}\n              onFocusChange={setPrimaryFocus}\n              onPress={() => press(primary)}\n            />\n          </KeyHint>\n"],
+      ["          <PrimaryButton\n            label={primary.label}\n            testID={primary.testID}\n            dock\n            tone={primary.reach ? \"phase\" : \"accent\"}\n            compact={dense}\n            disabled={!ready}\n            accessibilityLabel={primaryLabel}\n            accessibilityHint={primaryHint}\n            onFocusChange={setPrimaryFocus}\n            onPress={() => press(primary)}\n          />\n", "          <KeyHint label={ready ? (w.shortcutKeys.space ?? null) : null} here={keysHere} word={primary.label}>\n            <PrimaryButton\n              label={primary.label}\n              testID={primary.testID}\n              dock\n              tone={primary.reach ? \"phase\" : \"accent\"}\n              compact={dense}\n              disabled={!ready}\n              accessibilityLabel={primaryLabel}\n              accessibilityHint={primaryHint}\n              onFocusChange={setPrimaryFocus}\n              onPress={() => press(primary)}\n            />\n          </KeyHint>\n"],
       ["          {dock.secondary.map((button) => (\n            <SecondaryButton key={button.testID} label={button.label} testID={button.testID} edged={button.reach === \"run\"} lit={button.reach === \"run\" && armed === button.testID} leading={button.reach === \"run\" && !dense ? skipMark : undefined} tight={dense} disabled={cardWaits || dock.held === true} accessibilityHint={button.arm ? w.dockTapTwice : undefined} onPress={() => press(button)} />\n          ))}\n", "          {dock.secondary.map((button, index) => (\n            <KeyHint key={button.testID} label={buttonKey(index)} here={keysHere} corner dense={dense}>\n              <SecondaryButton label={button.label} testID={button.testID} edged={button.reach === \"run\"} lit={button.reach === \"run\" && armed === button.testID} leading={button.reach === \"run\" && !dense ? skipMark : undefined} tight={dense} disabled={cardWaits || dock.held === true} accessibilityHint={button.arm ? w.dockTapTwice : undefined} onPress={() => press(button)} />\n            </KeyHint>\n          ))}\n"],
     ],
   },
@@ -61,6 +61,17 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     edits: [
       ["export function Text({ className, ...props }:", "export function Text({ className, children, ...props }:"],
       ["  return <NativeText className={face} {...props} />;\n", "  const language = useStore(tableSettings, (state) => state.settings.language);\n  const pad = usePadActive();\n  return (\n    <NativeText className={face} {...props}>\n      {clickChildren(children, language, pad)}\n    </NativeText>\n  );\n"],
+    ],
+  },
+  {
+    // The rail that names all seven phases where they fit (the header of phase-rail.canvaskit.tsx).
+    phone: "src/play/phases/phase-rail.tsx",
+    web: "src/play/phases/phase-rail.canvaskit.tsx",
+    edits: [
+      ['import { Text } from "../../ui/text.tsx";\n', 'import { Text } from "../../ui/text.tsx";\nimport { AllPhases, useAllPhases } from "./web/all-phases.tsx";\n'],
+      ['  return (\n    <Pressable\n      testID="rail"\n', '  const all = useAllPhases(rail);\n  return (\n    <Pressable\n      testID="rail"\n      onLayout={all.onRail}\n'],
+      ["          {/* What is on the table when it opens appears; it does not slide or fade in. */}\n", "          {all.measure}\n          {all.shown ? <AllPhases rail={rail} stopAhead={stopAhead} glow={glow} /> : (\n          // What is on the table when it opens appears; it does not slide or fade in.\n"],
+      ["          </LayoutAnimationConfig>\n", "          </LayoutAnimationConfig>\n          )}\n"],
     ],
   },
   {
@@ -116,7 +127,7 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
         "  return (\n    <View testID=\"app-settings-categories\">",
         "  const backedUpAt = useBackedUpAt();\n  const storageLine = useStorageLine();\n  // The lines the web app's build says in place of the catalog's: the last backup's day under Saves, and the size on this device under Storage once it is known.\n  const webLine = (id: CategoryId): string | null => {\n    if (!webAppBuild()) return null;\n    if (id === \"saves\") return backupLine(backedUpAt, localDay, w);\n    return id === \"storage\" && storageLine !== \"\" ? storageLine : null;\n  };\n  return (\n    <View testID=\"app-settings-categories\">",
       ],
-      ["detail={category.id === \"updates\" ? aboutLine : (storageDetail(category.id, fanLine) ?? languageDetail(category.id, settings, heldLanguages, w) ?? statsDetail(category.id, statsLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}", "detail={category.id === \"updates\" ? aboutLine : (webLine(category.id) ?? storageDetail(category.id, fanLine) ?? languageDetail(category.id, settings, heldLanguages, w) ?? statsDetail(category.id, statsLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}"],
+      ["detail={category.id === \"updates\" ? aboutLine : (storageDetail(category.id, fanLine) ?? languageDetail(category.id, settings, pictureLanguage, w) ?? statsDetail(category.id, statsLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}", "detail={category.id === \"updates\" ? aboutLine : (webLine(category.id) ?? storageDetail(category.id, fanLine) ?? languageDetail(category.id, settings, pictureLanguage, w) ?? statsDetail(category.id, statsLine) ?? categorySummary(category.id, settings, SCREEN_PLATFORM, w))}"],
     ],
   },
   {
@@ -147,11 +158,26 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     edits: [["function RowFeetProbe", "export function RowFeetProbe"]],
   },
   {
+    // A hand card is also posed by the mouse's lift, in place (the header of hand-scrub.canvaskit.tsx).
+    phone: "src/play/canvas/hand-scrub.native.tsx",
+    web: "src/play/canvas/hand-scrub.canvaskit.tsx",
+    edits: [
+      ["import { cardFrame } from \"./frame.ts\";\nimport type { Scrub } from \"./hand-gestures.native.ts\";\nimport type { CardSlot } from \"../layout/layout.ts\";\n", "import { cardFrame } from \"./frame.ts\";\nimport type { Scrub as PhoneScrub } from \"./hand-gestures.native.ts\";\nimport type { CardSlot } from \"../layout/layout.ts\";\n"],
+      ["import { scrubPose } from \"./scrub-pose.ts\";\nimport type { TableTokens } from \"../../ui/tokens.ts\";\n\n", "import { scrubPose } from \"./scrub-pose.ts\";\nimport { mousePose, type MouseLift } from \"./web/scrub-under.ts\";\nimport type { TableTokens } from \"../../ui/tokens.ts\";\n\ntype Scrub = PhoneScrub & { mouse?: MouseLift };\n\n"],
+      ["  const room = scrub.spread.room;\n  const { cx, cy } = cardFrame(slot);\n", "  const room = scrub.spread.room;\n  const mouse = scrub.mouse;\n  const place = mouse?.places[at];\n  const { cx, cy } = cardFrame(slot);\n"],
+      ["    const pose = scrubPose(slot, target, { rise: scrub.rise.get(), apart: scrub.apart.get(), lift: scrub.lift.get() }, lifted, room, drop);\n    return [{ translateX: pose.dx }, { translateY: pose.dy }, { scale: pose.scale }, { rotate: pose.rot }];\n  }, [slot, target, top, at, room]);\n  return (\n", "    const pose = scrubPose(slot, target, { rise: scrub.rise.get(), apart: scrub.apart.get(), lift: scrub.lift.get() }, lifted, room, drop);\n    // The mouse's card stands straight up from its resting place; the one it left, in its own place, falls back.\n    const up = !mouse ? 0 : at === mouse.index.get() ? mouse.lift.get() : !top && at === mouse.left.get() ? mouse.drop.get() : 0;\n    const own = place && up > 0 ? mousePose(slot, place, up) : { dx: 0, dy: 0, rot: 0 };\n    return [{ translateX: pose.dx + own.dx }, { translateY: pose.dy + own.dy }, { scale: pose.scale }, { rotate: pose.rot + own.rot }];\n  }, [slot, target, top, at, room, mouse, place]);\n  return (\n"],
+    ],
+  },
+  {
     // The browser decodes and resizes each card picture off the main thread (createImageBitmap) in place of CanvasKit's decode and halving steps,
-    // a few at once.
+    // a few at once, and a replaced copy is kept while the committed map draws it.
     phone: "src/play/canvas/table-images.native.ts",
     web: "src/play/canvas/table-images.canvaskit.ts",
     edits: [
+      ["import { boxesKey, coverPixels, pixelBoxes, redecode, SLACK, sourceId, type Box, type SourceId } from \"./table-pictures.ts\";\n", "import { boxesKey, coverPixels, pixelBoxes, redecode, SLACK, sourceId, type Box, type SourceId } from \"./table-pictures.ts\";\nimport { splitRetired } from \"./web/retired.ts\";\n"],
+      ["  /** Disposes the copies the canvas has stopped drawing: called once the map without them is committed. */\n  disposeRetired(): void {\n    const done = this.retired;\n    this.retired = [];\n", "  /** Disposes the copies the canvas has stopped drawing: called once `drawn` is committed. One replaced since that map was announced is still in it, and waits for the next (web/retired.ts). */\n  disposeRetired(drawn: ReadonlyMap<string, SkImage>): void {\n    const { done, kept } = splitRetired(this.retired, drawn);\n    this.retired = kept;\n"],
+      ["    this.disposeRetired();\n", "    this.disposeRetired(NONE);\n"],
+      ["    pictures.disposeRetired();\n", "    pictures.disposeRetired(images);\n"],
       ["import { FilterMode, MipmapMode, Skia, type SkImage } from \"@shopify/react-native-skia\";\n", "import { Skia, type SkImage } from \"@shopify/react-native-skia\";\n"],
       ["import { Image as RNImage, PixelRatio } from \"react-native\";\n\n", "import { Image as RNImage, PixelRatio } from \"react-native\";\n\nimport { encodedSize } from \"../../ui/skia/encoded-size.ts\";\n"],
       ["// Draws `image` into a surface `w` x `h` with linear filtering, and releases `image`.\nfunction redraw(image: SkImage, w: number, h: number): SkImage {\n  const surface = Skia.Surface.Make(w, h);\n  if (!surface) return image;\n  surface.getCanvas().drawImageRectOptions(image, Skia.XYWHRect(0, 0, image.width(), image.height()), Skia.XYWHRect(0, 0, w, h), FilterMode.Linear, MipmapMode.None);\n  const next = surface.makeImageSnapshot();\n  surface.dispose();\n  image.dispose();\n  return next;\n}\n\n// The decoded file brought down to cover `box` (pixels), keeping its shape: halved while it is more than twice the size (each\n// linear step then averages every pixel it drops), then drawn to the size.\nfunction atSize(full: SkImage, box: Box): SkImage {\n  const target = coverPixels({ w: full.width(), h: full.height() }, box, 1);\n  let image = full;\n  while (image.width() >= 2 * target.w && image.height() >= 2 * target.h) {\n    const half = redraw(image, Math.round(image.width() / 2), Math.round(image.height() / 2));\n    // No surface (memory pressure): keep what there is rather than try again.\n    if (half === image) return image;\n    image = half;\n  }\n  return image.width() === target.w && image.height() === target.h ? image : redraw(image, target.w, target.h);\n}\n\n", "// The file decoded by the browser at the size that covers `box` (pixels), keeping its shape: createImageBitmap decodes and resizes it off the main\n// thread, with the filter that matches the phone's halving steps (resizeQuality \"medium\"), and CanvasKit takes the bitmap as an image it uploads\n// to each canvas that draws it. A file whose header does not give its size is decoded whole first, then resized from that bitmap.\n"],
@@ -169,21 +195,16 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     ],
   },
   {
-    // expo-sqlite's own file, copied for the synchronous save's wall-clock wait (src/screens/data/web/sync-wait.ts); metro.config.js serves the copy on the web platform.
+    // expo-sqlite's own file, copied so that its synchronous calls share one pair of buffers (src/screens/data/web/sync-buffers.ts); metro.config.js serves the copy on the web platform.
     phone: "node_modules/expo-sqlite/web/WorkerChannel.ts",
     web: "src/screens/data/web/worker-channel.ts",
     edits: [
-      ["import { Deferred } from './Deferred';\nimport { serialize, deserialize } from './SyncSerializer';\nimport {\n", "import { Deferred } from '../../../../node_modules/expo-sqlite/web/Deferred';\nimport { serialize, deserialize } from '../../../../node_modules/expo-sqlite/web/SyncSerializer';\nimport { SYNC_CLOCK_EVERY, giveBackSyncBuffers, syncWaitExpired, takeSyncBuffers } from './sync-wait';\nimport {\n"],
+      ["import { Deferred } from './Deferred';\nimport { serialize, deserialize } from './SyncSerializer';\nimport {\n", "import { Deferred } from '../../../../node_modules/expo-sqlite/web/Deferred';\nimport { serialize, deserialize } from '../../../../node_modules/expo-sqlite/web/SyncSerializer';\nimport { giveBackSyncBuffers, takeSyncBuffers } from './sync-buffers';\nimport {\n"],
       ["} from './web.types';", "} from '../../../../node_modules/expo-sqlite/web/web.types';"],
-      [
-        "  const lockBuffer = new SharedArrayBuffer(4);\n  const lock = new Int32Array(lockBuffer);\n  const resultBuffer = new SharedArrayBuffer(1024 * 1024);\n",
-        "  const buffers = takeSyncBuffers();\n  const { lockBuffer, resultBuffer } = buffers;\n  const lock = new Int32Array(lockBuffer);\n",
-      ],
+      ["  const lockBuffer = new SharedArrayBuffer(4);\n  const lock = new Int32Array(lockBuffer);\n  const resultBuffer = new SharedArrayBuffer(1024 * 1024);\n", "  const buffers = takeSyncBuffers();\n  const { lockBuffer, resultBuffer } = buffers;\n  const lock = new Int32Array(lockBuffer);\n"],
+      ["  // @ts-expect-error: Remove this when TypeScript supports Atomics.pause\n  const useAtomicsPause", "  const useAtomicsPause"],
+      ["      // @ts-expect-error: Remove this when TypeScript supports Atomics.pause\n      Atomics.pause();\n", "      Atomics.pause();\n"],
       ["  resultCopy.set(new Uint8Array(resultArray.buffer, 4, length));\n", "  resultCopy.set(new Uint8Array(resultArray.buffer, 4, length));\n  giveBackSyncBuffers(buffers);\n"],
-      [
-        "  let i = 0;\n  // @ts-expect-error: Remove this when TypeScript supports Atomics.pause\n  const useAtomicsPause = typeof Atomics.pause === 'function';\n  while (Atomics.load(lock, 0) === PENDING) {\n    ++i;\n\n    if (useAtomicsPause) {\n      if (i > 1_000_000) {\n        throw new Error('Sync operation timeout');\n      }\n      // @ts-expect-error: Remove this when TypeScript supports Atomics.pause\n      Atomics.pause();\n    } else {\n      // NOTE(kudo): Unfortunate for the busy loop,\n      // because we don't have a way for main thread to yield its execution to other callbacks.\n      if (i > 1000_000_000) {\n        throw new Error('Sync operation timeout');\n      }\n    }\n  }\n",
-        "  const startedAt = performance.now();\n  let i = 0;\n  const useAtomicsPause = typeof Atomics.pause === 'function';\n  while (Atomics.load(lock, 0) === PENDING) {\n    ++i;\n\n    if (i % SYNC_CLOCK_EVERY === 0 && syncWaitExpired(startedAt, performance.now())) {\n      throw new Error('Sync operation timeout');\n    }\n    if (useAtomicsPause) {\n      Atomics.pause();\n    }\n  }\n",
-      ],
     ],
   },
 ];

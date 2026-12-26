@@ -18,7 +18,7 @@ import { topFrame } from "../../rules/windows/windows.ts";
 import { asksPlayers } from "../../rules/setup/resolution.ts";
 import { askWords } from "../words/ask.ts";
 import { seatChoiceNote } from "../words/scenarios/against-the-shadow/blood-choice.ts";
-import { fellSummerBranchDetail } from "../words/alep/fell-summer-choices.ts";
+import { fellSummerBranchDetail, piesBranchCaution, piesBranchDetail } from "../words/alep/fell-summer-choices.ts";
 import { towerBranchDetail } from "../words/alep/player-objectives.ts";
 import { stageChoiceNote, stageChoiceRow } from "../words/alep/erebor-choice.ts";
 import { askAt, asksChoose, asksChooseX, asksOption, isXChoice, type AskedWords } from "../words/asks.ts";
@@ -68,7 +68,7 @@ import { asksCollection, collectionLabel, collectionOrder } from "./collection-s
 import { chooseEnemyNote, hideCommitNote, hideNoneCaution, hideNumbers, lookNote, optionalEngageNote } from "./sheet-notes.ts";
 import { orcsLabel } from "./orcs-label.ts";
 import { gainedSentence } from "./gained-line.ts";
-import { firstOf, captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel } from "./sheet-parts.ts";
+import { firstOf, captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel, beforeActiveLabel, brandywineRowLabel } from "./sheet-parts.ts";
 import { lootLabel } from "../readouts/eorl/loot-rows.ts";
 import { sackStat } from "./sack-rows.ts";
 import { nightActionNote } from "../words/scenarios/night.ts";
@@ -83,6 +83,7 @@ import { crownRow } from "./crown-sheets.ts";
 import { fordsTimeCount, withCount } from "./ring-maker-sheets.ts";
 import { TIMING_WORDS, type SheetStat, type PickOption, type Sheet, type SheetNames, type TriggerOption } from "./sheet-types.ts";
 import { wordsNow, type Words } from "../../ui/words/index.ts";
+import { chooserWords, LED_SENTENCE } from "../words/seat.ts";
 
 function lineOf(effect: Effect | undefined, names: SheetNames): string | null {
   const id = effect?.lines[0];
@@ -279,8 +280,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
       const source = frame?.cardId ?? null;
       const words: ChoiceNames = { card: names.card, code: (code) => ctx.cards.get(code)?.name ?? code, traits: (code) => ctx.cards.get(code)?.traits ?? [], line: names.line };
       const line = lineOf(effect, names);
-      // Two-handed, the sheet says whose decision it is: the first player's for "the first player must either" (rr.first-player).
-      const who = game.seatCount > 1 ? ` Player ${window.seat + 1} chooses.` : "";
+      const who = chooserWords(game, window.seat);
       const wait = data?.wait;
       const defending = data?.effectId === DEFENDERS_FRAME;
       const base = {
@@ -317,7 +317,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         const ask = isenChooseNote(choose, game, ctx, source ? names.card(source) : "This card", data?.effectId) ?? chosen?.note ?? trials?.note ?? torch?.note ?? xAsk?.note ?? smaugChooseNote(choose, game, ctx, words, window.seat) ?? wilderlandChooseNote(choose, game, ctx, words, window.seat, source, data?.subject ?? null) ?? commandNote(game, ctx, choose, window.seat, source, data?.picked?.at(-1) ?? null, names.card) ?? (source ? unchartedNote(choose, names.card(source)) : null) ?? burgleChooseNote(choose, game, ctx, words, window.seat) ?? seatChoiceNote(choose, game, source ? names.card(source) : null) ?? keepChooseNote(choose, source ? names.card(source) : null) ?? sideChoiceNote(choose, source ? names.card(source) : null) ?? stageChoiceNote(choose, game) ?? "Choose one.";
         return {
           ...base,
-          note: [`${ask}${/^Player \d+[:,] /.test(ask) ? "" : who}`, chosen?.bare ? null : lineOf(asker ?? effect, names)].filter((part) => part != null).join(" "),
+          note: [`${ask}${LED_SENTENCE.test(ask) ? "" : who}`, chosen?.bare ? null : lineOf(asker ?? effect, names)].filter((part) => part != null).join(" "),
           printed: chosen?.bare ? null : lineOf(asker ?? effect, names),
           ...(chosen?.bare ? { bare: true as const } : {}),
           verb: "Choose",
@@ -331,8 +331,8 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
             const stats: SheetStat[] = threat == null ? [] : [{ icon: "threat", value: threat, word: "Threat" }];
             // A branch that deals damage to each of the player's allies warns when it destroys one.
             const said = asksOption(written, id);
-            const detail = said?.detail ?? stageChoiceRow(choose, id, game, ctx, words.code)?.detail ?? fellSummerBranchDetail(choose, id) ?? towerBranchDetail(choose, id, source ? names.card(source) : null) ?? undefined;
-            const caution = said?.caution ?? branchCaution(game, ctx, choose, id, window.seat, source, names.card, data?.picked?.at(-1) ?? null);
+            const detail = said?.detail ?? piesBranchDetail(game, ctx, choose, id, window.seat, names.card) ?? stageChoiceRow(choose, id, game, ctx, words.code)?.detail ?? fellSummerBranchDetail(choose, id) ?? towerBranchDetail(choose, id, source ? names.card(source) : null) ?? undefined;
+            const caution = said?.caution ?? piesBranchCaution(game, ctx, choose, id, window.seat) ?? branchCaution(game, ctx, choose, id, window.seat, source, names.card, data?.picked?.at(-1) ?? null);
             return { id, label: withCount(said?.label, fordsTimeCount(game, choose, id)) ?? trials?.label(id) ?? (torch ? torch.label(id) : (xAsk?.row(id) ?? stageChoiceRow(choose, id, game, ctx, words.code)?.label ?? branchWords(choose, id, game, words, source, now, ctx))), code: trials?.code(id) ?? null, ...(detail ? { detail } : {}), ...(stats.length > 0 ? { stats } : {}), ...(caution ? { caution } : {}), intent: { type: "Choose", optionId: id } };
           }),
         };
@@ -381,7 +381,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
           const rowCaution = asked.cautions?.[id] ?? fire?.caution ?? ship?.caution ?? crown?.caution ?? kingsCaution;
           // A plain card row that shares its name with another row says what tells the copies apart (Mr. Underhill's two Black Riders).
           const plainLabel = card.label === names.card(id) ? (copyLabel(game, names, id, window.options) ?? card.label) : card.label;
-          const label = asked.rows?.[id]?.label ?? (game.cards[id] ? undefined : asked.labels?.[id]) ?? fire?.label ?? sea ?? ship?.label ?? crown?.label ?? captiveLabel(game, ctx, names, id, window.options) ?? stagedAllyLabel(game, ctx, names, id, window.options) ?? lootLabel(game, names, id) ?? seatedLabel(game, ctx, names, id, window.options) ?? orcsLabel(game, names, id, window.options) ?? tiedLabel(game, ctx, names, id, window.options) ?? (collection ? collectionLabel(game, ctx, id, window.options, names) : outOfPlay || zoned ? outOfPlayLabel(game, id, words, game.cards[id] ? ownerTag(game, game.cards[id], window.options) : null) : plainLabel);
+          const label = asked.rows?.[id]?.label ?? (game.cards[id] ? undefined : asked.labels?.[id]) ?? fire?.label ?? sea ?? ship?.label ?? crown?.label ?? captiveLabel(game, ctx, names, id, window.options) ?? stagedAllyLabel(game, ctx, names, id, window.options) ?? lootLabel(game, names, id) ?? beforeActiveLabel(game, names, id, window.options) ?? brandywineRowLabel(game, ctx, id) ?? seatedLabel(game, ctx, names, id, window.options) ?? orcsLabel(game, names, id, window.options) ?? tiedLabel(game, ctx, names, id, window.options) ?? (collection ? collectionLabel(game, ctx, id, window.options, names) : outOfPlay || zoned ? outOfPlayLabel(game, id, words, game.cards[id] ? ownerTag(game, game.cards[id], window.options) : null) : plainLabel);
           // Another defender's pooled damage (Stand Together, families/defense/defenders.ts).
           const pooled = data?.effectId === DEFENDERS_FRAME ? extraDefender(game, ctx, id) : null;
           return { ...card, label, ...(asked.rows?.[id]?.detail ? { detail: asked.rows[id].detail } : {}), ...(asked.rows?.[id]?.confirm ? { confirm: asked.rows[id].confirm } : {}), ...(wait?.kind === "target" && (isTreasureDraw(wait.item.instruction) || isBoonCode(wait.item.instruction, id)) ? { code: id } : {}), ...statsOf(game, ctx, id, asked.rowStats, willpower, eyes, tied), ...(pooled ?? {}), ...(fire ? { mark: fire.mark } : {}), ...(rowCaution ? { caution: rowCaution } : {}), intent: { type: "Choose", optionId: id } };

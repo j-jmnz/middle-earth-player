@@ -30,6 +30,15 @@ export function problemWords(problem: Problem, w: Words = wordsNow()): string {
   });
 }
 
+/** The lines the Deal bar shows for what still stops the deal: each rule broken, in danger; then a deck not chosen yet, which is only the next step, so it is muted, and one line serves when two seats need one. A small phone shows the first line alone. */
+export function dealLines(problems: readonly Problem[], w: Words = wordsNow()): { text: string; tone: "danger" | "muted" }[] {
+  const open = problems.filter((problem) => problem.rule === NO_DECK);
+  const broken = problems.filter((problem) => problem.rule !== NO_DECK).map((problem) => ({ text: problemWords(problem, w), tone: "danger" as const }));
+  const first = open[0];
+  if (!first) return broken;
+  return [...broken, { text: open.length > 1 ? w.dealNeedsDecks : problemWords(first, w), tone: "muted" }];
+}
+
 /** The sentence over Deal: only a warning, that Deal drops the scenario already open; null when Deal just starts one. */
 export function dealSentence(dropsOpen: boolean, w: Words = wordsNow()): string | null {
   return dropsOpen ? w.dealDropsOpen : null;

@@ -7,10 +7,11 @@ import { lineSpec } from "../../../test/harness/line-spec.ts";
 import { EFFECTS } from "../../effects/index.ts";
 import { choices, endRound, enter, fillers, play, playableCards, stat, triggers } from "../../../test/harness/player-table.ts";
 import { begin, idsOf, send, type Table } from "../../../test/harness/scene.ts";
+import { destroyCard } from "../../rules/core/destroy.ts";
 import { printedOf } from "../../rules/core/printed.ts";
 import { updateCard } from "../../rules/core/state.ts";
 import { attachTo, moveCard } from "../../rules/core/zones.ts";
-import { ALATAR, BRUTE, CANNOT_PASS, CARD, FOE, LEADER, PALLANDO, PERSUASION, RODS, STAFF, TAKING_INITIATIVE, WARRIOR, table, trigger } from "../../../test/player-cards/snib-kit.ts";
+import { ALATAR, BORN_ALOFT, BRUTE, CORSAIR, CANNOT_PASS, CARD, FOE, LEADER, PALLANDO, PERSUASION, RODS, SHIELD, STAFF, TAKING_INITIATIVE, WARRIOR, table, trigger } from "../../../test/player-cards/snib-kit.ts";
 
 describe("You Cannot Pass! (308009:A:1, A:2)", () => {
   // "Action: Spend 1 resource to give an Istari character you control +3 Defense until the end of the phase. Then, you may place You Cannot Pass! on top of your deck.": Alatar has +3 Defense and the player's choice puts the event on the deck.
@@ -121,6 +122,39 @@ describe("Word of Persuasion (308010:A:1, A:2)", () => {
     expect(settled.state.seats[0]?.engaged).toContain(brute);
   });
 
+  // alep.turncoat-enemies: "discard all tokens from it and the encounter deck takes control of the printed enemy (and all attachments on it)"; the player attachment played on it is still its owner's card, so it leaves to that discard pile.
+  // With Alatar, the only Istari character, destroyed, Word of Persuasion is over its limit (alep.faq-308010) and is discarded, which turns the Brute back.
+  const turnedBack = () => {
+    const tab = table(EFFECTS, { start: "planning", heroes: [{ code: ALATAR, seat: 0 }, { code: WARRIOR, seat: 0 }], hand: [{ code: PERSUASION, seat: 0 }, { code: SHIELD, seat: 0 }], engaged: [{ code: BRUTE, seat: 0 }] });
+    const [brute, shield, alatar, warrior] = [idsOf(tab, BRUTE), idsOf(tab, SHIELD), idsOf(tab, ALATAR), idsOf(tab, WARRIOR)];
+    const paid = send(begin(tab.state), { type: "PlayCard", cardId: idsOf(tab, PERSUASION), payments: [{ heroId: alatar, amount: 3 }] }, tab.ctx);
+    const worn = send(paid, { type: "PlayCard", cardId: shield, hostId: brute, payments: [] }, tab.ctx);
+    expect(worn.state.cards[shield]?.host).toBe(brute);
+    const hurt = updateCard(updateCard(worn.state, brute, { damage: 1, progress: 1, resources: 2 }), alatar, { damage: 9 });
+    const settled = enter(hurt, tab, "planning").state;
+    expect(settled.cards[brute]?.code).toBe(BRUTE);
+    return { tab, settled, brute, shield, warrior };
+  };
+
+  it("308010:A:1 alep.turncoat-enemies: an enemy that loses turncoat discards its tokens and the encounter deck takes its attachments", () => {
+    const { tab, settled, brute, shield } = turnedBack();
+    const enemy = settled.cards[brute]!;
+    expect([enemy.code, enemy.damage, enemy.progress, enemy.resources]).toEqual([BRUTE, 0, 0, 0]);
+    expect(settled.cards[shield]?.controller).toBeNull();
+    // The enemy is destroyed: its player attachment goes to its owner's discard pile.
+    const dead = enter(updateCard(settled, brute, { damage: 2 }), tab, "planning").state;
+    expect(dead.seats[0]?.discard).toContain(shield);
+    expect(dead.encounterDiscard).not.toContain(shield);
+  });
+
+  it("308010:A:1 alep.turncoat-enemies: a player attachment discarded from the enemy, which stays, goes to its owner's discard pile", () => {
+    const { tab, settled, brute, shield } = turnedBack();
+    const done = destroyCard(settled, shield, tab.ctx.cards, []);
+    expect(done.cards[brute]?.zone).toBe("engaged");
+    expect(done.seats[0]?.discard).toContain(shield);
+    expect(done.encounterDiscard).not.toContain(shield);
+  });
+
   // "Limit 1 copy in play per Istari character in play.": with 1 Istari character in play a second copy is discarded, the first player choosing; with 2 both stay.
   it("308010:A:1 Word of Persuasion: a second copy beyond the Istari characters in play is discarded, the first player choosing", () => {
     const effects = EFFECTS;
@@ -135,6 +169,33 @@ describe("Word of Persuasion (308010:A:1, A:2)", () => {
     const done = send(settled, { type: "Choose", optionId: second! }, tab.ctx);
     expect([first!, second!].filter((id) => done.state.cards[id]?.zone === "attached")).toEqual([first!]);
     expect(done.state.cards[second!]?.zone).toBe("discard");
+  });
+});
+
+describe("Word of Persuasion (308010:A:1), the publisher's Turncoat FAQ", () => {
+  const turn = (effects: typeof EFFECTS, enemy: string, extra: Partial<Parameters<typeof table>[1]> = {}) => {
+    const tab = table(effects, { start: "planning", heroes: [{ code: ALATAR, seat: 0 }, { code: PALLANDO, seat: 0 }], hand: [{ code: PERSUASION, seat: 0 }], engaged: [{ code: enemy, seat: 0 }], ...extra });
+    const played = send(begin(tab.state), { type: "PlayCard", cardId: idsOf(tab, PERSUASION), payments: [{ heroId: idsOf(tab, ALATAR), amount: 3 }] }, tab.ctx);
+    const run = played.state.window?.kind === "choose" ? send(played, { type: "Choose", optionId: idsOf(tab, ALATAR) }, tab.ctx) : played;
+    return { tab, run, id: idsOf(tab, enemy) };
+  };
+
+  // alep.faq-turncoat-ships: "a ship-enemy that gains turncoat will gain the ship-objective card type".
+  it("308010:A:1 alep.faq-turncoat-ships: a Ship enemy that turns is a Ship objective", () => {
+    const { tab, run, id } = turn(EFFECTS, CORSAIR);
+    const printed = printedOf(tab.ctx.cards, run.state.cards[id]?.code ?? "");
+    expect([printed.type, printed.ship]).toEqual(["objective", "objective"]);
+  });
+
+  // alep.faq-turncoat-born-aloft: the owner of a turned enemy is the encounter deck, so Born Aloft shuffles it back into the encounter deck.
+  it("308010:A:1 alep.faq-turncoat-born-aloft: Born Aloft returns a turned enemy to the encounter deck", () => {
+    const { tab, run, id } = turn(EFFECTS, BRUTE, { allies: [{ code: BORN_ALOFT, seat: 0 }] });
+    const aloft = idsOf(tab, BORN_ALOFT);
+    const state = attachTo(moveCard(run.state, aloft, { zone: "attached" }), aloft, id);
+    const done = trigger({ ...run, state }, tab, aloft, "02029:action:1");
+    expect(done.state.encounterDeck).toContain(id);
+    expect(done.state.encounterDiscard).not.toContain(id);
+    expect(done.state.cards[id]?.code).toBe(BRUTE);
   });
 });
 

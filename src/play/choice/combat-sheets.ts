@@ -5,6 +5,9 @@
 // players' attack. Each option carries what the engine says it would do (foresight.ts), and a choice that loses the game
 // asks twice.
 import { defenseAsDefender, modifiedStat } from "../../rules/core/keywords.ts";
+import { hasType } from "../../rules/core/printed.ts";
+import { alsoLocationOf } from "../readouts/fell-summer/oldforest.ts";
+import { attackNote } from "../words/fell-summer/oldforest-table.ts";
 import { attackStrength } from "../../rules/combat/combat.ts";
 import { countsDefenseIfDeclared } from "../../rules/families/attack/preview.ts";
 import { attackStatOf } from "../../rules/families/pelargir/stage-attack.ts";
@@ -24,12 +27,17 @@ import { damageOutcome, defenseDamage, undefendedDamage } from "../store/foresig
 import { attackersSheetNote } from "../readouts/eorl/mounts.ts";
 import { morgahkAttackWarning } from "../readouts/eorl/steeds.ts";
 import { escortAttackWarning, escortSheetNote } from "../readouts/eorl/gap.ts";
+import { piesAttackNote, piesAttackersNote, piesForeseen, type Foreseen } from "../readouts/fell-summer/pies.ts";
 import { has, option, statOf } from "./sheet-parts.ts";
 import type { Alternative, MultiSheet, OptionMark, Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 
 // What an attack would do to a character before the shadow card (foresight.ts): the damage as a stat on its tile and card,
 // "destroyed" in the label when it would be, and a caution when that loses the game, so the confirm asks twice.
-function foreseen(game: ScenarioState, ctx: ReduceContext, names: SheetNames, id: string, damage: number): { stats: SheetStat[]; suffix: string; mark: OptionMark; caution?: string } {
+function foreseen(game: ScenarioState, ctx: ReduceContext, names: SheetNames, id: string, damage: number): Foreseen {
+  return piesForeseen(game, ctx, id, damage, names.card, damageSeen(game, ctx, names, id, damage));
+}
+
+function damageSeen(game: ScenarioState, ctx: ReduceContext, names: SheetNames, id: string, damage: number): Foreseen {
   const outcome = damageOutcome(game, ctx, id, damage);
   const stats: SheetStat[] = [{ icon: "damage", value: damage, word: "Damage" }];
   const mark: OptionMark = { icon: "damage", value: damage, danger: outcome.destroyed };
@@ -79,7 +87,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
   const defense = enemy ? modifiedStat(game, enemy, "defense", ctx.cards) : 0;
   // The stat each row shows is the one the attack reads: Willpower against a Spectral enemy (50312:A:1), and on stage 3 of The Drúadan Forest (06044:B:2).
   const read = attackStatOf(game, enemyId, ctx.cards);
-  const rule = attackersSheetNote(game, enemyId) ?? escortSheetNote(game, ctx, enemyId);
+  const rule = piesAttackersNote(game, ctx, enemyId) ?? attackersSheetNote(game, enemyId) ?? escortSheetNote(game, ctx, enemyId);
   // Another seat's ranged characters may join the attack (rr.ranged, rr.step-6-8-1); the active seat's come first.
   const seats = [game.activeSeat, ...game.seats.map((_, index) => index).filter((index) => index !== game.activeSeat && index < game.seatCount)];
   const characters = seats
@@ -88,6 +96,8 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
   const morgahk = morgahkAttackWarning(game, ctx, enemyId);
   const escort = morgahk ? null : escortAttackWarning(game, ctx, enemyId);
   const caution = morgahk ?? escort;
+  const also = alsoLocationOf(game, ctx, enemyId);
+  const explored = also ? ` ${attackNote(also.progress, also.questPoints)}` : "";
   // The Escort's warning is about damage: it arms while the attackers picked exceed its Defense (the engine's attackStrength).
   const over = escort ? { defense: countsDefenseIfDeclared(game, enemyId, [], ctx) ? defense : 0, strengths: Object.fromEntries(characters.map((id) => [id, attackStrength(game, [id], enemyId, ctx.cards)])), uncounted: characters.filter((id) => !countsDefenseIfDeclared(game, enemyId, [id], ctx)) } : null;
   return {
@@ -95,7 +105,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
     key: `attackers:${enemyId}`,
     step: "Combat",
     title: `Attack ${names.card(enemyId)}`,
-    note: fateTargetNote(game, ctx, enemyId, defense, names.card(enemyId)) ?? (willpowerAttack(game) ? `${willpowerAttackWords(defense)} Choose the characters that attack it.` : `${valeAttackNote(game, ctx, enemyId).trim()} Defense ${defense}.${rule ? ` ${rule}` : ""} Choose the characters that attack it.`.trim()),
+    note: fateTargetNote(game, ctx, enemyId, defense, names.card(enemyId)) ?? (willpowerAttack(game) ? `${willpowerAttackWords(defense)} Choose the characters that attack it.` : `${valeAttackNote(game, ctx, enemyId).trim()} Defense ${defense}.${explored}${rule ? ` ${rule}` : ""} Choose the characters that attack it.`.trim()),
     verb: "Attack",
     stats: statOf(game, ctx, enemyId, "defense"),
     options: characters.map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, read) })),
@@ -116,7 +126,7 @@ export function defenseSheet(game: ScenarioState, ctx: ReduceContext, legal: rea
   const shadowSource = numbers && game.pendingAttack?.shadowAttack ? ` ${names.card(numbers.enemyId)}'s shadow effect: it attacks you now, and goes back to the top of the encounter deck after combat.` : "";
   // An attack the Thing makes from the staging area while Eye of the Beast is engaged with the defender, or a detached arm's (dcce.grapple, 12050:A:3, 12052:A:3).
   const source = shadowSource || attackSource(game, ctx, names.card) || fateAttackNote(game, ctx, names.card) || valeAttackSource(game, ctx);
-  const note = numbers ? `Attack ${numbers.attack}.${source}` : "";
+  const note = numbers ? `Attack ${numbers.attack}.${source}${piesAttackNote(game)}` : "";
   const defenders = has(legal, "DeclareDefender") ? legalTargets(game, { type: "DeclareDefender" }, ctx) : [];
   // While stage 1B of The Siege of Cair Andros is current the damage of an undefended attack goes to a Battleground location, not a hero (05072:B:2).
   // While stage 2B of Encounter at Amon Dîn is current it discards villager tokens from Rescued Villagers instead (06067:B:1).
@@ -222,7 +232,10 @@ export function playerAttackSheet(game: ScenarioState, ctx: ReduceContext, legal
     for (const enemyId of legalTargets(game, { type: "DeclareAttackers", cardId: id }, ctx)) enemies.add(enemyId);
   }
   // A location in the staging area a card lets the first player attack as if engaged (Cracked Pillar, 41028:A:1) is among the options.
-  const location = [...enemies].some((id) => ctx.cards.get(game.cards[id]?.code ?? "")?.type === "location");
+  const location = [...enemies].some((id) => {
+    const printed = ctx.cards.get(game.cards[id]?.code ?? "");
+    return printed != null && hasType(printed, "location");
+  });
   return {
     kind: "pick",
     key: `playerAttack:${game.round}:${[...enemies].join(",")}`,

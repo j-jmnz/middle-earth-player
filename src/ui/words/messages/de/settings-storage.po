@@ -365,42 +365,36 @@ msgid "officialRemoveAlso"
 msgstr "Der Download stoppt, und es werden keine Bilder mehr heruntergeladen, bis du auf „Herunterladen“ tippst."
 
 #. js-lingui-explicit-id
-msgid "languageGroupTitle"
-msgstr "Kartenbilder nach Sprache"
+msgid "languageMenus"
+msgstr "Menüs"
 
 #. js-lingui-explicit-id
-msgid "languageNote"
-msgstr "Bilder in anderen Sprachen werden nur heruntergeladen, wenn du auf „Herunterladen“ tippst. Eine Karte ohne Bild in dieser Sprache behält das englische."
-
-#. values: held: number, total: number
-#. js-lingui-explicit-id
-msgid "languageCoversItalian"
-msgstr "{held} von {total, plural, one {# Bild} other {# Bildern}} · Vom Server der italienischen Community"
-
-#. values: held: number, total: number
-#. js-lingui-explicit-id
-msgid "languageCoversSite"
-msgstr "{held} von {total, plural, one {# Bild} other {# Bildern}} · Von ringsplayer.app"
+msgid "languagePictures"
+msgstr "Kartenbilder"
 
 #. js-lingui-explicit-id
-msgid "languageEnglishName"
-msgstr "Englisch"
+msgid "languagePicturesFallback"
+msgstr "Eine Karte ohne Bild in der gewählten Sprache zeigt ihr englisches."
 
 #. js-lingui-explicit-id
-msgid "languageEnglishState"
-msgstr "Enthalten"
+msgid "languageSomeEnglish"
+msgstr "Auf diesem Gerät · einige Karten auf Englisch"
 
 #. js-lingui-explicit-id
-msgid "languageItalianName"
-msgstr "Italiano"
+msgid "languageEnglishOnly"
+msgstr "Kartennamen, Kartentext und Regeln in der App sind immer auf Englisch."
 
 #. js-lingui-explicit-id
-msgid "languageSpanishName"
-msgstr "Español"
+msgid "languageAlwaysHere"
+msgstr "Immer auf diesem Gerät"
 
 #. js-lingui-explicit-id
-msgid "languageGermanName"
-msgstr "Deutsch"
+msgid "languageHere"
+msgstr "Auf diesem Gerät"
+
+#. js-lingui-explicit-id
+msgid "languageTapDownload"
+msgstr "Zum Herunterladen tippen"
 
 #. js-lingui-explicit-id
 msgid "languageRemoveAlso"

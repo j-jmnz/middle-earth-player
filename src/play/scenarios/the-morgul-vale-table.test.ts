@@ -23,9 +23,10 @@ import { CAPTAIN_REFUSAL } from "../words/scenarios/against-the-shadow/vale.ts";
 import { advanceWords } from "../readouts/quest-advance.ts";
 import { readoutFor } from "../readouts/readout.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { momentOf } from "../store/outcome.ts";
-import { createTableStore, nextRoundSteps } from "../store/store.ts";
+import { NO_ROUNDS, nextRounds, type Rounds } from "../store/log/rounds.ts";
+import { createTableStore } from "../store/store.ts";
 import { instructionWords } from "../words/instruction.ts";
 import { inFate } from "../words/scenarios/fate.ts";
 
@@ -48,9 +49,11 @@ const stageLine = (made: Made, state: ScenarioState) => questTitle(state, made.c
 const namesOf = (made: Made, state: ScenarioState): SheetNames => ({ card: idName(made, state), line: () => null });
 const logNames = (made: Made, state: ScenarioState): LogNames => ({ card: idName(made, state), code: nameOf(made), effectCard: () => null, rule: () => null, line: () => null });
 const dials = (made: Made, state: ScenarioState) => scenarioDials(state, made.ctx, nameOf(made));
+// The steps an intent returned as the table keeps them, also when it ended the round.
+const everyStep = (rounds: Rounds) => [...rounds.earlier.flatMap((one) => one.steps), ...rounds.roundSteps];
 // The banner and the log of the steps an intent returned, as the table keeps them.
 function told(made: Made, before: ScenarioState, after: ScenarioState, steps: readonly never[]) {
-  const kept = nextRoundSteps([], before, after, steps, made.ctx);
+  const kept = everyStep(nextRounds(NO_ROUNDS, before, after, steps, made.ctx));
   return { banner: momentOf(before, after, kept, { card: idName(made, after) })?.lines.map((line) => line.text), log: logLines(kept, logNames(made, after)).map((line) => line.text) };
 }
 const withTokens = (made: Made, count: number): ScenarioState => run(made, made.state, { verb: "PlaceProgressOnNamed", name: "To the Tower", amount: count });
@@ -267,7 +270,7 @@ describe("the Bodyguard, the Nazgûl and the attack sheets (06148:A:1, 06153:A:2
     const first = fight(made, opened(made, dealt), (state) => state.pendingAttack != null && state.window?.kind === "defense", { heroCode: "dh1" });
     const answered = send(first, { type: "Undefended", heroId: idOf(first.state, "dh1") }, made.ctx);
     expect(answered.state.cards[id]?.zone).toBe("staging");
-    const kept = nextRoundSteps([], first.state, answered.state, answered.steps.slice(first.steps.length) as never[], made.ctx);
+    const kept = everyStep(nextRounds(NO_ROUNDS, first.state, answered.state, answered.steps.slice(first.steps.length) as never[], made.ctx));
     const back = kept.find((step) => "vale" in step && (step.vale as { returns?: unknown }).returns != null);
     expect(back).toMatchObject({ cause: { effect: "06154:shadow:1", line: "06154:A:2" } });
     expect(told(made, first.state, answered.state, answered.steps.slice(first.steps.length) as never[]).log).toContain("Morgul Sorcerer returns to the staging area (Morgul Road's shadow effect)");

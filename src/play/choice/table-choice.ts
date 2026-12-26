@@ -14,7 +14,7 @@
 // are readout.ts.
 import type { PlayerIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 
-import { cardTriggerSheet, distributeIntent, multiIntent, paySheet, playSheet, sheetSendsPass } from "./bar-sheets.ts";
+import { cardTriggerSheet, distributeIntent, leftOutWords, multiIntent, paySheet, playSheet, sheetSendsPass } from "./bar-sheets.ts";
 import type { CombatMark } from "../layout/layout.ts";
 import { firstShares, shareLimit, shareOf, sharesReady, tapShare, type Share } from "./pay.ts";
 import type { LegalIntent } from "../store/store.ts";
@@ -22,6 +22,8 @@ import type { Sheet, SheetNames, SheetStat } from "./sheet-types.ts";
 import { fortitudeCommitCaution } from "../readouts/fortitude.ts";
 import { commitTap, stillOffered } from "./commit-limit.ts";
 import { wordsNow, type Words } from "../../ui/words/index.ts";
+import { forAlly, isAllySeat } from "../words/seat.ts";
+import { dockNote, multiLabel, verbOf } from "./dock/words.ts";
 
 /** What the player has picked for the open sheet. `key` is the sheet's: a new sheet starts a new choice. */
 export type Choice = { key: string; ids: readonly string[]; shares: readonly Share[] };
@@ -251,6 +253,8 @@ export type Dock = {
   primary: DockButton | null;
   // Why the primary is not ready yet, or null.
   why: string | null;
+  // Beginner hints is off and the line over the primary would only say how to pick or that one tap sends: it is not drawn, and a screen reader hears it in the primary's label (dock/armed-room.ts, waitingLine).
+  quiet?: true;
   secondary: readonly DockButton[];
   // The moment has one answer: the primary sends it on one tap, and so does a tap on its card.
   single: boolean;
@@ -285,18 +289,6 @@ function alternativeButton(alternative: NonNullable<Extract<Sheet, { kind: "pick
 
 const PASS = (label: string, testID: string, armed: string): DockButton => ({ label, action: { kind: "intent", intent: { type: "Pass" } }, arm: true, armed, testID });
 
-// A multi sheet's button: the verb the sheet names and the number picked, in the table's language (the verbs are Commit and Attack).
-function multiLabel(verb: string, count: number, none: boolean, w: Words): string {
-  if (verb === "Commit") return none ? w.dockCommitNone : w.dockCommitN({ count });
-  if (verb === "Attack") return none ? w.dockAttackNone : w.dockAttackN({ count });
-  return `${verb} ${count}`;
-}
-
-// The verb on a pick's primary: the card picked is named on the line above it, so the pill stays short.
-function verbOf(verb: string): string {
-  return verb.split(" ")[0] ?? verb;
-}
-
 /**
  * The buttons that answer the sheet. `overlay` is true for a sheet the player opened from the table (a payment, a host, an
  * Action), which gets a Cancel that sends nothing. `passLegal` adds Pass when the rules allow it and the sheet has none.
@@ -317,6 +309,8 @@ export function dockFor(
     stopWord?: string | null;
     // The free Responses the player may set to Always (stops.ts, isFreeResponse).
     free?: ReadonlySet<string>;
+    // Leave out the lines that only say how to pick (Beginner hints off, or a screen that says it itself).
+    quiet?: boolean;
     // The words table for the dock's fixed buttons; the table of the moment when absent.
     w?: Words;
   },
@@ -325,6 +319,8 @@ export function dockFor(
   const secondary: DockButton[] = [];
   let primary: DockButton | null = null;
   let why: string | null = null;
+  // The sentence only says where to pick, not what the rules or a payment still need.
+  let howTo = false;
   const pickWords = options.surface === "panel" ? w.dockPickAbove : w.dockPickGlow;
   switch (sheet.kind) {
     case "pick": {
@@ -340,7 +336,10 @@ export function dockFor(
         primary = caution ? { label, action, arm: true, armed: caution, testID: "sheet-primary" } : { label, action, arm: false, testID: "sheet-primary" };
         // A glow points at a card on the table; rows of words (a sphere, a branch of a Choose) have none, so the sentence points at the rows.
         const glows = sheet.options.some((option) => table.game.cards[option.id] != null);
-        if (!item) why = options.surface === "panel" ? pickWords : glows ? w.dockPickGlowOne : w.dockPickRow;
+        if (!item) {
+          why = options.surface === "panel" ? pickWords : glows ? w.dockPickGlowOne : w.dockPickRow;
+          howTo = true;
+        }
       }
       // With nothing to pick (no defender is ready, no location to travel to), the alternative is the one filled button.
       if (sheet.alternative && !primary) primary = { ...alternativeButton(sheet.alternative), testID: "sheet-alternative" };
@@ -354,7 +353,12 @@ export function dockFor(
       // or an Escape test fails it for certain too: its armed line names that, and One tap does not send it (dock/one-press.ts).
       const failing = (sheet.fortitude ? fortitudeCommitCaution(sheet.fortitude, choice.ids) : null) ?? (count === 0 ? (sheet.emptyCaution ?? null) : (dealsDamage(sheet, choice.ids) ? (sheet.caution ?? null) : null));
       primary = { label, action: { kind: "intent", intent: multiIntent(sheet, choice.ids) }, arm: count === 0 || failing != null, armed: failing ?? w.dockNobodyCommitted, testID: "sheet-primary", ...(failing == null ? { plain: true as const } : {}) };
-      if (!sheet.allowEmpty && count === 0) why = sheet.options.length === 0 ? w.dockNoCharacter : options.surface === "panel" ? w.dockPickAboveMany : w.dockPickGlowMany;
+      if (!sheet.allowEmpty && count === 0) {
+        why = sheet.options.length === 0 ? w.dockNoCharacter : options.surface === "panel" ? w.dockPickAboveMany : w.dockPickGlowMany;
+        howTo = sheet.options.length > 0;
+      } else if (sheet.build.kind === "Commit") {
+        why = leftOutWords(table, choice.ids, w);
+      }
       if (sheet.alternative) secondary.push(alternativeButton(sheet.alternative));
       break;
     }
@@ -386,6 +390,7 @@ export function dockFor(
       } else if (sheet.options.length > 0) {
         primary = { label: w.dockUse, action: { kind: "clear" }, arm: false, testID: "sheet-primary" };
         why = pickWords;
+        howTo = true;
       }
       break;
     }
@@ -393,6 +398,8 @@ export function dockFor(
       const count = choice.ids.length;
       if (sheet.commit && count > 0) {
         primary = { label: w.dockCommitN({ count }), action: { kind: "intent", intent: { type: "Commit", cardIds: [...choice.ids] } }, arm: false, testID: "table-commit" };
+        // The seat commits once, so a pick that leaves out a character that must commit waits for it.
+        why = leftOutWords(table, choice.ids, w);
       } else if (sheet.mustCommit != null) {
         // A hero must commit (A Fell Dread): Pass is not legal, so the primary waits for a pick and says who.
         primary = { label: w.dockCommit, action: { kind: "clear" }, arm: false, testID: "table-commit" };
@@ -400,10 +407,10 @@ export function dockFor(
       } else if (sheet.pass != null && sheet.armed != null) {
         // Nothing picked: Pass is the filled button. In the commit window it sends no one on the quest.
         // In planning it ends the player's phase, so it is the gold End planning.
-        const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), plain: true };
+        const pass: DockButton = { ...PASS(sheet.pass, "table-pass", sheet.armed), ...(sheet.loses ? {} : { plain: true as const }) };
         primary = sheet.passReach ? { ...pass, reach: sheet.passReach } : pass;
       }
-      if (options.stopPass && count === 0) secondary.push({ label: options.stopWord ? w.dockSkipTo({ word: options.stopWord }) : w.dockSkipNext, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
+      if (options.stopPass && count === 0 && sheet.loses !== true) secondary.push({ label: options.stopWord ? w.dockSkipTo({ word: options.stopWord }) : w.dockSkipNext, action: { kind: "passToStop" }, arm: true, armed: options.stopPass, testID: "table-pass-to-stop", reach: "run", plain: true });
       break;
     }
     case "outcome":
@@ -413,9 +420,10 @@ export function dockFor(
   if (options.passLegal && !sheetSendsPass(sheet) && !options.overlay) secondary.push(PASS(w.dockPass, "sheet-pass-window", w.dockPassArmed));
   if (options.overlay) secondary.push({ label: w.dockCloseSheet, action: { kind: "close" }, arm: false, testID: "sheet-cancel" });
   const single = options.single ?? false;
-  if (!single) return { primary, why, secondary, single };
+  const quiet = options.quiet === true && (howTo || (single && why == null)) ? ({ quiet: true } as const) : {};
+  if (!single) return { primary, why, secondary, single, ...quiet };
   const once = (button: DockButton): DockButton => ({ ...button, arm: false });
-  return { primary: primary ? once(primary) : null, why, secondary: secondary.map(once), single };
+  return { primary: primary ? once(primary) : null, why, secondary: secondary.map(once), single, ...quiet };
 }
 
 /** True when the dock's primary can be pressed now. */
@@ -441,16 +449,6 @@ export function onTheTable(sheet: Sheet, onTable: (cardId: string) => boolean): 
   }
 }
 
-/** The note without the card's name when the title already says it ("Street Fighting: choose a hero" under the title "Street Fighting" reads "Choose a hero"): the dock keeps one line of the note, and a name in it twice cuts the useful part. */
-export function dockNote(title: string, note: string | null): string | null {
-  const prefix = `${title}: `;
-  const seat = /^Player \d+: /.exec(note ?? "")?.[0] ?? "";
-  const rest = (note ?? "").slice(seat.length);
-  if (note == null || title === "" || !rest.startsWith(prefix) || rest.length === prefix.length) return note;
-  const tail = rest.slice(prefix.length);
-  return `${seat}${tail.charAt(0).toUpperCase()}${tail.slice(1)}`;
-}
-
 /**
  * The words over a sheet, in the dock or on a panel: the step (with the timing of a Response or an Action, and the seat in
  * two-handed play), the moment, a sentence, and the engine's numbers for it.
@@ -460,7 +458,9 @@ export function headerOf(sheet: Sheet, game: ScenarioState, who?: (seat: number)
   // card ("Pathless Country · Response"), since the step overline is not drawn: on a short screen the title is cut at its end, so the
   // card's name stays and only the timing can go. The step names both for a screen reader too.
   // At an online table `who` names the seat ("You", the other player's name) where a local table says "Player 2".
-  const seat = game.seatCount > 1 ? `${who ? who(game.activeSeat) : `Player ${game.activeSeat + 1}`} · ` : "";
+  // The Bree-landers' seat is decided by the first player (alep.bree-landers-player): the lead says for whom.
+  const asked = isAllySeat(game, game.activeSeat) ? forAlly(game, who?.(game.firstPlayer)) : (who?.(game.activeSeat) ?? `Player ${game.activeSeat + 1}`);
+  const seat = game.seatCount > 1 ? `${asked} · ` : "";
   switch (sheet.kind) {
     case "pick":
     case "multi":

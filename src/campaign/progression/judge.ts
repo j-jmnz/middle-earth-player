@@ -4,7 +4,7 @@
 import { DIFFICULTIES, type Difficulty } from "../../catalog/scenario-data.ts";
 import { readRunSetup, type ProgressionTag, type RunSetup } from "../run-facts/run-setup.ts";
 import type { RunRecord } from "../runs.ts";
-import { poolOf, stepsOf } from "./pool.ts";
+import { choicesOf, poolOf, poolsOf, stepsOf } from "./pool.ts";
 import type { Progression } from "./row.ts";
 import type { ProgressionPath, ProgressionStep } from "./schema.ts";
 
@@ -66,7 +66,7 @@ function countedRunOf(read: JudgedRun, progression: Progression, steps: readonly
 /** Whether a run is a win of this progression as far as its own record says (the outcome screen asks it of the game's run before the run is written). */
 export function runCounts(read: JudgedRun, progression: Progression, path: ProgressionPath, fanMade: boolean = false): boolean {
   const steps = stepsOf(path, { sagas: progression.sagas, fanMade });
-  return countedRunOf(read, progression, steps, steps.map((step) => new Set(poolOf(path, step.id, progression.sagas, fanMade)))) !== null;
+  return countedRunOf(read, progression, steps, poolsOf(path, choicesOf(progression, fanMade))) !== null;
 }
 
 /**
@@ -81,7 +81,7 @@ export function runCounts(read: JudgedRun, progression: Progression, path: Progr
  */
 export function progressOf(progression: Progression, path: ProgressionPath, runs: readonly JudgedRun[], fanMade: boolean = false, playable: (scenarioId: string) => boolean = () => true): ProgressionProgress {
   const steps = stepsOf(path, { sagas: progression.sagas, fanMade });
-  const pools = steps.map((step) => new Set(poolOf(path, step.id, progression.sagas, fanMade)));
+  const pools = poolsOf(path, choicesOf(progression, fanMade));
   const startAt = Math.max(0, path.steps.findIndex((step) => step.id === progression.start));
   const beforeStart = steps.map((step) => path.steps.indexOf(step) < startAt);
   const skippedByPlayer = steps.map((step, at) => !beforeStart[at] && step.optional && progression.skipped.includes(step.id));
@@ -160,7 +160,7 @@ export function difficultiesOf(progress: ProgressionProgress, scenarioId: string
 /** What a deal from the progression is stamped with and held to: the tag the run keeps and the pool of its step, or null for a quest the progression does not offer now (locked, unknown, or before its start). */
 export function dealOf(progression: Progression, path: ProgressionPath, progress: ProgressionProgress, scenarioId: string, fanMade: boolean = false): { tag: ProgressionTag; pool: ReadonlySet<string> } | null {
   if (difficultiesOf(progress, scenarioId).length === 0) return null;
-  return { tag: { id: progression.id, step: progress.poolStep }, pool: new Set(poolOf(path, progress.poolStep, progression.sagas, fanMade)) };
+  return { tag: { id: progression.id, step: progress.poolStep }, pool: new Set(poolOf(path, progress.poolStep, choicesOf(progression, fanMade))) };
 }
 
 /** A place a quest was won other than the progression: a campaign (its id) or a game from the Scenarios tab. */

@@ -1,0 +1,493 @@
+# The Spoken-2 words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "a11ySearchEncounterHint"
+msgstr "Cherche dans les noms de set, d’extension, de produit et de campagne"
+
+#. js-lingui-explicit-id
+msgid "a11yCardsParts"
+msgstr "Cartes"
+
+#. js-lingui-explicit-id
+msgid "a11yDuplicate"
+msgstr "Dupliquer {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyAsText"
+msgstr "Copier {name} en texte pour RingsDB"
+
+#. js-lingui-explicit-id
+msgid "a11yResetPrinted"
+msgstr "Réinitialiser {name} selon la liste imprimée"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveToList"
+msgstr "Déplacer {name} vers une liste de decks"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveDeckUp"
+msgstr "Monter {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yMoveDeckDown"
+msgstr "Descendre {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yMovedDeck"
+msgstr "Déplacement en position {place} sur {total} : {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yRemovedFavourite"
+msgstr "Retrait des favoris : {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yAddedFavourite"
+msgstr "Ajout aux favoris : {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yAskDeleteDeck"
+msgstr "Supprimer ce deck ? Touchez Supprimer définitivement pour confirmer."
+
+#. js-lingui-explicit-id
+msgid "a11yAskResetDeck"
+msgstr "Réinitialiser ce deck ? Touchez Réinitialiser pour confirmer."
+
+#. js-lingui-explicit-id
+msgid "a11yImportDeck"
+msgstr "Importer un deck"
+
+#. js-lingui-explicit-id
+msgid "a11yRingsDbField"
+msgstr "Lien d’un deck ou d’une liste de deck RingsDB, ou numéro de liste de deck"
+
+#. js-lingui-explicit-id
+msgid "a11yDownloadThing"
+msgstr "Télécharger {thing}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseThing"
+msgstr "Mettre en pause le téléchargement : {thing}"
+
+#. js-lingui-explicit-id
+msgid "a11yResumeThing"
+msgstr "Reprendre le téléchargement : {thing}"
+
+#. js-lingui-explicit-id
+msgid "a11yRemoveThing"
+msgstr "Supprimer {thing} de cet appareil"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepThing"
+msgstr "Garder {thing}"
+
+#. js-lingui-explicit-id
+msgid "a11yUseSetup"
+msgstr "Utiliser {title}"
+
+#. js-lingui-explicit-id
+msgid "a11ySetupInUse"
+msgstr "{title} est en cours d’utilisation. Vous pouvez toujours modifier chaque réglage."
+
+#. js-lingui-explicit-id
+msgid "a11ySettingsSearchHint"
+msgstr "Trouve un réglage par son nom ou ce qu’il fait"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensFilePicker"
+msgstr "Ouvre votre sélecteur de fichiers"
+
+#. js-lingui-explicit-id
+msgid "a11yBackupDownloadHint"
+msgstr "Télécharge un fichier de copie de secours"
+
+#. js-lingui-explicit-id
+msgid "a11yBackupMakeHint"
+msgstr "Crée un fichier de copie de secours et demande où le placer"
+
+#. js-lingui-explicit-id
+msgid "a11ySignInHint"
+msgstr "Ouvre la connexion dans votre navigateur"
+
+#. js-lingui-explicit-id
+msgid "a11ySignOutHint"
+msgstr "Vous déconnecte. Vos sauvegardes et la sauvegarde en ligne restent"
+
+#. js-lingui-explicit-id
+msgid "a11yDeleteAccount"
+msgstr "Supprimer votre compte et la sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepAccount"
+msgstr "Garder votre compte et la sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeDelete"
+msgstr "Demande avant de supprimer quoi que ce soit"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksAccountServer"
+msgstr "Interroge à nouveau le serveur de comptes"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepsBothAccounts"
+msgstr "Garde les deux comptes tels quels"
+
+#. js-lingui-explicit-id
+msgid "a11yTypeCode"
+msgstr "Saisissez le code affiché par le navigateur"
+
+#. js-lingui-explicit-id
+msgid "a11yFinishSignIn"
+msgstr "Termine la connexion avec le code"
+
+#. js-lingui-explicit-id
+msgid "a11yStopsSignIn"
+msgstr "Arrête la connexion"
+
+#. js-lingui-explicit-id
+msgid "spokenDoneOfficial"
+msgstr "Images des cartes téléchargées et prêtes hors ligne."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneFanMade"
+msgstr "Images fan-made téléchargées et prêtes hors ligne."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneItalian"
+msgstr "Images des cartes en italien téléchargées et prêtes hors ligne."
+
+#. js-lingui-explicit-id
+msgid "spokenPassedItalian"
+msgstr "Images des cartes en italien téléchargées. {count, plural, one {Une image n’était pas disponible} other {# images n’étaient pas disponibles}} : {count, plural, one {sa carte garde} other {ces cartes gardent}} l’image anglaise."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneSpanish"
+msgstr "Images des cartes en espagnol téléchargées et prêtes hors ligne."
+
+#. js-lingui-explicit-id
+msgid "spokenPassedSpanish"
+msgstr "Images des cartes en espagnol téléchargées. {count, plural, one {Une image n’était pas disponible} other {# images n’étaient pas disponibles}} : {count, plural, one {sa carte garde} other {ces cartes gardent}} l’image anglaise."
+
+#. js-lingui-explicit-id
+msgid "spokenDoneGerman"
+msgstr "Images des cartes en allemand téléchargées et prêtes hors ligne."
+
+#. js-lingui-explicit-id
+msgid "spokenPassedGerman"
+msgstr "Images des cartes en allemand téléchargées. {count, plural, one {Une image n’était pas disponible} other {# images n’étaient pas disponibles}} : {count, plural, one {sa carte garde} other {ces cartes gardent}} l’image anglaise."
+
+#. js-lingui-explicit-id
+msgid "a11yChooseAsIPlay"
+msgstr "Choisir Télécharger au fil du jeu"
+
+#. js-lingui-explicit-id
+msgid "a11yReplaceEverything"
+msgstr "Remplacer tout ce qui est sur {place} par {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepOnPlace"
+msgstr "Garder ce qui est sur {place}"
+
+#. js-lingui-explicit-id
+msgid "a11yResetSettings"
+msgstr "Rétablir tous les réglages par défaut"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepSettings"
+msgstr "Garder mes réglages"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeReplace"
+msgstr "Demande avant de remplacer quoi que ce soit"
+
+#. js-lingui-explicit-id
+msgid "a11yJoinDelete"
+msgstr "Supprimer l’autre sauvegarde en ligne et réunir les comptes"
+
+#. js-lingui-explicit-id
+msgid "a11yAsksBeforeDeleteOther"
+msgstr "Demande avant de supprimer l’autre sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "a11yOpenBookAtPage"
+msgstr "Ouvrir {name} à la page {page}"
+
+#. js-lingui-explicit-id
+msgid "a11yTapRestart"
+msgstr "{sentence} Touchez Recommencer pour confirmer."
+
+#. js-lingui-explicit-id
+msgid "a11yRestartDiscard"
+msgstr "Recommencer et perdre les coups de cette partie"
+
+#. js-lingui-explicit-id
+msgid "a11yKeepGame"
+msgstr "Garder cette partie et ses coups"
+
+#. js-lingui-explicit-id
+msgid "a11yLeaveWithout"
+msgstr "Quitter sans choisir"
+
+#. js-lingui-explicit-id
+msgid "a11yNightmareCard"
+msgstr "Carte Mise en place Cauchemar"
+
+#. js-lingui-explicit-id
+msgid "a11yNightmareCardHint"
+msgstr "Affiche la carte Mise en place Cauchemar"
+
+#. js-lingui-explicit-id
+msgid "a11yFellChoose"
+msgstr "Héros mort : {name}. Choisissez un nouveau héros"
+
+#. js-lingui-explicit-id
+msgid "a11yReplaceHere"
+msgstr "Remplacer tout ce qui est sur {place} par la sauvegarde en ligne"
+
+#. js-lingui-explicit-id
+msgid "a11yReplaceOnline"
+msgstr "Remplacer la sauvegarde en ligne par les sauvegardes de {place}"
+
+#. js-lingui-explicit-id
+msgid "a11yInstallSteps"
+msgstr "Ouvre les étapes pour ajouter l’appli à votre écran d’accueil"
+
+#. js-lingui-explicit-id
+msgid "a11yInstallNow"
+msgstr "Demande au navigateur d’installer l’appli"
+
+#. js-lingui-explicit-id
+msgid "roadLocked"
+msgstr "Verrouillé"
+
+#. js-lingui-explicit-id
+msgid "a11yStopScore"
+msgstr "{done}, score {score}"
+
+#. js-lingui-explicit-id
+msgid "a11yRoundLog"
+msgstr "Journal de ce tour"
+
+#. js-lingui-explicit-id
+msgid "a11ySetAside"
+msgstr "Cartes mises de côté, {count}"
+
+#. js-lingui-explicit-id
+msgid "a11ySetAsideHint"
+msgstr "Liste les cartes mises de côté"
+
+#. js-lingui-explicit-id
+msgid "a11yLookUpRule"
+msgstr "Chercher une règle"
+
+#. js-lingui-explicit-id
+msgid "a11ySetupCard"
+msgstr "Afficher la carte Mise en place du scénario"
+
+#. js-lingui-explicit-id
+msgid "a11yPausesNamed"
+msgstr "Pauses : {name}"
+
+#. js-lingui-explicit-id
+msgid "a11yPausesHint"
+msgstr "Ouvre le panneau pour choisir où la table fait une pause"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensTableSettings"
+msgstr "Ouvre les réglages de la table"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyState"
+msgstr "Copier l’état de la partie"
+
+#. js-lingui-explicit-id
+msgid "a11yCopyStateHint"
+msgstr "Copie toute la partie en texte, cartes cachées comprises"
+
+#. js-lingui-explicit-id
+msgid "a11yResign"
+msgstr "Abandonner le scénario"
+
+#. js-lingui-explicit-id
+msgid "a11yResignHint"
+msgstr "Termine le scénario par une défaite, après votre confirmation"
+
+#. js-lingui-explicit-id
+msgid "a11yGameSaved"
+msgstr "La partie est enregistrée"
+
+#. js-lingui-explicit-id
+msgid "a11yKeysHint"
+msgstr "Affiche la liste des touches de la table"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseMenu"
+msgstr "Fermer le menu"
+
+#. js-lingui-explicit-id
+msgid "a11yClosePanel"
+msgstr "Fermer le panneau"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaysIt"
+msgstr "La joue"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsDialCard"
+msgstr "Affiche la carte du cadran en grand"
+
+#. js-lingui-explicit-id
+msgid "a11yThreatOf"
+msgstr "Menace {threat} sur {of}"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensSettingsLeaves"
+msgstr "{label}. Ouvre Réglages et quitte la table"
+
+#. js-lingui-explicit-id
+msgid "a11yAskAgain"
+msgstr "Redemander : {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseQuestion"
+msgstr "Fermer la question"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseShortcuts"
+msgstr "Fermer les raccourcis clavier"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseMoreList"
+msgstr "Fermer la liste"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseNotes"
+msgstr "Fermer les notes"
+
+#. js-lingui-explicit-id
+msgid "a11yReadCard"
+msgstr "Lire la carte"
+
+#. js-lingui-explicit-id
+msgid "a11yMoreMoment"
+msgstr "Plus sur ce moment"
+
+#. js-lingui-explicit-id
+msgid "a11yTapAgain"
+msgstr "Touchez à nouveau : {label}"
+
+#. js-lingui-explicit-id
+msgid "a11yListsItems"
+msgstr "Liste {items}"
+
+#. js-lingui-explicit-id
+msgid "a11yHowOften"
+msgstr "Fréquence des pauses de la table"
+
+#. js-lingui-explicit-id
+msgid "a11yShowsPhase"
+msgstr "Affiche ce qui se passe pendant cette phase"
+
+#. js-lingui-explicit-id
+msgid "a11yNowMark"
+msgstr "Maintenant"
+
+#. js-lingui-explicit-id
+msgid "a11yPausingAgain"
+msgstr "Pause à nouveau active à cette étape"
+
+#. js-lingui-explicit-id
+msgid "a11yYourPause"
+msgstr "Votre pause. Ne plus faire de pause à cette étape à chaque tour"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseOff"
+msgstr "Pause désactivée. Refaire une pause à cette étape"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensPauses"
+msgstr "Ouvre Pauses : les phases du tour et où la table fait une pause"
+
+#. js-lingui-explicit-id
+msgid "a11yAdditional"
+msgstr "{head}, supplémentaire"
+
+#. js-lingui-explicit-id
+msgid "a11yRoundNumber"
+msgstr "tour {round}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseAhead"
+msgstr "Une pause arrive"
+
+#. js-lingui-explicit-id
+msgid "a11ySkipped"
+msgstr "Sautées : {phases}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseStepSaid"
+msgstr "{phase}, {short}. {title}"
+
+#. js-lingui-explicit-id
+msgid "a11yPauseLockedSaid"
+msgstr "{phase}. {title}. La table demande toujours ici"
+
+#. js-lingui-explicit-id
+msgid "a11yActionMoveUp"
+msgstr "Monter"
+
+#. js-lingui-explicit-id
+msgid "a11yActionMoveDown"
+msgstr "Descendre"
+
+#. js-lingui-explicit-id
+msgid "a11yDoneManaging"
+msgstr "Terminer la gestion des decks"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensGame"
+msgstr "Ouvre la partie"
+
+#. js-lingui-explicit-id
+msgid "a11yOpensLog"
+msgstr "Ouvre le journal"
+
+#. js-lingui-explicit-id
+msgid "a11yBeginsGame"
+msgstr "Commence la partie à la table"
+
+#. js-lingui-explicit-id
+msgid "a11yHandsOffHint"
+msgstr "Ferme les deux mains immédiatement"
+
+#. js-lingui-explicit-id
+msgid "a11yHandsOnHint"
+msgstr "Demande à l’autre joueur. Les mains ne s’ouvrent que s’il accepte"
+
+#. js-lingui-explicit-id
+msgid "a11ySpectatorsHint"
+msgstr "Liste qui regarde la table et demande d’activer ou de désactiver les spectateurs"
+
+#. js-lingui-explicit-id
+msgid "a11yAskResign"
+msgstr "Demander l’abandon à l’autre joueur"
+
+#. js-lingui-explicit-id
+msgid "a11yAskResignHint"
+msgstr "La partie ne se termine par une défaite que si l’autre joueur accepte"
+
+#. js-lingui-explicit-id
+msgid "a11yStopWatching"
+msgstr "Ne plus regarder cette table"
+
+#. js-lingui-explicit-id
+msgid "a11yLeavesTable"
+msgstr "Quitte la table"
+
+#. js-lingui-explicit-id
+msgid "a11yTableStaysOpen"
+msgstr "La table reste ouverte et vous pouvez y revenir"

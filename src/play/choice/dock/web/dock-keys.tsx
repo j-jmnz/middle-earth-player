@@ -13,7 +13,7 @@ import type { Dock, DockButton } from "../../table-choice.ts";
 import { dockButton, dockKeys, registerDock, spaceFits, type DockSlot } from "./dock-slots.ts";
 import { RING_OFFSET, RING_WIDTH } from "../../../../ui/focus-ring-style.ts";
 import { CONTROL_RADIUS } from "../../../../ui/radius.ts";
-import { useUiScale } from "../../../../ui/ui-scale.ts";
+import { textSize, useUiScale } from "../../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../../ui/use-table-tokens.ts";
 import { Text } from "../../../../ui/text.tsx";
 import { useWords } from "../../../../ui/words/index.ts";
@@ -60,7 +60,7 @@ export function KeyHint({ label, here, corner = false, dense = false, word, chil
       {shown ? (
         <View pointerEvents="none" aria-hidden testID={`key-hint-${worn}`} style={{ position: "absolute", ...place }}>
           <View style={{ borderRadius: CONTROL_RADIUS, borderWidth: 1 * s, borderColor: t.hairline, backgroundColor: t.raised, paddingHorizontal: 5 * s, minWidth: 18 * s, alignItems: "center" }}>
-            <Text style={{ fontSize: (pad ? 13 : 10) * s, lineHeight: (pad ? 18 : 14) * s, color: pad ? t.bone : t.muted }}>{worn}</Text>
+            <Text style={{ fontSize: textSize(s, pad ? 13 : 10), lineHeight: (pad ? 18 : 14) * s, color: pad ? t.bone : t.muted }}>{worn}</Text>
           </View>
         </View>
       ) : null}

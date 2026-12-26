@@ -108,6 +108,18 @@ export function ListMark({ color, size = 14 }: { color: string; size?: number })
   );
 }
 
+/** The hubs' menu: three thin bars, 18 by 14. Hidden from a reader: the button's label names it. */
+export function MenuMark({ color }: { color: string }) {
+  const s = useUiScale();
+  return (
+    <View importantForAccessibility="no-hide-descendants" accessibilityElementsHidden style={{ width: 18 * s, height: 14 * s, justifyContent: "space-between" }}>
+      {[0, 1, 2].map((at) => (
+        <View key={at} style={{ height: 2 * s, borderRadius: s, backgroundColor: color }} />
+      ))}
+    </View>
+  );
+}
+
 const chipTonesOf = (palette: Palette) => ({
   neutral: { fill: withAlphaHex(palette.bone, 0.07), text: palette.muted },
   accent: { fill: withAlphaHex(palette.accent, 0.14), text: palette.accentHigh },

@@ -1,0 +1,18 @@
+{
+  "id": "fell-summer",
+  "name": "Fell Summer",
+  "origin": {
+    "publisher": "alep"
+  },
+  "scenarios": [
+    "pies-for-the-party",
+    "sundown-on-the-shire",
+    "secrets-of-the-old-forest",
+    "strange-news-in-bree",
+    "fangs-in-the-dark",
+    "the-brandywine-pursuit"
+  ],
+  "kind": "cycle",
+  "starterDecks": [],
+  "saga": false
+}

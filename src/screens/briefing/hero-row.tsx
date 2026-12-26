@@ -18,6 +18,8 @@ export function HeroRow({
   testID,
   detail,
   reason,
+  waits = null,
+  onWait,
   spoken,
   onPress,
   onShow,
@@ -28,6 +30,9 @@ export function HeroRow({
   detail: string | null;
   // Why the hero cannot be chosen; null when it can.
   reason: string | null;
+  // What every row of the list waits on (a trade's hero), said once over the list: the row is faint, and a tap goes back to that line (`onWait`), and only a screen reader hears it here.
+  waits?: string | null;
+  onWait?: () => void;
   // What a screen reader hears ("Choose Frodo Baggins, The Black Riders").
   spoken: string;
   onPress: () => void;
@@ -36,16 +41,17 @@ export function HeroRow({
   const t = useTableTokens();
   const w = useWords();
   const palette = usePalette();
-  const blocked = reason != null;
+  const why = reason ?? waits;
+  const blocked = why != null;
   return (
     <Pressable
       testID={testID}
       collapsable={false}
       accessibilityRole="button"
-      accessibilityLabel={blocked ? `${spoken}. ${reason}` : spoken}
+      accessibilityLabel={blocked ? `${spoken}. ${why}` : spoken}
       accessibilityState={{ disabled: blocked }}
       {...longPressA11y(w.a11yShowCard, onShow, w)}
-      onPress={blocked ? undefined : onPress}
+      onPress={blocked ? (reason == null ? onWait : undefined) : onPress}
       onLongPress={onShow}
       delayLongPress={350}
     >

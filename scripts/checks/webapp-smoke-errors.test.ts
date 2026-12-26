@@ -68,15 +68,19 @@ describe("expectedPageError", () => {
 });
 
 describe("cancelledByLeaving", () => {
-  const failure = { line: "/fonts/a.ttf: Load request cancelled", errorText: "Load request cancelled", at: 1000, leftAt: [1500] };
+  describe.each([
+    ["webkit", "Load request cancelled", "net::ERR_ABORTED"],
+    ["chromium", "net::ERR_ABORTED", "Load request cancelled"],
+  ] as const)("on %s", (engine, text, other) => {
+    const failure = { line: `/fonts/a.ttf: ${text}`, errorText: text, at: 1000, leftAt: [1500] };
 
-  test("a request WebKit says was cancelled passes when its page was leaving", () => {
-    expect(cancelledByLeaving(failure, "webkit")).toBe(true);
-  });
+    test("a request the engine says was cancelled passes when its page was leaving", () => {
+      expect(cancelledByLeaving(failure, engine)).toBe(true);
+    });
 
-  test("it fails when the page stayed, when the text differs, and on Chromium", () => {
-    expect(cancelledByLeaving({ ...failure, leftAt: [] }, "webkit")).toBe(false);
-    expect(cancelledByLeaving({ ...failure, errorText: "Load failed" }, "webkit")).toBe(false);
-    expect(cancelledByLeaving(failure, "chromium")).toBe(false);
+    test("it fails when the page stayed and when the text differs", () => {
+      expect(cancelledByLeaving({ ...failure, leftAt: [] }, engine)).toBe(false);
+      for (const errorText of ["Load failed", "net::ERR_FAILED", other]) expect(cancelledByLeaving({ ...failure, errorText }, engine)).toBe(false);
+    });
   });
 });

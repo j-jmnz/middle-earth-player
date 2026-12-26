@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { bookPage, glossary, glossaryEntry, paragraphs, ruleTip, scenarioRuleDoc, searchGlossary, seeAlso } from "./glossary.ts";
+import { bookPage, glossary, glossaryEntry, letterStarts, paragraphs, ruleTip, scenarioRuleDoc, searchGlossary, seeAlso } from "./glossary.ts";
 
 const GLOSSARY = glossary();
 
@@ -23,6 +23,18 @@ describe("GLOSSARY", () => {
     expect(ids.indexOf("faq.first-player-elimination")).toBeGreaterThan(ids.indexOf("rr.action"));
     expect(ids.indexOf("rr.step-1-2")).toBeGreaterThan(ids.indexOf("rr.action"));
     expect(GLOSSARY[0]?.title).toMatch(/^A/);
+  });
+});
+
+describe("letterStarts", () => {
+  it("points at the first title of each letter, in title order", () => {
+    const starts = letterStarts(GLOSSARY);
+    expect(starts[0]).toEqual({ letter: "A", at: 0 });
+    expect(starts.map((start) => start.letter)).toEqual([...starts.map((start) => start.letter)].sort());
+    expect(starts.map((start) => start.at)).toEqual([...starts.map((start) => start.at)].sort((a, b) => a - b));
+    const attacks = GLOSSARY.findIndex((entry) => entry.id === "faq.limitations-on-attacks");
+    const l = starts.find((start) => start.letter === "L");
+    expect(l && l.at).toBeLessThanOrEqual(attacks);
   });
 });
 

@@ -1,13 +1,12 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
-import { useStore } from "zustand";
 import { useLocalSearchParams, usePreventRemove, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import { ActionBar, Chip, FloatingBarShade, IconButton, NavBar, PaperSheet, PrimaryButton, Screen, SecondaryButton, TextButton, TwoPane } from "../../kit/chrome";
+import { ActionBar, Chip, FloatingBarShade, IconButton, NavBar, PrimaryButton, Screen, SecondaryButton, TwoPane } from "../../kit/chrome";
 import type { PoolTypeRequest } from "../../pool/card-pool";
-import { AddingPanes, BACK_ROOM, DECK_SIDE_RANGE } from "../../deck/adding-panes";
+import { AddingPanes, BACK_ROOM, DECK_SIDE_RANGE } from "../../deck/editor/adding-panes";
 import { BANNER_HEIGHT, DeckGlance } from "../../deck/glance";
 import { DeckCardCell, DeckSectionHeader, gridRows, JumpChips, sideRows, typeNoun, type EditorRow, type Jump } from "../../deck/grid";
 import { refusedKey, type EditorCard } from "../../deck/editor-cards";
@@ -15,7 +14,7 @@ import { useDraftCards } from "../../deck/draft-cards";
 import { announceDraftChange, discardDraftChanges, draftHeroLimit, draftIsDirty, editSavedDeck, getDeckDraft, markDraftSaved, NEW_DECK_ID, removeDraftCodes, removeDraftHero, setDeckName, setDraftTarget, startNewDeck, useDeckDraft } from "../../deck/draft";
 import { CasualLink } from "../../deck/casual-hint";
 import { casualWouldHelp, deckMinimum, useCasualDecks } from "../../deck/minimum";
-import { deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat } from "../../deck/status";
+import { deckCountLine, deckLootRule, deckReadiness, deckSections, notAppliedLine, savedDeckName, sideDeckNote, startingThreat } from "../../deck/status";
 import { isStarterDeck, listDecks, notAppliedIn, readDeck, writeDeck } from "../../deck/store";
 import { notAppliedWords } from "../../../play/cards/not-applied";
 import { deckExportText, exportFaces } from "../../deck/export-text";
@@ -25,26 +24,25 @@ import { enqueueImageDownloads } from "../../images/queue";
 import { useListPreview } from "../../pool/list-preview";
 import { routeCode } from "../../nav/route-code";
 import { EmptyHeroSlot, HeroTile, heroFace, Readiness, type HeroFace } from "../../art/hero-tile";
-import { SheetModal } from "../../kit/sheet-modal";
 import { showToast } from "../../kit/toast";
 import { ToastView } from "../../kit/toast-view";
 import { goBack } from "../../nav/go-back";
-import { MEDIUM_ACTION_GROUP, measuredWidth } from "../../../ui/size-class";
+import { MEDIUM_ACTION_GROUP, measuredWidth, roomWidth } from "../../../ui/size-class";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { useWords } from "../../../ui/words";
 import { useTopInset } from "../../nav/use-top-inset";
-import { unownedCodes, unownedFanMade } from "../../../catalog/collection";
 import { fanMadeShown } from "../../data/fan-made";
-import { collectionPacks } from "../../collection/sets";
-import { collectionStore, useCollections, useFanMadePacksOn, useNotOwned } from "../../collection/store";
-import { placeNewDeck, useDeckCollection } from "../../deck/deck-lists-store";
-import { laterPackNote, notOwnedNote } from "../../collection/view";
-import { isProgressionCollection } from "../../../campaign/progression/pool";
+import { placeNewDeck } from "../../deck/deck-lists-store";
+import { useCollectionNotes } from "../../deck/editor/collection-notes";
+import { editorGridColumns, oneViewColumns } from "../../deck/editor/editor-columns";
+import { LeaveSheet } from "../../deck/editor/leave-sheet";
+import { OneViewEditor } from "../../deck/editor/one-view";
 import { answerWithDeck } from "../../progression/deck-handoff";
-import { useAddOnOpen } from "../../deck/use-add-on-open";
-import { poolOf } from "../../pool/cache";
+import { reachWord } from "../../progression/step-words";
+import { useAddOnOpen } from "../../deck/editor/use-add-on-open";
+import { poolMemory } from "../../pool/memory";
 
 const viewabilityConfig = { itemVisiblePercentThreshold: 10 };
 
@@ -63,7 +61,7 @@ export default function DeckEditor() {
   const w = useWords();
   const params = useLocalSearchParams<{ id: string; add?: string }>();
   const id = routeCode(params.id);
-  const { size, width: windowWidth } = useSizeClass();
+  const { size, width: windowWidth, large } = useSizeClass();
   const expanded = size === "expanded";
   const insets = useSafeAreaInsets();
   const top = useTopInset();
@@ -93,32 +91,22 @@ export default function DeckEditor() {
 
   useAddOnOpen(id, routeCode(params.add), expanded);
 
+  // The pool's search and filters, kept while the window moves it between the one view and the two panes (pool/memory.ts).
+  const [poolKept] = useState(() => poolMemory<PoolTypeRequest | null>());
+
+  // A large window with room shows the head, the pool and the deck's list together (editor-columns.ts); else the pool is a mode.
+  const oneView = large ? oneViewColumns(roomWidth(windowWidth, large, s) - insets.left - insets.right, s) : null;
+  // A window that narrows out of the one view keeps the pool on screen: the panes open in Add cards.
+  const [wasOneView, setWasOneView] = useState(oneView != null);
+  if (wasOneView !== (oneView != null)) {
+    setWasOneView(oneView != null);
+    if (oneView == null && expanded) setAdding(true);
+  }
+
   // The draft's faces, its cards of each pile and which + and move marks are refused, shared with the deck's card list beside the pool.
   const { codeKey, faces, lookup, editorCards, sideCards, refused, moveRefused } = useDraftCards();
-  // The deck's cards outside the player's collection: named in the head, "Not owned" on each. A note only: the deck stays ready.
-  // Read against the deck's collection: its list's, or the active one (docs/brief.md, Deckbuilding).
-  const collection = useDeckCollection(draft.id);
-  // Its name, for the Not owned note, while the player keeps more than one collection.
-  const collections = useCollections();
-  const collectionName = collections.length > 1 ? (collections.find((item) => item.id === collection)?.name ?? null) : null;
-  const notOwnedList = useNotOwned(collection);
-  const fanOnList = useFanMadePacksOn(collection);
-  const unowned = useMemo(() => {
-    const pool = poolOf(catalog);
-    const codes = codeKey.length === 0 ? [] : codeKey.split("\0");
-    const official = unownedCodes(codes.flatMap((code) => pool.byCode.get(code) ?? []), collectionPacks(), new Set(notOwnedList));
-    // A fan-made card of a set that is off in the Collection is not owned.
-    const fanMade = codes.flatMap((code) => pool.fanMade.byCode.get(code) ?? []);
-    return fanMade.length === 0 ? official : new Set([...official, ...unownedFanMade(fanMade, new Set(fanOnList))]);
-  }, [catalog, codeKey, notOwnedList, fanOnList]);
-  // A deck of a progression's list reads the pool of its step: a card outside it is "Later pack", named in a note that offers Remove them (docs/design-system.md, Deck builder).
-  const limited = isProgressionCollection(collection);
-  // The name of the step the progression's cards go up to, from the computed collection the list reads.
-  const through = useStore(collectionStore, (state) => (limited ? (state.computed.find((item) => item.id === collection)?.through ?? null) : null));
-  const outside = useMemo(() => (codeKey.length === 0 ? [] : codeKey.split("\0").filter((code) => unowned.has(code))), [codeKey, unowned]);
-  const outsideNames = useMemo(() => outside.map((code) => faces.get(code)?.name ?? code), [outside, faces]);
-  const notOwnedWords = useMemo(() => (limited ? null : notOwnedNote(outsideNames, collectionName, w)), [limited, outsideNames, collectionName, w]);
-  const laterWords = useMemo(() => (limited ? laterPackNote(outsideNames, w) : null), [limited, outsideNames, w]);
+  // The deck's cards outside its collection, or from a later pack of its progression: said in the head and on each card.
+  const { unowned, limited, through, outside, notOwnedWords, laterWords, editCollection } = useCollectionNotes(draft.id, codeKey, faces);
 
   // A fan-made card stays in its type's section (the headings count it) and wears the Fan-made mark.
   const sections = deckSections<EditorCard>(editorCards, w);
@@ -126,8 +114,8 @@ export default function DeckEditor() {
   const loot = useMemo(() => deckLootRule(draft.cards), [draft.cards]);
   // Three, or the contract's limit: the heroes heading counts against it, and the empty hero slots fill up to it.
   const heroLimit = draftHeroLimit(draft.cards);
-  // A phone holds three cards a row (each wide enough for its stepper), a tablet in portrait six, the deck's pane in landscape five.
-  const cols = size === "compact" ? 3 : size === "medium" ? 6 : 5;
+  // A phone holds three cards a row (each wide enough for its stepper), a tablet in portrait six, the deck's pane as many as fit.
+  const cols = editorGridColumns(size, gridWidth, s);
   const rows: EditorRow[] = [
     { kind: "type", key: "type-hero", type: "hero", title: w.dkHeroesHead, count: draft.heroes.length },
     { kind: "heroes", key: "heroes" },
@@ -267,15 +255,8 @@ export default function DeckEditor() {
       starterNote={isStarterDeck(draft.id) ? w.dkStarterNote : null}
       notOwnedNote={notOwnedWords}
       later={laterWords ? { note: laterWords, count: outside.length, onRemove: removeLater } : null}
-      onlyUpTo={through ? w.progOnlyUpTo({ step: through }) : null}
-      // The Collection shows the collection this deck reads, made active, so a switch there changes what the editor marks.
-      onEditCollection={() => {
-        if (collectionStore.getState().active !== collection) {
-          collectionStore.getState().choose(collection);
-          showToast(`${collectionName ?? "This deck's collection"} is now the active collection`);
-        }
-        router.push("/collection");
-      }}
+      onlyUpTo={through ? w.progOnlyUpTo({ step: reachWord(through, w) }) : null}
+      onEditCollection={editCollection}
       casualHint={casualHelps}
       onShare={() => void sendDeck("share")}
       onCopy={() => void sendDeck("copy")}
@@ -283,7 +264,8 @@ export default function DeckEditor() {
       onJump={jumpTo}
       top={top}
       side={expanded ? { paddingLeft: 0, paddingRight: 0 } : side}
-      wide={size !== "compact"}
+      // The one view's head is a narrow column: the phone's fan fits it.
+      wide={size !== "compact" && oneView == null}
       onPreview={preview.open}
     />
   );
@@ -361,31 +343,44 @@ export default function DeckEditor() {
     <Readiness testID="deck-error" status={readiness} lines={2} />
   );
   // The bar: Add cards (opens the pool) on a phone and in portrait, whether the deck is ready, and Save deck, the one primary.
-  const actionBar = (align: "auto" | "fill") => (
-    <ActionBar align={align}>
-      {align === "fill" ? (
-        <View className="flex-row items-center gap-2.5" style={{ paddingLeft: insets.left }}>
-          <View className="flex-1">{status}</View>
-          <View className="flex-1">
-            <PrimaryButton testID="deck-save" label={w.dkSaveDeck} onPress={onSave} disabled={!dirty} />
-          </View>
+  // Outside compact each button is as wide as its words, at the start of the page or of a pane (docs/design-system.md, Tablets): the bar
+  // has no reading column, as the deck's grid has none.
+  const saveButton = <PrimaryButton testID="deck-save" label={w.dkSaveDeck} onPress={onSave} disabled={!dirty} />;
+  const addButton = <SecondaryButton testID="deck-add" label={w.dkAddCards} onPress={() => addOfType(null)} />;
+  const actionBar = (pane: boolean) => (
+    <ActionBar align="fill">
+      {pane ? (
+        <View className="gap-1.5" style={{ paddingLeft: insets.left }}>
+          {status}
+          {saveButton}
         </View>
-      ) : (
+      ) : size === "compact" ? (
         // Whether it is ready over both buttons, which stand on one centre line (Add cards 44 pt, Save deck 52 pt).
         <View className="gap-1.5">
           {status}
           <View className="flex-row items-center gap-2.5">
-            <View className="flex-1">
-              <SecondaryButton testID="deck-add" label={w.dkAddCards} onPress={() => addOfType(null)} />
-            </View>
-            <View className="flex-1">
-              <PrimaryButton testID="deck-save" label={w.dkSaveDeck} onPress={onSave} disabled={!dirty} />
-            </View>
+            <View className="flex-1">{addButton}</View>
+            <View className="flex-1">{saveButton}</View>
+          </View>
+        </View>
+      ) : (
+        <View className="gap-1.5">
+          {status}
+          <View className="flex-row items-center gap-2.5">
+            {addButton}
+            {saveButton}
           </View>
         </View>
       )}
     </ActionBar>
   );
+  // What a row of the deck's list says under a card's name in the one view, where the grid's strips are not drawn.
+  function listNote(code: string, typeCode: string | null): string | null {
+    const fanMade = faces.get(code)?.origin != null && fanMadeShown();
+    const out = unowned.has(code) ? (limited ? w.progLaterPack : fanMade ? w.coSetOff : w.coNotOwned) : null;
+    const loss = out == null && inactive.has(code) ? notAppliedWords(code, typeCode, undefined, w) : null;
+    return [fanMade ? w.groupFanMade : null, out, loss].filter((part) => part != null).join(" · ") || null;
+  }
   // Back floats over the fan and stays in reach as the list scrolls; its shade and padding belong to its pane.
   // Back to the deck list (the leave guard asks first while there are unsaved changes), and the chip that says there are some: floating
   // in the NavBar, or on the pool's pile row on a short window.
@@ -402,15 +397,36 @@ export default function DeckEditor() {
 
   return (
     <Screen testID="deck-editor" scene="calm" bleed>
-      {expanded && adding ? (
+      {oneView ? (
+        <OneViewEditor
+          columns={oneView}
+          header={header}
+          foot={actionBar(true)}
+          navBar={navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 16 * s })}
+          onHeadScroll={(offset) => {
+            const next = offset > (BANNER_HEIGHT - 80) * s;
+            if (next !== past) setPast(next);
+          }}
+          typeRequest={typeRequest}
+          poolMemory={poolKept}
+          onPreview={preview.open}
+          noteOf={listNote}
+          sideNote={loot != null ? sideDeckNote(loot, draft.side, faces, w) : null}
+        />
+      ) : expanded && adding ? (
         <AddingPanes
           typeRequest={typeRequest}
           onPreview={preview.open}
-          onDone={() => setAdding(false)}
+          poolMemory={poolKept}
+          onDone={() => {
+            // Done ends this add: the next one starts with a fresh pool.
+            poolKept.write(null);
+            setAdding(false);
+          }}
           backButton={<IconButton chevron testID="deck-back" label={w.a11yBackTo({ name: w.tabDecks })} onPress={leave} />}
           unsaved={unsavedChip}
           navBar={navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 0 })}
-          actionBar={actionBar("fill")}
+          actionBar={actionBar(true)}
         />
       ) : expanded ? (
         // Two panes (docs/design-system.md, Deck builder): the deck's head and Save at the left; its cards at the right, under the
@@ -427,7 +443,7 @@ export default function DeckEditor() {
                 <View style={{ paddingLeft: insets.left }}>
                   <ToastView />
                 </View>
-                {actionBar("fill")}
+                {actionBar(true)}
               </View>
               {navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 16 * s })}
             </>
@@ -457,35 +473,15 @@ export default function DeckEditor() {
           <View className="min-h-0 flex-1">{deckList(true, side)}</View>
           <View style={base}>
             {/* Medium: the toast lines up with the bar's 480 group. */}
-            <View style={size === "medium" ? { width: "100%", maxWidth: MEDIUM_ACTION_GROUP * s, alignSelf: "center" } : undefined}>
+            <View style={size === "medium" ? { width: "100%", maxWidth: MEDIUM_ACTION_GROUP * s } : undefined}>
               <ToastView />
             </View>
-            {actionBar("auto")}
+            {actionBar(false)}
           </View>
           {navBar({ paddingLeft: 16 * s + insets.left, paddingRight: 16 * s + insets.right })}
         </View>
       )}
-      <SheetModal visible={leaving !== null} onRequestClose={() => setLeaving(null)} scrimLabel={w.dkKeepEditing}>
-        <PaperSheet step={draft.saved ? w.dkUnsaved : w.dkNotSavedYet} title={draft.name.trim() || w.dkNewDeck}>
-          <Text className="text-body text-ink">
-            {[
-              draft.saved
-                ? w.dkLeaveSaved
-                : w.dkLeaveNew({ contents: deckContentsPhrase(draft, w) }),
-              readiness.ready ? null : w.dkLeaveNotReady({ reason: readiness.text.replace(/\.$/, "") }),
-            ]
-              .filter((line) => line)
-              .join(" ")}
-          </Text>
-          <View className="mt-5">
-            <PrimaryButton testID="leave-save" label={w.dkSave} surface="paper" onPress={() => finishLeaving("save")} />
-            <View className="mt-2 flex-row justify-center">
-              <TextButton testID="leave-discard" label={draft.saved ? w.dkDiscardChanges : w.dkDiscardDeck} tone="ink" onPress={() => finishLeaving("discard")} />
-              <TextButton testID="leave-keep" label={w.dkKeepEditing} tone="ink" onPress={() => setLeaving(null)} />
-            </View>
-          </View>
-        </PaperSheet>
-      </SheetModal>
+      <LeaveSheet visible={leaving !== null} draft={draft} readiness={readiness} onSave={() => finishLeaving("save")} onDiscard={() => finishLeaving("discard")} onKeep={() => setLeaving(null)} />
       {preview.overlay}
     </Screen>
   );

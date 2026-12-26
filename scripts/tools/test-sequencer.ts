@@ -14,15 +14,17 @@ import { BaseSequencer, type TestSpecification } from "vitest/node";
 //   The deal is always over the full file set. The game files a run skips (scripts/tools/test-green.ts) are dropped after it, so a shard that
 //   holds a green stamp and one that does not still deal every other file the same way.
 // A weight is the estimated seconds of a file, read from the repository (no timing file): a golden test by the intents in the
-// `golden.json` beside it, the card smoke and encounter sweep shards by the kind of file (their shards hold equal shares), any other
-// slow file by a default.
+// `golden.json` beside it, the card smoke, encounter sweep and compiler shards by the kind of file (their shards hold equal shares), any other
+// slow file by a default. The seconds are a CI runner's with its four workers busy: a set split into more shards, or a sweep that plays more, changes its number here.
 
 /** Seconds a golden game spends on one intent. */
-export const SECONDS_PER_INTENT = 0.0042;
+export const SECONDS_PER_INTENT = 0.0072;
 /** Seconds of one encounter sweep shard (scripts/card-smoke/encounter-sweep-<n>.test.ts). */
-export const SWEEP_SHARD_SECONDS = 90;
+export const SWEEP_SHARD_SECONDS = 47;
 /** Seconds of one card smoke shard (scripts/card-smoke/suite-<n>.test.ts). */
-export const SMOKE_SHARD_SECONDS = 58;
+export const SMOKE_SHARD_SECONDS = 66;
+/** Seconds of one React Compiler shard (src/play/compiler-<n>.test.ts). */
+export const COMPILER_SHARD_SECONDS = 21;
 /** Seconds of any other slow file. */
 export const DEFAULT_SLOW_SECONDS = 15;
 /** Seconds of a golden test whose golden.json cannot be read. */
@@ -57,6 +59,7 @@ export function weightOf(root: string, file: string): number {
   }
   if (path.matchesGlob(file, "scripts/card-smoke/encounter-sweep-*.test.ts")) return SWEEP_SHARD_SECONDS;
   if (path.matchesGlob(file, "scripts/card-smoke/suite-*.test.ts")) return SMOKE_SHARD_SECONDS;
+  if (path.matchesGlob(file, "src/play/compiler-*.test.ts")) return COMPILER_SHARD_SECONDS;
   return DEFAULT_SLOW_SECONDS;
 }
 

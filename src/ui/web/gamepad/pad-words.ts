@@ -62,6 +62,26 @@ const SWAPS: Readonly<Record<Language, Swap>> = {
     [/\btippt\b/g, "drückt"],
     [/\b(Ein|Auf|zweiten) Tipp\b/g, "$1 Druck"],
   ],
+  // Touchez is Appuyez sur, and Appuyez alone before "à nouveau", "pour" and "deux fois"; "Un appui" is a press already.
+  fr: [
+    [/\bTouchez une carte lumineuse pour la jouer, ou faites-la glisser\./g, "Appuyez sur une carte lumineuse pour la jouer."],
+    [/\bMaintenez l’appui sur une carte pour la lire\b/g, "Appuyez sur Y sur une carte pour la lire"],
+    [/\bTouchez (?=(?:à nouveau|pour|deux fois)(?![\wà-ÿ]))/g, "Appuyez "],
+    [/\btouchez (?=(?:à nouveau|pour|deux fois)(?![\wà-ÿ]))/g, "appuyez "],
+    [/\bTouchez(?![\wà-ÿ])/g, "Appuyez sur"],
+    [/\btouchez(?![\wà-ÿ])/g, "appuyez sur"],
+  ],
+  // Toque em is Pressione, which takes no "em": "Toque nos personagens" is "Pressione os personagens". "Um toque" stays.
+  pt: [
+    [/\bToque em uma carta brilhante para jogá-la ou arraste-a\./g, "Pressione uma carta brilhante para jogá-la."],
+    [/\bSegure uma carta para ler\b/g, "Pressione Y em uma carta para ler"],
+    [/\bToque (?:em |n(?=[oa]s? ))/g, "Pressione "],
+    [/\btoque (?:em |n(?=[oa]s? ))/g, "pressione "],
+    [/\bToque(?= (?:de novo|para|duas vezes))/g, "Pressione"],
+    [/\btoque(?= (?:de novo|para|duas vezes))/g, "pressione"],
+    [/\btocar em\b/g, "pressionar"],
+    [/\btocou em\b/g, "pressionou"],
+  ],
 };
 
 /** A sentence with the phone's tap worded for a gamepad, by the language of the sentence. */

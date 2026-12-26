@@ -6,10 +6,11 @@ import { View } from "react-native";
 
 import { FEATS, type Tier } from "../../campaign/feats/catalogue";
 import type { FamilyFields } from "../../campaign/feats/share/card-fields";
-import { Segmented } from "../../ui/segmented";
+import { Segmented } from "../../ui/choices/segmented";
 import type { ColumnCap } from "../../ui/size-class";
 import { Text } from "../../ui/text";
 import { useUiScale } from "../../ui/ui-scale";
+import { useSizeClass } from "../../ui/use-size-class";
 import { useWords } from "../../ui/words";
 import { BodyText } from "../kit/chrome";
 import { familyPage, pageItems, pageRows, type GridItem, type RowItem } from "./cabinet";
@@ -36,6 +37,7 @@ export function FamilyBody({ tier, feats, onShare, heading = false, cap, seed }:
   const w = useWords();
   const show = useShow();
   const view = useView();
+  const { size } = useSizeClass();
   const grid = useFeatGrid(cap, seed);
   const page = familyPage(FEATS, tier, show, feats.earnedAt);
   const items: (GridItem | RowItem)[] = view === "list" ? pageRows(page.cells) : pageItems(page.cells, grid.fit.columns);
@@ -66,7 +68,7 @@ export function FamilyBody({ tier, feats, onShare, heading = false, cap, seed }:
               </View>
             ) : null}
             <View className="flex-row items-center" style={{ gap: 14 * s }}>
-              <View className="min-w-0 flex-1">
+              <View className={size === "compact" ? "min-w-0 flex-1" : undefined}>
                 <Segmented options={SHOW_OPTIONS} value={show} onChange={setShow} testIDPrefix="feats-show" accessibilityLabel={w.a11yShow} words={showWords(w)} stretch />
               </View>
               <Segmented options={VIEW_OPTIONS} value={view} onChange={setView} testIDPrefix="feats-view" accessibilityLabel={w.a11yView} words={viewWords(w)} labels={viewWords(w)} glyphs={VIEW_GLYPHS} compact />

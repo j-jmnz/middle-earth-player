@@ -21,10 +21,14 @@ import { shuffleIds } from "../core/seed.ts";
 import type { EngineStep } from "../core/intents.ts";
 import type { ReduceContext } from "./interpret.ts";
 import { lowerThreatByEffect, playerSource } from "../families/quest/threat.ts";
+import { discardDestination } from "../core/destroy.ts";
 import { destroyCard, isPlayerCardEffect, placeDamage } from "../core/keywords.ts";
 import type { CardInstance, ScenarioState } from "../core/state.ts";
-import { flagged, inPlay, livingSeats, updateCard, withSeat, withThreat } from "../core/state.ts";
+import { flagged, inPlay, livingSeats, updateCard, withSeat } from "../core/state.ts";
+import { setThreat } from "./threat-set.ts";
 import { printedOf, scenarioOwned, type PrintedCard } from "../core/printed.ts";
+import { isTurncoatCode } from "../core/turncoat-card.ts";
+import { shuffleIntoEncounterDeck } from "./verbs.ts";
 import { readyBarred, readyPatch } from "../core/holder-classes.ts";
 import { readyAfterDiscard, readyDiscardPrice } from "../families/nightmare/ready-discard.ts";
 import { titleBarred } from "../families/nightmare/guards.ts";
@@ -166,7 +170,7 @@ export function runPlayerVerb(
       return cancelDealt(state, id, amount, dealt, ctx, true);
     }
     case "SetThreat":
-      return withThreat(state, focus.seat, instruction.value);
+      return setThreat(state, focus.seat, instruction.value, steps, currentCause(steps, UNATTRIBUTED));
     case "LowerThreat": {
       const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
       let next = state;
@@ -212,15 +216,15 @@ export function runPlayerVerb(
     case "DiscardPicked": {
       const id = lastPicked(state);
       const card = state.cards[id];
-      const seat = card?.owner ?? card?.controller;
-      if (!card || seat == null) return state;
+      const to = card ? discardDestination(card, printedOf(ctx.cards, card.code)) : null;
+      if (!card || !to) return state;
       // "Discarded objective cards are returned to the staging area" (01103:A:2, families/objectives/claimed.ts).
-      if (card.claimed) return sendAway(state, id, { zone: "discard", seat });
+      if (card.claimed) return sendAway(state, id, to);
       // "After 1 or more cards are discarded from your hand", "After ~ is discarded from your deck".
-      if (card.zone === "hand") return discardFromHand(state, id, seat);
-      const moved = moveCard(state, id, { zone: "discard", seat });
+      if (card.zone === "hand" && to.zone === "discard") return discardFromHand(state, id, to.seat);
+      const moved = moveCard(state, id, to);
       // A card that was not the top card of the deck when it was discarded is a card taken from below it (`discardedFromTop` is false then, Balin 304104).
-      if (card.zone === "deck") return queueEvent(moved, deckDiscardEvent(state, seat, id));
+      if (card.zone === "deck" && to.zone === "discard") return queueEvent(moved, deckDiscardEvent(state, to.seat, id));
       return moved;
     }
     case "DiscardTopOfDeck": {
@@ -285,7 +289,8 @@ export function runPlayerVerb(
       const card = state.cards[id];
       if (!card || !inPlay(card.zone) || card.controller == null || artifactBound(state, id, ctx)) return state;
       // The scenario owns an encounter card (an objective-ally: Wilyador, Iârion), so it has no hand to return to: it leaves play into the encounter discard pile, the area the scenario owns (rr.ownership-and-control).
-      const returned = scenarioOwned(printedOf(ctx.cards, card.code)) ? toEncounterDiscard(state, card) : moveCard(state, id, { zone: "hand", seat: card.owner ?? card.controller });
+      // A turned enemy's owner is the encounter deck: "shuffled back into the encounter deck itself", the closest thing it has to a hand (alep.faq-turncoat-born-aloft).
+      const returned = isTurncoatCode(card.code) ? shuffleIntoEncounterDeck(state, id) : scenarioOwned(printedOf(ctx.cards, card.code)) ? toEncounterDiscard(state, card) : moveCard(state, id, { zone: "hand", seat: card.owner ?? card.controller });
       return announceAllyLeft(returned, card, ctx.cards);
     }
     case "ShuffleSelfIntoDeck": {

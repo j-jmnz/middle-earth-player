@@ -1,4 +1,4 @@
-// The chrome's frame (docs/design-system.md, Components): the page and its scrolling body, the top bar, rows, panels, stat tiles,
+// The chrome's frame (docs/design-system.md, Components): the page and its scrolling body, rows, panels, stat tiles,
 // the pinned action bar, the paper sheet and the outcome word. Re-exported by chrome.tsx.
 import { useContext, useEffect, useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
 import { Pressable, ScrollView, View, type DimensionValue, type ViewProps } from "react-native";
@@ -10,7 +10,6 @@ import { useBottomInset } from "../nav/use-bottom-inset";
 import { useTopInset } from "../nav/use-top-inset";
 import { useOverrun } from "../nav/use-overrun";
 import type { SceneName } from "../art/backdrop-scenes";
-import { IconButton } from "./chrome-buttons";
 import { Chevron } from "./chrome-marks";
 import { SplitListRow } from "./list-row-split";
 import { Eyebrow } from "./chrome-text";
@@ -26,17 +25,16 @@ import { SheetCornersContext, SheetFrame } from "../../play/choice/sheet-paper";
 import { DISABLED_OPACITY, nightFade, panelSurface, rowSurface, selectedWash, tileSurface } from "../../ui/surfaces";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { withAlphaHex } from "../../ui/tokens";
-import { ACTION_GROUP, MEDIUM_ACTION_GROUP, capWidth } from "../../ui/size-class";
-import { touch, useUiScale } from "../../ui/ui-scale";
-import { useSizeClass } from "../../ui/use-size-class";
+import { PAGE_INSET, barFrame, capWidth, type BarAlign, type ColumnCap } from "../../ui/size-class";
+import { touch, textSize, useUiScale } from "../../ui/ui-scale";
+import { ControlSlotContext, useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { ThemeContext, useResolvedTheme } from "../../ui/theme";
 import { READING_SCRIM } from "./reading-scrim";
 import { useWords } from "../../ui/words";
 
-// The music waits this long under the win or loss sting, then fades back in (docs/design-system-table.md, Sound).
+// The wait under a win or loss sting before the music fades back in (docs/design-system-table.md, Sound).
 const STING_MS = 5000;
-
 /**
  * The page: the ground and its fog (the scene), an optional art layer, then the content, inset 24 and starting under the top inset (useTopInset: the status bar is hidden, a notch or cutout is not); in landscape (the card and booklet
  * screens can turn with the phone) it is inset past the side safe areas too. `bleed` drops both, for a screen that opens on a
@@ -84,7 +82,7 @@ export function Screen({
           {scrim ? <View pointerEvents="none" className="absolute inset-0 bg-night" style={{ opacity: READING_SCRIM }} /> : null}
           {art}
           {/* The top inset is a style, not NativeWind's pt-safe: one source of insets for the whole screen. */}
-          <View className="flex-1" style={bleed ? undefined : { paddingTop: top, ...(inset ? { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s + insets.right } : {}) }}>
+          <View className="flex-1" style={bleed ? undefined : { paddingTop: top, ...(inset ? { paddingLeft: PAGE_INSET * s + insets.left, paddingRight: PAGE_INSET * s + insets.right } : {}) }}>
             {children}
           </View>
         </View>
@@ -94,12 +92,12 @@ export function Screen({
 }
 
 // How far the scroll area reaches past the screen's padding on each side, so the long soft shadow of a floating panel is not cut at the padding (a hard-edged band beside and under a panel). The content keeps its place: the padding gives back what the margin takes.
-const SHADOW_ROOM = 20;
+export const SHADOW_ROOM = 20;
 
 /**
  * The scrolling body of a screen. It reaches 20 pt past the page inset on each side, with the same padding inside, so a floating
- * panel's shadow and a selected ring are not cut by the scroll edge. `max` caps and centres the content outside compact: a reading
- * column (640) or a wide one (1040), at the scale (docs/design-system.md, Tablets); a phone is never capped.
+ * panel's shadow and a selected ring are not cut by the scroll edge. `max` caps the content outside compact: a reading column (640) or
+ * a wide one (1040) at the scale, at the page inset beside a rail or sidebar and centred in medium (docs/design-system.md, Tablets).
  */
 export function ScreenScroll({
   children,
@@ -108,7 +106,7 @@ export function ScreenScroll({
   testID,
   scrollRef,
   max,
-  align = "center",
+  align,
   keepPosition = false,
 }: {
   children: ReactNode;
@@ -116,93 +114,27 @@ export function ScreenScroll({
   bottom?: number;
   testID?: string;
   scrollRef?: RefObject<ComponentRef<typeof ScrollView> | null>;
-  max?: "readable" | "wide";
-  // Where a capped column sits: centred (the default), or at the start of a pane the trail should stay at the edge of.
-  align?: "center" | "start";
+  max?: ColumnCap;
+  align?: "center" | "start"; // Against that default: a floating sheet is always centred.
   // Content added above what the player is reading (the Feats earned group) leaves that in place.
   keepPosition?: boolean;
 }) {
-  const { size, s } = useSizeClass();
+  const { size, s, rail } = useSizeClass();
   const cap = max ? capWidth(size, max, s) : null;
+  const start = align === "start" || (align == null && rail);
   return (
     <ScrollView
       ref={scrollRef}
       testID={testID}
       className="min-h-0 flex-1"
       style={{ marginHorizontal: -SHADOW_ROOM * s }}
-      contentContainerStyle={{ paddingHorizontal: SHADOW_ROOM * s, paddingTop: top * s, paddingBottom: bottom * s, ...(cap == null ? {} : { width: "100%", maxWidth: cap + 2 * SHADOW_ROOM * s, alignSelf: align === "start" ? "flex-start" : "center" }) }}
+      contentContainerStyle={{ paddingHorizontal: SHADOW_ROOM * s, paddingTop: top * s, paddingBottom: bottom * s, ...(cap == null ? {} : { width: "100%", maxWidth: cap + 2 * SHADOW_ROOM * s, alignSelf: start ? "flex-start" : "center" }) }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
       {...(keepPosition ? { maintainVisibleContentPosition: { minIndexForVisible: 0 } } : {})}
     >
       {children}
     </ScrollView>
-  );
-}
-
-/**
- * The dark band that appears behind a floating NavBar once the picture under it has scrolled away, so the round buttons never
- * sit on words. It switches at one threshold, with no motion on the scroll path.
- */
-export function FloatingBarShade({ shown, top }: { shown: boolean; top: number }) {
-  const palette = usePalette();
-  const s = useUiScale();
-  if (!shown) return null;
-  // Solid behind the buttons, then falling to nothing below them: no hard edge where the shade stops (user request, 2026-10-30).
-  const height = top + 104 * s;
-  const solid = Math.round(((top + 56 * s) / height) * 100);
-  return (
-    <View
-      pointerEvents="none"
-      style={{ position: "absolute", left: 0, right: 0, top: 0, height, backgroundImage: `linear-gradient(180deg, ${withAlphaHex(palette.night, 0.94)} ${solid}%, ${withAlphaHex(palette.night, 0)} 100%)` }}
-    />
-  );
-}
-
-/**
- * The top of a screen: a round glass Back on the left, an optional title in Marcellus SC (and a muted line under it) centred, and
- * one optional control on the right (the book, the gear). Back goes to the screen below; its label names that screen to a screen reader ("Back to Decks").
- */
-export function NavBar({
-  onBack,
-  backTestID,
-  backLabel,
-  title,
-  subtitle,
-  right,
-  wrap = false,
-}: {
-  onBack: () => void;
-  backTestID: string;
-  backLabel?: string;
-  title?: string;
-  subtitle?: string;
-  right?: ReactNode;
-  // A long title or subtitle takes a second line instead of being cut off (the card-group route: "The Treachery of Rhudaur Nightmare").
-  wrap?: boolean;
-}) {
-  const s = useUiScale();
-  const w = useWords();
-  return (
-    // box-none: floating over a scrolling page, the bar takes only its buttons' touches, so the rows under its empty middle stay live.
-    <View pointerEvents="box-none" className="min-h-14 flex-row items-center justify-between gap-3 py-1">
-      <IconButton chevron testID={backTestID} label={backLabel == null || backLabel === w.plBack ? w.plBack : w.a11yBackTo({ name: backLabel })} onPress={onBack} />
-      {title ? (
-        <View className="flex-1 items-center">
-          <Text accessibilityRole="header" numberOfLines={wrap ? 2 : 1} className={wrap ? "text-center font-display text-title text-bone" : "font-display text-title text-bone"}>
-            {title}
-          </Text>
-          {subtitle ? (
-            <Text numberOfLines={wrap ? 2 : 1} className={wrap ? "text-center text-label text-muted" : "text-label text-muted"}>
-              {subtitle}
-            </Text>
-          ) : null}
-        </View>
-      ) : (
-        <View className="flex-1" />
-      )}
-      {right ?? <View style={{ width: touch(s, 44) }} />}
-    </View>
   );
 }
 
@@ -226,6 +158,7 @@ export function ListRow({
   tone = "bone",
   chevron = true,
   disabled = false,
+  dense = false,
   accessibilityHint,
 }: {
   label: string;
@@ -248,6 +181,7 @@ export function ListRow({
   // Dimmed while another action runs; the row keeps its place.
   disabled?: boolean;
   accessibilityHint?: string;
+  dense?: boolean; // 44 pt high, for the rules lists beside the rail.
 }) {
   const palette = usePalette();
   const t = useTableTokens();
@@ -271,13 +205,13 @@ export function ListRow({
     >
       {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
       {({ pressed }) => (
-        <View className="min-h-14 flex-row items-center overflow-hidden rounded-item py-2" style={{ paddingLeft: 14 * s, paddingRight: 10 * s, ...(selected ? selectedWash(t) : rowSurface(pressed && !disabled, t)), ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
+        <View className={`flex-row items-center overflow-hidden rounded-item ${dense ? "" : "min-h-14 py-2"}`} style={{ ...(dense ? { minHeight: touch(s, 44) } : {}), paddingLeft: 14 * s, paddingRight: 10 * s, ...(selected ? selectedWash(t) : rowSurface(pressed && !disabled, t)), ...(disabled ? { opacity: DISABLED_OPACITY } : {}) }}>
           {selected ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3 * s, backgroundColor: palette.accentHigh }} /> : null}
           {leading ? <View className="mr-3">{leading}</View> : null}
           <View className="flex-1">
             <Text className={`font-display text-heading ${selected ? "text-accentHigh" : tone === "danger" ? "text-danger" : "text-bone"}`}>{label}</Text>
             {detail ? (
-              <View className="mt-0.5 flex-row items-center gap-1.5">
+              <View className={`${dense ? "" : "mt-0.5 "}flex-row items-center gap-1.5`}>
                 {detailIcons}
                 <Text className="shrink text-label text-muted">{detail}</Text>
               </View>
@@ -353,8 +287,8 @@ export function StatTile({
   const t = useTableTokens();
   const s = useUiScale();
   return (
-    <View testID={testID} accessible accessibilityLabel={`${label} ${value}${detail ? ` ${detail}` : ""}`} className="flex-1 items-center rounded-item px-2 py-2.5" style={tileSurface(false, t)}>
-      <Text className="font-bold uppercase text-faint" style={{ fontSize: 10 * s, lineHeight: 13 * s, letterSpacing: 1.4 * s, textAlign: "center" }} numberOfLines={2}>
+    <View testID={testID} accessible accessibilityLabel={`${label} ${value}${detail ? ` ${detail}` : ""}`} className="flex-1 items-center rounded-item px-1 py-2.5" style={tileSurface(false, t)}>
+      <Text className="font-bold uppercase text-faint" style={{ fontSize: textSize(s, 10), lineHeight: 13 * s, letterSpacing: 1.4 * s, textAlign: "center" }} numberOfLines={2}>
         {label}
       </Text>
       <View className="flex-row items-center gap-1.5">
@@ -372,14 +306,14 @@ export function StatTile({
 /**
  * The bar pinned at the foot of a screen, in thumb reach: the screen's primary and what sits beside it. The content scrolls
  * under a fade to the ground above it. `safe` keeps it above the home indicator on a screen with no tab bar. The band stays full width;
- * outside compact its buttons sit in a group: 480 centred in medium (narrower than the 640 reading column), 420 at the trailing edge in expanded, where the thumb is; the primary is the last child, so it is the rightmost.
- * `align="fill"` keeps the buttons full width, for a bar inside a pane (docs/design-system.md, Tablets).
+ * outside compact each button is as wide as its words and the group (at most 480 in medium, 420 in expanded) stands where `align` says
+ * (docs/design-system.md, Tablets).
  */
-export function ActionBar({ children, safe = true, testID, align = "auto" }: { children: ReactNode; safe?: boolean; testID?: string; align?: "auto" | "fill" }) {
+export function ActionBar({ children, safe = true, testID, align }: { children: ReactNode; safe?: boolean; testID?: string; align?: BarAlign }) {
   const palette = usePalette();
   const t = useTableTokens();
-  const { size, s } = useSizeClass();
-  const group = align === "fill" || size === "compact" ? null : size === "medium" ? { width: "100%" as const, maxWidth: MEDIUM_ACTION_GROUP * s, alignSelf: "center" as const } : { width: "100%" as const, maxWidth: ACTION_GROUP * s, alignSelf: "flex-end" as const };
+  const { size, s, rail } = useSizeClass();
+  const frame = barFrame(size, rail, align, s);
   // The bottom inset is measured by the native view itself and, as well, never less than the portrait one seen before
   // (bottom-inset.ts): back from the landscape table, the provider's insets can still be the landscape ones, and the bar would sit
   // under the phone's own buttons.
@@ -398,7 +332,15 @@ export function ActionBar({ children, safe = true, testID, align = "auto" }: { c
     >
       <View pointerEvents="none" style={{ position: "absolute", left: -24 * s, right: -24 * s, top: -24 * s, height: 24 * s, ...nightFade(0, 1, undefined, t) }} />
       <View pointerEvents="none" style={{ position: "absolute", left: -24 * s, right: -24 * s, top: 0, bottom: 0, backgroundColor: palette.night }} />
-      {group ? <View style={group}>{children}</View> : children}
+      {frame == null ? (
+        children
+      ) : (
+        <View style={frame.column}>
+          <View style={frame.group}>
+            <ControlSlotContext.Provider value={frame.slot}>{children}</ControlSlotContext.Provider>
+          </View>
+        </View>
+      )}
     </SafeAreaView>
   );
 }

@@ -7,11 +7,13 @@ import { View } from "react-native";
 
 import type { BriefingSeat, Problem } from "../../campaign/briefing";
 import { faceOf, onlineConfig, onlineDeckOf, openSpecOf } from "../../campaign/online";
+import { foldRounds } from "../../play/store/log/rounds";
 import type { World } from "../../campaign/world";
 import type { Difficulty, StartingResources } from "../../catalog/scenario-data";
 import { useDatabases } from "../data/databases";
 import { BodyText, Label, PrimaryButton, SecondaryButton, Section, Segmented, SettingSwitch } from "../kit/chrome";
 import { problemWords } from "../briefing/words";
+import { DealLayout } from "../briefing/deal-layout";
 import { keptChoices, readChoices, type BriefingChoices } from "./choices";
 import { startHosting, type Hosting } from "./host-run";
 import { standingOf } from "./open-run";
@@ -22,6 +24,7 @@ import { finishBriefingReturn } from "./return";
 import { blockedWords } from "./words";
 import { worldForCatalog } from "./world-for";
 import { useWords, wordsNow } from "../../ui/words";
+import { useSizeClass } from "../../ui/use-size-class";
 
 /** A random text for the session: a message id is never the same as one an earlier session of this seat sent. */
 export const nonceOf = (bytes: Uint8Array): string => [...bytes].map((byte) => byte.toString(36)).join("");
@@ -33,10 +36,11 @@ export type TableOptions = { openHands: boolean; spectators: boolean; isPublic: 
 /** The Table section: Private or Public, what a public table makes visible, the Discord announcement (a public table only) and the room's two options. */
 export function TableOptionsSection({ options, onChange }: { options: TableOptions; onChange: (next: TableOptions) => void }) {
   const w = useWords();
+  const { size } = useSizeClass();
   return (
     <View testID="online-table-options" className="mt-5">
       <Section title={w.onTableTitle} />
-      <Segmented options={VISIBILITY} value={options.isPublic ? w.onPublicWord : w.onPrivateWord} onChange={(next) => onChange({ ...options, isPublic: next === w.onPublicWord, announce: next === w.onPublicWord && options.announce })} testIDPrefix="online-visibility" accessibilityLabel={w.onTableTitle} stretch />
+      <Segmented options={VISIBILITY} value={options.isPublic ? w.onPublicWord : w.onPrivateWord} onChange={(next) => onChange({ ...options, isPublic: next === w.onPublicWord, announce: next === w.onPublicWord && options.announce })} testIDPrefix="online-visibility" accessibilityLabel={w.onTableTitle} stretch={size === "compact"} />
       <Label tone="muted" testID={options.isPublic ? "online-public-line" : "online-private-line"} className="mb-1 mt-3">
         {options.isPublic ? w.onPublicLine : w.onPrivateLine}
       </Label>
@@ -92,6 +96,7 @@ type BarProps = {
 /** The Open table bar: the briefing's problems in danger, the line about what comes next, and Open table. While the table opens, the line says so and Cancel stops it. */
 export function OnlineBar({ scenarioId, world, difficulty, startingResources, seat, ringBearer, options, problems, dealable }: BarProps) {
   const w = useWords();
+  const { size, small } = useSizeClass();
   const router = useRouter();
   const { user, catalog } = useDatabases();
   const { io } = useOnlineAccount();
@@ -112,7 +117,7 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
     if (standing.kind === "name") return setSheet("name");
     if (standing.kind === "say") return setSaid(standing.text);
     const deck = onlineDeckOf(seat, ringBearer);
-    const config = onlineConfig({ worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty, openSpec: openSpecOf(scenarioId, difficulty, { openHands: options.openHands, spectators: options.spectators }, options.isPublic, options.announce, startingResources) });
+    const config = onlineConfig({ foldRounds, worldFor: worldForCatalog(catalog), nonce: nonceOf(io.random(9)), difficulty, openSpec: openSpecOf(scenarioId, difficulty, { openHands: options.openHands, spectators: options.spectators }, options.isPublic, options.announce, startingResources) });
     const hosting = startHosting({ user, io, config, deck, face: faceOf(world, 0, deck, options.openHands), deckId: seat.deckId });
     if (hosting === null) return setSaid(w.onTableNotOpened);
     setOpening(hosting);
@@ -125,25 +130,29 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
     setSaid(blockedWords(done.reason));
   }
 
-  return (
-    <View className="gap-2">
-      {problems.map((problem, index) => {
+  const notes = (
+    <>
+      {/* One reason at a time on a small phone, as the Deal bar gives. */}
+      {(small ? problems.slice(0, 1) : problems).map((problem, index) => {
         const hint = problem.rule === w.onNoDeckRule && !tried;
         return (
-          <Label key={`${index}-${problem.message}`} tone={hint ? "muted" : "danger"} testID={`briefing-error-${index}`}>
+          <Label key={`${index}-${problem.message}`} tone={hint ? "muted" : "danger"} className={small ? "text-center" : ""} testID={`briefing-error-${index}`}>
             {problem.rule === w.onNoDeckRule ? w.onChooseDeck : problemWords(problem)}
           </Label>
         );
       })}
       {said ? (
-        <Label tone="danger" testID="online-open-said">
+        <Label tone="danger" testID="online-open-said" className={small ? "text-center" : ""}>
           {said}
         </Label>
       ) : null}
-      <Label tone="muted" testID="online-open-note" className="text-center">
+      <Label tone="muted" testID="online-open-note" className={size === "compact" ? "text-center" : ""}>
         {opening ? w.onOpeningLine : options.isPublic ? w.onOpenPublicNote : w.onOpenNote}
       </Label>
-      {opening ? <SecondaryButton testID="online-open-cancel" label={w.onCancelOpen} tone="bone" onPress={() => opening.cancel()} /> : <PrimaryButton testID="online-open" label={w.onOpenTable} onPress={() => void open()} />}
+    </>
+  );
+  const sheets = (
+    <>
       <SignInSheet
         visible={sheet === "sign-in"}
         onClose={() => setSheet(null)}
@@ -163,7 +172,8 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
           void open();
         }}
       />
-    </View>
+    </>
   );
+  return <DealLayout notes={notes} action={opening ? <SecondaryButton testID="online-open-cancel" label={w.onCancelOpen} tone="bone" onPress={() => opening.cancel()} /> : <PrimaryButton testID="online-open" label={w.onOpenTable} onPress={() => void open()} />} extra={sheets} />;
 }
 

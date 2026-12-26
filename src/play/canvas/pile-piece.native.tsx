@@ -14,7 +14,7 @@ import { wrapName } from "./wrap.ts";
 
 const NO_IMAGES: readonly (SkImage | null)[] = [];
 
-const PILE_WORD: Readonly<Record<string, string>> = { deck: "Deck", discard: "Discard", encounterDeck: "Encounter", encounterDiscard: "Discard", corsairDeck: "Corsair", corsairDiscard: "Discard", unchartedDeck: "Uncharted", grottoDeck: "Grotto", evilCreaturesDeck: "Creatures", evilCreaturesDiscard: "Discard", balrogDeck: "Balrog", balrogDiscard: "Discard", ravenDeck: "Raven", ravenDiscard: "Discard", cavesDeck: "Caves", haradDeck: "Harad", angmarOrcDeck: "Orcs", powerOfMordorDeck: "Mordor", investigationDeck: "Investigation", smaugDeck: "Smaug", smaugDiscard: "Discard", sackDeck: "Sack", sharkeyDeck: "Sharkey", riddleDeck: "Riddles", victory: "Victory" };
+const PILE_WORD: Readonly<Record<string, string>> = { deck: "Deck", discard: "Discard", encounterDeck: "Encounter", encounterDiscard: "Discard", corsairDeck: "Corsair", corsairDiscard: "Discard", unchartedDeck: "Uncharted", grottoDeck: "Grotto", evilCreaturesDeck: "Creatures", evilCreaturesDiscard: "Discard", balrogDeck: "Balrog", balrogDiscard: "Discard", ravenDeck: "Raven", ravenDiscard: "Discard", cavesDeck: "Caves", haradDeck: "Harad", angmarOrcDeck: "Orcs", powerOfMordorDeck: "Mordor", investigationDeck: "Investigation", smaugDeck: "Smaug", smaugDiscard: "Discard", sackDeck: "Sack", sharkeyDeck: "Sharkey", riddleDeck: "Riddles", wolfDeck: "Wolves", wolfDiscard: "Discard", riverDeck: "River", riverDiscard: "Discard", breeLandersDeck: "Bree-landers", victory: "Victory" };
 
 // The turn of each card fanned behind the victory pile's top, the nearest first (radians, about the pile's foot; layout.ts keeps VICTORY_FAN of room for it).
 const FAN_TURNS = [-0.12, -0.24];
@@ -98,7 +98,7 @@ function PlayableMark({ slot, t, s }: { slot: CardSlot; t: TableTokens; s: numbe
 }
 
 // The piles that show the printed encounter back (the Eye): the encounter pair, the Corsair pair, the Evil Creatures pair, the Caves deck, the Harad deck and the Angmar Orc deck (The Weather Hills' Orc deck).
-const ENCOUNTER_PILES: ReadonlySet<string> = new Set(["encounterDeck", "encounterDiscard", "corsairDeck", "corsairDiscard", "evilCreaturesDeck", "evilCreaturesDiscard", "balrogDeck", "balrogDiscard", "ravenDeck", "ravenDiscard", "cavesDeck", "haradDeck", "angmarOrcDeck", "powerOfMordorDeck", "investigationDeck", "smaugDeck", "smaugDiscard", "sackDeck", "sharkeyDeck", "riddleDeck"]);
+const ENCOUNTER_PILES: ReadonlySet<string> = new Set(["encounterDeck", "encounterDiscard", "corsairDeck", "corsairDiscard", "evilCreaturesDeck", "evilCreaturesDiscard", "balrogDeck", "balrogDiscard", "ravenDeck", "ravenDiscard", "cavesDeck", "haradDeck", "angmarOrcDeck", "powerOfMordorDeck", "investigationDeck", "smaugDeck", "smaugDiscard", "sackDeck", "sharkeyDeck", "riddleDeck", "wolfDeck", "wolfDiscard", "riverDeck", "riverDiscard"]);
 
 /**
  * A pile: a stack of backs (or the top card of a discard pile) with its count, or a dashed outline while it is empty. The victory display
@@ -140,6 +140,8 @@ export function Pile({
           <DashPathEffect intervals={[4 * s, 4 * s]} />
         </RoundedRect>
         {label ? <PileWord word={word} x={x} y={y + h / 2 + 4 * s} w={w} fonts={fonts} t={t} s={s} /> : null}
+        {/* A small phone's pile has no word (small-table.ts): an empty one says 0. */}
+        {slot.bare ? <Text x={x + (w - fonts.badge.getTextWidth("0")) / 2} y={y + h / 2 + 4 * s} text="0" font={fonts.badge} color={t.muted} /> : null}
       </Group>
     );
   }

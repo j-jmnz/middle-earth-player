@@ -56,7 +56,6 @@ const KNOWN: Readonly<Record<string, number>> = {
   "docs/scenarios/dwarrowdelf/road-to-rivendell.md": 4,
   "docs/scenarios/dwarrowdelf/shadow-and-flame.md": 2,
   "docs/scenarios/dwarrowdelf/the-long-dark.md": 1,
-  "docs/scenarios/dwarrowdelf/the-redhorn-gate.md": 1,
   "docs/scenarios/dwarrowdelf/the-watcher-in-the-water.md": 1,
   "docs/scenarios/ered-mithrin/lost-in-mirkwood.md": 1,
   "docs/scenarios/ered-mithrin.md": 1,

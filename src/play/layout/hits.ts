@@ -1,7 +1,6 @@
 import { unturn } from "../canvas/frame.ts";
 import type { CardSlot, Rect } from "./layout.ts";
-import { PEEK } from "./layout.ts";
-import { MIN_TARGET } from "./slots.ts";
+import { MIN_TARGET, PEEK } from "./slots.ts";
 
 // Where a tap or a drag lands on the table: the rectangle a slot is drawn in (turned when exhausted, narrowed where the
 // Stormcaller's area covers it) and the slot or drop target under a point. Worklets: the gestures test on the UI thread.
@@ -15,12 +14,13 @@ export function slotBounds(slot: CardSlot): Rect {
 
 /**
  * The part of a slot the strip, the tokens and the pops are drawn in: its bounds, narrowed to what the Stormcaller's area cards leave
- * uncovered of the stage, and cut off where the front row of stacked play rows starts.
+ * uncovered of the stage, and cut off where the front row of stacked play rows starts, or where the stat band of a small phone's card does.
  */
 export function shownBounds(slot: CardSlot): Rect {
   const bounds = slotBounds(slot);
   const wide = slot.shown != null ? { ...bounds, w: Math.min(bounds.w, slot.shown) } : bounds;
-  return slot.coveredFrom != null ? { ...wide, h: Math.max(0, Math.min(wide.h, slot.coveredFrom - wide.y)) } : wide;
+  const cut = slot.coveredFrom != null ? Math.max(0, Math.min(wide.h, slot.coveredFrom - wide.y)) : wide.h;
+  return cut === wide.h && slot.statBand == null ? wide : { ...wide, h: cut - (slot.statBand ?? 0) };
 }
 
 /** The rectangle a tap or a drag finds a slot in: its bounds, grown to 44 pt for a pile, an avatar or an avatar's attachment drawn smaller than that. */

@@ -22,6 +22,7 @@ import { attachTo, moveCard } from "../../core/zones.ts";
 import type { Focus } from "../index.ts";
 import { announceEntered } from "../encounter/reveal.ts";
 import { markPicked, queueFront } from "../play/refs.ts";
+import { cannotBecomeActive } from "../../core/zone-bars.ts";
 import { activeLocations, makeActiveIn } from "./locations.ts";
 
 type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
@@ -29,7 +30,7 @@ type Verb<Name extends Instruction["verb"]> = InstructionOf<Name>;
 // MakeSetAsideActive: the card with the code, set aside, becomes an active location. It enters play (rr.in-play-and-out-of-play).
 export function makeSetAsideActive(state: ScenarioState, instruction: Verb<"MakeSetAsideActive">, focus: Focus, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const id = state.setAside.find((entry) => state.cards[entry]?.code === instruction.code);
-  if (!id) return state;
+  if (!id || cannotBecomeActive(state, id)) return state;
   const placed = updateCard(makeActiveIn(state, id), id, { face: "up", controller: null });
   return fireForced(announceEntered(placed, id, focus.seat, ctx), { trigger: "becameActive", seat: null, cardId: id }, ctx, steps);
 }

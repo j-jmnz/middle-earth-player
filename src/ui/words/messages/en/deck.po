@@ -596,3 +596,15 @@ msgstr "hero"
 #. js-lingui-explicit-id
 msgid "dkListThreat"
 msgstr "threat {threat}"
+
+#. js-lingui-explicit-id
+msgid "dkPaneEmpty"
+msgstr "Choose a deck to see it here."
+
+#. js-lingui-explicit-id
+msgid "dkAllPrebuilt"
+msgstr "All pre-built decks"
+
+#. js-lingui-explicit-id
+msgid "dkMoveCards"
+msgstr "Move cards"

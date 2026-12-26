@@ -2,7 +2,7 @@
 // English equal to the feat's description, so a change to the logic that the words do not follow fails. A form this file has no words for throws, so no condition is
 // left unread. Numbers one to nine are words and larger ones are digits, as in the descriptions. Pure.
 import type { Feat } from "./catalogue.ts";
-import type { Check, Condition, CountFact } from "./conditions.ts";
+import type { AllOf, Check, Condition, CountFact } from "./conditions.ts";
 
 const WORDS = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine"];
 
@@ -14,7 +14,8 @@ export function numeral(n: number): string {
 const capital = (word: string): string => word.slice(0, 1).toUpperCase() + word.slice(1);
 
 // What a check says. A `lead` opens the sentence (the highest priority wins); a `tail` follows it; `won` leads with "Win a scenario" unless a tail follows, which then reads "Win with ...".
-type Phrase = { lead: string; priority: number } | { tail: string };
+// A `place` says where the game was played: `alone` is the whole sentence when nothing else is said, `after` follows the lead.
+type Phrase = { lead: string; priority: number } | { tail: string } | { alone: string; after: string };
 
 const FACTS: Record<CountFact, (n: number) => string> = {
   bestMargin: (n) => `Quest successfully by ${n} or more`,
@@ -65,6 +66,22 @@ function phraseOf(check: Check): Phrase {
       return { tail: "with no hero destroyed" };
     case "heroesLeft":
       return { tail: `with ${numeral(check.exactly)} hero left in play` };
+    case "online":
+      return { alone: "Win an online game", after: "online" };
+    case "progression":
+      return { alone: "Win a quest in a progression", after: "in a progression" };
+    case "optionalStep":
+      return { lead: "Win a quest of an optional step", priority: 2 };
+    case "coreSetLater":
+      return { lead: "Win a quest after the first cycle with only Core Set cards", priority: 2 };
+    case "noSharedSphere":
+      return { tail: "with no sphere shared by the two players' heroes" };
+    case "traitOfAll":
+      return { tail: "with one trait shared by every hero of both players" };
+    case "threatGap":
+      return { tail: `with the two players' threats at most ${numeral(check.atMost)} apart` };
+    case "heroesLeftEach":
+      return { tail: `with ${numeral(check.exactly)} hero left in play for each player` };
     case "rounds":
       return { tail: `in ${numeral(check.atMost)} rounds or fewer` };
   }
@@ -76,12 +93,19 @@ function runSentence(checks: readonly Check[]): string {
   const tails = phrases.flatMap((phrase) => ("tail" in phrase ? [phrase.tail] : []));
   const best = leads.reduce((a, b) => (b.priority > a.priority ? b : a), { lead: "", priority: 0 });
   if (best.lead === "") throw new Error("A run condition with no lead check has no words");
+  const place = phrases.find((phrase) => "alone" in phrase);
+  if (place && best.priority === 1 && tails.length === 0) return place.alone;
   const lead = best.priority === 1 && tails.length > 0 ? "Win" : best.lead;
-  return [lead, ...tails].join(" ");
+  return [lead, ...(place ? [place.after] : []), ...tails].join(" ");
 }
 
 function countSentence(of: "runs" | "decks" | "heroes" | "scenarios", checks: readonly Check[], n: number): string {
   const nightmare = checks.some((check) => check.check === "difficulty");
+  if (checks.some((check) => check.check === "progression") && of === "scenarios" && !nightmare) return `Win ${numeral(n)} different quests in progressions`;
+  if (checks.some((check) => check.check === "online") && !nightmare) {
+    if (of === "scenarios") return `Win ${numeral(n)} different scenarios online`;
+    if (of === "heroes") return `Win online with ${numeral(n)} different heroes of your own`;
+  }
   if (of === "runs" && !nightmare) return `Win ${numeral(n)} games`;
   if (of === "decks" && !nightmare) return `Win with ${numeral(n)} different decks`;
   if (of === "heroes" && !nightmare) return `Win with ${numeral(n)} different heroes`;
@@ -93,6 +117,7 @@ const EARLIER = {
   lostBefore: "Win a scenario that you lost before",
   betterScore: "Win a scenario again with a better score than your best",
   otherHeroes: "Win a scenario again with no hero of your earlier win",
+  lostBeforeInProgression: "Win a quest that you lost before in the same progression",
   sameHeroesNormalAndNightmare: "Win a scenario in Normal and in Nightmare with the same heroes",
 } as const;
 
@@ -113,7 +138,7 @@ function logSentence(test: "completed" | "noFallen" | "sameHeroes", campaigns: "
   return campaigns === "all" ? "Complete every campaign of the set" : `Complete the ${numeral(campaigns.ids.length)} campaigns of ${campaigns.label}`;
 }
 
-const ALL = { slayer: "Earn every other Slayer feat", kindred: "Earn every other Kindred feat", set: "Earn every other feat of the first set, the Nightmare, Slayer and Kindred families included" } as const;
+const ALL: Readonly<Record<AllOf, string>> = { slayer: "Earn every other Slayer feat", kindred: "Earn every other Kindred feat", progression: "Earn every other Progression feat", multiplayer: "Earn every other Multiplayer feat", set: "Earn every other feat of the first set, the Nightmare, Slayer and Kindred families included" };
 
 /** A condition as one English sentence. `multiplier` is the feat's count. */
 export function renderCondition(condition: Condition, multiplier: number): string {
@@ -130,6 +155,8 @@ export function renderCondition(condition: Condition, multiplier: number): strin
       return `${coverSentence(condition.scope, condition.groups, condition.nightmare)}.`;
     case "log":
       return `${logSentence(condition.test, condition.campaigns)}.`;
+    case "path":
+      return condition.test === "whole" ? "Win every quest of the set in one progression, the Saga Expansions aside." : `Win every quest of ${numeral(condition.steps)} steps that hold three quests in progressions.`;
     case "printedList":
       return "Complete every achievement of one printed list.";
     case "all":

@@ -249,10 +249,6 @@ msgid "setLineTheme"
 msgstr "Ringwraith es oscuro, Rivendell es claro y Mordor es oscuro y rojo. Auto sigue tu dispositivo."
 
 #. js-lingui-explicit-id
-msgid "setLineScale"
-msgstr "El tamaño del texto, los botones y las cartas en toda la app."
-
-#. js-lingui-explicit-id
 msgid "setLineContrastIos"
 msgstr "Contornos más gruesos en iconos y contadores. Auto sigue Aumentar contraste de tu dispositivo."
 
@@ -290,15 +286,11 @@ msgstr "Reducir movimiento ya detiene el fondo animado."
 
 #. js-lingui-explicit-id
 msgid "setLineSpeed"
-msgstr "Lo rápido que se mueven las cartas, los ataques y los efectos. Rápida también omite los títulos de fase."
-
-#. js-lingui-explicit-id
-msgid "setLineRevealSpeed"
-msgstr "Lo rápido que una carta de Encuentros revelada va al centro y cuánto tiempo se queda."
+msgstr "Rápida también omite los títulos de fase."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealWait"
-msgstr "Esperar un toque es Retener cada carta: cada carta de Encuentros espera hasta que toques Continuar. Seguir solo muestra la siguiente carta por sí solo."
+msgstr "Con Esperar un toque, cada carta de Encuentros se queda hasta que toques Continuar."
 
 #. js-lingui-explicit-id
 msgid "setLineRevealReduced"
@@ -310,7 +302,7 @@ msgstr "Quita casi toda la animación, el fondo animado y las repeticiones de at
 
 #. js-lingui-explicit-id
 msgid "setLineSpotlight"
-msgstr "Una repetición corta de cada ataque que hace o bloquea daño. Toca para saltarla."
+msgstr "Muestra cómo cada ataque hace o bloquea daño. Toca para saltar la repetición."
 
 #. js-lingui-explicit-id
 msgid "setLineHaptics"
@@ -322,7 +314,7 @@ msgstr "Sonidos cortos cuando pasa algo importante."
 
 #. js-lingui-explicit-id
 msgid "setLineMusic"
-msgstr "Música para los menús y cada escenario.{audio, select, true { Se pausa mientras otra app reproduce audio.} other {}}"
+msgstr "{audio, select, true {Se pausa mientras otra app reproduce audio.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineMenuShuffle"
@@ -334,11 +326,11 @@ msgstr "No se usa mientras la música está desactivada."
 
 #. js-lingui-explicit-id
 msgid "setLineStopOtherAudio"
-msgstr "Con Sí, tu música o pódcast se detiene al abrir el juego. Con No, sigue sonando bajo los sonidos del juego."
+msgstr "Con No, tu música o pódcast sigue sonando bajo los sonidos del juego."
 
 #. js-lingui-explicit-id
 msgid "setLineGuide"
-msgstr "Un consejo corto las dos primeras veces que llegas a cada paso de una ronda."
+msgstr "Consejos las dos primeras veces que llegas a cada paso de una ronda, y cómo hacer y enviar cada elección."
 
 #. js-lingui-explicit-id
 msgid "setLineStops"
@@ -362,7 +354,7 @@ msgstr "Añade Copiar estado de la partida al menú de la mesa, para pegar una p
 
 #. js-lingui-explicit-id
 msgid "setLineAwake"
-msgstr "Mantiene la pantalla encendida durante una partida.{battery, select, true { Gasta más batería.} other {}}"
+msgstr "{battery, select, true {Gasta más batería.} other {}}"
 
 #. js-lingui-explicit-id
 msgid "setLineTableListIos"
@@ -378,15 +370,15 @@ msgstr "Muestra las cartas y las elecciones como una lista de texto en lugar de 
 
 #. js-lingui-explicit-id
 msgid "setLineConfirmTime"
-msgstr "Pasar, Hecho y botones parecidos piden un segundo toque. Elige cuánto esperan. Un toque no pide segundo toque, salvo en una elección que renuncia a algo."
+msgstr "Cuánto esperan Pasar, Hecho y botones parecidos un segundo toque. Un toque envía al instante, salvo si la elección renuncia a algo."
 
 #. js-lingui-explicit-id
 msgid "setLineCheckUpdates"
-msgstr "Busca una versión nueva una vez al día. No se envía nada sobre ti ni sobre tus partidas."
+msgstr "Busca una versión nueva cada vez que se abre la app. No se envía nada sobre ti ni sobre tus partidas."
 
 #. js-lingui-explicit-id
 msgid "setLineFeats"
-msgstr "Sí: al final de una partida se ven las hazañas conseguidas. Discreto: no se muestra nada y la pantalla Hazañas se queda. No: también se oculta la cápsula Hazañas."
+msgstr "Discreto no muestra hazañas al final de una partida. Con No también se oculta la cápsula Hazañas."
 
 #. js-lingui-explicit-id
 msgid "setLineFeatsProgress"
@@ -414,7 +406,7 @@ msgstr "Las hazañas se registran en todos los modos, así que no se pierde nada
 
 #. js-lingui-explicit-id
 msgid "wordsLanguage"
-msgstr "idioma language español spanish inglés english traducción traducir menú menús"
+msgstr "idioma language español spanish inglés english traducción traducir menú menús français português"
 
 #. js-lingui-explicit-id
 msgid "wordsTheme"
@@ -590,15 +582,15 @@ msgstr "Muestra el símbolo de cada esfera y su total de recursos sobre tu mazo.
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
-msgstr "Retratos muestra cada carta en juego como su imagen dentro de un marco, con sus datos debajo. Tu mano y la carta de Misión siguen siendo cartas completas."
+msgstr "Retratos muestra la imagen de una carta con sus datos debajo. Tu mano y la carta de Misión siguen siendo cartas completas."
 
 #. js-lingui-explicit-id
 msgid "setLinePortraitSize"
-msgstr "Lo grandes que son los retratos en la mesa. Una mesa llena los hace más pequeños para que quepan todas las cartas."
+msgstr "Una mesa llena los hace más pequeños para que quepan todas las cartas."
 
 #. js-lingui-explicit-id
 msgid "setLineFullCard"
-msgstr "Al pasar el ratón muestra la carta completa cuando el puntero se queda un momento sobre una carta. Un clic siempre la muestra."
+msgstr "Un clic siempre la muestra."
 
 #. js-lingui-explicit-id
 msgid "setLineFullCardAlt"
@@ -617,12 +609,8 @@ msgid "setLineMarks"
 msgstr "Muestra lo que el otro jugador mira, elige, mueve y señala, con su nombre. Con No se ocultan estas marcas."
 
 #. js-lingui-explicit-id
-msgid "setLineMarkColor"
-msgstr "El color de las marcas del otro jugador en tu mesa."
-
-#. js-lingui-explicit-id
 msgid "setLinePeekReturn"
-msgstr "Cuando miras el área del otro jugador, la vista se queda ahí hasta que vuelves. Con Sí, vuelve a tu área cuando te llega la decisión."
+msgstr "Con No, la vista se queda en el área del otro jugador hasta que vuelves."
 
 #. js-lingui-explicit-id
 msgid "setLineDecisionSound"

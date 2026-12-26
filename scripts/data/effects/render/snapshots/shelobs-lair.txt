@@ -114,7 +114,7 @@ Scenario piles that place cards with no record (quest: 144070 The Stairs of Ciri
     (steps run in order; a step depends on an earlier one only through its own condition)
     - each enemy (any player controls) or in the staging area, named "Shelob": stat attack 2, while this card is in play
     - each enemy (any player controls) or in the staging area, named "Shelob": stat losesKeywords (it loses its Indestructible keyword) 1, while this card is in play
-    - each enemy (any player controls) or in the staging area, named "Shelob": stat engagedWithFirst 1, while this card is in play
+    - each enemy (any player controls) or in the staging area, named "Shelob": stat engagedWithFirst (the card is considered engaged with the first player where it is, in the staging area or as an active location, read live as the token passes) 1, while this card is in play
 
 144045:A:3 (front): Travel: Place 1 resource on Shelob to travel here.
   144045:travel:1: Travel

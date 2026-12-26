@@ -3,12 +3,17 @@
 import { describe, expect, it } from "vitest";
 
 import { LANGUAGE_CODES, isSitePath, picturesPathOf } from "../../src/screens/images/language/files.ts";
+import { PICTURE_LANGUAGE_OPTIONS } from "../../src/ui/words/languages.ts";
 import { LANGUAGE_CODES as SITE_CODES } from "../../webapp/language.ts";
 import { LANGUAGE_FOLDERS, isLanguageKey } from "../../webapp/sw/kinds.ts";
 
 const HASH = "0123456789abcdef".repeat(4);
 
 describe("the site's language list", () => {
+  it("are the choices of the Card pictures list, after English", () => {
+    expect([...PICTURE_LANGUAGE_OPTIONS]).toEqual(["en", ...LANGUAGE_CODES]);
+  });
+
   it("is the app's list without Italian, which the community's own server holds", () => {
     expect([...SITE_CODES]).toEqual(LANGUAGE_CODES.filter((code) => code !== "it"));
   });
