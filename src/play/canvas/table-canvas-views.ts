@@ -7,6 +7,7 @@ import { useStore } from "zustand";
 import { SPHERE_TINT, sphereIcon, type IconName } from "../../ui/icon-map.ts";
 import type { CardSlot, LayoutViews, PileViews } from "../layout/layout.ts";
 import { handHidden } from "../store/peek.ts";
+import { seenTop } from "../store/seen-top.ts";
 import { PILES, TABLE_ZONES, pileSelector, secondPilesOf, victoryPileSelector, zoneSelector, type BasePileId, type PileView, type ZoneFacts, type ZoneId } from "../store/selectors.ts";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
 import { tableTokens, type TableTokens } from "../../ui/tokens.ts";
@@ -38,7 +39,10 @@ export function useViews(store: TableCanvasProps["store"], seat: number, facts: 
   const hand = useMemo(() => (hideHand ? { ...dealtHand, entries: [] } : dealtHand), [hideHand, dealtHand]);
   const deck = useStore(store, (state) => pileOf.deck(state.game));
   const discard = useStore(store, (state) => pileOf.discard(state.game));
-  const encounterDeck = useStore(store, (state) => pileOf.encounterDeck(state.game));
+  const encounterBacks = useStore(store, (state) => pileOf.encounterDeck(state.game));
+  // The top of the encounter deck lies face up while the player knows it from a look (seen-top.ts); the slot of a pile with a top is that card.
+  const knownTop = useStore(store, seenTop);
+  const encounterDeck = useMemo(() => (knownTop ? { ...encounterBacks, top: knownTop } : encounterBacks), [encounterBacks, knownTop]);
   const encounterDiscard = useStore(store, (state) => pileOf.encounterDiscard(state.game));
   const corsairDeck = useStore(store, (state): PileView | null => (secondPilesOf(state.game).includes("corsairDeck") ? corsair.deck(state.game) : null));
   const corsairDiscard = useStore(store, (state): PileView | null => (secondPilesOf(state.game).includes("corsairDiscard") ? corsair.discard(state.game) : null));

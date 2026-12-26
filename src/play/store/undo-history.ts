@@ -6,10 +6,11 @@
 // (store.ts) and the save drops the intent (src/campaign).
 import type { EngineStep, PlayerIntent, ScenarioState } from "../../rules/engine/reduce.ts";
 import { isOver, showedHidden } from "../../rules/engine/undo.ts";
+import type { SeenCards } from "./seen-top.ts";
 
 // A state the table can go back to, with the log of its round as it was then, and the intent that left it and the steps it
-// ran (for the banner that says what was taken back).
-export type Undoable = { before: ScenarioState; roundSteps: readonly EngineStep[]; intent: PlayerIntent; steps: readonly EngineStep[] };
+// ran (for the banner that says what was taken back). `seen`: what the players knew of the encounter deck then (seen-top.ts).
+export type Undoable = { before: ScenarioState; roundSteps: readonly EngineStep[]; intent: PlayerIntent; steps: readonly EngineStep[]; seen?: SeenCards };
 
 /**
  * The states the table can go back to after one more accepted intent: one more, or none when the intent showed a hidden
