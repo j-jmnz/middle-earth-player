@@ -8,6 +8,8 @@ import type { TableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { useWords } from "../../ui/words/index.ts";
+import { OpenRow } from "./music/open-row.tsx";
+import { ScenarioMusicPicker, scenarioMusicLine, type TableScenario } from "./music/scenario-picker.tsx";
 import { CLOSE_CLEAR, PanelClose } from "./reading-panels.tsx";
 import { SettingRow } from "./setting-row.tsx";
 import { PANEL_BARE_ROWS, panelGroupsFor } from "./settings-catalog.ts";
@@ -19,7 +21,7 @@ import { usePanelFocus } from "./use-panel-focus.ts";
  * Under a left-aligned title, with All settings beside it (it opens Settings; the game is saved), so no player scrolls the rows to reach it; it moves under the title where the two do
  * not fit on one line. The rows whose name says what they do draw no line under it (PANEL_BARE_ROWS). Automatic Responses shows only while its list has an entry, and a group with no
  * row shows no heading (panelGroupsFor). A new Text and button size resizes every row, so the scroll keeps that row where it was (use-keep-row.ts). The round ✕ closes the panel. Text
- * and switches only; nothing here sends an intent.
+ * and switches only; nothing here sends an intent. Music for this scenario opens over the rows (`music`), which stay mounted, so its Back finds them scrolled where they were.
  */
 export function SettingsPanel({
   settings,
@@ -28,6 +30,9 @@ export function SettingsPanel({
   onAllSettings,
   onClose,
   online = false,
+  scenario,
+  music,
+  onMusic,
 }: {
   settings: TableSettings;
   // The free Responses set to Always, by name: tap to have the table ask again.
@@ -37,6 +42,10 @@ export function SettingsPanel({
   onClose: () => void;
   // An online table: the Online table group comes first (settings-catalog.ts, ONLINE_ROWS).
   online?: boolean;
+  scenario: TableScenario;
+  // Whether Music for this scenario is open, and the row and the Back that open and close it.
+  music: boolean;
+  onMusic: (open: boolean) => void;
 }) {
   const s = useUiScale();
   const w = useWords();
@@ -47,46 +56,50 @@ export function SettingsPanel({
     onChange(next);
   };
   return (
-    <View ref={panel} testID="settings-panel" collapsable={false} style={{ flexShrink: 1 }} onLayout={onPanelLayout}>
-      <View className="flex-row flex-wrap items-center justify-between" style={{ paddingRight: CLOSE_CLEAR * s, columnGap: 8 * s }}>
-        <Text ref={focus} accessibilityRole="header" className="font-display text-title text-bone">
-          {w.menuSettings}
-        </Text>
-        {/* The word lines up with the title's left edge when it wraps under it: a text button pads its own target, and its right pad keeps the word clear of the ✕. */}
-        <View className="-ml-3">
-          <TextButton tone="accent" label={w.panelAllSettings} accessibilityLabel={w.a11yOpensSettingsLeaves({ label: w.panelAllSettings })} testID="settings-all" onPress={onAllSettings} />
+    <View style={{ flexShrink: 1 }}>
+      {music ? <ScenarioMusicPicker settings={settings} scenario={scenario} onChange={onChange} onBack={() => onMusic(false)} onClose={onClose} /> : null}
+      <View ref={panel} testID="settings-panel" collapsable={false} style={{ flexShrink: 1, display: music ? "none" : "flex" }} onLayout={onPanelLayout}>
+        <View className="flex-row flex-wrap items-center justify-between" style={{ paddingRight: CLOSE_CLEAR * s, columnGap: 8 * s }}>
+          <Text ref={focus} accessibilityRole="header" className="font-display text-title text-bone">
+            {w.menuSettings}
+          </Text>
+          {/* The word lines up with the title's left edge when it wraps under it: a text button pads its own target, and its right pad keeps the word clear of the ✕. */}
+          <View className="-ml-3">
+            <TextButton tone="accent" label={w.panelAllSettings} accessibilityLabel={w.a11yOpensSettingsLeaves({ label: w.panelAllSettings })} testID="settings-all" onPress={onAllSettings} />
+          </View>
         </View>
+        <PanelClose testID="settings-close" onPress={onClose} paper={false} />
+        <ScrollView
+          ref={scroll}
+          style={{ flexGrow: 0, flexShrink: 1 }}
+          showsVerticalScrollIndicator
+          persistentScrollbar
+          scrollEventThrottle={16}
+          onScroll={onScroll}
+          onLayout={onViewLayout}
+          onContentSizeChange={onContentSize}
+        >
+          <View style={{ gap: 4 * s }} testID="settings-rows">
+            {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0, online, w).map((group) => (
+              <View key={group.id} testID={`settings-group-${group.id}`} onLayout={group.rows.includes("scale") ? onGroupLayout : undefined}>
+                <SectionHeading title={group.title} />
+                {group.rows.map((id) => {
+                  if (id === "scenarioMusic") return <OpenRow key={id} testID="settings-table-music" title={w.tableMusicTitle} detail={scenarioMusicLine(settings, scenario.id, w)} dim={!settings.music} onPress={() => onMusic(true)} />;
+                  const row = <SettingRow key={id} id={id} bare={PANEL_BARE_ROWS.includes(id)} settings={settings} onChange={change} always={always} testPrefix="settings" />;
+                  // The size row tells the scroll where it is, so a new size leaves it under the player's finger.
+                  return id === "scale" ? (
+                    <View key={id} onLayout={onRowLayout}>
+                      {row}
+                    </View>
+                  ) : (
+                    row
+                  );
+                })}
+              </View>
+            ))}
+          </View>
+        </ScrollView>
       </View>
-      <PanelClose testID="settings-close" onPress={onClose} paper={false} />
-      <ScrollView
-        ref={scroll}
-        style={{ flexGrow: 0, flexShrink: 1 }}
-        showsVerticalScrollIndicator
-        persistentScrollbar
-        scrollEventThrottle={16}
-        onScroll={onScroll}
-        onLayout={onViewLayout}
-        onContentSizeChange={onContentSize}
-      >
-        <View style={{ gap: 4 * s }} testID="settings-rows">
-          {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0, online, w).map((group) => (
-            <View key={group.id} testID={`settings-group-${group.id}`} onLayout={group.rows.includes("scale") ? onGroupLayout : undefined}>
-              <SectionHeading title={group.title} />
-              {group.rows.map((id) => {
-                const row = <SettingRow key={id} id={id} bare={PANEL_BARE_ROWS.includes(id)} settings={settings} onChange={change} always={always} testPrefix="settings" />;
-                // The size row tells the scroll where it is, so a new size leaves it under the player's finger.
-                return id === "scale" ? (
-                  <View key={id} onLayout={onRowLayout}>
-                    {row}
-                  </View>
-                ) : (
-                  row
-                );
-              })}
-            </View>
-          ))}
-        </View>
-      </ScrollView>
     </View>
   );
 }

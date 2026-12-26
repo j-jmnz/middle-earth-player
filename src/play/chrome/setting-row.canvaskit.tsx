@@ -11,6 +11,7 @@ import { settingTitles } from "./settings-catalog.ts";
 import { useWords } from "../../ui/words/index.ts";
 
 export { ChoiceRow, MenuLanguageList, SettingChoice } from "./setting-row";
+export type { MusicPage } from "./setting-row";
 
 type RowProps = ComponentProps<typeof PhoneSettingRow>;
 

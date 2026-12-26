@@ -14,13 +14,17 @@ import { confirmTimeWords, featsWords, fogLine, fullCardWords, markColorWords, o
 import { drawnFor, settingTitles, type SettingId } from "./settings-catalog.ts";
 import { PLATFORM_CLAUSES, tableListDetail, useShortcutsOn } from "./settings-platform.ts";
 import { DecisionNotifyRow } from "./rows/notify-row.tsx";
+import { OpenRow } from "./music/open-row.tsx";
+import { playlistPlays } from "./music/scenario-picker.tsx";
 import { StartingResourcesRow } from "./rows/starting-resources-row.tsx";
+import { playlistMinutes } from "../../ui/sound/music-pieces.ts";
+import { BUNDLED_PIECES, isBundledPiece } from "../../ui/sound/playlist.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { useReduceMotion } from "../../ui/motion-run.ts";
 import { LANGUAGE_NAMES, LANGUAGE_OPTIONS, useWords } from "../../ui/words/index.ts";
-import { CARD_QUALITY_OPTIONS, FULL_CARD_OPTIONS, PORTRAIT_SIZE_OPTIONS, TABLE_LOOK_OPTIONS, CONFIRM_TIME_OPTIONS, FEATS_OPTIONS, MARK_COLOR_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
+import { CARD_QUALITY_OPTIONS, FULL_CARD_OPTIONS, PORTRAIT_SIZE_OPTIONS, TABLE_LOOK_OPTIONS, CONFIRM_TIME_OPTIONS, FEATS_OPTIONS, MARK_COLOR_OPTIONS, MUSIC_SOURCE_OPTIONS, PLAYLIST_ORDER_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
 import { useTheme } from "../../ui/theme.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { Text } from "../../ui/text.tsx";
@@ -68,12 +72,17 @@ function setVolume(onChange: (change: Partial<TableSettings>) => void, soundVolu
   playSound("ui.confirm");
 }
 
+/** The lists the Sound page opens. */
+export type MusicPage = "playlist" | "scenarios";
+
 type RowProps = {
   settings: TableSettings;
   onChange: (change: Partial<TableSettings>) => void;
   // The free Responses set to Always, by name: tap to have the table ask again.
   always: readonly AlwaysRow[];
   testPrefix: string;
+  // Opens the list behind My playlist or Your scenario choices: a Settings page's; the panel draws neither row.
+  onOpen?: (page: MusicPage) => void;
 };
 
 
@@ -93,7 +102,7 @@ export function SettingRows({ rows, bare, ...props }: RowProps & { rows: readonl
 }
 
 /** One setting's row by id. */
-export function SettingRow({ id, settings, onChange, always, testPrefix, bare }: RowProps & { id: SettingId; bare?: boolean }) {
+export function SettingRow({ id, settings, onChange, always, testPrefix, onOpen, bare }: RowProps & { id: SettingId; bare?: boolean }) {
   const tid = (name: string) => `${testPrefix}-${name}`;
   // A bare row draws its name and its control alone; a switch is still heard with its line (`hint`).
   const line = (text: string): string | undefined => (bare ? undefined : text);
@@ -103,6 +112,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
   const w = useWords();
   const shortcuts = useShortcutsOn();
   const title = settingTitles(w)[id];
+  if (!drawnFor(id, settings)) return null;
   switch (id) {
     case "language":
       // Named in the chosen language; each option is named in itself. A list: a segmented switch holds four.
@@ -126,7 +136,6 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     case "tableLook":
       return <ChoiceRow title={title} detail={line(w.setLineTableLook)} id={tid("table-look")} options={TABLE_LOOK_OPTIONS} words={tableLookWords(w)} value={settings.tableLook} onChange={(tableLook) => onChange({ tableLook })} />;
     case "portraitSize":
-      if (!drawnFor(id, settings)) return null;
       return <ChoiceRow title={title} detail={line(w.setLinePortraitSize)} id={tid("portrait-size")} options={PORTRAIT_SIZE_OPTIONS} words={portraitSizeWords(w)} value={settings.portraitSize} onChange={(portraitSize) => onChange({ portraitSize })} />;
     case "fullCard":
       return <ChoiceRow title={title} detail={line(shortcuts ? w.setLineFullCard + w.setLineFullCardAlt : w.setLineFullCard)} id={tid("full-card")} options={FULL_CARD_OPTIONS} words={fullCardWords(w)} value={settings.fullCardWith} onChange={(fullCardWith) => onChange({ fullCardWith })} />;
@@ -157,6 +166,21 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, bare }:
     }
     case "musicVolume":
       return <VolumeSlider label={title} value={settings.musicVolume} dim={!settings.music} onChange={(musicVolume) => onChange({ musicVolume })} testID={tid("music-volume")} />;
+    case "musicSource": {
+      const plays = settings.musicSource === "playlist" ? w.setLineMusicPlaylist : w.setLineMusicScore;
+      // The panel says a line only where the choice does nothing yet: the playlist is empty, and is filled in Settings.
+      const idle = bare && settings.musicSource === "playlist" && !playlistPlays(settings) ? w.setLineMusicPlaylistPick : undefined;
+      return <ChoiceRow title={title} detail={settings.music ? (line(plays) ?? idle) : line(w.setLineMusicOff)} id={tid("music-source")} options={MUSIC_SOURCE_OPTIONS} words={{ score: w.musicSourceScore, playlist: w.musicSourcePlaylist }} value={settings.musicSource} onChange={(musicSource) => onChange({ musicSource })} dim={!settings.music} />;
+    }
+    case "playlist": {
+      const pieces = settings.playlist.filter(isBundledPiece);
+      const holds = pieces.length === 0 ? w.playlistEmpty : w.playlistLine({ count: pieces.length, all: BUNDLED_PIECES.length, minutes: playlistMinutes(pieces) });
+      return <OpenRow title={title} detail={holds} dim={!settings.music} onPress={() => onOpen?.("playlist")} testID={tid("playlist")} />;
+    }
+    case "playlistOrder":
+      return <ChoiceRow title={title} id={tid("playlist-order")} options={PLAYLIST_ORDER_OPTIONS} words={{ order: w.playlistInOrder, shuffle: w.playlistShuffle }} value={settings.playlistOrder} onChange={(playlistOrder) => onChange({ playlistOrder })} dim={!settings.music} />;
+    case "scenarioMusic":
+      return <OpenRow title={title} detail={w.scenarioMusicCount({ count: Object.keys(settings.scenarioMusic).length })} dim={!settings.music} onPress={() => onOpen?.("scenarios")} testID={tid("scenario-music")} />;
     case "menuShuffle": {
       // With Music off the row is dimmed and says why, as the fog's does under Reduce motion.
       const shuffleLine = settings.music ? w.setLineMenuShuffle : w.setLineMusicOff;

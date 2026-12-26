@@ -1,6 +1,6 @@
 // How Settings is laid out (docs/design-system.md, Settings; user decision, 2026-11-21): the settings by id, the categories that hold
-// them, the groups of rows the table's settings panel keeps, the search over names, details and the words players use, and the quick presets
-// that change several settings at once. Pure, so a test reads it; the rows themselves are drawn by setting-row.tsx.
+// them, the groups of rows the table's settings panel keeps, and the search over names, details and the words players use. The quick presets are
+// settings-presets.ts. Pure, so a test reads it; the rows themselves are drawn by setting-row.tsx.
 import { contrastLine, markColorWords, qualityWords, reduceMotionWords, scaleWords, speedWords, strongOutlinesWords, tableListLine, tableListWords, tableLookWords, themeWords } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
@@ -29,6 +29,10 @@ export type SettingId =
   | "soundVolume"
   | "music"
   | "musicVolume"
+  | "musicSource"
+  | "playlist"
+  | "playlistOrder"
+  | "scenarioMusic"
   | "menuShuffle"
   | "stopOtherAudio"
   | "guide"
@@ -88,6 +92,10 @@ export function settingTitles(w: Words = wordsNow()): Readonly<Record<SettingId,
     soundVolume: w.setTitleSoundVolume,
     music: w.setTitleMusic,
     musicVolume: w.setTitleMusicVolume,
+    musicSource: w.setTitleMusicSource,
+    playlist: w.musicSourcePlaylist,
+    playlistOrder: w.setTitlePlaylistOrder,
+    scenarioMusic: w.setTitleScenarioMusic,
     menuShuffle: w.setTitleMenuShuffle,
     stopOtherAudio: w.setTitleStopOtherAudio,
     guide: w.setTitleGuide,
@@ -138,6 +146,10 @@ function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
     soundVolume: "",
     music: w.setLineMusic({ audio: true }),
     musicVolume: "",
+    musicSource: `${w.musicSourceScore} ${w.musicSourcePlaylist}`,
+    playlist: "",
+    playlistOrder: "",
+    scenarioMusic: "",
     menuShuffle: w.setLineMenuShuffle,
     stopOtherAudio: w.setLineStopOtherAudio,
     guide: w.setLineGuide,
@@ -187,6 +199,10 @@ function keywordsOf(w: Words): Readonly<Record<SettingId, string>> {
     soundVolume: w.wordsSoundVolume,
     music: w.wordsMusic,
     musicVolume: w.wordsMusicVolume,
+    musicSource: w.wordsMusicSource,
+    playlist: w.wordsPlaylist,
+    playlistOrder: w.wordsPlaylistOrder,
+    scenarioMusic: w.wordsScenarioMusic,
     menuShuffle: w.wordsMenuShuffle,
     stopOtherAudio: w.wordsStopOtherAudio,
     guide: w.wordsGuide,
@@ -242,7 +258,7 @@ export const CATEGORIES: readonly CategoryDef[] = [
   // Language holds the menu language; its page holds the card pictures' language beside it (src/screens/settings/language/page.tsx).
   { id: "language", rows: ["language"] },
   { id: "motion", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"] },
-  { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "menuShuffle", "stopOtherAudio"] },
+  { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "musicSource", "playlist", "playlistOrder", "menuShuffle", "scenarioMusic", "stopOtherAudio"] },
   { id: "playing", rows: ["guide", "stops", "timingTips", "confirmTime", "awake", "casualDecks", "startingResources", "always", "feats", "featsProgress"] },
   { id: "accessibility", rows: ["tableList", "scale", "contrast", "sphereTally", "reduceMotion", "confirmTime"] },
   { id: "performance", rows: ["quality", "fog"] },
@@ -291,7 +307,7 @@ export const PANEL_GROUPS: readonly Omit<PanelGroup, "title">[] = [
   { id: "display", rows: ["tableLook", "portraitSize", "scale", "sphereTally", "fullCard"] },
   { id: "pace", rows: ["speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"] },
   { id: "help", rows: ["guide", "timingTips", "always"] },
-  { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "haptics"] },
+  { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "musicSource", "scenarioMusic", "haptics"] },
   { id: "performance", rows: ["quality", "fog"] },
 ];
 
@@ -299,7 +315,7 @@ export const PANEL_GROUPS: readonly Omit<PanelGroup, "title">[] = [
  * The panel's rows that draw no line under the name there, which keeps the panel short on a phone held sideways; the Settings pages say it.
  * After each reveal, Confirming choices, Keyword help, Moving background and Automatic Responses keep theirs: the name alone does not say what changes.
  */
-export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "revealSpeed", "spotlight", "music", "guide", "quality", "tableLook", "portraitSize"];
+export const PANEL_BARE_ROWS: readonly SettingId[] = ["speed", "revealSpeed", "spotlight", "music", "musicSource", "guide", "quality", "tableLook", "portraitSize"];
 
 // The sound group's heading names what the platform draws under it: the sounds, the vibration (a phone's), or both.
 function soundTitle(rows: readonly SettingId[], w: Words): string {
@@ -329,6 +345,8 @@ export function homeOf(id: SettingId): CategoryId {
   return (CATEGORIES.find((each) => each.rows.includes(id)) ?? defOf("about")).id;
 }
 
+const MUSIC_ROWS: readonly SettingId[] = ["music", "musicVolume", "musicSource", "playlist", "playlistOrder", "scenarioMusic", "menuShuffle"];
+
 /** Whether the platform draws a setting. */
 export function shown(id: SettingId, platform: SettingsPlatform): boolean {
   if (id === "haptics" || id === "decisionHaptic") return platform.haptics;
@@ -338,15 +356,21 @@ export function shown(id: SettingId, platform: SettingsPlatform): boolean {
   // A mouse is on the web and the desktop only (settings-platform.canvaskit.ts).
   if (id === "fullCard") return platform.mouse === true;
   if (id === "sounds" || id === "soundVolume" || id === "decisionSound") return platform.sounds;
-  if (id === "music" || id === "musicVolume" || id === "menuShuffle") return platform.music;
+  if (MUSIC_ROWS.includes(id)) return platform.music;
   // Only a phone can stop another app's audio, and only an app that plays something has a reason to.
   if (id === "stopOtherAudio") return !platform.computer && (platform.sounds || platform.music);
   return true;
 }
 
-/** Whether a row is drawn with the player's settings: Portrait size only while Cards in play is Portraits (it does nothing in the Cards look). The page and the panel skip a row that is not. */
+/**
+ * Whether a row is drawn with the player's settings: Portrait size only while Cards in play is Portraits (it does nothing in the Cards look), My playlist and its order only
+ * while What plays is My playlist, and Shuffle menu music only while it is Scenario music. The page, the panel and the search's results skip a row that is not.
+ */
 export function drawnFor(id: SettingId, settings: TableSettings): boolean {
-  return id !== "portraitSize" || settings.tableLook === "avatars";
+  if (id === "portraitSize") return settings.tableLook === "avatars";
+  if (id === "playlist" || id === "playlistOrder") return settings.musicSource === "playlist";
+  if (id === "menuShuffle") return settings.musicSource === "score";
+  return true;
 }
 
 /** The categories the platform shows: Saves only where the app backs up its own saves, Storage only where it downloads its files, Sound only in a bundle with sounds or music, Online play only where online play is live (`onlinePlay`), Community only once the stats server is live (`statistics`, screens/settings/platform.ts). */
@@ -464,26 +488,4 @@ export function searchSettings(query: string, platform: SettingsPlatform, w: Wor
     })
     .map((category) => ({ kind: "category", id: category.id }));
   return [...named, ...described, ...categories];
-}
-
-export type QuickSetup = { id: "read" | "calm" | "light"; title: string; line: string; change: Partial<TableSettings> };
-
-/**
- * The quick presets: each changes several settings at once, and every setting stays its own after. A computer has no battery, so its
- * third preset eases a slow computer and leaves Keep screen on alone.
- */
-export function quickSetups(platform: SettingsPlatform, w: Words = wordsNow()): readonly QuickSetup[] {
-  const light: QuickSetup = platform.computer
-    ? { id: "light", title: w.presetSmootherTitle, line: w.presetSmootherLine, change: { cardQuality: "low", fogDrift: false } }
-    : { id: "light", title: w.presetBatteryTitle, line: w.presetBatteryLine, change: { cardQuality: "low", fogDrift: false, keepAwake: false } };
-  return [
-    { id: "read", title: w.presetReadTitle, line: w.presetReadLine, change: { uiScale: "large", titleFace: "plain", highContrast: "always" } },
-    { id: "calm", title: w.presetCalmTitle, line: w.presetCalmLine, change: { reduceMotion: "always", spotlight: false, confirmTime: "long" } },
-    light,
-  ];
-}
-
-/** Whether every setting a quick preset changes already has its value. */
-export function setupInUse(settings: TableSettings, setup: QuickSetup): boolean {
-  return Object.entries(setup.change).every(([key, value]) => settings[key as keyof TableSettings] === value);
 }

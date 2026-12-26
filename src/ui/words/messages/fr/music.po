@@ -1,0 +1,178 @@
+# The music words in French.
+msgid ""
+msgstr ""
+"Language: fr\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "setTitleMusicSource"
+msgstr "Ce qui joue"
+
+#. js-lingui-explicit-id
+msgid "setLineMusicScore"
+msgstr "Chaque scénario a sa propre musique, qui change quand un combat commence."
+
+#. js-lingui-explicit-id
+msgid "setLineMusicPlaylist"
+msgstr "Vos morceaux se suivent dans les menus et les parties. Un combat ne les change pas."
+
+#. js-lingui-explicit-id
+msgid "setLineMusicPlaylistPick"
+msgstr "Aucun morceau choisi : la musique du scénario joue. Choisissez-les dans Réglages, Son."
+
+#. js-lingui-explicit-id
+msgid "musicSourceScore"
+msgstr "Musique du scénario"
+
+#. js-lingui-explicit-id
+msgid "musicSourcePlaylist"
+msgstr "Ma playlist"
+
+#. values: count: number, all: number, minutes: number
+#. js-lingui-explicit-id
+msgid "playlistLine"
+msgstr "{count} morceaux sur {all} · {minutes} min"
+
+#. js-lingui-explicit-id
+msgid "playlistEmpty"
+msgstr "Aucun morceau choisi. La musique du scénario joue."
+
+#. js-lingui-explicit-id
+msgid "setTitlePlaylistOrder"
+msgstr "Ordre"
+
+#. js-lingui-explicit-id
+msgid "playlistInOrder"
+msgstr "Dans l’ordre"
+
+#. js-lingui-explicit-id
+msgid "playlistShuffle"
+msgstr "Aléatoire"
+
+#. js-lingui-explicit-id
+msgid "playlistAll"
+msgstr "Tous"
+
+#. js-lingui-explicit-id
+msgid "playlistClear"
+msgstr "Vider"
+
+#. js-lingui-explicit-id
+msgid "setTitleScenarioMusic"
+msgstr "Vos choix par scénario"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "scenarioMusicCount"
+msgstr "{count, plural, =0 {Aucun pour l’instant} one {# scénario} other {# scénarios}}"
+
+#. js-lingui-explicit-id
+msgid "scenarioMusicNote"
+msgstr "Ces morceaux jouent à la table de leur scénario, même quand votre playlist est active. Pour choisir, ouvrez Réglages de la table pendant une partie."
+
+#. js-lingui-explicit-id
+msgid "scenarioMusicNone"
+msgstr "Aucun scénario n’a son propre choix."
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicCalmLine"
+msgstr "Calme : {piece}"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicFightLine"
+msgstr "Combat : {piece}"
+
+#. js-lingui-explicit-id
+msgid "musicNoChoice"
+msgstr "aucun choix"
+
+#. js-lingui-explicit-id
+msgid "musicReset"
+msgstr "Réinitialiser"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "a11yResetScenarioMusic"
+msgstr "Réinitialiser la musique de {scenario}"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "a11yScenarioMusicReset"
+msgstr "{scenario} n’a pas de choix propre"
+
+#. js-lingui-explicit-id
+msgid "filmFellowship"
+msgstr "La Communauté de l’Anneau"
+
+#. js-lingui-explicit-id
+msgid "filmTowers"
+msgstr "Les Deux Tours"
+
+#. js-lingui-explicit-id
+msgid "filmKing"
+msgstr "Le Retour du Roi"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "a11yHearPiece"
+msgstr "Écouter {piece}"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "a11yStopPiece"
+msgstr "Arrêter {piece}"
+
+#. js-lingui-explicit-id
+msgid "tableMusicTitle"
+msgstr "Musique de ce scénario"
+
+#. js-lingui-explicit-id
+msgid "musicCalm"
+msgstr "Calme"
+
+#. js-lingui-explicit-id
+msgid "musicFight"
+msgstr "Combat"
+
+#. js-lingui-explicit-id
+msgid "musicCalmHeading"
+msgstr "Joue tant que la table est calme"
+
+#. js-lingui-explicit-id
+msgid "musicFightHeading"
+msgstr "Joue pendant un combat"
+
+#. js-lingui-explicit-id
+msgid "musicNoOwn"
+msgstr "Aucun choix personnel"
+
+#. js-lingui-explicit-id
+msgid "musicNoOwnPlaylist"
+msgstr "Ma playlist joue"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicNoOwnStandard"
+msgstr "{piece} joue, la musique standard"
+
+#. js-lingui-explicit-id
+msgid "musicMyPlaylist"
+msgstr "ma playlist"
+
+#. js-lingui-explicit-id
+msgid "wordsMusicSource"
+msgstr "audio bande originale bande-son chanson playlist choisir soundtrack score song"
+
+#. js-lingui-explicit-id
+msgid "wordsPlaylist"
+msgstr "audio bande originale bande-son chanson morceaux choisir soundtrack score song tracks"
+
+#. js-lingui-explicit-id
+msgid "wordsPlaylistOrder"
+msgstr "musique playlist hasard mélanger répéter music random shuffle"
+
+#. js-lingui-explicit-id
+msgid "wordsScenarioMusic"
+msgstr "musique bande originale morceau propre calme combat music soundtrack score"

@@ -24,7 +24,7 @@ import { PicturedCanvas, PicturedSpotlight } from "./pictured";
 import { TableDock } from "../../play/choice/dock/table-dock";
 import type { Dock } from "../../play/choice/table-choice";
 import { TableLayers } from "../../play/chrome/table-layers";
-import { openReading, type Reading } from "../../play/chrome/reading";
+import { openReading, readingBack, type Reading } from "../../play/chrome/reading";
 import { stopAheadOf } from "../../play/phases/carousel";
 import { useLook } from "../../ui/display-prefs";
 import { useWords } from "../../ui/words";
@@ -69,6 +69,7 @@ import { TableTopBar } from "./top-bar";
 import { RevealVeilCover } from "../../play/motion/reveal-veil-cover";
 import { useTableLayout } from "./use-table-layout";
 import { goBack } from "../nav/go-back";
+import { scenarioName } from "../data/campaign-data";
 import { useTablePictures } from "./use-table-pictures";
 import { pictureAt, useCardLookups } from "./card-lookups";
 import { useLog } from "./use-log";
@@ -88,8 +89,7 @@ import { useSeatNotice } from "../online/sat-down/notice";
 export type TableNav = {
   backLabel: string;
   backAccessibilityLabel: string;
-  back: Href;
-  outcome: Href;
+  back: Href; outcome: Href;
   // Null for a scenario with no booklet (a cycle's): the menu has no Booklet row.
   booklet: { id: string; page?: string } | null;
   // The menu's first line for a game dealt for a progression: its name and the step ("Progression 2 · Khazad-dûm").
@@ -211,7 +211,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
       menu: () => setMenuOpen(false),
       more: closeMore,
       preview: () => (previewClose.current ?? (() => (setupShown ? setListed(null) : setPreview(null))))(),
-      reading: () => setReading(null),
+      reading: () => setReading(readingBack),
       overlay: choice.closeOverlay,
       panel: choice.fold,
     },
@@ -417,7 +417,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
         store={store}
         ctx={ctx}
         names={names}
-        nameOf={nameOf}
+        nameOf={nameOf} scenarioName={scenarioName(game.scenarioId)}
         picture={pictureOf}
         choice={choice}
         reading={reading}

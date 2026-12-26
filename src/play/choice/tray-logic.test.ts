@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { openReading, type Reading } from "../chrome/reading.ts";
+import { openReading, readingBack, type Reading } from "../chrome/reading.ts";
 import type { MultiSheet, PickSheet, TriggerSheet } from "./sheet-types.ts";
 import type { Choice } from "./table-choice.ts";
 import { tableLayout } from "../layout/layout.ts";
@@ -228,6 +228,10 @@ describe("the reading layer", () => {
     expect(openReading({ kind: "threat", seat: 0 }, { kind: "pauses" })).toEqual({ kind: "pauses" });
     expect(openReading({ kind: "pauses" }, log)).toEqual(log);
     expect(openReading(log, { kind: "pile", pile: "discard" })).toEqual({ kind: "pile", pile: "discard" });
+    // Back closes a panel, but goes from Music for this scenario to the table settings it opened from.
+    expect(readingBack(log)).toBeNull();
+    expect(readingBack({ kind: "settings" })).toBeNull();
+    expect(readingBack({ kind: "settings", music: true })).toEqual({ kind: "settings" });
     expect(openReading(null, { kind: "settings" })).toEqual({ kind: "settings" });
   });
 

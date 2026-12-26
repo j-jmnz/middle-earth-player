@@ -431,7 +431,7 @@ describe("a piece heard from a list", () => {
   });
 
   it("starts at its beginning each time, and stops when the player stops it", () => {
-    for (const _ of [1, 2]) {
+    for (let round = 0; round < 2; round += 1) {
       previewMusic("nazgul");
       vi.advanceTimersByTime(10_000);
       previewMusic(null);

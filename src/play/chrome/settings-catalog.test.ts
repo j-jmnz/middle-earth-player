@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
-import { CATEGORIES, categoriesFor, categorySummary, drawnFor, homeOf, PANEL_BARE_ROWS, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, quickSetups, rowsFor, searchSettings, settingTitles, setupInUse, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
+import { CATEGORIES, categoriesFor, categorySummary, drawnFor, homeOf, PANEL_BARE_ROWS, PANEL_GROUPS, PANEL_ROWS, panelGroupsFor, rowsFor, searchSettings, settingTitles, type SettingId, type SettingsPlatform } from "./settings-catalog.ts";
+import { quickSetups, setupInUse } from "./settings-presets.ts";
 import { DEFAULT_SETTINGS, restoreDefaults, tableSettings } from "../../ui/table-settings.ts";
 import { TABLES } from "../../ui/words/index.ts";
 // The lines that name the phone's own setting follow the platform; the tests read the iOS one.
@@ -124,7 +125,7 @@ describe("the table's panel", () => {
       ["Display", "tableLook", "portraitSize", "scale", "sphereTally"],
       ["Pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["Help", "guide", "timingTips", "always"],
-      ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "haptics"],
+      ["Sound and feedback", "sounds", "soundVolume", "music", "musicVolume", "musicSource", "scenarioMusic", "haptics"],
       ["Performance", "quality", "fog"],
     ]);
     expect(PANEL_ROWS).toEqual(PANEL_GROUPS.flatMap((group) => group.rows));
@@ -180,8 +181,14 @@ describe("the table's panel", () => {
     expect(ids("portrait")).toContain("setting:portraitSize");
   });
 
+  it("draws My playlist and its order while What plays is My playlist, and Shuffle menu music while it is Scenario music", () => {
+    const drawn = (settings: typeof DEFAULT_SETTINGS) => (CATEGORIES.find((each) => each.id === "sound")?.rows ?? []).filter((id) => drawnFor(id, settings)).slice(4);
+    expect(drawn(DEFAULT_SETTINGS)).toEqual(["musicSource", "menuShuffle", "scenarioMusic", "stopOtherAudio"]);
+    expect(drawn({ ...DEFAULT_SETTINGS, musicSource: "playlist" })).toEqual(["musicSource", "playlist", "playlistOrder", "scenarioMusic", "stopOtherAudio"]);
+  });
+
   it("draws no line under the rows whose name says what they do, and keeps it where the name does not", () => {
-    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "music", "guide", "quality", "tableLook", "portraitSize"]);
+    expect(PANEL_BARE_ROWS).toEqual(["speed", "revealSpeed", "spotlight", "music", "musicSource", "guide", "quality", "tableLook", "portraitSize"]);
     expect(PANEL_BARE_ROWS.every((id) => PANEL_ROWS.includes(id))).toBe(true);
     for (const id of ["confirmTime", "timingTips", "fog", "always"] as const) expect(PANEL_BARE_ROWS).not.toContain(id);
   });
@@ -195,8 +202,10 @@ describe("the search", () => {
   it("finds a setting by the words a player uses, once, with its home", () => {
     expect(ids("vibrate")).toEqual(["setting:haptics"]);
     expect(ids("vibrate", COMPUTER)).toEqual([]);
-    expect(ids("soundtrack")).toEqual(["setting:music", "setting:musicVolume", "setting:menuShuffle"]);
+    expect(ids("soundtrack")).toEqual(["setting:music", "setting:musicVolume", "setting:musicSource", "setting:playlist", "setting:menuShuffle", "setting:scenarioMusic"]);
     expect(ids("randomize")).toEqual(["setting:menuShuffle"]);
+    expect(ids("playlist")).toEqual(expect.arrayContaining(["setting:musicSource", "setting:playlist", "setting:playlistOrder"]));
+    expect(ids("soundtrack", { ...PHONE, music: false })).toEqual([]);
     expect(ids("dark")).toContain("setting:theme");
     expect(searchSettings("contrast", PHONE).filter((hit) => hit.id === "contrast")).toEqual([{ kind: "setting", id: "contrast", home: "look" }]);
   });
