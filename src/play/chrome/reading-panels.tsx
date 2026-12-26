@@ -18,6 +18,8 @@ import { withAlphaHex } from "../../ui/tokens.ts";
 
 import { closesCause, logLineSpeech, type LogLine } from "../store/log.ts";
 import { CloseButton, TextButton } from "../../ui/buttons.tsx";
+import { FirstPlayerToken } from "./first-player-token.tsx";
+import { TOKEN_SIZE } from "./top-bar-layout.ts";
 import { LineMark } from "./table-chrome.tsx";
 import { ELIMINATION_THREAT } from "../readouts/threat-level.ts";
 import type { DialGrid, DialList } from "../readouts/dials.ts";
@@ -385,6 +387,7 @@ export function ThreatPanel({
   rows,
   held,
   marks,
+  first,
   copied,
   onClose,
 }: {
@@ -400,9 +403,12 @@ export function ThreatPanel({
   held?: readonly string[];
   // A scenario's sentence about a mark on the seat's dial (Grimrede's limit on lowering threat), whole, under the rule: the slot for words the panel's own rule does not hold.
   marks?: readonly string[];
+  // The player who holds the first player token ("Player 2"), or null with one person at the table.
+  first?: string | null;
   onClose: () => void;
 }) {
   const s = useUiScale();
+  const t = useTableTokens();
   const focus = usePanelFocus();
   const of = limit ?? ELIMINATION_THREAT;
   const w = useWords();
@@ -416,6 +422,12 @@ export function ThreatPanel({
       <PanelClose testID="threat-panel-close" onPress={onClose} />
       <ScrollView className="mt-3" style={{ flexGrow: 0, flexShrink: 1 }}>
         {copied ? null : <Text className="text-body text-inkMuted">{w.threatRule({ limit: of })}</Text>}
+        {first ? (
+          <View testID="threat-first" accessible accessibilityLabel={w.threatFirstPlayer({ name: first })} className="mt-2 flex-row items-center" style={{ gap: 6 * s }}>
+            <FirstPlayerToken size={TOKEN_SIZE * s} coin={t.ink} mark={t.paper} />
+            <Text className="shrink text-body text-ink">{w.threatFirstPlayer({ name: first })}</Text>
+          </View>
+        ) : null}
         {(held ?? []).map((words) => (
           <Text key={words} testID="threat-held" className="mt-2 text-body text-ink">{`${words}.`}</Text>
         ))}

@@ -15,6 +15,7 @@ import { stampControl } from "../readouts/against-the-shadow/osgiliath-steps.ts"
 import { stampVale } from "../readouts/against-the-shadow/vale-steps.ts";
 import { carryHidden, stampHidden, typeIn } from "../readouts/against-the-shadow/blood-steps.ts";
 import { stampCounted } from "./counted.ts";
+import { stampFirst } from "./first-player.ts";
 import { stampBack } from "../readouts/quest-reset.ts";
 import { finishedRoundSteps } from "./outcome.ts";
 import { keptPeek, peekSeat } from "./peek.ts";
@@ -172,7 +173,7 @@ export function keepIntent(kept: Kept, before: ScenarioState, after: ScenarioSta
  */
 export function nextRoundSteps(previous: readonly EngineStep[], before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[], ctx?: ReduceContext): readonly EngineStep[] {
   if (steps.length === 0) return previous;
-  const kept = stampVale(stampHidden(stampControl(stampVillagers(stampCounted(stampBack(steps, before, after), before, ctx), before, after), before, after), before, after, ctx ? typeIn(after, ctx.cards) : undefined), before);
+  const kept = stampFirst(stampVale(stampHidden(stampControl(stampVillagers(stampCounted(stampBack(steps, before, after), before, ctx), before, after), before, after), before, after, ctx ? typeIn(after, ctx.cards) : undefined), before), before, after);
   return after.round !== before.round ? [...kept] : [...previous, ...kept];
 }
 

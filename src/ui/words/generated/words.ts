@@ -2844,6 +2844,7 @@ export function makeWords(i18n: I18n) {
     threatTitle: text("threatTitle"),
     threatOf: (values: { threat: number; limit: number }): string => i18n._("threatOf", values),
     threatRule: (values: { limit: number }): string => i18n._("threatRule", values),
+    threatFirstPlayer: (values: { name: string }): string => i18n._("threatFirstPlayer", values),
     threatNoEnemy: text("threatNoEnemy"),
     threatRefresh: text("threatRefresh"),
     choiceWaiting: text("choiceWaiting"),

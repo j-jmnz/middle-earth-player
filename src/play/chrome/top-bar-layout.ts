@@ -151,6 +151,11 @@ export function badgeFoot(scale: number): number {
 export function dialScale(scale: number): number {
   return Math.min(scale, UI_SCALES.large);
 }
+/** The first player token's diameter under a seat's label, and inside the caption with the gap after it, in points at Medium. It overhangs the label's column, so the seat that holds it is no wider than the others and the row never moves as it passes. */
+export const TOKEN_SIZE = 16;
+export const CAPTION_TOKEN = 10;
+export const CAPTION_TOKEN_GAP = 1;
+
 // ---- The caption: a scenario dial's name under its ring when the row has no room for it beside the ring (dialZones). All sizes are logical points at Medium. ----
 
 /**

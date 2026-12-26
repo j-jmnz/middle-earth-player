@@ -181,6 +181,10 @@ msgid "threatRule"
 msgstr "In den Kampfproben verwickelt jeder Gegner in der Aufmarschzone, dessen Kampfbereitschaft deinem Bedrohungsgrad entspricht oder darunter liegt, dich in einen Kampf. Bei {limit} bist du ausgeschieden."
 
 #. js-lingui-explicit-id
+msgid "threatFirstPlayer"
+msgstr "Startspieler: {name}"
+
+#. js-lingui-explicit-id
 msgid "threatNoEnemy"
 msgstr "Kein Gegner ist in der Aufmarschzone."
 
