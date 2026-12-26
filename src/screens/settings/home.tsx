@@ -1,11 +1,12 @@
 // The first page of Settings (docs/design-system.md, Settings; user decision, 2026-11-21): the categories, each with what it is set to now,
-// the quick presets, and the search's results in their place while a query is typed. The categories, the search and the presets are
-// settings-catalog.ts; the rows are setting-row.tsx.
+// the quick presets, and the search's results in their place while a query is typed. The categories and the search are
+// settings-catalog.ts, the presets settings-presets.ts; the rows are setting-row.tsx.
 import { View } from "react-native";
 
 import { BodyText, Label, ListRow, Section, TextButton } from "../kit/chrome";
-import { SettingRow } from "../../play/chrome/setting-row";
-import { categoriesFor, categoryOf, categorySummary, quickSetups, searchSettings, setupInUse, type CategoryId, type QuickSetup } from "../../play/chrome/settings-catalog";
+import { SettingRow, type MusicPage } from "../../play/chrome/setting-row";
+import { categoriesFor, categoryOf, categorySummary, drawnFor, searchSettings, type CategoryId } from "../../play/chrome/settings-catalog";
+import { quickSetups, setupInUse, type QuickSetup } from "../../play/chrome/settings-presets";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import { storageDetail, useFanMadeSummary } from "./fan-made-summary";
 import { statsDetail, useStatsLine } from "../stats/summary";
@@ -89,10 +90,11 @@ export function QuickSetups({ settings, onChange, first = false }: { settings: T
 }
 
 /** What a query finds: each setting with its category over it, working in place, then the categories whose names match. */
-export function SearchResults({ query, settings, always, onChange, onOpen }: { query: string; settings: TableSettings; always: readonly AlwaysRow[]; onChange: (change: Change) => void; onOpen: (id: CategoryId) => void }) {
+export function SearchResults({ query, settings, always, onChange, onOpen, onOpenMusic }: { query: string; settings: TableSettings; always: readonly AlwaysRow[]; onChange: (change: Change) => void; onOpen: (id: CategoryId) => void; onOpenMusic: (page: MusicPage) => void }) {
   const s = useUiScale();
   const w = useWords();
-  const hits = searchSettings(query, SCREEN_PLATFORM, w);
+  // A setting that is not drawn as the settings are now (Portrait size in the Full cards look) is not a result either.
+  const hits = searchSettings(query, SCREEN_PLATFORM, w).filter((hit) => hit.kind !== "setting" || drawnFor(hit.id, settings));
   if (hits.length === 0) {
     return (
       <BodyText testID="app-settings-no-match" tone="muted" className="mt-4">
@@ -106,7 +108,7 @@ export function SearchResults({ query, settings, always, onChange, onOpen }: { q
         hit.kind === "setting" ? (
           <View key={hit.id}>
             <Label>{w.settingsInCategory({ category: categoryOf(hit.home, w).title })}</Label>
-            <SettingRow id={hit.id} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" />
+            <SettingRow id={hit.id} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" onOpen={onOpenMusic} />
           </View>
         ) : (
           <ListRow key={`category-${hit.id}`} testID={`app-settings-found-${hit.id}`} label={w.settingsOpenCategory({ category: categoryOf(hit.id, w).title })} onPress={() => onOpen(hit.id)} />

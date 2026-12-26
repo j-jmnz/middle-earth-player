@@ -1,6 +1,6 @@
 // The chrome's words (docs/design-system.md, Type): eyebrows, section headings, the screen title, body and label text.
 // Re-exported by chrome.tsx.
-import { useMemo, type ReactNode } from "react";
+import { useMemo, type ComponentRef, type ReactNode, type Ref } from "react";
 import { View } from "react-native";
 
 
@@ -47,10 +47,10 @@ export function useTitleShadow() {
   return useMemo(() => (light ? {} : { textShadowColor: withAlphaHex(palette.night, 0.95), textShadowRadius: 10, textShadowOffset: { width: 0, height: 2 } }), [light, palette]);
 }
 
-export function ScreenTitle({ children, size = "display" }: { children: string; size?: "display" | "title" }) {
+export function ScreenTitle({ children, size = "display", titleRef }: { children: string; size?: "display" | "title"; titleRef?: Ref<ComponentRef<typeof Text>> }) {
   const titleShadow = useTitleShadow();
   return (
-    <Text accessibilityRole="header" className={`font-display text-bone ${size === "display" ? "text-display" : "text-title"}`} style={titleShadow}>
+    <Text ref={titleRef} accessibilityRole="header" className={`font-display text-bone ${size === "display" ? "text-display" : "text-title"}`} style={titleShadow}>
       {children}
     </Text>
   );

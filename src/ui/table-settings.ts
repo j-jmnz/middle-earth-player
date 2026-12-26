@@ -7,6 +7,9 @@
 import { createStore } from "zustand/vanilla";
 
 import { SPEEDS, type Speed } from "./motion-tokens.ts";
+import { isMusicLoop, type MusicLoop } from "./sound/music-map.ts";
+import { inListOrder } from "./sound/music-pieces.ts";
+import { parseScenarioMusic, type ScenarioMusic } from "./sound/scenario-music.ts";
 import { clampVolume } from "./sound/volume.ts";
 import { LANGUAGE_OPTIONS, PICTURE_LANGUAGE_OPTIONS, type Language, type PictureLanguage } from "./words/languages.ts";
 
@@ -52,6 +55,14 @@ export type TableSettings = {
   // Shuffle menu music: each tab and menu section plays a calm loop drawn at random from the bundled ones in place of the menu's loop
   // (src/ui/sound/menu-shuffle.ts). Off by default.
   menuShuffle: boolean;
+  // Music source: the standard music of the menus and each scenario, or the player's pieces one after another in both (src/ui/sound/playlist.ts; user request, 2026-12-26).
+  // An empty playlist plays the standard music.
+  musicSource: MusicSourceOption;
+  // The playlist's pieces, in the order the lists show them, and whether they play in that order or shuffled.
+  playlist: readonly MusicLoop[];
+  playlistOrder: PlaylistOrderOption;
+  // The player's own piece for a scenario's calm table and for its fights, by scenario id (src/ui/sound/scenario-music.ts). It plays there whatever Music source says.
+  scenarioMusic: ScenarioMusic;
   // On a phone, the app stops the audio of other apps when it opens and when it comes back to the front; off, its sounds mix with
   // that audio and its music waits for it (src/ui/sound/other-apps.ts; user decision, 2026-11-25).
   stopOtherAudio: boolean;
@@ -147,6 +158,10 @@ export const TABLE_LOOK_OPTIONS = ["cards", "avatars"] as const;
 export type TableLookOption = (typeof TABLE_LOOK_OPTIONS)[number];
 export const PORTRAIT_SIZE_OPTIONS = ["small", "medium", "large"] as const;
 export type PortraitSizeOption = (typeof PORTRAIT_SIZE_OPTIONS)[number];
+export const MUSIC_SOURCE_OPTIONS = ["score", "playlist"] as const;
+export type MusicSourceOption = (typeof MUSIC_SOURCE_OPTIONS)[number];
+export const PLAYLIST_ORDER_OPTIONS = ["order", "shuffle"] as const;
+export type PlaylistOrderOption = (typeof PLAYLIST_ORDER_OPTIONS)[number];
 export const FULL_CARD_OPTIONS = ["press", "hover"] as const;
 export type FullCardOption = (typeof FULL_CARD_OPTIONS)[number];
 
@@ -159,7 +174,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, musicSource: "score", playlist: [], playlistOrder: "order", scenarioMusic: {}, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -197,6 +212,11 @@ export function parseSettings(raw: unknown): TableSettings {
     music: flag(value.music, DEFAULT_SETTINGS.music),
     musicVolume: typeof value.musicVolume === "number" ? clampVolume(value.musicVolume) : DEFAULT_SETTINGS.musicVolume,
     menuShuffle: flag(value.menuShuffle, DEFAULT_SETTINGS.menuShuffle),
+    musicSource: MUSIC_SOURCE_OPTIONS.find((option) => option === value.musicSource) ?? DEFAULT_SETTINGS.musicSource,
+    // A piece this build does not know is dropped.
+    playlist: inListOrder(strings(value.playlist, []).filter(isMusicLoop)),
+    playlistOrder: PLAYLIST_ORDER_OPTIONS.find((option) => option === value.playlistOrder) ?? DEFAULT_SETTINGS.playlistOrder,
+    scenarioMusic: parseScenarioMusic(value.scenarioMusic),
     stopOtherAudio: flag(value.stopOtherAudio, DEFAULT_SETTINGS.stopOtherAudio),
     reduceMotion: REDUCE_MOTION_OPTIONS.find((option) => option === value.reduceMotion) ?? DEFAULT_SETTINGS.reduceMotion,
     keepAwake: flag(value.keepAwake, DEFAULT_SETTINGS.keepAwake),

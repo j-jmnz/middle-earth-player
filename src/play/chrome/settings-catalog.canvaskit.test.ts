@@ -96,7 +96,7 @@ describe("the settings search on the web", () => {
       ["display", "tableLook", "portraitSize", "scale", "sphereTally", "fullCard"],
       ["pace", "speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"],
       ["help", "guide", "timingTips"],
-      ["sound", "music", "musicVolume"],
+      ["sound", "music", "musicVolume", "musicSource", "scenarioMusic"],
       ["performance", "quality", "fog"],
     ]);
     // The web draws no Vibration row, so the group is headed Sound.
