@@ -5,7 +5,7 @@ import { reduce, startScenario, type EngineStep, type ReduceContext, type Scenar
 import { noteRise } from "../../rules/engine/round-rise.ts";
 import { starterStart, starterWorld } from "../../../test/scenarios/a-shadow-of-the-past/game.ts";
 
-import { finishedSteps, logPage, nextRounds, NO_ROUNDS } from "./rounds.ts";
+import { finishedRound, finishedSteps, logPage, nextRounds, NO_ROUNDS } from "./rounds.ts";
 import { createTableStore } from "./store.ts";
 
 // The Log's record of the whole game (docs/design-system-table.md, Reading panels): each round's steps stay when the next round starts, the refresh and what ends a round belong to the round
@@ -23,8 +23,8 @@ const threat: EngineStep = { kind: "threat", seat: 0, amount: 1, cause: { rule: 
 const collect: EngineStep = { kind: "gainResource", seat: 0, heroId: "h", cause: { rule: "rr.step-1-2" } };
 const forced: EngineStep = { kind: "threat", seat: 0, amount: 2, cause: { effect: "07033:forced:2", line: "07033:A:2" } };
 // A step list as a reduce returns it when the round rose with the first `at` steps behind it.
-const risen = (at: number, steps: EngineStep[]): EngineStep[] => {
-  noteRise(steps, at);
+const risen = (at: number, steps: EngineStep[], table: ScenarioState = inRound(2)): EngineStep[] => {
+  noteRise(steps, table, at);
   return steps;
 };
 const inRound = (round: number): ScenarioState => ({ ...state, round });
@@ -39,6 +39,15 @@ describe("the rounds of a game", () => {
     expect(finishedSteps(second, 1)).toEqual([commit("a"), threat, commit("end")]);
     // The list says nothing of a rise: every step is the old round's.
     expect(nextRounds(second, inRound(2), inRound(3), [threat]).earlier.at(-1)).toEqual({ round: 2, steps: [forced, collect, threat] });
+  });
+
+  it("sums a finished round up on the table it left, before the next round's threat", () => {
+    const table = inRound(2);
+    const steps = risen(1, [threat, forced], table);
+    const after = { ...table };
+    const ended = finishedRound(nextRounds(NO_ROUNDS, inRound(1), after, steps), inRound(1), after, steps);
+    expect(ended).toMatchObject({ round: 1, steps: [threat] });
+    expect(ended.table).toBe(table);
   });
 
   it("keeps a finished round only when it has a line to read", () => {

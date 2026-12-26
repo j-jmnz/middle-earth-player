@@ -309,8 +309,8 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
 }
 
 function enterBegin(state: ScenarioState, ctx: ReduceContext, steps: readonly EngineStep[]): ScenarioState {
-  noteRise(steps);
   const bumped = pruneRoundCaps(pruneRoundRecords({ ...state, round: state.round + 1 }));
+  noteRise(steps, bumped);
   if (hasTiming(bumped, ctx, "beginningOfPhase")) return openPass(bumped);
   return withMode(bumped, "resourceGrant");
 }

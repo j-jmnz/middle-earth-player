@@ -80,8 +80,8 @@ describe("the round summary", () => {
       { kind: "draw", seat: 0, cardId: "next", cause: rule("rr.step-1-3") },
     ];
     // The round rose with seven steps behind it: the last draw is the next round's.
-    noteRise(steps, 7);
     const at = (round: number) => ({ round, scenarioId: "s", cards: {}, seats: [] }) as unknown as ScenarioState;
+    noteRise(steps, at(3), 7);
     const finished = finishedSteps(nextRounds(NO_ROUNDS, at(2), at(3), steps), 2);
     expect(finished).toHaveLength(7);
     const after = { seatCount: 1, seats: [{ threat: 33 }], cards: {} } as unknown as ScenarioState;

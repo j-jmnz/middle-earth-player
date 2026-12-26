@@ -107,7 +107,7 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
       // After an undo the game is the state before the intent taken back, and `left` the state it had made: the table shows all of it, so only a reader is told.
       if (moment.kind === "undone") return { full: takenBack(intentWords(moment.intent, names.card, moment.after, playInto), momentOf(moment.after, moment.left, moment.steps, set)), lean: null, summary: null };
       const after = moment.after;
-      const summary = moment.ended ? roundSummary(moment.ended.round, moment.ended.steps, after, (cardId) => ctx.cards.get(after.cards[cardId]?.code ?? "")?.backType === "player") : null;
+      const summary = moment.ended ? roundSummary(moment.ended.round, moment.ended.steps, moment.ended.table, (cardId) => ctx.cards.get(after.cards[cardId]?.code ?? "")?.backType === "player") : null;
       return { ...momentsOf(moment.before, after, moment.steps, set), summary };
     },
     [store, ctx, names, shadow, stage, revealed, stageNamed, mustBypass, fate, forestAdvance, immuneProgress, playInto, spotlights, reader],

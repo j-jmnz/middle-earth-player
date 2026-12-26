@@ -15,7 +15,7 @@ import { carryHidden } from "../readouts/against-the-shadow/blood-steps.ts";
 import { keptPeek, peekSeat } from "./peek.ts";
 import { draggableIds, dropTargets, type DropTarget } from "./selection.ts";
 import { endGate, leaveGate, nextGate, NO_SPOTLIGHT, type SpotlightGate } from "../spotlight/gate.ts";
-import { finishedSteps, nextRounds, type RoundLog, type Rounds } from "./rounds.ts";
+import { finishedRound, nextRounds, type RoundLog, type Rounds } from "./rounds.ts";
 import { nextUndoable, type Undoable } from "./undo-history.ts";
 
 // The engine types the screens hold. src/screens reaches the reducer only through src/play and src/campaign.
@@ -134,9 +134,9 @@ export type OnlineSend = {
 
 // `after`: the state the moment made (the game right after the intent, or right after the undo), so the banner reads it even
 // once later passes have moved the game on.
-// `ended`: the round this intent finished, with its steps up to the refresh's threat, for the round summary.
+// `ended`: the round this intent finished, with its steps and the table it left, for the round summary.
 export type TableMoment =
-  | { seq: number; kind: "sent"; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[]; ended?: { round: number; steps: readonly EngineStep[] } }
+  | { seq: number; kind: "sent"; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[]; ended?: { round: number; steps: readonly EngineStep[]; table: ScenarioState } }
   | { seq: number; kind: "undone"; intent: PlayerIntent; left: ScenarioState; after: ScenarioState; steps: readonly EngineStep[] };
 
 /** What the table keeps of the intents sent so far: the log, round by round, the states Undo can go back to and the heroes destroyed (`destroyedHeroes`, none when a caller gives none). */
@@ -256,7 +256,7 @@ export function createTableStore(input: TableInput): TableStore {
       const seq = (held.moment?.seq ?? 0) + 1;
       const crossed = game.round !== before.round && before.round > 0;
       const rounds = now.rounds ?? (wasUndo ? held : nextRounds(held, before, game, steps, ctx));
-      const moment: TableMoment | null = wasUndo && state ? null : intent == null && steps.length === 0 ? null : { seq, kind: "sent", before, after: game, steps, ...(crossed ? { ended: { round: before.round, steps: finishedSteps(rounds, before.round) } } : {}) };
+      const moment: TableMoment | null = wasUndo && state ? null : intent == null && steps.length === 0 ? null : { seq, kind: "sent", before, after: game, steps, ...(crossed ? { ended: finishedRound(rounds, before, game, steps) } : {}) };
       const undone: TableMoment | null = wasUndo ? { seq, kind: "undone", intent: held.history.at(-1)?.intent ?? { type: "Pass" }, left: before, after: game, steps: held.history.at(-1)?.steps ?? [] } : null;
       const shown = undone ?? moment;
       const shows = undone != null || steps.length > 0 || crossed;
@@ -316,7 +316,7 @@ export function createTableStore(input: TableInput): TableStore {
       // A round ends with its refresh: setup (round 0) ends with no summary.
       const crossed = result.state.round !== before.round && before.round > 0;
       const kept = keepIntent(get(), before, result.state, steps, intent, ctx);
-      const ended = crossed ? { ended: { round: before.round, steps: finishedSteps(kept, before.round) } } : {};
+      const ended = crossed ? { ended: finishedRound(kept, before, result.state, steps) } : {};
       const moment: TableMoment = { seq: (get().moment?.seq ?? 0) + 1, kind: "sent", before, after: result.state, steps: told, ...ended };
       const shows = steps.length > 0 || crossed;
       set({

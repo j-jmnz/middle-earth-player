@@ -20,22 +20,23 @@ export type Rounds = { earlier: readonly RoundLog[]; roundSteps: readonly Engine
 
 export const NO_ROUNDS: Rounds = { earlier: [], roundSteps: [] };
 
+// The steps as the Log keeps them: with what no engine step tells (each scenario's stamp, read from the tables before and after them) and, with `ctx`, the stat each quest counted (counted.ts).
+function told(steps: readonly EngineStep[], before: ScenarioState, after: ScenarioState, ctx?: ReduceContext): readonly EngineStep[] {
+  if (steps.length === 0) return steps;
+  const counted = stampCounted(stampBack(steps, before, after), before, ctx);
+  return stampVale(stampHidden(stampControl(stampVillagers(counted, before, after), before, after), before, after, ctx ? typeIn(after, ctx.cards) : undefined), before);
+}
+
 /**
- * The rounds with one more reduce, given the step list the reduce returned. One that crosses into a new round gives its steps up to the place where the round rose (`riseOf`) to
- * the round it finished, and starts the list again with the rest; a finished round with no line to read is not kept. With `ctx` each quest step also keeps the stat the quest counted (counted.ts).
+ * The rounds with one more reduce, given the step list the reduce returned. One that crosses into a new round is read as two moves, up to the place where the round rose (`riseOf`) and
+ * from there: the first is the round's it finished, the second starts the list again. A finished round with no line to read is not kept.
  */
 export function nextRounds(kept: Rounds, before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[], ctx?: ReduceContext): Rounds {
-  const crossed = after.round !== before.round;
-  const told =
-    steps.length === 0
-      ? steps
-      : stampVale(stampHidden(stampControl(stampVillagers(stampCounted(stampBack(steps, before, after), before, ctx), before, after), before, after), before, after, ctx ? typeIn(after, ctx.cards) : undefined), before);
   // The same list when nothing was told, so the Log does not rebuild. Never `kept` itself: the store passes its whole state.
-  if (!crossed) return { earlier: kept.earlier, roundSteps: told.length === 0 ? kept.roundSteps : [...kept.roundSteps, ...told] };
-  // The stamps above change steps in place in the list, never their number.
-  const at = riseOf(steps) ?? told.length;
-  const finished = [...kept.roundSteps, ...told.slice(0, at)];
-  return { earlier: hasWords(finished) ? [...kept.earlier, { round: before.round, steps: finished }] : kept.earlier, roundSteps: told.slice(at) };
+  if (after.round === before.round) return { earlier: kept.earlier, roundSteps: steps.length === 0 ? kept.roundSteps : [...kept.roundSteps, ...told(steps, before, after, ctx)] };
+  const { at, table } = riseOf(steps) ?? { at: steps.length, table: after };
+  const finished = [...kept.roundSteps, ...told(steps.slice(0, at), before, table, ctx)];
+  return { earlier: hasWords(finished) ? [...kept.earlier, { round: before.round, steps: finished }] : kept.earlier, roundSteps: told(steps.slice(at), table, after, ctx) };
 }
 
 /** The steps of the round a crossing finished, for the banner that sums it up: none when it kept none. */
@@ -43,6 +44,13 @@ export function finishedSteps(rounds: Rounds, round: number): readonly EngineSte
   const last = rounds.earlier.at(-1);
   return last?.round === round ? last.steps : [];
 }
+
+/** The round a move finished, for its moment: its steps and the table it left (never the next round's threat). */
+export const finishedRound = (rounds: Rounds, before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[]): { round: number; steps: readonly EngineStep[]; table: ScenarioState } => ({
+  round: before.round,
+  steps: finishedSteps(rounds, before.round),
+  table: riseOf(steps)?.table ?? after,
+});
 
 /** The fold as the online session calls it for each entry of the room's log, with the bookkeeping step of a hidden card's move (carryHidden) that the table's own store adds before it. */
 export function foldRounds(kept: Rounds, before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[], ctx: ReduceContext): Rounds {
