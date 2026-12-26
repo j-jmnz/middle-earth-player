@@ -1,4 +1,4 @@
-// One piece of music in a list (docs/design-system.md, Settings): a button that plays it and stops it, its title and length, and a round mark
+// One piece of music in a list (docs/design-system.md, The music pages): a button that plays it and stops it, its title and length, and a round mark
 // for a piece that is picked. The button and the rest of the row are two 44 pt targets: hearing a piece never picks it.
 import { Pressable, View } from "react-native";
 

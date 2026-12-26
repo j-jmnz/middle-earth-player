@@ -649,20 +649,20 @@ msgstr "Clear"
 
 #. js-lingui-explicit-id
 msgid "setTitleScenarioMusic"
-msgstr "Your scenario choices"
+msgstr "Music by scenario"
 
 #. values: count: number
 #. js-lingui-explicit-id
 msgid "scenarioMusicCount"
-msgstr "{count, plural, =0 {None yet} one {# scenario} other {# scenarios}}"
+msgstr "{count, plural, =0 {Pick the pieces of any scenario} one {# scenario with your own pieces} other {# scenarios with your own pieces}}"
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNote"
-msgstr "These pieces play at their scenario's table, also when your playlist is on. To choose, open Table settings during a game, then Music for this scenario."
+msgstr "Pick a calm piece and a fight piece for any scenario. They play at its table, also when your playlist is on."
 
 #. js-lingui-explicit-id
-msgid "scenarioMusicNone"
-msgstr "No scenario has its own choice."
+msgid "scenarioMusicYours"
+msgstr "Your choices"
 
 #. values: piece: string
 #. js-lingui-explicit-id
@@ -673,10 +673,6 @@ msgstr "Calm: {piece}"
 #. js-lingui-explicit-id
 msgid "musicFightLine"
 msgstr "Fight: {piece}"
-
-#. js-lingui-explicit-id
-msgid "musicNoChoice"
-msgstr "no choice"
 
 #. js-lingui-explicit-id
 msgid "musicReset"

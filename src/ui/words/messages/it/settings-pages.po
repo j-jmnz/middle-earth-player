@@ -599,20 +599,20 @@ msgstr "Svuota"
 
 #. js-lingui-explicit-id
 msgid "setTitleScenarioMusic"
-msgstr "Le tue scelte per scenario"
+msgstr "Musica per scenario"
 
 #. values: count: number
 #. js-lingui-explicit-id
 msgid "scenarioMusicCount"
-msgstr "{count, plural, =0 {Ancora nessuna} one {# scenario} other {# scenari}}"
+msgstr "{count, plural, =0 {Scegli i brani di ogni scenario} one {# scenario con brani tuoi} other {# scenari con brani tuoi}}"
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNote"
-msgstr "Questi brani suonano al tavolo del loro scenario, anche quando la tua playlist è attiva. Per scegliere, apri Impostazioni del tavolo durante una partita, poi Musica di questo scenario."
+msgstr "Scegli un brano tranquillo e uno da combattimento per ogni scenario. Suonano al suo tavolo, anche quando la tua playlist è attiva."
 
 #. js-lingui-explicit-id
-msgid "scenarioMusicNone"
-msgstr "Nessuno scenario ha una scelta propria."
+msgid "scenarioMusicYours"
+msgstr "Le tue scelte"
 
 #. values: piece: string
 #. js-lingui-explicit-id
@@ -623,10 +623,6 @@ msgstr "Calma: {piece}"
 #. js-lingui-explicit-id
 msgid "musicFightLine"
 msgstr "Combattimento: {piece}"
-
-#. js-lingui-explicit-id
-msgid "musicNoChoice"
-msgstr "nessuna scelta"
 
 #. js-lingui-explicit-id
 msgid "musicReset"

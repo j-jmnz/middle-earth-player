@@ -599,20 +599,20 @@ msgstr "Leeren"
 
 #. js-lingui-explicit-id
 msgid "setTitleScenarioMusic"
-msgstr "Deine Wahl je Szenario"
+msgstr "Musik je Szenario"
 
 #. values: count: number
 #. js-lingui-explicit-id
 msgid "scenarioMusicCount"
-msgstr "{count, plural, =0 {Noch keine} one {# Szenario} other {# Szenarien}}"
+msgstr "{count, plural, =0 {Wähle die Stücke jedes Szenarios} one {# Szenario mit eigenen Stücken} other {# Szenarien mit eigenen Stücken}}"
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNote"
-msgstr "Diese Stücke spielen am Tisch ihres Szenarios, auch wenn deine Playlist an ist. Zum Wählen öffne während eines Spiels die Tisch-Einstellungen, dann Musik für dieses Szenario."
+msgstr "Wähle für jedes Szenario ein ruhiges Stück und ein Stück für Kämpfe. Sie spielen an seinem Tisch, auch wenn deine Playlist an ist."
 
 #. js-lingui-explicit-id
-msgid "scenarioMusicNone"
-msgstr "Kein Szenario hat eine eigene Wahl."
+msgid "scenarioMusicYours"
+msgstr "Deine Auswahl"
 
 #. values: piece: string
 #. js-lingui-explicit-id
@@ -623,10 +623,6 @@ msgstr "Ruhe: {piece}"
 #. js-lingui-explicit-id
 msgid "musicFightLine"
 msgstr "Kampf: {piece}"
-
-#. js-lingui-explicit-id
-msgid "musicNoChoice"
-msgstr "keine Wahl"
 
 #. js-lingui-explicit-id
 msgid "musicReset"

@@ -1,4 +1,4 @@
-// A settings row that opens a list of its own (docs/design-system.md, Settings): its name, what it is set to now and a chevron.
+// A settings row that opens a list of its own (docs/design-system.md, The music pages): its name, what it is set to now and a chevron.
 import type { ComponentRef, Ref } from "react";
 import { Pressable, View } from "react-native";
 

@@ -1,7 +1,7 @@
 // The chrome's frame (docs/design-system.md, Components): the page and its scrolling body, rows, panels, stat tiles,
 // the pinned action bar, the paper sheet and the outcome word. Re-exported by chrome.tsx.
 import { useContext, useEffect, useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
-import { Pressable, ScrollView, View, type DimensionValue, type ViewProps } from "react-native";
+import { Pressable, ScrollView, View, type DimensionValue, type NativeScrollEvent, type NativeSyntheticEvent, type ViewProps } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { vars } from "nativewind";
 
@@ -108,6 +108,7 @@ export function ScreenScroll({
   max,
   align,
   keepPosition = false,
+  topRef,
 }: {
   children: ReactNode;
   top?: number;
@@ -118,7 +119,10 @@ export function ScreenScroll({
   align?: "center" | "start"; // Against that default: a floating sheet is always centred.
   // Content added above what the player is reading (the Feats earned group) leaves that in place.
   keepPosition?: boolean;
+  // How far down the caller left this scroll, for a view swapped out and in again in one place: written as it scrolls, and gone back to once the content is laid out. Needs `scrollRef`.
+  topRef?: RefObject<number>;
 }) {
+  const returned = useRef(false);
   const { size, s, rail } = useSizeClass();
   const cap = max ? capWidth(size, max, s) : null;
   const start = align === "start" || (align == null && rail);
@@ -131,6 +135,18 @@ export function ScreenScroll({
       contentContainerStyle={{ paddingHorizontal: SHADOW_ROOM * s, paddingTop: top * s, paddingBottom: bottom * s, ...(cap == null ? {} : { width: "100%", maxWidth: cap + 2 * SHADOW_ROOM * s, alignSelf: start ? "flex-start" : "center" }) }}
       showsVerticalScrollIndicator={false}
       keyboardShouldPersistTaps="handled"
+      {...(topRef
+        ? {
+            scrollEventThrottle: 100,
+            onScroll: (event: NativeSyntheticEvent<NativeScrollEvent>) => {
+              topRef.current = event.nativeEvent.contentOffset.y;
+            },
+            onContentSizeChange: () => {
+              if (!returned.current && topRef.current > 0) scrollRef?.current?.scrollTo({ y: topRef.current, animated: false });
+              returned.current = true;
+            },
+          }
+        : {})}
       {...(keepPosition ? { maintainVisibleContentPosition: { minIndexForVisible: 0 } } : {})}
     >
       {children}

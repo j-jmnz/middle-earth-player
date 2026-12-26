@@ -12,7 +12,6 @@ import { goBack } from "../nav/go-back";
 import { cardNames } from "../data/card-names";
 import { useDatabases } from "../data/databases";
 import { EFFECTS } from "../../effects";
-import type { MusicPage } from "../../play/chrome/setting-row";
 import { categoryOf, type CategoryId } from "../../play/chrome/settings-catalog";
 import { alwaysCodes, alwaysRows } from "../../play/chrome/settings-words";
 import { tableSettings } from "../../ui/table-settings";
@@ -25,16 +24,17 @@ import { SEARCH_WIDTH } from "../../ui/size-class";
 import { APP_VERSION } from "../update/offer";
 import { useShownOffer } from "../update/shown-offer";
 import { CategoryList, changeSettings, QuickSetups, SearchResults } from "./home";
-import { MusicListPage, musicPageTitle } from "./music/pages";
+import { type MusicPlace, placeAbove, placeHref, placeTitle } from "./music/place";
+import { MusicView } from "./music/view";
 import { CategoryPage } from "./page";
 import { PhoneSaves } from "./phone-saves";
 
 /**
  * A pushed screen with Back beside its title (docs/design-system.md, Navigation). With no `category` it is the first page, whose Back goes
  * to the hub whose gear opened it, or, when `fromTable` is set (route param `from=table`, the table's All settings), to the table. With a
- * `category` it is that category's page, whose Back goes to the first page. With `music` it is one of the Sound page's lists, whose Back goes to that page. `saves` is the web's and the desktop's Saves page (view.canvaskit.tsx); without it the page is the phone's (phone-saves.native.tsx).
+ * `category` it is that category's page, whose Back goes to the first page. With `music` it is one of the Sound page's lists or a scenario's music, whose Back goes to the place above it. `saves` is the web's and the desktop's Saves page (view.canvaskit.tsx); without it the page is the phone's (phone-saves.native.tsx).
  */
-export function SettingsView({ fromTable = false, category, music, saves }: { fromTable?: boolean; category?: CategoryId; music?: MusicPage; saves?: ReactNode }) {
+export function SettingsView({ fromTable = false, category, music, saves }: { fromTable?: boolean; category?: CategoryId; music?: MusicPlace; saves?: ReactNode }) {
   const s = useUiScale();
   const w = useWords();
   const { size, rail, short } = useSizeClass();
@@ -46,32 +46,37 @@ export function SettingsView({ fromTable = false, category, music, saves }: { fr
   const always = alwaysRows(settings.alwaysUse, EFFECTS, (code) => names.get(code));
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<CategoryId>(category ?? (music ? "sound" : "look"));
-  // Expanded, the Sound page's list open in its place at the right.
-  const [list, setList] = useState<MusicPage | null>(music ?? null);
+  // Expanded, what is open in the Sound page's place at the right.
+  const [list, setList] = useState<MusicPlace | null>(music ?? null);
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const offer = useShownOffer();
   const aboutLine = offer ? offerTitle(offer, w) : w.settingsVersion({ version: APP_VERSION });
   const query = search.trim();
   const expanded = size === "expanded";
-  // The pane's list opens and closes in place: focus follows to the pane's title, and the phone's Back closes the list before it leaves Settings.
+  // The pane's list opens and closes in place: focus follows to the pane's title, and the phone's Back goes up a place before it leaves Settings.
   const paneTitle = useRef<ComponentRef<typeof View>>(null);
   const paneHead = useRef<ComponentRef<typeof View>>(null);
   useMovedFocus(paneTitle, list ?? "", paneHead);
-  const listOpen = expanded && list != null;
+  const openList = expanded ? list : null;
   useFocusEffect(
     useCallback(() => {
-      if (!listOpen) return;
+      if (openList == null) return;
       const subscription = BackHandler.addEventListener("hardwareBackPress", () => {
-        setList(null);
+        setList(placeAbove(openList));
         return true;
       });
       return () => subscription.remove();
-    }, [listOpen]),
+    }, [openList]),
   );
   const soundTitle = categoryOf("sound", w).title;
-  const back = music && !expanded ? w.a11yBackTo({ name: soundTitle }) : category ? w.a11yBackToSettings : fromTable ? w.a11yBackToTable : w.plBack;
+  const backFrom = (place: MusicPlace) => {
+    const above = placeAbove(place);
+    return w.a11yBackTo({ name: above ? placeTitle(above, w) : soundTitle });
+  };
+  const back = music && !expanded ? backFrom(music) : category ? w.a11yBackToSettings : fromTable ? w.a11yBackToTable : w.plBack;
   // With nothing below (the web opened on a Settings link), a category's Back opens the first page and the first page's opens Campaigns.
-  const fallback = music && !expanded ? "/settings/sound" : category ? "/settings" : "/";
+  const above = music ? placeAbove(music) : null;
+  const fallback = music && !expanded ? (above ? placeHref(above) : "/settings/sound") : category ? "/settings" : "/";
   // A phone or a medium window pushes the category's page; an expanded window opens it at the right.
   const open = (id: CategoryId) => {
     if (expanded) {
@@ -80,12 +85,12 @@ export function SettingsView({ fromTable = false, category, music, saves }: { fr
       setSearch("");
     } else router.push({ pathname: "/settings/[category]", params: { category: id } });
   };
-  const openMusic = (id: MusicPage) => {
+  const openMusic = (id: MusicPlace) => {
     if (expanded) {
       setPicked("sound");
       setList(id);
       setSearch("");
-    } else router.push({ pathname: "/settings/music/[list]", params: { list: id } });
+    } else router.push(placeHref(id));
   };
   // Expanded, the title row starts at the list's edge; otherwise it sits in the page's reading column.
   const header = (title: string) => {
@@ -108,8 +113,18 @@ export function SettingsView({ fromTable = false, category, music, saves }: { fr
     </View>
   );
   const page = (id: CategoryId) => <CategoryPage id={id} settings={settings} always={always} onChange={changeSettings} saves={saves ?? <PhoneSaves />} scrollRef={scroll} onOpen={openMusic} />;
-  const musicList = (id: MusicPage) => <MusicListPage page={id} settings={settings} onChange={changeSettings} />;
+  const musicView = (place: MusicPlace, head?: ReactNode) => <MusicView place={place} settings={settings} onChange={changeSettings} onOpen={openMusic} scrollRef={scroll} head={head} />;
   const results = <SearchResults query={query} settings={settings} always={always} onChange={changeSettings} onOpen={open} onOpenMusic={openMusic} />;
+
+  // The open page's title in the title face, a step above its own section headings.
+  const paneHeader = (
+    <View className="flex-row items-center gap-3 pb-2">
+      {list && !query ? <IconButton chevron testID="app-settings-music-back" label={backFrom(list)} onPress={() => setList(placeAbove(list))} /> : null}
+      <View ref={paneHead} tabIndex={-1} className="min-w-0 flex-1" style={{ outlineWidth: 0 }}>
+        <ScreenTitle size="title" titleRef={paneTitle}>{query ? w.settingsFound : list ? placeTitle(list, w) : categoryOf(picked, w).title}</ScreenTitle>
+      </View>
+    </View>
+  );
 
   if (expanded) {
     // The presets and the list at the left; the picked category, or the search's results, at the right in a reading column.
@@ -132,17 +147,15 @@ export function SettingsView({ fromTable = false, category, music, saves }: { fr
             </>
           }
           end={
-            // The Language page holds two lists side by side, so it takes the wider column.
-            <ScreenScroll key={query ? "search" : (list ?? picked)} top={8} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max={picked === "language" && !query ? "wide" : "readable"} align="start">
-              {/* The open page's title in the title face, a step above its own section headings. */}
-              <View className="flex-row items-center gap-3 pb-2">
-                {list && !query ? <IconButton chevron testID="app-settings-music-back" label={w.a11yBackTo({ name: soundTitle })} onPress={() => setList(null)} /> : null}
-                <View ref={paneHead} tabIndex={-1} className="min-w-0 flex-1" style={{ outlineWidth: 0 }}>
-                  <ScreenTitle size="title" titleRef={paneTitle}>{query ? w.settingsFound : list ? musicPageTitle(list, w) : categoryOf(picked, w).title}</ScreenTitle>
-                </View>
-              </View>
-              {query ? results : list ? musicList(list) : page(picked)}
-            </ScreenScroll>
+            list && !query ? (
+              musicView(list, paneHeader)
+            ) : (
+              // The Language page holds two lists side by side, so it takes the wider column.
+              <ScreenScroll key={query ? "search" : picked} top={8} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max={picked === "language" && !query ? "wide" : "readable"} align="start">
+                {paneHeader}
+                {query ? results : page(picked)}
+              </ScreenScroll>
+            )
           }
         />
       </Screen>
@@ -152,10 +165,8 @@ export function SettingsView({ fromTable = false, category, music, saves }: { fr
   if (music) {
     return (
       <Screen scene="calm" scrim testID="app-settings">
-        {header(musicPageTitle(music, w))}
-        <ScreenScroll top={8} bottom={32} testID="app-settings-scroll" scrollRef={scroll} max="readable">
-          {musicList(music)}
-        </ScreenScroll>
+        {header(placeTitle(music, w))}
+        {musicView(music)}
       </Screen>
     );
   }

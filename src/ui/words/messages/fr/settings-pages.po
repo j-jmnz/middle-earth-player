@@ -599,20 +599,20 @@ msgstr "Vider"
 
 #. js-lingui-explicit-id
 msgid "setTitleScenarioMusic"
-msgstr "Vos choix par scénario"
+msgstr "Musique par scénario"
 
 #. values: count: number
 #. js-lingui-explicit-id
 msgid "scenarioMusicCount"
-msgstr "{count, plural, =0 {Aucun pour l’instant} one {# scénario} other {# scénarios}}"
+msgstr "{count, plural, =0 {Choisissez les morceaux de chaque scénario} one {# scénario avec vos morceaux} other {# scénarios avec vos morceaux}}"
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNote"
-msgstr "Ces morceaux jouent à la table de leur scénario, même quand votre playlist est active. Pour choisir, ouvrez Réglages de la table pendant une partie, puis Musique de ce scénario."
+msgstr "Choisissez un morceau calme et un morceau de combat pour chaque scénario. Ils jouent à sa table, même quand votre playlist est active."
 
 #. js-lingui-explicit-id
-msgid "scenarioMusicNone"
-msgstr "Aucun scénario n’a son propre choix."
+msgid "scenarioMusicYours"
+msgstr "Vos choix"
 
 #. values: piece: string
 #. js-lingui-explicit-id
@@ -623,10 +623,6 @@ msgstr "Calme : {piece}"
 #. js-lingui-explicit-id
 msgid "musicFightLine"
 msgstr "Combat : {piece}"
-
-#. js-lingui-explicit-id
-msgid "musicNoChoice"
-msgstr "aucun choix"
 
 #. js-lingui-explicit-id
 msgid "musicReset"

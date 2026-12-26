@@ -80,7 +80,7 @@ type RowProps = {
   // The free Responses set to Always, by name: tap to have the table ask again.
   always: readonly AlwaysRow[];
   testPrefix: string;
-  // Opens the list behind My playlist or Your scenario choices: a Settings page's; the panel draws neither row.
+  // Opens the list behind My playlist or Music by scenario: a Settings page's; the panel draws neither row.
   onOpen?: (page: MusicPage) => void;
 };
 
