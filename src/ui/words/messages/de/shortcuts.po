@@ -1,4 +1,6 @@
 # The table's keyboard shortcuts in German. The keys keep the letters the keyboard has (S, Z).
+# A gamepad's words are here too (docs/design-system-table.md, Gamepad): each button's name and what it does by the id src/ui/web/gamepad/pad-words.ts
+# gives it, the Controller settings, and the line under a text field on a handheld PC.
 msgid ""
 msgstr ""
 "Language: de\n"
@@ -58,7 +60,7 @@ msgstr "?"
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.space"
-msgstr "Drückt den Haupt-Button des Docks: bestätigen, passen oder der nächste Schritt. Noch einmal drücken, wenn er zweimal nachfragt."
+msgstr "Drückt den Haupt-Button des Docks: bestätigen, passen oder der nächste Schritt. Noch einmal drücken, wenn er eine Bestätigung verlangt."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.digits"
@@ -119,3 +121,119 @@ msgstr "Tastenkürzel sind aus. Nur Esc und Strg+Z oder Cmd+Z funktionieren."
 #. js-lingui-explicit-id
 msgid "shortcutsOnWhere"
 msgstr "Schalte sie in den Einstellungen unter „Spielablauf“ ein."
+
+#. js-lingui-explicit-id
+msgid "padKeys.move"
+msgstr "Steuerkreuz oder linker Stick"
+
+#. js-lingui-explicit-id
+msgid "padKeys.a"
+msgstr "A"
+
+#. js-lingui-explicit-id
+msgid "padKeys.b"
+msgstr "B"
+
+#. js-lingui-explicit-id
+msgid "padKeys.x"
+msgstr "X"
+
+#. js-lingui-explicit-id
+msgid "padKeys.y"
+msgstr "Y"
+
+#. js-lingui-explicit-id
+msgid "padKeys.shoulders"
+msgstr "LB / RB (L1 / R1)"
+
+#. js-lingui-explicit-id
+msgid "padKeys.scroll"
+msgstr "Rechter Stick"
+
+#. js-lingui-explicit-id
+msgid "padKeys.view"
+msgstr "View"
+
+#. js-lingui-explicit-id
+msgid "padKeys.menu"
+msgstr "Menu"
+
+#. js-lingui-explicit-id
+msgid "padDoes.move"
+msgstr "Geht zur nächsten Karte oder zum nächsten Button in dieser Richtung."
+
+#. js-lingui-explicit-id
+msgid "padDoes.a"
+msgstr "Drückt, was markiert ist. Öffnet eine angehobene Handkarte; noch einmal drücken, um sie zu spielen. Überspringt auch die Angriffs-Wiederholung und macht nach einer aufgedeckten Karte weiter."
+
+#. js-lingui-explicit-id
+msgid "padDoes.b"
+msgstr "Geht zurück: schließt das oberste Fenster, Menü oder die oberste Karte, oder senkt die Hand."
+
+#. js-lingui-explicit-id
+msgid "padDoes.x"
+msgstr "Drückt am Tisch den Haupt-Button des Docks. Noch einmal drücken, wenn er eine Bestätigung verlangt."
+
+#. js-lingui-explicit-id
+msgid "padDoes.y"
+msgstr "Zeigt am Tisch die markierte Karte groß."
+
+#. js-lingui-explicit-id
+msgid "padDoes.shoulders"
+msgstr "Hebt am Tisch die Hand an und bewegt sich an ihren Karten entlang. Wechselt auf den Hauptseiten den Tab."
+
+#. js-lingui-explicit-id
+msgid "padDoes.scroll"
+msgstr "Scrollt die Seite oder das offene Fenster."
+
+#. js-lingui-explicit-id
+msgid "padDoes.view"
+msgstr "Macht am Tisch den letzten Zug rückgängig."
+
+#. js-lingui-explicit-id
+msgid "padDoes.menu"
+msgstr "Öffnet am Tisch das Tischmenü und auf den Hauptseiten die Einstellungen."
+
+#. js-lingui-explicit-id
+msgid "padNote"
+msgstr "In einem Heft blättern LB und RB um, X verkleinert und Y vergrößert."
+
+#. js-lingui-explicit-id
+msgid "padButtons"
+msgstr "Controller-Tasten"
+
+#. js-lingui-explicit-id
+msgid "padTitle"
+msgstr "Controller"
+
+#. js-lingui-explicit-id
+msgid "padLine"
+msgstr "Spiele mit einem Gamepad, etwa den eingebauten Tasten eines Handhelds. Aus ignoriert es."
+
+#. js-lingui-explicit-id
+msgid "padSwapTitle"
+msgstr "A und B tauschen"
+
+#. js-lingui-explicit-id
+msgid "padSwapLine"
+msgstr "B drückt und A geht zurück."
+
+#. js-lingui-explicit-id
+msgid "padRumbleLine"
+msgstr "Ein kurzes Vibrieren des Controllers, wenn etwas Wichtiges passiert."
+
+#. js-lingui-explicit-id
+msgid "padFieldSteam"
+msgstr "Drücke Steam + X, um die Tastatur zu öffnen."
+
+#. js-lingui-explicit-id
+msgid "padFieldTouch"
+msgstr "Tippe auf das Feld, um die Tastatur zu öffnen."
+
+#. js-lingui-explicit-id
+msgid "padOffAsk"
+msgstr "Controller ausschalten? Zum Einschalten brauchst du eine Berührung, eine Maus oder eine Tastatur."
+
+#. js-lingui-explicit-id
+msgid "padOffConfirm"
+msgstr "Ausschalten"

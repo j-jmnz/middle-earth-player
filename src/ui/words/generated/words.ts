@@ -12,6 +12,8 @@ const GROUP_pauseShort: readonly string[] = ["resourceActions","plan","commit","
 const GROUP_pauseWord: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
 const GROUP_shortcutKeys: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
 const GROUP_shortcutDoes: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
+const GROUP_padKeys: readonly string[] = ["move","a","b","x","y","shoulders","scroll","view","menu"];
+const GROUP_padDoes: readonly string[] = ["move","a","b","x","y","shoulders","scroll","view","menu"];
 const GROUP_updateMonth: readonly string[] = ["0","1","2","3","4","5","6","7","8","9","10","11"];
 
 /** The words of one language: each key reads its message from that language's `I18n` instance when it is built or called. */
@@ -2513,6 +2515,19 @@ export function makeWords(i18n: I18n) {
     shortcutsNote: text("shortcutsNote"),
     shortcutsOffNote: text("shortcutsOffNote"),
     shortcutsOnWhere: text("shortcutsOnWhere"),
+    padKeys: group("padKeys", GROUP_padKeys),
+    padDoes: group("padDoes", GROUP_padDoes),
+    padNote: text("padNote"),
+    padButtons: text("padButtons"),
+    padTitle: text("padTitle"),
+    padLine: text("padLine"),
+    padSwapTitle: text("padSwapTitle"),
+    padSwapLine: text("padSwapLine"),
+    padRumbleLine: text("padRumbleLine"),
+    padFieldSteam: text("padFieldSteam"),
+    padFieldTouch: text("padFieldTouch"),
+    padOffAsk: text("padOffAsk"),
+    padOffConfirm: text("padOffConfirm"),
     // spoken-1
     a11yShowCard: text("a11yShowCard"),
     a11yHoldTo: (values: { action: string }): string => {

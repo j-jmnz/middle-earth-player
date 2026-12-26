@@ -11,14 +11,18 @@ export const KEYS_ROW_ID = "keys";
 export type WebRowId = typeof KEYS_ROW_ID;
 type WebRow = Omit<MenuItem, "id"> & { id: WebRowId };
 
-const keysRow = (w: Words): WebRow => ({ id: "keys", testID: "keys-open", label: w.menuKeys, accessibilityLabel: w.menuKeys, accessibilityHint: w.a11yKeysHint, icon: null });
+// Named for the list it opens: the gamepad's buttons while the pad is in use, which the web's menu says in `nav` (table-menu.canvaskit.tsx), so the phone's menu draws the row again when it changes.
+function keysRow(w: Words, pad: boolean): WebRow {
+  const label = pad ? w.padButtons : w.menuKeys;
+  return { id: "keys", testID: "keys-open", label, accessibilityLabel: label, accessibilityHint: w.a11yKeysHint, icon: null };
+}
 
 /** The phone's rows with Keyboard shortcuts before Table settings, or before Copy game state, Resign and Leave the table when Table settings is left out. */
-export function menuItems(nav: MenuNav, without?: readonly (MenuItemId | WebRowId)[], update?: string | null, setAside = 0, pauses?: string, w: Words = wordsNow()): readonly (MenuItem | WebRow)[] {
+export function menuItems(nav: MenuNav & { pad?: boolean }, without?: readonly (MenuItemId | WebRowId)[], update?: string | null, setAside = 0, pauses?: string, w: Words = wordsNow()): readonly (MenuItem | WebRow)[] {
   const phoneWithout = without?.filter((id): id is MenuItemId => id !== KEYS_ROW_ID);
   const rows = phoneMenuItems(nav, phoneWithout, update, setAside, pauses, w);
   if (without?.includes(KEYS_ROW_ID)) return rows;
   const at = rows.findIndex((row) => row.id === "settings" || row.id === "debug" || row.id === "resign" || row.id === "leave");
   const index = at < 0 ? rows.length : at;
-  return [...rows.slice(0, index), keysRow(w), ...rows.slice(index)];
+  return [...rows.slice(0, index), keysRow(w, nav.pad === true), ...rows.slice(index)];
 }

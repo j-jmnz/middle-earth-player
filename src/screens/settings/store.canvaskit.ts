@@ -7,8 +7,10 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { Dimensions } from "react-native";
 
 import { defaultUiScale, hasStoredScale } from "./default-scale";
+import { handheldUiScale } from "./web/handheld-scale";
 import { bindTableSettings as bindPhoneSettings, readTableSettings as readPhoneSettings, writeTableSettings } from "./store";
 import { parseSettings, tableSettings, type TableSettings, type UiScaleOption } from "../../ui/table-settings";
+import { handheld } from "../../ui/web/handheld";
 import { settings } from "../data/user-schema";
 import { startFanMade } from "../images/fan-made/session";
 import { languageHeldBytes, removeLanguages, startLanguage, subscribeLanguage } from "../images/language/session";
@@ -30,11 +32,11 @@ function storedRow<TRun>(user: Db<TRun>): unknown {
   return user.select({ value: settings.value }).from(settings).where(eq(settings.key, TABLE_KEY)).get()?.value ?? null;
 }
 
-// The step the window suits, when this is the desktop build and the profile has stored none; null otherwise.
+// The step the window suits (a step larger on a handheld PC), when this is the desktop build and the profile has stored none; null otherwise.
 function firstLaunchScale<TRun>(user: Db<TRun>): UiScaleOption | null {
   if (!desktopBuild() || hasStoredScale(storedRow(user))) return null;
   const { width, height } = Dimensions.get("window");
-  return defaultUiScale(width, height);
+  return handheld() === "none" ? defaultUiScale(width, height) : handheldUiScale(width, height);
 }
 
 /** The stored table settings, defaulted where a key is missing or the row is absent; the interface size by the window where none is stored (the desktop build). */

@@ -5,6 +5,7 @@
 import type { ReactNode } from "react";
 
 import type { Language } from "../words/languages.ts";
+import { pressWords } from "./gamepad/pad-words.ts";
 import { tapWordsStay } from "./main-pointer";
 
 // The sentences whose gesture has no mouse twin by a plain swap come first: a double tap is a click (a mouse has no use for two), a hold is a right click, and a swipe has no click at all.
@@ -96,14 +97,14 @@ export function clickWords(text: string, language: Language = "en"): string {
 // browser dev build keeps the swap whatever the screen.
 const wordsStay = tapWordsStay;
 
-/** A Text's children with every string worded for a mouse; a node that holds no such word is returned as it was (the same object, so nothing re-renders for it). */
-export function clickChildren(children: ReactNode, language: Language = "en"): ReactNode {
-  if (wordsStay()) return children;
-  if (typeof children === "string") return HINT[language].test(children) ? clickWords(children, language) : children;
+/** A Text's children with every string worded for a mouse, or for a gamepad while `pad` (the input in use, a touchscreen or not); a node that holds no such word is returned as it was (the same object, so nothing re-renders for it). */
+export function clickChildren(children: ReactNode, language: Language = "en", pad = false): ReactNode {
+  if (!pad && wordsStay()) return children;
+  if (typeof children === "string") return HINT[language].test(children) ? (pad ? pressWords : clickWords)(children, language) : children;
   if (!Array.isArray(children)) return children;
   let changed = false;
   const said = children.map((child: ReactNode) => {
-    const next = clickChildren(child, language);
+    const next = clickChildren(child, language, pad);
     if (next !== child) changed = true;
     return next;
   });

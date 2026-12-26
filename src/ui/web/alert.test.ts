@@ -1,6 +1,8 @@
 import { describe, expect, it, vi } from "vitest";
 
 import { webAlert } from "./alert";
+import { setPadActive } from "./gamepad/pad-store";
+import { answerPageAsk, askOnPage, pageAsk } from "./page-ask-store";
 
 // The web's Alert.alert (src/ui/web/alert.ts), which the table menu's Resign asks through (issue #331).
 describe("webAlert", () => {
@@ -34,6 +36,26 @@ describe("webAlert", () => {
     webAlert({ confirm: () => false })("Go?", undefined, [{ text: "No", onPress: first }, { text: "Yes", onPress: second }]);
     expect(first).toHaveBeenCalledOnce();
     expect(second).not.toHaveBeenCalled();
+  });
+
+  it("asks on the page while a gamepad is in use, where closing it is the cancel", () => {
+    const resign = vi.fn();
+    const keep = vi.fn();
+    const confirm = vi.fn(() => true);
+    const ask = () => webAlert({ confirm }, askOnPage)("Resign?", "The game is lost.", resignButtons(resign, keep));
+    setPadActive(true);
+    ask();
+    expect(pageAsk.getState().ask?.title).toBe("Resign?");
+    answerPageAsk();
+    expect(keep).toHaveBeenCalledOnce();
+    expect(pageAsk.getState().ask).toBeNull();
+    ask();
+    answerPageAsk(pageAsk.getState().ask?.buttons[1]);
+    expect(resign).toHaveBeenCalledOnce();
+    expect(confirm).not.toHaveBeenCalled();
+    setPadActive(false);
+    ask();
+    expect(confirm).toHaveBeenCalledOnce();
   });
 
   it("shows a message with one button or none, then runs that button", () => {

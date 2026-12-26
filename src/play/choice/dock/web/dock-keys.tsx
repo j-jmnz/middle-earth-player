@@ -7,6 +7,7 @@ import { useEffect, useEffectEvent, useState, type ReactNode } from "react";
 import { View } from "react-native";
 import { useStore } from "zustand";
 
+import { usePadActive } from "../../../../ui/web/gamepad/pad-store.ts";
 import { keyPrefs } from "../../../../ui/web/key-prefs.ts";
 import type { Dock, DockButton } from "../../table-choice.ts";
 import { dockButton, dockKeys, registerDock, spaceFits, type DockSlot } from "./dock-slots.ts";
@@ -15,6 +16,7 @@ import { CONTROL_RADIUS } from "../../../../ui/radius.ts";
 import { textSize, useUiScale } from "../../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../../ui/use-table-tokens.ts";
 import { Text } from "../../../../ui/text.tsx";
+import { useWords } from "../../../../ui/words/index.ts";
 
 /** Registers the dock's buttons for the keys while the dock is mounted; true while the keys reach this dock, so it wears its key labels. */
 export function useDockKeys(dock: Dock, press: (button: DockButton) => void): boolean {
@@ -41,20 +43,24 @@ const DENSE_MARGIN = 4;
 export function KeyHint({ label, here, corner = false, dense = false, word, children }: { label: string | null; here: boolean; corner?: boolean; dense?: boolean; word?: string; children: ReactNode }) {
   const t = useTableTokens();
   const s = useUiScale();
-  const prefs = useStore(keyPrefs, (state) => state.prefs.shortcuts && state.prefs.hints);
+  const w = useWords();
+  // While a gamepad is in use the primary wears X, its button, and the other answers, which the cursor goes to, wear nothing.
+  const pad = usePadActive();
+  const keyed = useStore(keyPrefs, (state) => state.prefs.hints && (pad || state.prefs.shortcuts));
+  const worn = pad && label != null ? (corner ? null : w.padKeys.x) : label;
   const [width, setWidth] = useState(0);
   const [focused, setFocused] = useState(false);
   const room = word == null || spaceFits(word, width, s);
-  const shown = prefs && here && label != null && room && !(corner && focused);
+  const shown = keyed && here && worn != null && room && !(corner && focused);
   const top = RING_WIDTH + RING_OFFSET - (dense ? DENSE_MARGIN : ANSWER_MARGIN);
   const place = corner ? { top: top * s, right: -4 * s } : { top: 0, bottom: 0, right: 10 * s, justifyContent: "center" as const };
   return (
     <View style={{ position: "relative" }} onLayout={(event) => setWidth(event.nativeEvent.layout.width)} onFocus={() => setFocused(true)} onBlur={() => setFocused(false)}>
       {children}
       {shown ? (
-        <View pointerEvents="none" aria-hidden testID={`key-hint-${label}`} style={{ position: "absolute", ...place }}>
+        <View pointerEvents="none" aria-hidden testID={`key-hint-${worn}`} style={{ position: "absolute", ...place }}>
           <View style={{ borderRadius: CONTROL_RADIUS, borderWidth: 1 * s, borderColor: t.hairline, backgroundColor: t.raised, paddingHorizontal: 5 * s, minWidth: 18 * s, alignItems: "center" }}>
-            <Text style={{ fontSize: textSize(s, 10), lineHeight: 14 * s, color: t.muted }}>{label}</Text>
+            <Text style={{ fontSize: textSize(s, pad ? 13 : 10), lineHeight: (pad ? 18 : 14) * s, color: pad ? t.bone : t.muted }}>{worn}</Text>
           </View>
         </View>
       ) : null}

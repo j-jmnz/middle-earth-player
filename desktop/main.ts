@@ -6,7 +6,9 @@ import { app, BrowserWindow, ipcMain, net, screen, session, shell, type IpcMainE
 
 import { registerAppScheme, serveApp } from "./app-protocol.ts";
 import { createFanMadeStore, languageAddress, LANGUAGE_ABSENT, officialAddress, siteAddress, SITE_ABSENT, type FanMadeStore, type FetchLike } from "./fan-made.ts";
-import { APP_NAME, APP_URL, CHANNEL_UPDATE_APPLY, CHANNEL_UPDATE_CHANGED, CHANNEL_UPDATE_CHECK, CHANNEL_UPDATE_STATE, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, CHANNEL_SITE_FETCH, CHANNEL_SITE_FREE, CHANNEL_SITE_HELD, CHANNEL_SITE_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
+import { APP_NAME, APP_URL, CHANNEL_UPDATE_APPLY, CHANNEL_UPDATE_CHANGED, CHANNEL_UPDATE_CHECK, CHANNEL_UPDATE_STATE, CHANNEL_CHANGED, CHANNEL_FAN_MADE_FETCH, CHANNEL_FAN_MADE_FREE, CHANNEL_FAN_MADE_HELD, CHANNEL_FAN_MADE_REMOVE, CHANNEL_FULL_SCREEN_CHANGED, CHANNEL_FULL_SCREEN_GET, CHANNEL_FULL_SCREEN_SET, CHANNEL_GET, CHANNEL_HANDHELD, CHANNEL_LANGUAGE_FETCH, CHANNEL_LANGUAGE_FREE, CHANNEL_LANGUAGE_HELD, CHANNEL_LANGUAGE_REMOVE, CHANNEL_PICTURES_FETCH, CHANNEL_PICTURES_FREE, CHANNEL_PICTURES_HELD, CHANNEL_PICTURES_REMOVE, CHANNEL_SITE_FETCH, CHANNEL_SITE_FREE, CHANNEL_SITE_HELD, CHANNEL_SITE_REMOVE, MIN_HEIGHT, MIN_WIDTH, USER_DATA_DIR } from "./identity.ts";
+import { gamingMode, handheldOf, NO_MACHINE, type Machine } from "./handheld.ts";
+import { readMachine } from "./machine.ts";
 import { installMenu } from "./menu.ts";
 import { FULL_PICTURES } from "./pictures.ts";
 import { activeRoot, createUpdater } from "./updates.ts";
@@ -32,6 +34,13 @@ const updateKey = dev || FULL_PICTURES ? "" : UPDATE_PUBLIC_KEY;
 const webRoot = updateKey !== "" ? (activeRoot(updateDir, app.getVersion(), updateKey) ?? installedRoot) : installedRoot;
 
 let window: BrowserWindow | null = null;
+
+// The computer's own names, read while Electron starts; the window waits for them, since the preload asks which handheld this is before the page runs.
+let machine: Machine = NO_MACHINE;
+const machineRead = readMachine(process.platform).then((read) => {
+  machine = read;
+});
+const inGamingMode = gamingMode(process.platform, process.env);
 
 // The update: the shell asks, checks and downloads; the page reads the state and applies on the player's tap.
 const updater = createUpdater({
@@ -71,6 +80,8 @@ function createWindow(): BrowserWindow {
     minHeight: MIN_HEIGHT,
     title: APP_NAME,
     show: false,
+    // Steam's Gaming Mode has no window frame and no pointer for the menu bar (desktop/handheld.ts); Settings, Appearance still has the switch.
+    fullscreen: inGamingMode,
     backgroundColor: "#030405",
     webPreferences: {
       preload: path.join(__dirname, "preload.js"),
@@ -87,12 +98,13 @@ function createWindow(): BrowserWindow {
   });
   // Maximized when the window is first shown, so a Linux window manager that ignores a maximize before the window is mapped still applies it (desktop/bounds.ts says when).
   created.once("ready-to-show", () => {
-    if (maximized) created.maximize();
+    if (maximized && !inGamingMode) created.maximize();
     created.show();
   });
   created.on("close", () => {
     const bounds = created.getNormalBounds();
-    saveWindowState(userData, { ...bounds, maximized: created.isMaximized() });
+    // Gaming Mode never maximized the window: the choice made on the desktop is kept.
+    saveWindowState(userData, { ...bounds, maximized: inGamingMode ? maximized : created.isMaximized() });
   });
   // Settings, Appearance draws the window's full screen as a switch (src/ui/web/full-screen.ts): F11 or the menu may change it too, so the page is told each time.
   created.on("enter-full-screen", () => created.webContents.send(CHANNEL_FULL_SCREEN_CHANGED, true));
@@ -152,6 +164,13 @@ function wireFullScreen(): void {
   });
 }
 
+// Which handheld this is, for the page's first interface size and its line about the keyboard.
+function wireHandheld(): void {
+  ipcMain.on(CHANNEL_HANDHELD, (event) => {
+    event.returnValue = fromAppPage(event) ? handheldOf(process.platform, process.env, machine) : "none";
+  });
+}
+
 // The fan-made pictures: what is held, one picture's download, its removal and the free space. Each answers the app's own page and takes a hash only.
 function wireFanMade(): void {
   ipcMain.handle(CHANNEL_FAN_MADE_HELD, (event) => (fromAppPage(event) ? fanMade.held() : {}));
@@ -208,11 +227,12 @@ if (!app.requestSingleInstanceLock()) {
     window.focus();
   });
   app.on("window-all-closed", () => app.quit());
-  void app.whenReady().then(() => {
+  void Promise.all([app.whenReady(), machineRead]).then(() => {
     if (!dev) serveApp(() => webRoot, fanMade, official, language, site);
     applySessionPolicy();
     wireAccessibility();
     wireFullScreen();
+    wireHandheld();
     wireFanMade();
     wireOfficial();
     wireLanguage();

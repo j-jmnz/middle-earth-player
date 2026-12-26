@@ -6,31 +6,21 @@ import { useStore } from "zustand";
 
 import { keyPrefs } from "../../../ui/web/key-prefs.ts";
 import { shortcutRows } from "../../../ui/web/table-shortcuts.ts";
-import { CONTROL_RADIUS } from "../../../ui/radius.ts";
 import { useUiScale } from "../../../ui/ui-scale.ts";
-import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Text } from "../../../ui/text.tsx";
 import { useWords } from "../../../ui/words/index.ts";
+import { KeyRow, type KeyListSurface } from "./key-row.tsx";
 
-export function ShortcutList({ surface = "night", where = "settings", testID }: { surface?: "night" | "paper"; where?: "table" | "settings"; testID: string }) {
-  const t = useTableTokens();
+export function ShortcutList({ surface = "night", where = "settings", testID }: { surface?: KeyListSurface; where?: "table" | "settings"; testID: string }) {
   const w = useWords();
   const s = useUiScale();
   const on = useStore(keyPrefs, (state) => state.prefs.shortcuts);
   const paper = surface === "paper";
-  const word = paper ? "text-ink" : "text-bone";
   const quiet = paper ? "text-inkLabel" : "text-muted";
   return (
     <View testID={testID} style={{ gap: 8 * s }}>
       {shortcutRows(on, w).map((row) => (
-        <View key={row.keys} testID={`${testID}-row`} accessible accessibilityLabel={`${row.keys}: ${row.does}`} className="flex-row items-start" style={{ gap: 12 * s, opacity: on || !row.switchable ? 1 : 0.5 }}>
-          <View style={{ width: 120 * s, alignItems: "flex-start" }}>
-            <View style={{ borderRadius: CONTROL_RADIUS, borderWidth: 1 * s, borderColor: paper ? t.inkLabel : t.muted, paddingHorizontal: 8 * s, paddingVertical: 2 * s }}>
-              <Text className={`text-label font-semibold ${word}`}>{row.keys}</Text>
-            </View>
-          </View>
-          <Text className={`flex-1 text-label ${word}`}>{row.does}</Text>
-        </View>
+        <KeyRow key={row.keys} keys={row.keys} does={row.does} paper={paper} dim={!on && row.switchable} testID={`${testID}-row`} />
       ))}
       <Text testID={`${testID}-note`} className={`text-label ${quiet}`}>
         {on ? w.shortcutsNote : where === "table" ? `${w.shortcutsOffNote} ${w.shortcutsOnWhere}` : w.shortcutsOffNote}

@@ -71,6 +71,15 @@ The desktop apps aren't signed by Microsoft or Apple, so the first launch shows 
 - **Windows:** run `middle-earth-player-win-x64.exe`. When SmartScreen says "Windows protected your PC", choose More info, then Run anyway. Or unzip the portable `-win-x64.zip` anywhere and run `Middle-Earth Player.exe`.
 - **macOS:** open `middle-earth-player-mac-universal.dmg` and drag the app to Applications. The first time, right-click it and choose Open twice. On macOS 15 or later, try to open it once, then choose Open Anyway in System Settings, Privacy & Security.
 - **Linux:** run `chmod +x` on `middle-earth-player-linux-x64.AppImage`, then run it. Or install the `.deb`, for example `sudo apt install ./middle-earth-player-linux-x64.deb`.
+- **Steam Deck, and other handhelds with SteamOS or Bazzite:** use the AppImage. The `.deb` does not install there.
+  1. Switch to Desktop Mode and download `middle-earth-player-linux-x64.AppImage` to a folder where it can stay.
+  2. Right-click the file, choose Properties, Permissions, and allow it to run as a program.
+  3. In Steam, choose Games, Add a Non-Steam Game to My Library, and pick the file.
+  4. Go back to Gaming Mode and start the app from your library, under Non-Steam. It opens in full screen. Keep Steam's Gamepad layout for it, so the built-in controls work.
+  - To write in a text field, press Steam + X.
+- **Windows handhelds (ROG Ally, Legion Go, MSI Claw):** install the `.exe` as on any Windows computer, then add the app to Armoury Crate, Legion Space or MSI Center to start it from there. Set the built-in controls to gamepad mode. To write in a text field, tap it to open the touch keyboard.
+
+Nobody has tested the app on these handhelds yet. If something fails, please report the model with it.
 
 Saves stay on that computer ([PRIVACY.md](../PRIVACY.md) says where). To update, install the new release over the old one. To move or copy your campaigns, use Settings, Saves, Back up, then Restore on the other computer. The app never updates itself.
 
@@ -88,7 +97,7 @@ Open [ringsplayer.app](https://ringsplayer.app). Nothing is downloaded from the 
 - **Firefox:** it stays a browser tab, with no install. Firefox asks for permission to keep storage; allow it, so Firefox does not delete your games when the device runs low on room. Your games stay in Firefox on that device.
 - **Browsers inside other apps:** a link opened inside Discord, Facebook or Instagram shows a screen with Open in Safari or Open in Chrome. Use it. The app saves nothing in that window.
 
-Each browser keeps its own saves. To move a game to another browser or device, use Back up there and Restore in the other one. A backup file is the only copy. The app updates itself: when a new version is ready, a ribbon offers Reload. The web app has no haptics, and sound starts after your first tap.
+Each browser keeps its own saves. To move a game to another browser or device, use Back up there and Restore in the other one. A backup file is the only copy. The app updates itself: when a new version is ready, a ribbon offers Reload. The web app has no haptics except a gamepad's, and sound starts after your first tap.
 
 </details>
 
