@@ -169,10 +169,6 @@ msgid "logSetup"
 msgstr "Preparación"
 
 #. js-lingui-explicit-id
-msgid "logRoundOf"
-msgstr "Ronda {round} de {current}"
-
-#. js-lingui-explicit-id
 msgid "logPrevious"
 msgstr "Ronda anterior"
 
@@ -181,20 +177,12 @@ msgid "logNext"
 msgstr "Ronda siguiente"
 
 #. js-lingui-explicit-id
-msgid "logRoundShort"
-msgstr "Ronda {round} / {current}"
-
-#. js-lingui-explicit-id
-msgid "logScoreShort"
-msgstr "Si ganas aquí: {score}"
+msgid "logAgainst"
+msgstr "{willpower} contra {threat}"
 
 #. js-lingui-explicit-id
 msgid "logRounds"
 msgstr "Rondas"
-
-#. js-lingui-explicit-id
-msgid "logAllRounds"
-msgstr "Todas las rondas"
 
 #. js-lingui-explicit-id
 msgid "logBeginning"
@@ -205,44 +193,12 @@ msgid "logEnding"
 msgstr "Fin de la ronda"
 
 #. js-lingui-explicit-id
-msgid "logQuestDone"
-msgstr "{willpower} contra {threat}, {progress} de progreso"
-
-#. js-lingui-explicit-id
-msgid "logQuestFailed"
-msgstr "{willpower} contra {threat}, fallida por {short}"
-
-#. js-lingui-explicit-id
-msgid "logQuestMany"
-msgstr "{count} misiones, {progress} de progreso"
-
-#. js-lingui-explicit-id
-msgid "logQuestNone"
-msgstr "Aún no"
-
-#. js-lingui-explicit-id
 msgid "logLost"
-msgstr "Héroes perdidos"
-
-#. js-lingui-explicit-id
-msgid "logScoreIf"
-msgstr "Puntos si ganas aquí"
-
-#. js-lingui-explicit-id
-msgid "logScoreNow"
-msgstr "Puntos si ganas ahora"
+msgstr "Perdidos"
 
 #. js-lingui-explicit-id
 msgid "logBest"
-msgstr "Tu mejor victoria"
-
-#. js-lingui-explicit-id
-msgid "logBestIn"
-msgstr "{score}, en {rounds, plural, one {# ronda} other {# rondas}}"
-
-#. js-lingui-explicit-id
-msgid "logInPlay"
-msgstr "En juego"
+msgstr "Mejor victoria"
 
 #. js-lingui-explicit-id
 msgid "logFilterLabel"

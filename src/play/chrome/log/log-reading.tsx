@@ -31,16 +31,14 @@ export function LogReading({ store, log: { names, scoring }, latest, wide, onClo
   if (viewed === round) setViewed(null);
   const short = useSizeClass().short;
   const page = logPage({ earlier, roundSteps, roundNotes }, round, viewed);
-  const over = game.lost || game.stageCleared;
   const rounds: readonly RoundLog[] = [...earlier, { round, steps: roundSteps, notes: roundNotes }];
-  const rows: RoundRow[] = rounds.map((log) => ({ round: log.round, figures: roundFigures(log, game, names, scoring), playing: log.round === round && !over, result: log.round !== round ? null : game.lost ? "lost" as const : game.stageCleared ? "won" as const : null })).reverse();
+  const rows: RoundRow[] = rounds.map((log) => ({ round: log.round, figures: roundFigures(log, game, names, scoring) })).reverse();
   const threat = filter === "threat";
   const view: LogView = {
     page,
     current: round,
     sections: threat ? [] : logSections(page, names, filter),
     threat: threat ? threatTrack(rounds, names) : null,
-    figures: rows.find((row) => row.round === page.round)?.figures ?? null,
     rows,
     best,
     ally: game.ally,

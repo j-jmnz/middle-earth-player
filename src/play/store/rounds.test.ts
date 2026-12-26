@@ -71,11 +71,12 @@ describe("the rounds of a game", () => {
   it("keeps a move of the player beside the steps, and the tables the round started and ended on", () => {
     const [from, to] = [inRound(1), inRound(1)];
     const first = nextRounds(NO_ROUNDS, from, to, [commit("a")]);
-    const moved = nextRounds(first, to, to, [], undefined, { type: "DeclineTravel" });
+    const moved = nextRounds(first, to, to, [], undefined, { type: "Mulligan" });
     expect(moved.roundSteps).toBe(first.roundSteps);
-    expect(moved.roundNotes?.moves).toMatchObject([{ at: 1, seat: 0, together: false, inHand: false, intent: { type: "DeclineTravel" } }]);
-    // A pass changes nothing and has no line; a commitment is told by its step.
+    expect(moved.roundNotes?.moves).toMatchObject([{ at: 1, seat: 0, together: false, inHand: false, intent: { type: "Mulligan" } }]);
+    // A pass changes nothing and has no line, and a choice not to travel says nothing happened; a commitment is told by its step.
     expect(nextRounds(moved, to, to, [], undefined, { type: "Pass" }).roundNotes?.moves).toHaveLength(1);
+    expect(nextRounds(moved, to, to, [], undefined, { type: "DeclineTravel" }).roundNotes?.moves).toHaveLength(1);
     const table = inRound(2);
     const next = nextRounds(moved, to, table, risen(1, [threat, collect], table));
     expect(next.earlier[0]?.notes?.start).toBe(from);

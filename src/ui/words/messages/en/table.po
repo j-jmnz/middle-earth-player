@@ -178,11 +178,6 @@ msgstr "Nothing has happened this round yet."
 msgid "logSetup"
 msgstr "Setup"
 
-#. values: round: number, current: number
-#. js-lingui-explicit-id
-msgid "logRoundOf"
-msgstr "Round {round} of {current}"
-
 #. js-lingui-explicit-id
 msgid "logPrevious"
 msgstr "Previous round"
@@ -191,23 +186,14 @@ msgstr "Previous round"
 msgid "logNext"
 msgstr "Next round"
 
-#. values: round: number, current: number
+#. values: willpower: number, threat: number
 #. js-lingui-explicit-id
-msgid "logRoundShort"
-msgstr "Round {round} / {current}"
-
-#. values: score: number
-#. js-lingui-explicit-id
-msgid "logScoreShort"
-msgstr "If won here: {score}"
+msgid "logAgainst"
+msgstr "{willpower} against {threat}"
 
 #. js-lingui-explicit-id
 msgid "logRounds"
 msgstr "Rounds"
-
-#. js-lingui-explicit-id
-msgid "logAllRounds"
-msgstr "All rounds"
 
 #. js-lingui-explicit-id
 msgid "logBeginning"
@@ -217,49 +203,13 @@ msgstr "Beginning of round"
 msgid "logEnding"
 msgstr "End of round"
 
-#. values: willpower: number, threat: number, progress: number
-#. js-lingui-explicit-id
-msgid "logQuestDone"
-msgstr "{willpower} against {threat}, {progress} progress"
-
-#. values: willpower: number, threat: number, short: number
-#. js-lingui-explicit-id
-msgid "logQuestFailed"
-msgstr "{willpower} against {threat}, failed by {short}"
-
-#. values: count: number, progress: number
-#. js-lingui-explicit-id
-msgid "logQuestMany"
-msgstr "{count} quests, {progress} progress"
-
-#. js-lingui-explicit-id
-msgid "logQuestNone"
-msgstr "Not yet"
-
 #. js-lingui-explicit-id
 msgid "logLost"
-msgstr "Heroes lost"
-
-#. js-lingui-explicit-id
-msgid "logScoreIf"
-msgstr "Score if won here"
-
-#. js-lingui-explicit-id
-msgid "logScoreNow"
-msgstr "Score if won now"
+msgstr "Lost"
 
 #. js-lingui-explicit-id
 msgid "logBest"
-msgstr "Your best win"
-
-#. values: score: number, rounds: number
-#. js-lingui-explicit-id
-msgid "logBestIn"
-msgstr "{score}, in {rounds, plural, one {# round} other {# rounds}}"
-
-#. js-lingui-explicit-id
-msgid "logInPlay"
-msgstr "In play"
+msgstr "Best win"
 
 #. js-lingui-explicit-id
 msgid "logFilterLabel"

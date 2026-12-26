@@ -24,7 +24,8 @@ import { lowerThreatByEffect, playerSource } from "../families/quest/threat.ts";
 import { discardDestination } from "../core/destroy.ts";
 import { destroyCard, isPlayerCardEffect, placeDamage } from "../core/keywords.ts";
 import type { CardInstance, ScenarioState } from "../core/state.ts";
-import { flagged, inPlay, livingSeats, updateCard, withSeat, withThreat } from "../core/state.ts";
+import { flagged, inPlay, livingSeats, updateCard, withSeat } from "../core/state.ts";
+import { setThreat } from "../core/threat-set.ts";
 import { printedOf, scenarioOwned, type PrintedCard } from "../core/printed.ts";
 import { isTurncoatCode } from "../core/turncoat-card.ts";
 import { shuffleIntoEncounterDeck } from "./verbs.ts";
@@ -169,7 +170,7 @@ export function runPlayerVerb(
       return cancelDealt(state, id, amount, dealt, ctx, true);
     }
     case "SetThreat":
-      return withThreat(state, focus.seat, instruction.value);
+      return setThreat(state, focus.seat, instruction.value, steps, currentCause(steps, UNATTRIBUTED));
     case "LowerThreat": {
       const amount = resolveAmount(state, instruction.amount, frameScope(state, focus.seat, focus.sourceId), ctx);
       let next = state;

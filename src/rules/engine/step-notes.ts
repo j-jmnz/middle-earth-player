@@ -6,6 +6,8 @@ import type { ScenarioState } from "../core/state-types.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { effectById } from "../windows/listen.ts";
 
+export { threatSetsOf, type ThreatSet } from "../core/threat-set.ts";
+
 /** `at`: how many steps came before the round rose. `table`: the table the old round left, with the new round's number. */
 export type Rise = { at: number; table: ScenarioState };
 
@@ -25,12 +27,26 @@ export const riseOf = (steps: readonly EngineStep[]): Rise | null => rises.get(s
 
 const ORDER: readonly Phase[] = ["Beginning of round", "Resource", "Planning", "Quest", "Travel", "Encounter", "Combat", "Refresh", "End of round"];
 
+// The phase whose end an effect names in its condition ("At the end of the quest phase"), or null for one that hears the end of any phase.
+function endNamed(condition: unknown): Phase | null {
+  if (typeof condition !== "object" || condition == null) return null;
+  if ("kind" in condition && "is" in condition && (condition.kind === "phase" || condition.kind === "phaseEnded")) return ORDER.find((phase) => phase === condition.is) ?? null;
+  for (const part of Object.values(condition)) {
+    const named = endNamed(part);
+    if (named) return named;
+  }
+  return null;
+}
+
 /** The phase the engine's next step belongs to. The state moves to the next phase before what ends the last one resolves (windows/triggers.ts, crossBoundary), and that is the last one's. */
 export function phaseAt(state: ScenarioState, ctx: ReduceContext): Phase {
   if (state.phase !== state.boundaryPhase) return state.boundaryPhase;
+  // The table reads "Beginning of round" before the round has risen (machine.ts, beginRound): what is still open then is the end of the last round.
+  if (state.mode === "beginRound" && state.round > 0) return "End of round";
   for (const { data } of state.stack) {
     if ((data.kind === "event" || data.kind === "responses") && data.event.trigger === "endOfPhase") return (data.event.phase as Phase | undefined) ?? state.phase;
-    if (data.kind === "effect" && effectById(ctx, data.effectId)?.trigger === "endOfPhase") return ORDER[ORDER.indexOf(state.phase) - 1] ?? state.phase;
+    const effect = data.kind === "effect" ? effectById(ctx, data.effectId) : null;
+    if (effect?.trigger === "endOfPhase") return endNamed(effect.condition) ?? ORDER[ORDER.indexOf(state.phase) - 1] ?? state.phase;
   }
   return state.phase;
 }

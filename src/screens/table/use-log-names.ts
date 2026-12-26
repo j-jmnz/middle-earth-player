@@ -25,10 +25,6 @@ export function useLogNames(session: OpenedTable, game: ScenarioState, names: Sh
       rulePrefix: w.logRule,
       rule: ruleTitle,
       line: ledgerLine,
-      effectLine: (effectId: string) => {
-        const line = effectById(ctx, effectId)?.lines[0];
-        return line ? ledgerLine(line) : null;
-      },
       into: (cardId: string) => playIntoRule(ctx, game.cards[cardId]?.code ?? "")?.into,
       typeOf: (cardId: string) => session.world.cards.get(game.cards[cardId]?.code ?? "")?.type ?? null,
     }),

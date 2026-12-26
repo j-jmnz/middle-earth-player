@@ -5,7 +5,7 @@ import { bestWin } from "../../campaign/best-win";
 import { scoreOf } from "../../campaign/score";
 import type { Scoring } from "../../play/store/round-figures";
 import { useDatabases } from "../data/databases";
-import { listRuns } from "../data/run-store";
+import { wonRuns } from "../data/run-store";
 import type { OpenedTable } from "./view";
 
 /** `seats`: the players of this game. `difficulty`: null for a table with none known, or one that is watched, which has no best win. */
@@ -15,7 +15,7 @@ export function useScoring(session: OpenedTable, scenarioId: string, seats: numb
   return useMemo(
     () => ({
       of: (state) => scoreOf(state, cards).score,
-      best: () => (difficulty == null ? null : bestWin(listRuns(user), { scenarioId, seatCount: seats, difficulty })),
+      best: () => (difficulty == null ? null : bestWin(wonRuns(user, scenarioId), { scenarioId, seatCount: seats, difficulty })),
     }),
     [user, cards, scenarioId, seats, difficulty],
   );

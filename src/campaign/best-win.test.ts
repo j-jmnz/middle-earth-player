@@ -8,8 +8,8 @@ const run = (over: Partial<RunRecord>): RunRecord => ({ scenarioId: "s", seatCou
 const of = { scenarioId: "s", seatCount: 2, difficulty: "Normal" };
 
 describe("the best win of a scenario", () => {
-  it("is the lowest score, with its rounds", () => {
-    expect(bestWin([run({}), run({ score: 168, rounds: 4 }), run({ score: 175, rounds: 3 })], of)).toEqual({ score: 168, rounds: 4 });
+  it("is the lowest score", () => {
+    expect(bestWin([run({}), run({ score: 168, rounds: 4 }), run({ score: 175, rounds: 3 })], of)).toBe(168);
     expect(bestWin([], of)).toBeNull();
   });
 

@@ -40,16 +40,19 @@ export function nextRounds(kept: Rounds, before: ScenarioState, after: ScenarioS
   const moves = move ? [...held.moves, move] : held.moves;
   if (after.round === before.round) {
     // The same lists when nothing was told, so the Log does not rebuild. Never `kept` itself: the store passes its whole state.
-    if (steps.length === 0) return { earlier: kept.earlier, roundSteps: kept.roundSteps, roundNotes: move ? { ...held, moves } : held };
-    return { earlier: kept.earlier, roundSteps: [...kept.roundSteps, ...told(steps, before, after, ctx)], roundNotes: { ...held, moves, places: [...held.places, ...placed(steps, 0, steps.length, before, ctx)] } };
+    if (steps.length === 0 && !move) return { earlier: kept.earlier, roundSteps: kept.roundSteps, roundNotes: held };
+    const { places, sets } = placed(steps, 0, steps.length, before, kept.roundSteps.length, ctx);
+    const roundSteps = steps.length === 0 ? kept.roundSteps : [...kept.roundSteps, ...told(steps, before, after, ctx)];
+    return { earlier: kept.earlier, roundSteps, roundNotes: { ...held, moves, places: [...held.places, ...places], sets: [...held.sets, ...sets] } };
   }
   const { at, table } = riseOf(steps) ?? { at: steps.length, table: after };
   const finished = [...kept.roundSteps, ...told(steps.slice(0, at), before, table, ctx)];
-  const notes: RoundNotes = { ...held, moves, places: [...held.places, ...placed(steps, 0, at, before, ctx)], end: table };
+  const ended = placed(steps, 0, at, before, kept.roundSteps.length, ctx);
+  const notes: RoundNotes = { ...held, moves, places: [...held.places, ...ended.places], sets: [...held.sets, ...ended.sets], end: table };
   return {
     earlier: hasWords(finished) || moves.length > 0 ? [...kept.earlier, { round: before.round, steps: finished, notes }] : kept.earlier,
     roundSteps: told(steps.slice(at), table, after, ctx),
-    roundNotes: { ...NO_NOTES, start: table, places: placed(steps, at, steps.length, table, ctx) },
+    roundNotes: { ...NO_NOTES, start: table, ...placed(steps, at, steps.length, table, 0, ctx) },
   };
 }
 
