@@ -62,7 +62,7 @@ describe("a player commits once (faq.commit-at-once)", () => {
     expect(withMode(first, "staging")).not.toHaveProperty("commits");
   });
 
-  it("keeps the order the step opened with when a Quest Action moves the first player token in it (305144:A:2)", () => {
+  it("keeps the order the step opened with when a Quest Action moves the first player token in it (305144:A:3)", () => {
     const ROWAN = "305144";
     const table = (seat: 0 | 1) => tableFromLayout("passage-through-mirkwood", { seats: 2, stage: "01120", phase: "Quest", deck: [FOREST_ROAD, FOREST_ROAD], play: [{ code: ROWAN, seat }] }, { extra: [ROWAN] });
     const handOver = (run: Run, made: ReturnType<typeof table>) => {
