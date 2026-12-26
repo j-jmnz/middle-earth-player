@@ -614,6 +614,10 @@ msgstr "Escolha um trecho calmo e um de combate para qualquer cenário. Eles toc
 msgid "scenarioMusicYours"
 msgstr "Suas escolhas"
 
+#. js-lingui-explicit-id
+msgid "scenarioMusicOwn"
+msgstr "Sua escolha"
+
 #. values: piece: string
 #. js-lingui-explicit-id
 msgid "musicCalmLine"

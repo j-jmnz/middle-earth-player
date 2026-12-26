@@ -82,6 +82,8 @@ type RowProps = {
   testPrefix: string;
   // Opens the list behind My playlist or Music by scenario: a Settings page's; the panel draws neither row.
   onOpen?: (page: MusicPage) => void;
+  // How many scenarios Music by scenario shows with a piece of the player's own: the Settings pages count them, since the list is theirs.
+  ownScenarios?: number;
 };
 
 
@@ -101,7 +103,7 @@ export function SettingRows({ rows, bare, ...props }: RowProps & { rows: readonl
 }
 
 /** One setting's row by id. */
-export function SettingRow({ id, settings, onChange, always, testPrefix, onOpen, bare }: RowProps & { id: SettingId; bare?: boolean }) {
+export function SettingRow({ id, settings, onChange, always, testPrefix, onOpen, ownScenarios = 0, bare }: RowProps & { id: SettingId; bare?: boolean }) {
   const tid = (name: string) => `${testPrefix}-${name}`;
   // A bare row draws its name and its control alone; a switch is still heard with its line (`hint`).
   const line = (text: string): string | undefined => (bare ? undefined : text);
@@ -176,7 +178,7 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, onOpen,
     case "playlistOrder":
       return <ChoiceRow title={title} id={tid("playlist-order")} options={PLAYLIST_ORDER_OPTIONS} words={{ order: w.playlistInOrder, shuffle: w.playlistShuffle }} value={settings.playlistOrder} onChange={(playlistOrder) => onChange({ playlistOrder })} dim={!settings.music || !playlistPlays(settings)} />;
     case "scenarioMusic":
-      return <OpenRow title={title} detail={w.scenarioMusicCount({ count: Object.keys(settings.scenarioMusic).length })} dim={!settings.music} onPress={() => onOpen?.("scenarios")} testID={tid("scenario-music")} />;
+      return <OpenRow title={title} detail={w.scenarioMusicCount({ count: ownScenarios })} dim={!settings.music} onPress={() => onOpen?.("scenarios")} testID={tid("scenario-music")} />;
     case "menuShuffle": {
       // With Music off the row is dimmed and says why, as the fog's does under Reduce motion.
       const shuffleLine = settings.music ? w.setLineMenuShuffle : w.setLineMusicOff;

@@ -2323,6 +2323,7 @@ export function makeWords(i18n: I18n) {
     scenarioMusicCount: (values: { count: number }): string => i18n._("scenarioMusicCount", values),
     scenarioMusicNote: text("scenarioMusicNote"),
     scenarioMusicYours: text("scenarioMusicYours"),
+    scenarioMusicOwn: text("scenarioMusicOwn"),
     musicCalmLine: (values: { piece: string }): string => i18n._("musicCalmLine", values),
     musicFightLine: (values: { piece: string }): string => i18n._("musicFightLine", values),
     musicReset: text("musicReset"),

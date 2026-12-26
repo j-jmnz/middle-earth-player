@@ -17,9 +17,11 @@ describe("the places under the Sound page", () => {
     expect(placeHref("scenarios")).toEqual({ pathname: "/settings/music/[list]", params: { list: "scenarios" } });
   });
 
-  it("reads a link, and opens the scenarios' list for a scenario the app cannot deal", () => {
+  it("reads a link, and opens the scenarios' list for a scenario the list does not hold", () => {
     expect(linkedScenario("helms-deep")).toBe(place);
     expect(linkedScenario("no-such-scenario")).toBe("scenarios");
+    // Fan-made, and this build shows no fan-made content.
+    expect(linkedScenario("ambush-at-erelas")).toBe("scenarios");
     expect(linkedScenario(undefined)).toBe("scenarios");
     expect(listPlace("playlist")).toBe("playlist");
     expect(listPlace("other")).toBeUndefined();

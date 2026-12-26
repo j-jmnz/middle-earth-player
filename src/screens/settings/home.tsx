@@ -5,6 +5,7 @@ import { View } from "react-native";
 
 import { BodyText, Label, ListRow, Section, TextButton } from "../kit/chrome";
 import { SettingRow, type MusicPage } from "../../play/chrome/setting-row";
+import { ownScenarios } from "./music/listed";
 import { categoriesFor, categoryOf, categorySummary, drawnFor, searchSettings, type CategoryId } from "../../play/chrome/settings-catalog";
 import { quickSetups, setupInUse, type QuickSetup } from "../../play/chrome/settings-presets";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
@@ -108,7 +109,7 @@ export function SearchResults({ query, settings, always, onChange, onOpen, onOpe
         hit.kind === "setting" ? (
           <View key={hit.id}>
             <Label>{w.settingsInCategory({ category: categoryOf(hit.home, w).title })}</Label>
-            <SettingRow id={hit.id} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" onOpen={onOpenMusic} />
+            <SettingRow id={hit.id} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" onOpen={onOpenMusic} ownScenarios={ownScenarios(settings.scenarioMusic).length} />
           </View>
         ) : (
           <ListRow key={`category-${hit.id}`} testID={`app-settings-found-${hit.id}`} label={w.settingsOpenCategory({ category: categoryOf(hit.id, w).title })} onPress={() => onOpen(hit.id)} />
