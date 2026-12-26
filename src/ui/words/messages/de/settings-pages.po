@@ -535,3 +535,184 @@ msgstr "Zeigt die App auf dem ganzen Bildschirm, ohne Menüleiste. Schalte es hi
 #. js-lingui-explicit-id
 msgid "catWordsAccount"
 msgstr "konto anmelden online cloud google discord synchronisierung"
+
+#. js-lingui-explicit-id
+msgid "setTitleMusicSource"
+msgstr "Was spielt"
+
+#. js-lingui-explicit-id
+msgid "setLineMusicScore"
+msgstr "Jedes Szenario hat seine eigene Musik, die wechselt, wenn ein Kampf beginnt."
+
+#. js-lingui-explicit-id
+msgid "setLineMusicPlaylist"
+msgstr "Deine Stücke spielen in Menüs und Spielen nacheinander. Ein Kampf ändert daran nichts."
+
+#. js-lingui-explicit-id
+msgid "setLineMusicPlaylistPick"
+msgstr "Keine Stücke gewählt, daher spielt die Szenariomusik. Wähle sie in den Einstellungen unter Ton."
+
+#. js-lingui-explicit-id
+msgid "musicSourceScore"
+msgstr "Szenariomusik"
+
+#. js-lingui-explicit-id
+msgid "musicSourcePlaylist"
+msgstr "Meine Playlist"
+
+#. values: count: number, all: number, minutes: number
+#. js-lingui-explicit-id
+msgid "playlistLine"
+msgstr "{count} von {all} Stücken · {minutes} Min."
+
+#. js-lingui-explicit-id
+msgid "playlistEmpty"
+msgstr "Keine Stücke gewählt. Die Szenariomusik spielt."
+
+#. js-lingui-explicit-id
+msgid "setTitlePlaylistOrder"
+msgstr "Reihenfolge"
+
+#. js-lingui-explicit-id
+msgid "playlistInOrder"
+msgstr "Der Reihe nach"
+
+#. js-lingui-explicit-id
+msgid "playlistShuffle"
+msgstr "Zufällig"
+
+#. js-lingui-explicit-id
+msgid "playlistAll"
+msgstr "Alle"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaylistAll"
+msgstr "Alle Stücke wählen"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaylistClear"
+msgstr "Meine Playlist leeren"
+
+#. js-lingui-explicit-id
+msgid "playlistClear"
+msgstr "Leeren"
+
+#. js-lingui-explicit-id
+msgid "setTitleScenarioMusic"
+msgstr "Deine Wahl je Szenario"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "scenarioMusicCount"
+msgstr "{count, plural, =0 {Noch keine} one {# Szenario} other {# Szenarien}}"
+
+#. js-lingui-explicit-id
+msgid "scenarioMusicNote"
+msgstr "Diese Stücke spielen am Tisch ihres Szenarios, auch wenn deine Playlist an ist. Zum Wählen öffne während eines Spiels die Tisch-Einstellungen, dann Musik für dieses Szenario."
+
+#. js-lingui-explicit-id
+msgid "scenarioMusicNone"
+msgstr "Kein Szenario hat eine eigene Wahl."
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicCalmLine"
+msgstr "Ruhe: {piece}"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicFightLine"
+msgstr "Kampf: {piece}"
+
+#. js-lingui-explicit-id
+msgid "musicNoChoice"
+msgstr "keine Wahl"
+
+#. js-lingui-explicit-id
+msgid "musicReset"
+msgstr "Zurücksetzen"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "a11yResetScenarioMusic"
+msgstr "Musik von {scenario} zurücksetzen"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "a11yScenarioMusicReset"
+msgstr "Die Musikwahl für {scenario} ist entfernt"
+
+#. js-lingui-explicit-id
+msgid "filmFellowship"
+msgstr "Die Gefährten"
+
+#. js-lingui-explicit-id
+msgid "filmTowers"
+msgstr "Die zwei Türme"
+
+#. js-lingui-explicit-id
+msgid "filmKing"
+msgstr "Die Rückkehr des Königs"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "a11yHearPiece"
+msgstr "{piece} anhören"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "a11yStopPiece"
+msgstr "{piece} stoppen"
+
+#. js-lingui-explicit-id
+msgid "tableMusicTitle"
+msgstr "Musik für dieses Szenario"
+
+#. js-lingui-explicit-id
+msgid "musicCalm"
+msgstr "Ruhe"
+
+#. js-lingui-explicit-id
+msgid "musicFight"
+msgstr "Kampf"
+
+#. js-lingui-explicit-id
+msgid "musicCalmHeading"
+msgstr "Spielt, solange der Tisch ruhig ist"
+
+#. js-lingui-explicit-id
+msgid "musicFightHeading"
+msgstr "Spielt während eines Kampfes"
+
+#. js-lingui-explicit-id
+msgid "musicNoOwn"
+msgstr "Keine eigene Wahl"
+
+#. js-lingui-explicit-id
+msgid "musicNoOwnPlaylist"
+msgstr "Meine Playlist spielt"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicNoOwnStandard"
+msgstr "{piece} spielt, die Standardmusik"
+
+#. js-lingui-explicit-id
+msgid "musicMyPlaylist"
+msgstr "meine Playlist"
+
+#. js-lingui-explicit-id
+msgid "wordsMusicSource"
+msgstr "audio soundtrack filmmusik lied playlist auswählen"
+
+#. js-lingui-explicit-id
+msgid "wordsPlaylist"
+msgstr "audio soundtrack filmmusik lied stücke auswählen"
+
+#. js-lingui-explicit-id
+msgid "wordsPlaylistOrder"
+msgstr "musik playlist zufall mischen wiederholen"
+
+#. js-lingui-explicit-id
+msgid "wordsScenarioMusic"
+msgstr "musik soundtrack filmmusik eigenes stück ruhe kampf"

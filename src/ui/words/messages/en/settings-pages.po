@@ -1,6 +1,7 @@
 # The Settings pages' words in English (docs/design-system.md, Settings): the first page, the categories and their summaries, the search, the quick
 # presets, About and its credits, Saves and the web and desktop pages' own rows. The rows' words are settings.ts and the Storage words
 # settings-storage.ts.
+# The words of What plays, My playlist and a scenario's own music are here too, the table's settings panel's included. The titles of the pieces are the album's and are not words (src/ui/sound/music-pieces.ts); the films are.
 msgid ""
 msgstr ""
 "Language: en\n"
@@ -584,3 +585,184 @@ msgstr "Shows the app on the whole screen, with no menu bar. Turn it off here or
 #. js-lingui-explicit-id
 msgid "catWordsAccount"
 msgstr "account sign in online cloud google discord sync"
+
+#. js-lingui-explicit-id
+msgid "setTitleMusicSource"
+msgstr "What plays"
+
+#. js-lingui-explicit-id
+msgid "setLineMusicScore"
+msgstr "Each scenario has its own music, which changes when a fight starts."
+
+#. js-lingui-explicit-id
+msgid "setLineMusicPlaylist"
+msgstr "Your pieces play one after another in menus and games. A fight does not change them."
+
+#. js-lingui-explicit-id
+msgid "setLineMusicPlaylistPick"
+msgstr "No pieces picked, so scenario music plays. Pick them in Settings, Sound."
+
+#. js-lingui-explicit-id
+msgid "musicSourceScore"
+msgstr "Scenario music"
+
+#. js-lingui-explicit-id
+msgid "musicSourcePlaylist"
+msgstr "My playlist"
+
+#. values: count: number, all: number, minutes: number
+#. js-lingui-explicit-id
+msgid "playlistLine"
+msgstr "{count} of {all} pieces · {minutes} min"
+
+#. js-lingui-explicit-id
+msgid "playlistEmpty"
+msgstr "No pieces picked. Scenario music plays."
+
+#. js-lingui-explicit-id
+msgid "setTitlePlaylistOrder"
+msgstr "Order"
+
+#. js-lingui-explicit-id
+msgid "playlistInOrder"
+msgstr "In order"
+
+#. js-lingui-explicit-id
+msgid "playlistShuffle"
+msgstr "Shuffle"
+
+#. js-lingui-explicit-id
+msgid "playlistAll"
+msgstr "All"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaylistAll"
+msgstr "Pick all pieces"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaylistClear"
+msgstr "Clear my playlist"
+
+#. js-lingui-explicit-id
+msgid "playlistClear"
+msgstr "Clear"
+
+#. js-lingui-explicit-id
+msgid "setTitleScenarioMusic"
+msgstr "Your scenario choices"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "scenarioMusicCount"
+msgstr "{count, plural, =0 {None yet} one {# scenario} other {# scenarios}}"
+
+#. js-lingui-explicit-id
+msgid "scenarioMusicNote"
+msgstr "These pieces play at their scenario's table, also when your playlist is on. To choose, open Table settings during a game, then Music for this scenario."
+
+#. js-lingui-explicit-id
+msgid "scenarioMusicNone"
+msgstr "No scenario has its own choice."
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicCalmLine"
+msgstr "Calm: {piece}"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicFightLine"
+msgstr "Fight: {piece}"
+
+#. js-lingui-explicit-id
+msgid "musicNoChoice"
+msgstr "no choice"
+
+#. js-lingui-explicit-id
+msgid "musicReset"
+msgstr "Reset"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "a11yResetScenarioMusic"
+msgstr "Reset the music of {scenario}"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "a11yScenarioMusicReset"
+msgstr "The music choice for {scenario} is removed"
+
+#. js-lingui-explicit-id
+msgid "filmFellowship"
+msgstr "The Fellowship of the Ring"
+
+#. js-lingui-explicit-id
+msgid "filmTowers"
+msgstr "The Two Towers"
+
+#. js-lingui-explicit-id
+msgid "filmKing"
+msgstr "The Return of the King"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "a11yHearPiece"
+msgstr "Hear {piece}"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "a11yStopPiece"
+msgstr "Stop {piece}"
+
+#. js-lingui-explicit-id
+msgid "tableMusicTitle"
+msgstr "Music for this scenario"
+
+#. js-lingui-explicit-id
+msgid "musicCalm"
+msgstr "Calm"
+
+#. js-lingui-explicit-id
+msgid "musicFight"
+msgstr "Fight"
+
+#. js-lingui-explicit-id
+msgid "musicCalmHeading"
+msgstr "Plays while the table is calm"
+
+#. js-lingui-explicit-id
+msgid "musicFightHeading"
+msgstr "Plays during a fight"
+
+#. js-lingui-explicit-id
+msgid "musicNoOwn"
+msgstr "No own choice"
+
+#. js-lingui-explicit-id
+msgid "musicNoOwnPlaylist"
+msgstr "My playlist plays"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicNoOwnStandard"
+msgstr "{piece} plays, the standard music"
+
+#. js-lingui-explicit-id
+msgid "musicMyPlaylist"
+msgstr "my playlist"
+
+#. js-lingui-explicit-id
+msgid "wordsMusicSource"
+msgstr "audio soundtrack score song playlist choose pick what plays"
+
+#. js-lingui-explicit-id
+msgid "wordsPlaylist"
+msgstr "audio soundtrack score song choose pick pieces tracks"
+
+#. js-lingui-explicit-id
+msgid "wordsPlaylistOrder"
+msgstr "music playlist random shuffle mix loop repeat"
+
+#. js-lingui-explicit-id
+msgid "wordsScenarioMusic"
+msgstr "music soundtrack score song own piece calm fight combat"

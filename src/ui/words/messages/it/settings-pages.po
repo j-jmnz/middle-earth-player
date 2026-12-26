@@ -535,3 +535,184 @@ msgstr "Mostra l'app su tutto lo schermo, senza barra dei menu. Disattivalo qui 
 #. js-lingui-explicit-id
 msgid "catWordsAccount"
 msgstr "account accedi online cloud google discord sincronizza"
+
+#. js-lingui-explicit-id
+msgid "setTitleMusicSource"
+msgstr "Cosa suona"
+
+#. js-lingui-explicit-id
+msgid "setLineMusicScore"
+msgstr "Ogni scenario ha la sua musica, che cambia quando inizia un combattimento."
+
+#. js-lingui-explicit-id
+msgid "setLineMusicPlaylist"
+msgstr "I tuoi brani suonano uno dopo l'altro nei menu e nelle partite. Un combattimento non li cambia."
+
+#. js-lingui-explicit-id
+msgid "setLineMusicPlaylistPick"
+msgstr "Nessun brano scelto, quindi suona la musica dello scenario. Sceglili in Impostazioni, Audio."
+
+#. js-lingui-explicit-id
+msgid "musicSourceScore"
+msgstr "Musica dello scenario"
+
+#. js-lingui-explicit-id
+msgid "musicSourcePlaylist"
+msgstr "La mia playlist"
+
+#. values: count: number, all: number, minutes: number
+#. js-lingui-explicit-id
+msgid "playlistLine"
+msgstr "{count} brani su {all} · {minutes} min"
+
+#. js-lingui-explicit-id
+msgid "playlistEmpty"
+msgstr "Nessun brano scelto. Suona la musica dello scenario."
+
+#. js-lingui-explicit-id
+msgid "setTitlePlaylistOrder"
+msgstr "Ordine"
+
+#. js-lingui-explicit-id
+msgid "playlistInOrder"
+msgstr "In ordine"
+
+#. js-lingui-explicit-id
+msgid "playlistShuffle"
+msgstr "Casuale"
+
+#. js-lingui-explicit-id
+msgid "playlistAll"
+msgstr "Tutti"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaylistAll"
+msgstr "Scegli tutti i brani"
+
+#. js-lingui-explicit-id
+msgid "a11yPlaylistClear"
+msgstr "Svuota la mia playlist"
+
+#. js-lingui-explicit-id
+msgid "playlistClear"
+msgstr "Svuota"
+
+#. js-lingui-explicit-id
+msgid "setTitleScenarioMusic"
+msgstr "Le tue scelte per scenario"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "scenarioMusicCount"
+msgstr "{count, plural, =0 {Ancora nessuna} one {# scenario} other {# scenari}}"
+
+#. js-lingui-explicit-id
+msgid "scenarioMusicNote"
+msgstr "Questi brani suonano al tavolo del loro scenario, anche quando la tua playlist è attiva. Per scegliere, apri Impostazioni del tavolo durante una partita, poi Musica di questo scenario."
+
+#. js-lingui-explicit-id
+msgid "scenarioMusicNone"
+msgstr "Nessuno scenario ha una scelta propria."
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicCalmLine"
+msgstr "Calma: {piece}"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicFightLine"
+msgstr "Combattimento: {piece}"
+
+#. js-lingui-explicit-id
+msgid "musicNoChoice"
+msgstr "nessuna scelta"
+
+#. js-lingui-explicit-id
+msgid "musicReset"
+msgstr "Ripristina"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "a11yResetScenarioMusic"
+msgstr "Ripristina la musica di {scenario}"
+
+#. values: scenario: string
+#. js-lingui-explicit-id
+msgid "a11yScenarioMusicReset"
+msgstr "La scelta della musica per {scenario} è rimossa"
+
+#. js-lingui-explicit-id
+msgid "filmFellowship"
+msgstr "La Compagnia dell'Anello"
+
+#. js-lingui-explicit-id
+msgid "filmTowers"
+msgstr "Le due torri"
+
+#. js-lingui-explicit-id
+msgid "filmKing"
+msgstr "Il ritorno del re"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "a11yHearPiece"
+msgstr "Ascolta {piece}"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "a11yStopPiece"
+msgstr "Ferma {piece}"
+
+#. js-lingui-explicit-id
+msgid "tableMusicTitle"
+msgstr "Musica di questo scenario"
+
+#. js-lingui-explicit-id
+msgid "musicCalm"
+msgstr "Calma"
+
+#. js-lingui-explicit-id
+msgid "musicFight"
+msgstr "Combattimento"
+
+#. js-lingui-explicit-id
+msgid "musicCalmHeading"
+msgstr "Suona mentre il tavolo è tranquillo"
+
+#. js-lingui-explicit-id
+msgid "musicFightHeading"
+msgstr "Suona durante un combattimento"
+
+#. js-lingui-explicit-id
+msgid "musicNoOwn"
+msgstr "Nessuna scelta tua"
+
+#. js-lingui-explicit-id
+msgid "musicNoOwnPlaylist"
+msgstr "Suona la mia playlist"
+
+#. values: piece: string
+#. js-lingui-explicit-id
+msgid "musicNoOwnStandard"
+msgstr "Suona {piece}, la musica standard"
+
+#. js-lingui-explicit-id
+msgid "musicMyPlaylist"
+msgstr "la mia playlist"
+
+#. js-lingui-explicit-id
+msgid "wordsMusicSource"
+msgstr "audio colonna sonora brano playlist scegliere"
+
+#. js-lingui-explicit-id
+msgid "wordsPlaylist"
+msgstr "audio colonna sonora brani scegliere"
+
+#. js-lingui-explicit-id
+msgid "wordsPlaylistOrder"
+msgstr "musica playlist casuale mescola ripeti"
+
+#. js-lingui-explicit-id
+msgid "wordsScenarioMusic"
+msgstr "musica colonna sonora brano calma combattimento"
