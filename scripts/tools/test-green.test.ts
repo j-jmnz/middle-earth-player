@@ -5,8 +5,10 @@ import path from "node:path";
 
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
+import { GAME_FILES, isGameFile } from "./test-game-files.ts";
 import { GreenStampReporter } from "./test-green-reporter.ts";
-import { computeInputHash, GAME_FILES, INSTALLED_LOCK, isGameFile, nextStamp, plannedSkip, readStamp, skipLine, skippedGames, skipVerdict, STAMP_FILE, writeStamp, type RunFacts } from "./test-green.ts";
+import { computeInputHash, INSTALLED_LOCK } from "./test-green-inputs.ts";
+import { nextStamp, plannedSkip, readStamp, skipLine, skippedGames, skipVerdict, STAMP_FILE, writeStamp, type RunFacts } from "./test-green.ts";
 
 // The skip of the game files (scripts/tools/test-green.ts): the hash, the decision, the stamp and the reporter's rule. No game is played.
 
@@ -59,7 +61,7 @@ describe("the decision to skip", () => {
   });
 
   it("skips the stamp's game files under the same hash only", () => {
-    const stamp = { hash: "h1", files: ["src/campaign/fixtures.test.ts", "src/rules/engine/reduce.test.ts", "scripts/card-smoke/suite-1.test.ts"] };
+    const stamp = { hash: "h1", files: ["src/campaign/fixtures.test.ts", "src/rules/engine/reduce.test.ts", "scripts/card-smoke/suite-1.test.ts"], failed: [] };
     expect(skippedGames(stamp, "h1")).toEqual(["scripts/card-smoke/suite-1.test.ts", GAME]);
     expect(skippedGames(stamp, "h2")).toEqual([]);
     expect(skippedGames(stamp, null)).toEqual([]);
@@ -74,10 +76,18 @@ describe("the decision to skip", () => {
 
 describe("the stamp", () => {
   it("adds the passed files under the same hash, drops the failed ones and starts a new list for another hash", () => {
-    const old = { hash: "h1", files: [GAME, "scripts/card-smoke/suite-1.test.ts"] };
+    const old = { hash: "h1", files: [GAME, "scripts/card-smoke/suite-1.test.ts"], failed: [] };
     expect(nextStamp(old, "h1", ["scripts/card-smoke/suite-2.test.ts"], [GAME]).files).toEqual(["scripts/card-smoke/suite-1.test.ts", "scripts/card-smoke/suite-2.test.ts"]);
-    expect(nextStamp(old, "h2", ["scripts/card-smoke/suite-2.test.ts"], [])).toEqual({ hash: "h2", files: ["scripts/card-smoke/suite-2.test.ts"] });
-    expect(nextStamp(null, "h1", ["src/rules/engine/reduce.test.ts"], [])).toEqual({ hash: "h1", files: [] });
+    expect(nextStamp(old, "h2", ["scripts/card-smoke/suite-2.test.ts"], [])).toEqual({ hash: "h2", files: ["scripts/card-smoke/suite-2.test.ts"], failed: [] });
+    expect(nextStamp(null, "h1", ["src/rules/engine/reduce.test.ts"], [])).toEqual({ hash: "h1", files: [], failed: [] });
+  });
+
+  it("names a file that failed until it passes under the same hash", () => {
+    const failed = nextStamp(null, "h1", [], [GAME]);
+    expect(failed).toEqual({ hash: "h1", files: [], failed: [GAME] });
+    expect(nextStamp(failed, "h1", ["scripts/card-smoke/suite-1.test.ts"], []).failed).toEqual([GAME]);
+    expect(nextStamp(failed, "h1", [GAME], [])).toEqual({ hash: "h1", files: [GAME], failed: [] });
+    expect(nextStamp(failed, "h2", [], []).failed).toEqual([]);
   });
 });
 
@@ -185,10 +195,13 @@ describe("the input hash", () => {
 
   it("takes well under a second on this repository", () => {
     const root = path.resolve(import.meta.dirname, "..", "..");
-    computeInputHash(root);
-    const begin = performance.now();
-    computeInputHash(root);
-    expect(performance.now() - begin).toBeLessThan(2000);
+    // The best of a few: the other workers of a run share the cores.
+    const times = Array.from({ length: 4 }, () => {
+      const begin = performance.now();
+      computeInputHash(root);
+      return performance.now() - begin;
+    });
+    expect(Math.min(...times)).toBeLessThan(2000);
   });
 });
 
@@ -196,19 +209,19 @@ describe("the planned skip", () => {
   it("excludes the stamp's files and says so, only for a plain run under the hash of the tree", () => {
     const hash = computeInputHash(dir);
     if (hash === null) throw new Error("no hash");
-    writeStamp(dir, { hash, files: [GAME] });
-    expect(readStamp(dir)).toEqual({ hash, files: [GAME] });
+    writeStamp(dir, { hash, files: [GAME], failed: [] });
+    expect(readStamp(dir)).toEqual({ hash, files: [GAME], failed: [] });
     expect(plannedSkip(dir, PLAIN).files).toEqual([GAME]);
     expect(plannedSkip(dir, PLAIN).line).toContain("skipped 1 game files");
     expect(plannedSkip(dir, withArgs("-t", "x"))).toEqual({ files: [], line: null });
-    writeStamp(dir, { hash: "stale", files: [GAME] });
+    writeStamp(dir, { hash: "stale", files: [GAME], failed: [] });
     expect(plannedSkip(dir, PLAIN)).toEqual({ files: [], line: null });
   });
 
   it("skips nothing in CI, even under a stamp of the same hash", () => {
     const hash = computeInputHash(dir);
     if (hash === null) throw new Error("no hash");
-    writeStamp(dir, { hash, files: [GAME] });
+    writeStamp(dir, { hash, files: [GAME], failed: [] });
     expect(plannedSkip(dir, { env: { CI: "true" }, argv: PLAIN.argv })).toEqual({ files: [], line: null });
     expect(plannedSkip(dir, { env: {}, argv: PLAIN.argv }).files).toEqual([GAME]);
   });
@@ -228,6 +241,7 @@ describe("the reporter's rule", () => {
   const run = (config: Record<string, unknown>, modules: Fake[], errors: unknown[] = [], reason = "passed") => {
     const reporter = new GreenStampReporter();
     reporter.onInit({ config: { root: dir, ...config } });
+    reporter.onTestRunStart(modules);
     reporter.onTestRunEnd(modules, errors, reason);
   };
   const SUITE = "scripts/card-smoke/suite-1.test.ts";
@@ -263,7 +277,8 @@ describe("the reporter's rule", () => {
   it("writes nothing when an input changed during the run", () => {
     const reporter = new GreenStampReporter();
     reporter.onInit({ config: { root: dir } });
-    put("data/a.json", "edited while the games played");
+    reporter.onTestRunStart([module(GAME, "passed")]);
+    put("data/cards/a.json", "edited while the games played");
     reporter.onTestRunEnd([module(GAME, "passed")], [], "passed");
     expect(readStamp(dir)).toBeNull();
   });

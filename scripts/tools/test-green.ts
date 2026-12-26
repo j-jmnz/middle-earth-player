@@ -1,75 +1,19 @@
-import { spawnSync } from "node:child_process";
-import { createHash } from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 
-import { GOLDEN_FILES } from "./test-sequencer.ts";
+import { isGameFile } from "./test-game-files.ts";
+import { computeInputHash, workingTree } from "./test-green-inputs.ts";
+import { greenOnMain, type AskGreen } from "./test-green-main.ts";
 
-// Skipping the game files whose inputs did not change since a green run, for local runs only: CI plays every game and neither reads nor writes a stamp (docs/architecture.md, Tests). The files that play whole games are most of
-// the suite, and a change to a screen, a doc or a script cannot move them. One hash covers the inputs of every game file, because each of them imports
-// the whole effect list and reads data/: the files under INPUT_ROOTS, the lockfile, the lockfile pnpm installed from (node_modules/.pnpm/lock.yaml), the test
-// configuration and Node's full version. A green run
-// writes the hash and the game files that passed under it to .cache/test-green.json (scripts/tools/test-green-reporter.ts); a later plain run excludes
-// those files when the hash is the same (vitest.config.mts). `scripts/checks/game-inputs.test.ts` holds the roots to what the game files import and read.
-
-/** The test files that play whole games: the goldens, both smokes, the fixtures and the Nightmare games. Globs from the repository root. */
-export const GAME_FILES: readonly string[] = [
-  GOLDEN_FILES,
-  "src/campaign/starter/golden.test.ts",
-  "scripts/card-smoke/suite-*.test.ts",
-  "scripts/card-smoke/encounter-sweep-*.test.ts",
-  "src/campaign/fixtures.test.ts",
-  "src/campaign/fixtures-standalone-*.test.ts",
-  "src/campaign/nightmare-games*.test.ts",
-];
-
-/**
- * What a game file can read, as repository paths: a folder (every file under it) or a file. src/play and src/ui are listed by the folders and files the games
- * reach (the auto-player's payment helper imports src/play/choice/pay.ts and the sheets' types, which import the words, readouts and icon map; the temporary
- * catalog imports src/screens/images/policy.ts), not whole: a change to the table's canvas, chrome or spotlight leaves the games as they were.
- * `scripts/checks/game-inputs.test.ts` fails when a game file imports or reads outside this list.
- */
-export const INPUT_ROOTS: readonly string[] = [
-  "src/rules",
-  "src/catalog",
-  "src/effects",
-  "src/campaign",
-  "src/play/canvas/picture-key.ts",
-  "src/play/cards",
-  "src/play/choice",
-  "src/play/layout",
-  "src/play/phases",
-  "src/play/readouts",
-  "src/play/store",
-  "src/play/words",
-  "src/screens/images/policy.ts",
-  "src/ui/icon-map.ts",
-  "src/ui/icons/generated.ts",
-  "src/ui/sound/slots.ts",
-  "data",
-  "test",
-  "scripts/card-smoke",
-  "scripts/e2e",
-  "scripts/game",
-  "scripts/data",
-  "scripts/build",
-  "scripts/codes.ts",
-  "scripts/log.ts",
-  "scripts/tools/test-green.ts",
-  "scripts/tools/test-green-reporter.ts",
-  "scripts/tools/test-sequencer.ts",
-  "pnpm-lock.yaml",
-  "package.json",
-  "vitest.config.mts",
-  "tsconfig.json",
-];
+// Skipping the game files whose inputs did not change since a green run, for local runs only: CI plays every game and neither reads nor writes a stamp (docs/architecture.md, Shards and skipped games). The files that play whole games are most of
+// the suite, and a change to a screen, a doc or a script cannot move them. One hash covers the inputs of every game file (scripts/tools/test-green-inputs.ts), because each of them imports the whole effect list and reads data/.
+// A green run writes the hash and the game files that passed under it to .cache/test-green.json (scripts/tools/test-green-reporter.ts); a later plain run excludes those files when the hash is the same (vitest.config.mts).
+// With no stamp for the hash, a run whose inputs are those of a commit of `main` that CI played green takes that commit's word (scripts/tools/test-green-main.ts) and writes it as the stamp.
 
 export const STAMP_FILE = path.join(".cache", "test-green.json");
 
-export type GreenStamp = { hash: string; files: string[] };
-
-/** Whether a repository path (`/` separators) is a game file. */
-export const isGameFile = (file: string): boolean => GAME_FILES.some((glob) => path.matchesGlob(file, glob));
+/** The game files green under a hash, and those whose last run here failed under it. */
+export type GreenStamp = { hash: string; files: string[]; failed: string[] };
 
 const flagOn = (value: string | undefined): boolean => value !== undefined && value !== "" && value !== "0" && value !== "false";
 
@@ -104,20 +48,22 @@ export function skipLine(count: number): string | null {
   return `test: skipped ${count} game files (goldens, smokes, fixtures, Nightmare games): their inputs are unchanged since a green run. \`pnpm test --all-games\` plays them.`;
 }
 
-/** The stamp after a run: the files that passed join the list under the same hash, the files that failed leave it, another hash starts a new list. */
+/** The stamp after a run: the files that passed join the list under the same hash, the files that failed leave it and are named, another hash starts a new stamp. */
 export function nextStamp(old: GreenStamp | null, hash: string, passed: readonly string[], failed: readonly string[]): GreenStamp {
-  const kept = old !== null && old.hash === hash ? old.files : [];
-  const files = [...new Set([...kept, ...passed])].filter((file) => !failed.includes(file) && isGameFile(file)).sort();
-  return { hash, files };
+  const same = old !== null && old.hash === hash ? old : null;
+  const files = [...new Set([...(same?.files ?? []), ...passed])].filter((file) => !failed.includes(file) && isGameFile(file)).sort();
+  const broken = [...new Set([...(same?.failed ?? []), ...failed])].filter((file) => !files.includes(file) && isGameFile(file)).sort();
+  return { hash, files, failed: broken };
 }
+
+const isPaths = (value: unknown): value is string[] => Array.isArray(value) && value.every((file) => typeof file === "string");
 
 export function readStamp(root: string): GreenStamp | null {
   try {
     const value: unknown = JSON.parse(fs.readFileSync(path.join(root, STAMP_FILE), "utf8"));
     if (typeof value !== "object" || value === null) return null;
-    const { hash, files } = value as { hash?: unknown; files?: unknown };
-    if (typeof hash !== "string" || !Array.isArray(files) || !files.every((file) => typeof file === "string")) return null;
-    return { hash, files: files as string[] };
+    const { hash, files, failed } = value as { hash?: unknown; files?: unknown; failed?: unknown };
+    return typeof hash === "string" && isPaths(files) && isPaths(failed) ? { hash, files, failed } : null;
   } catch {
     return null;
   }
@@ -131,65 +77,6 @@ export function writeStamp(root: string, stamp: GreenStamp): void {
   fs.renameSync(temporary, file);
 }
 
-function git(root: string, args: string[]): string | null {
-  const result = spawnSync("git", args, { cwd: root, encoding: "utf8", maxBuffer: 256 * 1024 * 1024 });
-  return result.status === 0 ? result.stdout : null;
-}
-
-/** The id git gives a file of this content, so a file changed and put back hashes as the clean tree does. */
-function blobId(file: string): string | null {
-  try {
-    const stat = fs.lstatSync(file);
-    if (!stat.isFile() && !stat.isSymbolicLink()) return null;
-    const content = stat.isSymbolicLink() ? Buffer.from(fs.readlinkSync(file)) : fs.readFileSync(file);
-    return createHash("sha1").update(`blob ${content.length}\0`).update(content).digest("hex");
-  } catch {
-    return null;
-  }
-}
-
-/** The lockfile pnpm wrote when it installed, relative to the root: the packages in node_modules, as opposed to the pnpm-lock.yaml a pull brought. */
-export const INSTALLED_LOCK = path.join("node_modules", ".pnpm", "lock.yaml");
-
-/**
- * The hash of everything a game file can read: the path and content of each file under `roots` (the tracked files by git's blob id, the files git
- * shows as changed or untracked and not ignored from the working tree), the roots, the installed lockfile and Node's full version. Null without git and
- * without an installed lockfile (nothing is skipped before `pnpm install`). About a tenth of a second warm.
- */
-export function computeInputHash(root: string, roots: readonly string[] = INPUT_ROOTS): string | null {
-  const installed = blobId(path.join(root, INSTALLED_LOCK));
-  if (installed === null) return null;
-  const listed = git(root, ["ls-files", "-z", "-s", "--", ...roots]);
-  const status = git(root, ["status", "--porcelain=v1", "-z", "--untracked-files=all", "--", ...roots]);
-  if (listed === null || status === null) return null;
-  const ids = new Map<string, string>();
-  for (const entry of listed.split("\0")) {
-    const tab = entry.indexOf("\t");
-    if (tab < 0) continue;
-    const [mode = "", id = ""] = entry.slice(0, tab).split(" ");
-    if (mode !== "160000") ids.set(entry.slice(tab + 1), id);
-  }
-  const fields = status.split("\0");
-  for (let at = 0; at < fields.length; at += 1) {
-    const field = fields[at] ?? "";
-    if (field.length < 4) continue;
-    const code = field.slice(0, 2);
-    const file = field.slice(3);
-    // A rename or a copy names its source in the next field.
-    if (code.includes("R") || code.includes("C")) {
-      at += 1;
-      if (code.includes("R")) ids.delete(fields[at] ?? "");
-    }
-    const id = blobId(path.join(root, file));
-    if (id === null) ids.delete(file);
-    else ids.set(file, id);
-  }
-  const hash = createHash("sha256");
-  hash.update(`node ${process.version}\ninstalled ${installed}\n${roots.join(",")}\n`);
-  for (const file of [...ids.keys()].sort()) hash.update(`${file}\0${ids.get(file)}\n`);
-  return hash.digest("hex");
-}
-
 const memo = new Map<string, string | null>();
 
 /** The hash once per process and root: a run is judged by the inputs it started with. */
@@ -198,9 +85,27 @@ export function inputHash(root: string): string | null {
   return memo.get(root) ?? null;
 }
 
-/** What vitest.config.mts skips and prints: the stamp's game files when this run may skip, and the line for it. */
-export function plannedSkip(root: string, facts: RunFacts): { files: string[]; line: string | null } {
-  if (!skipVerdict(facts).skip) return { files: [], line: null };
-  const files = skippedGames(readStamp(root), inputHash(root));
-  return { files, line: skipLine(files.length) };
+/** The line of a run that takes main's word for the games, with the commit CI played. */
+export function mainLine(count: number, commit: string): string {
+  return `test: skipped ${count} game files (goldens, smokes, fixtures, Nightmare games): nothing they read differs from ${commit.slice(0, 10)} on main, where CI played them all. \`pnpm test --all-games\` plays them.`;
+}
+
+/**
+ * What vitest.config.mts skips and prints, when this run may skip: the game files green here under the tree's hash, and with main's word for the rest every one but those that
+ * failed here, so CI's green never hides a local failure.
+ */
+export function plannedSkip(root: string, facts: RunFacts, ask?: AskGreen): { files: string[]; line: string | null } {
+  const none = { files: [], line: null };
+  if (!skipVerdict(facts).skip) return none;
+  const hash = inputHash(root);
+  if (hash === null) return none;
+  const read = readStamp(root);
+  const stamp = read?.hash === hash ? read : { hash, files: [], failed: [] };
+  const games = [...(workingTree(root)?.keys() ?? [])].filter(isGameFile);
+  const open = games.filter((file) => !stamp.files.includes(file) && !stamp.failed.includes(file));
+  const commit = open.length > 0 ? greenOnMain(root, ask) : null;
+  if (commit === null) return { files: skippedGames(stamp, hash), line: skipLine(skippedGames(stamp, hash).length) };
+  const taken = nextStamp(stamp, hash, open, []);
+  writeStamp(root, taken);
+  return { files: taken.files, line: mainLine(taken.files.length, commit) };
 }

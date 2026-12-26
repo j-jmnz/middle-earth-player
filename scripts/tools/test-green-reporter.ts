@@ -2,7 +2,9 @@ import path from "node:path";
 
 import type { Plugin } from "vitest/config";
 
-import { computeInputHash, inputHash, isGameFile, nextStamp, readStamp, writeStamp } from "./test-green.ts";
+import { isGameFile } from "./test-game-files.ts";
+import { computeInputHash } from "./test-green-inputs.ts";
+import { inputHash, nextStamp, readStamp, writeStamp } from "./test-green.ts";
 
 // The silent reporter that writes .cache/test-green.json (scripts/tools/test-green.ts): after a run, the game files that ran and passed join the
 // stamp under the hash of the inputs the run started with, and a game file that failed leaves it. It writes nothing for a run with a test-name filter (a
@@ -17,15 +19,23 @@ type Context = { config: { root: string; watch?: boolean; testNamePattern?: unkn
 
 const flagOn = (value: string | undefined): boolean => value !== undefined && value !== "" && value !== "0" && value !== "false";
 
+const repositoryPath = (root: string, moduleId: string): string => path.relative(root, moduleId).split(path.sep).join("/");
+
 export class GreenStampReporter {
   private ctx: Context | undefined;
   private hash: string | null = null;
 
   onInit(ctx: Context): void {
     this.ctx = ctx;
+  }
+
+  onTestRunStart(specifications: readonly { moduleId: string }[]): void {
+    const { config } = this.ctx ?? {};
+    // A run with no game file has nothing to stamp, so it hashes nothing.
+    if (!config || !specifications.some(({ moduleId }) => isGameFile(repositoryPath(config.root, moduleId)))) return;
     // The hash of the inputs as the run starts; the same value the config used to decide what to skip.
-    const writes = ctx.config.snapshotOptions?.updateSnapshot === "all" || flagOn(process.env.GOLDEN_ACCEPT_MOVE);
-    this.hash = ctx.config.watch || ctx.config.testNamePattern || writes || flagOn(process.env.CI) ? null : inputHash(ctx.config.root);
+    const writes = config.snapshotOptions?.updateSnapshot === "all" || flagOn(process.env.GOLDEN_ACCEPT_MOVE);
+    this.hash = config.watch || config.testNamePattern || writes || flagOn(process.env.CI) ? null : inputHash(config.root);
   }
 
   onTestRunEnd(modules: readonly TestModule[], errors: readonly unknown[], reason: string): void {
@@ -37,7 +47,7 @@ export class GreenStampReporter {
     const passed: string[] = [];
     const failed: string[] = [];
     for (const module of modules) {
-      const file = path.relative(root, module.moduleId).split(path.sep).join("/");
+      const file = repositoryPath(root, module.moduleId);
       if (!isGameFile(file)) continue;
       const state = module.state();
       if (state === "failed") failed.push(file);
