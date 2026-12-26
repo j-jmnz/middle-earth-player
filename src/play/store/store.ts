@@ -18,6 +18,7 @@ import { stampCounted } from "./counted.ts";
 import { stampBack } from "../readouts/quest-reset.ts";
 import { finishedRoundSteps } from "./outcome.ts";
 import { keptPeek, peekSeat } from "./peek.ts";
+import { nextSeen, NONE_SEEN, type SeenCards } from "./seen-top.ts";
 import { draggableIds, dropTargets, type DropTarget } from "./selection.ts";
 import { endGate, leaveGate, nextGate, NO_SPOTLIGHT, type SpotlightGate } from "../spotlight/gate.ts";
 import { nextUndoable, type Undoable } from "./undo-history.ts";
@@ -37,6 +38,8 @@ export type TableState = {
   draggable: readonly string[];
   // The seats that play with the top card of their deck faceup (Gandalf, 142002:A:1): the table shows that card on the deck, playable now or not.
   faceUpDecks: readonly number[];
+  // The cards of the encounter deck a look showed, still in it and not shuffled since: the pile shows its top one face up (seen-top.ts).
+  seen: SeenCards;
   // The engine steps of the round on the table, oldest first, for the log sheet.
   roundSteps: readonly EngineStep[];
   selected: string | null;
@@ -141,8 +144,8 @@ export type TableMoment =
   | { seq: number; kind: "sent"; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[]; ended?: { round: number; steps: readonly EngineStep[] } }
   | { seq: number; kind: "undone"; intent: PlayerIntent; left: ScenarioState; after: ScenarioState; steps: readonly EngineStep[] };
 
-/** What the table keeps of the intents sent so far: the round's log, the states Undo can go back to and the heroes destroyed (`destroyedHeroes`, none when a caller gives none). */
-export type Kept = { roundSteps: readonly EngineStep[]; history: readonly Undoable[]; destroyedHeroes?: ReadonlySet<string> };
+/** What the table keeps of the intents sent so far: the round's log, the states Undo can go back to and the heroes destroyed (`destroyedHeroes`, none when a caller gives none), and the encounter deck's cards a look showed (`seen`, none likewise). */
+export type Kept = { roundSteps: readonly EngineStep[]; history: readonly Undoable[]; destroyedHeroes?: ReadonlySet<string>; seen?: SeenCards };
 
 function withDestroyed(held: ReadonlySet<string> | undefined, more: readonly string[]): ReadonlySet<string> {
   return more.length === 0 && held ? held : new Set([...(held ?? []), ...more]);
@@ -161,7 +164,8 @@ export function keepIntent(kept: Kept, before: ScenarioState, after: ScenarioSta
   const steps = carryHidden(given, before, after);
   return {
     roundSteps: nextRoundSteps(kept.roundSteps, before, after, steps, ctx),
-    history: nextUndoable(kept.history, after, { before, roundSteps: kept.roundSteps, intent, steps: stampVale(steps, before) }),
+    history: nextUndoable(kept.history, after, { before, roundSteps: kept.roundSteps, intent, steps: stampVale(steps, before), seen: kept.seen }),
+    seen: nextSeen(kept.seen ?? NONE_SEEN, before, after),
     destroyedHeroes: withDestroyed(kept.destroyedHeroes, heroesDestroyed(before, steps)),
   };
 }
@@ -182,6 +186,7 @@ export type TableInput = {
   roundSteps?: readonly EngineStep[];
   history?: readonly Undoable[];
   destroyedHeroes?: ReadonlySet<string>;
+  seen?: SeenCards;
   // The table opened on an Undo a result screen made (the table route's `landing` param): no quest screen over it, and the table answers nothing until the player's next send.
   landed?: boolean;
   // Called after the reducer accepts an intent, with the state it returned. The screen writes the intent to the save here.
@@ -223,6 +228,7 @@ export function createTableStore(input: TableInput): TableStore {
     openHands: false,
     history: input.history ?? [],
     destroyedHeroes: input.destroyedHeroes ?? new Set(),
+    seen: input.seen ?? NONE_SEEN,
     spotlight: NO_SPOTLIGHT,
     revealing: false,
     viewedSeat: null,
@@ -276,6 +282,7 @@ export function createTableStore(input: TableInput): TableStore {
         watching,
         seatNames: now.names,
         roundSteps: wasUndo ? held.roundSteps : nextRoundSteps(held.roundSteps, before, game, steps, ctx),
+        seen: nextSeen(held.seen, before, game),
         history: now.undoable ? [{ before, roundSteps: held.roundSteps, intent: now.undoable, steps }] : [],
         moment: shown ?? held.moment,
         shown: shows && shown ? shown : held.shown,
@@ -359,6 +366,7 @@ export function createTableStore(input: TableInput): TableStore {
         ...showing(last.before),
         roundSteps: last.roundSteps,
         history: history.slice(0, -1),
+        seen: last.seen ?? get().seen,
         destroyedHeroes: new Set([...get().destroyedHeroes].filter((id) => !heroesDestroyed(last.before, last.steps).includes(id))),
         moment: undone,
         shown: undone,

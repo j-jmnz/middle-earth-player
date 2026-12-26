@@ -18,8 +18,8 @@ export function pileSpeech(slot: Pick<CardSlot, "zone" | "count" | "fold" | "are
   const plays = playable ? ", a card playable now" : "";
   // The Grotto deck's top card is free to read, Grotto side only: it is named and a tap opens it (dcce.grotto-deck).
   if (pile === "grottoDeck" && topName) return { label: `${pileCountWords(PILE_WORDS[pile], slot.count)}, ${topName} on top`, hint: "Opens the top card" };
-  // A deck played with its top card faceup (Gandalf, 142002:A:1) opens that card; the caller names it after the label. Any other player deck, and the encounter deck, opens its
-  // deck list (store/deck-contents.ts).
+  // A deck played with its top card faceup (Gandalf, 142002:A:1), or an encounter deck whose top card the player knows (store/seen-top.ts), opens that card; the caller names it after the label. Any other
+  // player or encounter deck opens its deck list (store/deck-contents.ts).
   const hint = opensList(pile) ? "Opens the list of cards" : topOpens ? "Opens the top card" : pile === "deck" || pile === "encounterDeck" ? "Opens the deck list" : null;
   return { label: `${pileCountWords(PILE_WORDS[pile], slot.count)}${points}${plays}`, hint };
 }

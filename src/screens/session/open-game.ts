@@ -25,7 +25,7 @@ export function factsOf<TRun>(catalog: Db<TRun>, codes: Iterable<string>): Map<s
   return new Map(rows.map((row) => [row.code, { imagesrc: row.imagesrc, backImagesrc: row.backImagesrc, text: row.text, pack: row.pack }]));
 }
 
-export type ReplayedGame = { world: World; ctx: ReduceContext; game: ScenarioState; roundSteps: readonly EngineStep[]; history: readonly Undoable[]; facts: ReadonlyMap<string, CardFacts>; destroyedHeroes?: ReadonlySet<string> };
+export type ReplayedGame = { world: World; ctx: ReduceContext; game: ScenarioState; roundSteps: readonly EngineStep[]; history: readonly Undoable[]; facts: ReadonlyMap<string, CardFacts>; destroyedHeroes?: ReadonlySet<string>; seen?: Kept["seen"] };
 
 /** A replay for the table: the game and the open scenario to write once (`stamp`, session.ts Resumed), or the index of the first intent a checked replay refused or did not match (`at`, null when there was nothing to check). */
 export type ReplayedOpen = { ok: true; game: ReplayedGame; stamp: ActiveScenario | null } | { ok: false; at: number | null };
@@ -40,7 +40,7 @@ export function replayForTable<TRun>(catalog: Db<TRun>, world: World, resume: (o
     kept = keepIntent(kept, before, after, steps, intent, ctx);
   });
   if (!resumed.ok) return { ok: false, at: resumed.at ?? null };
-  return { ok: true, game: { world, ctx, game: resumed.state, roundSteps: kept.roundSteps, history: kept.history, destroyedHeroes: kept.destroyedHeroes ?? new Set(), facts: factsOf(catalog, world.cards.keys()) }, stamp: resumed.stamp };
+  return { ok: true, game: { world, ctx, game: resumed.state, roundSteps: kept.roundSteps, history: kept.history, destroyedHeroes: kept.destroyedHeroes ?? new Set(), seen: kept.seen, facts: factsOf(catalog, world.cards.keys()) }, stamp: resumed.stamp };
 }
 
 /**
@@ -48,5 +48,5 @@ export function replayForTable<TRun>(catalog: Db<TRun>, world: World, resume: (o
  * drops the last one when Undo goes back over it (it is told the state it left, for what that state had written).
  */
 export function committingStore(game: ReplayedGame, persist: (intent: PlayerIntent, game: ScenarioState) => void, takeBack: (game: ScenarioState, left: ScenarioState) => void, landed?: boolean): TableStore {
-  return createTableStore({ ctx: game.ctx, game: game.game, roundSteps: game.roundSteps, history: game.history, destroyedHeroes: game.destroyedHeroes, onCommit: persist, onUndo: takeBack, ...(landed ? { landed } : {}) });
+  return createTableStore({ ctx: game.ctx, game: game.game, roundSteps: game.roundSteps, history: game.history, destroyedHeroes: game.destroyedHeroes, seen: game.seen, onCommit: persist, onUndo: takeBack, ...(landed ? { landed } : {}) });
 }

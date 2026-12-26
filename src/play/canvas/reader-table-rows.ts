@@ -41,6 +41,8 @@ export type ReaderRowsDeps = {
   lookWord?: string;
   // Whether the seat shown plays with the top card of its deck faceup (Gandalf, 142002:A:1): the deck then names that card.
   deckFaceUp?: boolean;
+  // The encounter deck's top card while the player knows it from a look (store/seen-top.ts): the deck then names it.
+  knownTop?: string | null;
   // The seat shown is the other player's at an online table: its hand is not listed.
   hideHand?: boolean;
 };
@@ -62,7 +64,7 @@ function seaNotes(game: ScenarioState, seat: number, deps: ReaderRowsDeps): Read
 // A pile's words: the count (and the points a victory display scores), a card playable from it, and the card on top or attached, as the reader table says them.
 function pileItem(game: ScenarioState, view: PileView, deps: ReaderRowsDeps): ReaderItem {
   const id = `pile:${view.pile}`;
-  const faceUp = view.pile === "deck" && deps.deckFaceUp ? view.ids[0] : undefined;
+  const faceUp = view.pile === "deck" && deps.deckFaceUp ? view.ids[0] : view.pile === "encounterDeck" ? (deps.knownTop ?? undefined) : undefined;
   const playable = deps.playable.has(id) || (faceUp != null && deps.playable.has(faceUp));
   const speech = pileSpeech({ zone: view.pile, count: view.ids.length, points: view.points }, playable, view.pile === "grottoDeck" && view.top ? deps.nameOf(view.top.code) : null, faceUp != null);
   // The grotto deck's label already names its top card.
