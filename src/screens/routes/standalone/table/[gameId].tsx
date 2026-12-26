@@ -13,7 +13,8 @@ import { droppedGame, missingGame, staleClosed } from "../../../session/stale-wo
 import { useStaleChoice } from "../../../session/use-stale-choice";
 import { StaleSheet } from "../../../table/stale-sheet";
 import { TableLoading } from "../../../table/loading";
-import { TableView, type TableNav } from "../../../table/view";
+import { TableView } from "../../../table/view";
+import type { TableNav } from "../../../table/table-nav";
 import { TableMusic } from "../../../../play/chrome/table-music";
 import { useGameProgression } from "../../../progression/heading";
 

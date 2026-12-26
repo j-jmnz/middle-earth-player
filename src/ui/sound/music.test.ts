@@ -1,5 +1,5 @@
 // The music player: the menu's loop, a table's loop crossfading in, the repeat that loads and starts the next copy in step, a loop
-// that comes back where it was, the Music setting, another app's audio, the sting's quiet and the pause while the app is not in front.
+// that comes back where it was, the Music setting, another app's audio, the sting's quiet, the pause while the app is not in front, and the playlist.
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import { tableSettings } from "../table-settings.ts";
@@ -7,7 +7,7 @@ import { tableSettings } from "../table-settings.ts";
 // `reads` counts what the music asks of the player's state: on Android each read holds JS until the phone's main thread answers it.
 type FakePlayer = { reads: number; source: number; volume: number; readonly currentTime: number; readonly duration: number; readonly isLoaded: boolean; playing: boolean; removed: boolean; seeks: number[]; play: () => void; pause: () => void; remove: () => void; seekTo: (at: number) => Promise<void> };
 
-const audio = vi.hoisted(() => ({ players: [] as FakePlayer[], appState: null as ((state: string) => void) | null, other: false, reader: false, stops: false, unready: null as [number, number] | null }));
+const audio = vi.hoisted(() => ({ players: [] as FakePlayer[], appState: null as ((state: string) => void) | null, other: false, reader: false, stops: false, unready: null as [number, number] | null, missing: 0 }));
 vi.mock("react-native", () => ({
   AppState: {
     currentState: "active",
@@ -48,9 +48,9 @@ vi.mock("./audio-player", () => ({
         return read(60);
       },
       get isLoaded() {
-        // `unready`: the times between which a player that has run dry says it is not loaded, as Android does while it fills its buffer.
+        // `missing`: the file that never loads. `unready`: the times between which a player that has run dry says it is not loaded, as Android does while it fills its buffer.
         const now = performance.now();
-        return read(audio.unready == null || now < audio.unready[0] || now > audio.unready[1]);
+        return read(source !== audio.missing && (audio.unready == null || now < audio.unready[0] || now > audio.unready[1]));
       },
       playing: false,
       removed: false,
@@ -93,6 +93,7 @@ beforeEach(() => {
   audio.other = false;
   audio.reader = false;
   audio.stops = false;
+  audio.missing = 0;
   audio.unready = null;
   tableSettings.getState().update({ music: true, musicVolume: 0.5, menuShuffle: false, musicSource: "score", playlist: [], playlistOrder: "order" });
   stop = startMusic();
@@ -387,8 +388,7 @@ describe("My playlist", () => {
   it("repeats a single piece without a seam", () => {
     list({ playlist: ["shire"] });
     vi.advanceTimersByTime(REPEAT + FADE);
-    expect(sources()).toEqual([2]);
-    expect(playing()[0]?.seeks).toHaveLength(1);
+    expect(playing().map((player) => [player.source, player.seeks.length])).toEqual([[2, 1]]);
   });
 
   it("plays the standard music while it is empty, and again when What plays goes back", () => {
@@ -409,11 +409,32 @@ describe("My playlist", () => {
     // The Shire is loaded to come next; it is taken out before it starts.
     tableSettings.getState().update({ playlist: ["menu", "nazgul"] });
     vi.advanceTimersByTime(2000 + FADE);
-    expect(sources()).toEqual([3]);
-    expect(live().map((player) => player.source)).toEqual([3]);
+    expect([sources(), live().map((player) => player.source)]).toEqual([[3], [3]]);
     tableSettings.getState().update({ playlist: ["menu"] });
     vi.advanceTimersByTime(FADE);
     expect(sources()).toEqual([1]);
+  });
+
+  it("repeats the piece that plays while the next one has not loaded, then moves on", () => {
+    audio.missing = 3;
+    list({ playlist: ["shire", "nazgul"] });
+    vi.advanceTimersByTime(REPEAT + FADE);
+    expect(sources()).toEqual([2]);
+    audio.missing = 0;
+    vi.advanceTimersByTime(REPEAT);
+    expect(sources()).toEqual([3]);
+  });
+
+  it("starts the next piece once when a copy of it heard from the list still fades", () => {
+    list({ playlist: ["shire", "nazgul"] });
+    vi.advanceTimersByTime(56_500);
+    previewMusic("nazgul");
+    vi.advanceTimersByTime(FADE);
+    previewMusic(null);
+    vi.advanceTimersByTime(700);
+    list({ playlist: ["menu", "shire", "nazgul"] });
+    vi.advanceTimersByTime(FADE);
+    expect(sources()).toEqual([3]);
   });
 });
 

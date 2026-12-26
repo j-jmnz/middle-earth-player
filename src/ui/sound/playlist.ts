@@ -40,6 +40,11 @@ function listOf(settings: ListSettings): MusicLoop[] {
   return settings.musicSource === "playlist" ? settings.playlist.filter(isBundledPiece) : [];
 }
 
+/** Whether the playlist plays: What plays is My playlist, and it holds a piece this bundle carries. */
+export function playlistPlays(settings: Pick<TableSettings, "musicSource" | "playlist">): boolean {
+  return settings.musicSource === "playlist" && settings.playlist.some(isBundledPiece);
+}
+
 /** The playlist's piece that is on, or null when the playlist does not play. The piece stays when a table or the menus take over from it. */
 export function playlistPiece(settings: ListSettings): MusicLoop | null {
   const list = listOf(settings);

@@ -5,13 +5,14 @@ import { ScrollView, View, type Pressable } from "react-native";
 
 import { TextButton } from "../../ui/buttons.tsx";
 import { SectionHeading } from "../../ui/section-heading.tsx";
+import { scenarioMusicLine } from "../../ui/sound/own-music.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { useMovedFocus } from "../../ui/use-open-focus.ts";
 import { useWords } from "../../ui/words/index.ts";
 import { OpenRow } from "./music/open-row.tsx";
-import { ScenarioMusicPicker, scenarioMusicLine, type TableScenario } from "./music/scenario-picker.tsx";
+import { ScenarioMusicPicker, type TableScenario } from "./music/scenario-picker.tsx";
 import { CLOSE_CLEAR, PanelClose } from "./reading-panels.tsx";
 import { SettingRow } from "./setting-row.tsx";
 import { PANEL_BARE_ROWS, panelGroupsFor } from "./settings-catalog.ts";

@@ -6,12 +6,13 @@ import { ScrollView, View } from "react-native";
 import { GlassIconButton } from "../../../ui/buttons.tsx";
 import { Segmented } from "../../../ui/choices/segmented.tsx";
 import { pieceName } from "../../../ui/sound/music-pieces.ts";
-import { isBundledPiece } from "../../../ui/sound/playlist.ts";
+import { ownPiece } from "../../../ui/sound/own-music.ts";
+import { playlistPlays } from "../../../ui/sound/playlist.ts";
 import { chooseMusic, MUSIC_SLOTS, standardMusic, type MusicSlot } from "../../../ui/sound/scenario-music.ts";
 import type { TableSettings } from "../../../ui/table-settings.ts";
 import { Text } from "../../../ui/text.tsx";
 import { useUiScale } from "../../../ui/ui-scale.ts";
-import { useWords, type Words } from "../../../ui/words/index.ts";
+import { useWords } from "../../../ui/words/index.ts";
 import { Chevron } from "../log/chevron.tsx";
 import { CLOSE_CLEAR, PanelClose } from "../reading-panels.tsx";
 import { usePanelFocus } from "../use-panel-focus.ts";
@@ -20,27 +21,6 @@ import { PickRow } from "./piece-row.tsx";
 
 /** The scenario on the table: its id, which its choices are kept under, and its printed name. */
 export type TableScenario = { id: string; name: string };
-
-type MusicSettings = Pick<TableSettings, "scenarioMusic" | "musicSource" | "playlist">;
-
-/** The player's own piece for a slot, or null for none, and for one this bundle does not carry. */
-function ownPiece(settings: MusicSettings, scenarioId: string, slot: MusicSlot) {
-  const loop = settings.scenarioMusic[scenarioId]?.[slot];
-  return loop && isBundledPiece(loop) ? loop : null;
-}
-
-/** Whether the playlist plays: it is what plays, and holds a piece this bundle carries. */
-export const playlistPlays = (settings: Pick<TableSettings, "musicSource" | "playlist">): boolean => settings.musicSource === "playlist" && settings.playlist.some(isBundledPiece);
-
-/** What a scenario plays in each slot, as the panel's row says it: Calm: Rivendell · Fight: my playlist. */
-export function scenarioMusicLine(settings: MusicSettings, scenarioId: string, w: Words): string {
-  const piece = (slot: MusicSlot) => {
-    const own = ownPiece(settings, scenarioId, slot);
-    if (own) return pieceName(own);
-    return playlistPlays(settings) ? w.musicMyPlaylist : pieceName(standardMusic(scenarioId, slot));
-  };
-  return `${w.musicCalmLine({ piece: piece("calm") })} · ${w.musicFightLine({ piece: piece("fight") })}`;
-}
 
 export function ScenarioMusicPicker({ settings, scenario, onChange, onBack, onClose }: { settings: TableSettings; scenario: TableScenario; onChange: (change: Partial<TableSettings>) => void; onBack: () => void; onClose: () => void }) {
   const s = useUiScale();

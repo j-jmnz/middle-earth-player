@@ -30,6 +30,8 @@ export const MUSIC_BUNDLED = Object.keys(bundledMusic).length > 0;
 export const MUSIC_TICK_MS = 100;
 // The next copy of a loop is loaded this long before it starts, so it starts on time.
 const PRELOAD_SECONDS = 5;
+// The playlist's next piece is another file, which the web app may still have to download.
+const PRELOAD_PIECE_SECONDS = 20;
 // How long after it starts a player is first asked where it is, and how long until it is asked again when it was not ready.
 const LOOK_AGAIN_MS = MUSIC_LEAD_SECONDS * 1000;
 // Loops left mid-piece and kept paused, to go on from where they were (a table's calm loop across a fight): at most this many.
@@ -181,9 +183,14 @@ function retire(voice: Voice): void {
 // next piece starts at its beginning, and the two crossfade. Without a loaded copy one is made now; if none can be, the voice plays on to its end.
 function repeat(voice: Voice, currentTime: number, duration: number): void {
   voice.repeated = true;
-  const loop = following(voice);
+  let loop = following(voice);
   // The piece loaded early is not the one that follows when the playlist changed since.
   if (voice.next?.loop !== loop) dropNext(voice);
+  // A next piece that did not load in time (the web app with no network) would be silence: the one that plays repeats, and the playlist tries again at its end.
+  if (loop !== voice.loop && voice.next && !voice.next.player.isLoaded) {
+    dropNext(voice);
+    loop = voice.loop;
+  }
   const next = voice.next?.player ?? newPlayer(loop);
   voice.next = null;
   if (loop !== voice.loop) advancePlaylist(tableSettings.getState().settings);
@@ -194,6 +201,8 @@ function repeat(voice: Voice, currentTime: number, duration: number): void {
     next.seekTo(offset).catch(audioFailed);
   }
   play(next);
+  // A copy of that loop still fading out (a piece heard from a list) fades to its end: the loop is wanted again, but this voice is the one that plays it.
+  for (const old of voices) if (old.loop === loop) old.repeated = true;
   voices.push(newVoice(loop, next));
 }
 
@@ -223,7 +232,7 @@ function follow(voice: Voice): void {
     if (wanted() === voice.loop) repeat(voice, currentTime, duration);
     return;
   }
-  const loadAt = repeatAt - PRELOAD_SECONDS;
+  const loadAt = repeatAt - (following(voice) === voice.loop ? PRELOAD_SECONDS : PRELOAD_PIECE_SECONDS);
   if (!voice.next && currentTime >= loadAt) voice.next = loadNext(voice);
   voice.lookAt = now + ((currentTime >= loadAt ? repeatAt : loadAt) - currentTime) * 1000;
 }

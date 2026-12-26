@@ -5,7 +5,7 @@ import type { ComponentProps } from "react";
 import { TableView as PhoneTableView } from "./view.tsx";
 import { FitFrame } from "./web/fit-frame";
 
-export type { OpenedTable, TableNav } from "./view.tsx";
+export type { OpenedTable } from "./view.tsx";
 
 export function TableView(props: ComponentProps<typeof PhoneTableView>) {
   return (

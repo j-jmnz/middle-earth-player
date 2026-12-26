@@ -2,7 +2,7 @@
 // routes/_layout.tsx). The canvas, the dock and the panels are src/play; the route opens the session and keeps each accepted
 // intent in user.db, and this view hands the canvas the pictures in the image cache and lays the pieces out. The reducer is
 // the only writer of the game; how a tap becomes an intent is src/play/choice/use-table-choice.ts.
-import { useRouter, type Href } from "expo-router";
+import { useRouter } from "expo-router";
 import { useCallback, useMemo, useRef, useState } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -33,6 +33,7 @@ import { useKeepAwake } from "../../play/chrome/use-keep-awake";
 import { ResignAsk } from "./resign-ask";
 import { UpdateTableMenu } from "./update-menu";
 import type { OnlineBits } from "./online-bits";
+import type { TableNav } from "./table-nav";
 import { localResign, useMenuRow } from "./use-menu-row";
 import type { GameStateSource } from "./copy-state";
 import type { MenuItemId } from "../../play/chrome/table-menu-items";
@@ -84,22 +85,6 @@ import { usePlayClock } from "../session/use-play-clock";
 import { useUiScale } from "../../ui/ui-scale";
 import { SEAT_BAND_ROOM, SeatNoticeBand } from "../online/sat-down/band";
 import { useSeatNotice } from "../online/sat-down/notice";
-
-/** Where the table's chrome leads: back to the screen the game belongs to, the outcome screen, and the booklet. */
-export type TableNav = {
-  backLabel: string;
-  backAccessibilityLabel: string;
-  back: Href; outcome: Href;
-  // Null for a scenario with no booklet (a cycle's): the menu has no Booklet row.
-  booklet: { id: string; page?: string } | null;
-  // The menu's first line for a game dealt for a progression: its name and the step ("Progression 2 · Khazad-dûm").
-  heading?: string;
-  // An online table (src/play/chrome/table-menu-items.ts, MenuNav): the Open hands option as it is now, the Spectators row's label (a seat) and the mark of a spectator's device.
-  online?: true;
-  hands?: boolean; spectators?: string; watching?: true;
-  // What Back and the menu's Leave do instead of going back at once (an online table in play asks first, leave-sheet.tsx).
-  leave?: () => void;
-};
 
 /** What the table draws from: the opened world, the reducer context, and each card's picture source and text. */
 export type OpenedTable = { world: World; ctx: ReduceContext; facts: ReadonlyMap<string, CardFacts> };
@@ -417,7 +402,8 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
         store={store}
         ctx={ctx}
         names={names}
-        nameOf={nameOf} scenarioName={scenarioName(game.scenarioId)}
+        nameOf={nameOf}
+        scenarioName={scenarioName(game.scenarioId)}
         picture={pictureOf}
         choice={choice}
         reading={reading}

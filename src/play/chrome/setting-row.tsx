@@ -15,10 +15,9 @@ import { drawnFor, settingTitles, type SettingId } from "./settings-catalog.ts";
 import { PLATFORM_CLAUSES, tableListDetail, useShortcutsOn } from "./settings-platform.ts";
 import { DecisionNotifyRow } from "./rows/notify-row.tsx";
 import { OpenRow } from "./music/open-row.tsx";
-import { playlistPlays } from "./music/scenario-picker.tsx";
 import { StartingResourcesRow } from "./rows/starting-resources-row.tsx";
-import { playlistMinutes } from "../../ui/sound/music-pieces.ts";
-import { BUNDLED_PIECES, isBundledPiece } from "../../ui/sound/playlist.ts";
+import { playlistLine } from "../../ui/sound/own-music.ts";
+import { playlistPlays } from "../../ui/sound/playlist.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
@@ -172,11 +171,8 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, onOpen,
       const idle = bare && settings.musicSource === "playlist" && !playlistPlays(settings) ? w.setLineMusicPlaylistPick : undefined;
       return <ChoiceRow title={title} detail={settings.music ? (line(plays) ?? idle) : w.setLineMusicOff} id={tid("music-source")} options={MUSIC_SOURCE_OPTIONS} words={{ score: w.musicSourceScore, playlist: w.musicSourcePlaylist }} value={settings.musicSource} onChange={(musicSource) => onChange({ musicSource })} dim={!settings.music} />;
     }
-    case "playlist": {
-      const pieces = settings.playlist.filter(isBundledPiece);
-      const holds = pieces.length === 0 ? w.playlistEmpty : w.playlistLine({ count: pieces.length, all: BUNDLED_PIECES.length, minutes: playlistMinutes(pieces) });
-      return <OpenRow title={title} detail={holds} dim={!settings.music} onPress={() => onOpen?.("playlist")} testID={tid("playlist")} />;
-    }
+    case "playlist":
+      return <OpenRow title={title} detail={playlistLine(settings.playlist, w)} dim={!settings.music} onPress={() => onOpen?.("playlist")} testID={tid("playlist")} />;
     case "playlistOrder":
       return <ChoiceRow title={title} id={tid("playlist-order")} options={PLAYLIST_ORDER_OPTIONS} words={{ order: w.playlistInOrder, shuffle: w.playlistShuffle }} value={settings.playlistOrder} onChange={(playlistOrder) => onChange({ playlistOrder })} dim={!settings.music || !playlistPlays(settings)} />;
     case "scenarioMusic":
