@@ -43,7 +43,7 @@ Releases are only ever cut by the release workflow ([docs/releasing.md](docs/rel
 - The only files in `data/` you edit by hand are the hand-checked inputs: `data/printed/`, `data/rules/index.json`, `data/rules/columns.json`, `data/overrides.json`, `data/prebuilt-decks.json` and `data/starter-decks.json`. For anything else, change `scripts/data/` and run `pnpm data build`.
 - After you change effect records, run `pnpm effects open`. The tests fail while that output is stale, or while a doc citation names no heading.
 - Move files with `pnpm move`, which keeps every reference to them up to date.
-- Never commit `assets/catalog.db`, card scans, card pictures, PDFs, a filled-in `src/screens/images/scan-map.ts`, secrets or signing keys.
+- Never commit `assets/catalog.db`, card scans, card pictures, PDFs, a filled-in `src/screens/images/scan-map.ts` or a `fan-made/bundled.ts` that says true, secrets or signing keys.
 - Playtest cards, accounts or a backend, online multiplayer and other card games are out of scope. [docs/brief.md](docs/brief.md) has the full list.
 
 ## Project structure

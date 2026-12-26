@@ -15,7 +15,7 @@ import { LANGUAGE_BUCKETS } from "../webapp/deploy-config.ts";
 import { loadHeldFanMade, releaseStore } from "../webapp/fan-made-data.ts";
 import { releaseManifests } from "../webapp/language-data.ts";
 import { ASK_VARIABLE as ASK_LANGUAGE, runLanguagePack } from "./pack-language.ts";
-import { ASK_VARIABLE, fanMadeRows, writeFanMadeList } from "./pack-fan-made.ts";
+import { ASK_VARIABLE, fanMadeRows, writeBundled, writeFanMadeList } from "./pack-fan-made.ts";
 import { ASK_VARIABLE as ASK_DOWNLOADS, LIST_URL, THIN_LIST, THIN_MAP, packOfficial } from "./pack-official.ts";
 import { bundledRows } from "./pack-origin.ts";
 import { bytes, duration, isDirectRun, runPack, type Log } from "../log.ts";
@@ -34,6 +34,8 @@ type Stamp = { version: number; entries: Record<string, { pin: string; scans: Pa
 export type PackedScan = {
   code: string;
   filename: string;
+  /** The folder of assets/ that holds the file; scans when not given. Only a full build's fan-made pictures have another (pack-full.ts). */
+  folder?: string;
   width: number;
   height: number;
 };
@@ -227,6 +229,9 @@ function readStamp(scansDir: string): Stamp {
   }
 }
 
+/** What the last pack in this folder wrote, from its stamp: the entries of its scan map. Empty when no pack finished there. */
+export const packedScans = (scansDir: string): PackedScan[] => Object.values(readStamp(scansDir).entries).flatMap((entry) => entry.scans);
+
 // "<pdf url>#page=<n>" names a page of a pinned PDF.
 function pageOf(url: string): { pdf: string; page: number } | null {
   const match = /^(.+\.pdf)#page=(\d+)$/.exec(url);
@@ -401,7 +406,7 @@ export function scanMapSource(packed: readonly PackedScan[]): string {
     .sort((left, right) => left.code.localeCompare(right.code))
     .map(
       (entry) =>
-        `  ${JSON.stringify(entry.code)}: { moduleId: require("../../../assets/scans/${entry.filename}") as number | { uri: string }, width: ${entry.width}, height: ${entry.height} },`,
+        `  ${JSON.stringify(entry.code)}: { moduleId: require("../../../assets/${entry.folder ?? "scans"}/${entry.filename}") as number | { uri: string }, width: ${entry.width}, height: ${entry.height} },`,
     );
   const body = lines.length > 0 ? `\n${lines.join("\n")}\n` : "";
   return [
@@ -445,6 +450,7 @@ if (isDirectRun(import.meta.url)) {
     const store = releaseStore();
     const rows = await fanMadeRows({ asked: process.env[ASK_VARIABLE] === "1", load: async () => (await loadHeldFanMade(store, log)).pictures, store, log });
     writeFanMadeList(path.join(root, "src/screens/images/fan-made/list.ts"), rows);
+    writeBundled(path.join(root, "src/screens/images/fan-made/bundled.ts"), false);
     // The rows of the Spanish and German pictures a download fetches: empty unless the release asks, and then only what the production language bucket's manifests list (pack-language.ts).
     await runLanguagePack(process.env[ASK_LANGUAGE] === "1" ? { kind: "release", read: releaseManifests(), bucket: LANGUAGE_BUCKETS.production } : { kind: "empty" }, log);
     // The rows of the official pictures a phone or desktop build downloads, and the scan map of the rest, written beside the packed pictures only when the release asks (pack-official.ts).

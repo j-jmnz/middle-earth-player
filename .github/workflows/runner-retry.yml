@@ -1,13 +1,13 @@
 name: runner retry
 
-# Waits for a macOS or iOS runner for as long as it takes (user instruction, 2026-12-16): when a release or showcase run ends
+# Waits for a macOS or iOS runner for as long as it takes (user instruction, 2026-12-16): when a release, full or showcase run ends
 # with a job that GitHub cancelled because no hosted runner took it, this re-runs the run's failed jobs until every such job
 # got one (docs/releasing.md, Waiting for a runner). A real failure is never re-run. It also starts itself again, with
 # run_id, when one job's time is not enough.
 
 on:
   workflow_run:
-    workflows: [release, showcase]
+    workflows: [release, showcase, full]
     types: [completed]
   workflow_dispatch:
     inputs:

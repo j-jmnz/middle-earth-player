@@ -15,7 +15,7 @@ The app isn't in any app store. Get it from the [Releases page](https://github.c
 
 Use Wi-Fi, and have twice the download size free. The card pictures are not in the download: at its first launch the app asks to download them, about 1.1 GB, one time. They stay through every update, so an update is a small download. Until a picture is on your device, its card shows as text.
 
-Some releases also have a full build, with every picture inside: look for a pre-release named "with every picture". Its files have `full` in the name and are much larger, and the app downloads no pictures. A full install does not update by itself: install the next full build, or the usual app, over it. Your saves stay. Don't install a full build older than the app you have.
+Some releases also have a full build, with every picture inside, those of the fan-made cards too: look for a pre-release named "with every picture". Its files have `full` in the name and are much larger, and the app downloads no pictures. A full install does not update by itself: install the next full build, or the usual app, over it. Your saves stay. Don't install a full build older than the app you have.
 
 <a name="android"></a>
 <details open>

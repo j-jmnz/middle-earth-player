@@ -25,10 +25,19 @@ describe("release trigger", () => {
     expect(triggers(path.join(GITHUB, "release.yml"))).toEqual(["workflow_dispatch"]);
   });
 
-  it("makes tags and GitHub releases only in release.yml", () => {
+  it("starts full.yml by hand only, or from release.yml", () => {
+    expect(triggers(path.join(GITHUB, "full.yml"))).toEqual(["workflow_dispatch"]);
+    const starters = workflows(GITHUB).filter((file) => /gh workflow run full\.yml/.test(readFileSync(file, "utf8").split("\n").filter((line) => !/^\s*#/.test(line)).join("\n")));
+    expect(starters.map((file) => path.basename(file))).toEqual(["release.yml"]);
+  });
+
+  // full.yml makes one release, the pre-release full-<tag> of its publish-full.sh (release-full.test.ts), and no v* tag.
+  it("makes tags and GitHub releases only in release.yml, but for full.yml's pre-release", () => {
     const others = workflows(GITHUB).filter((file) => path.basename(file) !== "release.yml");
-    const releasing = others.filter((file) => /gh release|git tag|git push[^\n]*--tags|action-gh-release/.test(readFileSync(file, "utf8")));
-    expect(releasing.map((file) => path.basename(file))).toEqual([]);
+    const releasing = others.filter((file) => /gh release|git tag|git push[^\n]*--tags|action-gh-release|publish-full\.sh/.test(readFileSync(file, "utf8")));
+    expect(releasing.map((file) => path.basename(file))).toEqual(["full.yml"]);
+    const script = readFileSync(path.join(ROOT, ".github", "scripts", "publish-full.sh"), "utf8");
+    expect(script.match(/gh release [^\n]*/g)).toEqual([expect.stringMatching(/^gh release create "full-\$TAG" /)]);
   });
 });
 
@@ -85,10 +94,9 @@ describe("release.yml desktop jobs", () => {
   // The desktop legs install and fetch Electron while the web job exports, and wait for web-dist only before they pack.
   it("starts the desktop legs beside the web export and waits for it before the download", () => {
     const desktop = all.get("desktop") ?? "";
-    const wait = desktop.indexOf('.github/scripts/wait-for-artifact.sh "$WEB_ARTIFACT" "$WEB_JOB"');
+    const wait = desktop.indexOf('.github/scripts/wait-for-artifact.sh web-dist web 5400');
     expect(wait).toBeGreaterThan(desktop.indexOf("uses: ./.github/actions/install"));
-    expect(wait).toBeLessThan(desktop.indexOf("name: ${{ env.WEB_ARTIFACT }}"));
-    expect(desktop).toContain("WEB_ARTIFACT: ${{ matrix.variant == 'full' && 'full-web-dist' || 'web-dist' }}");
+    expect(wait).toBeLessThan(desktop.indexOf("name: web-dist\n"));
     expect(desktop).toContain("actions: read");
   });
 
@@ -224,7 +232,7 @@ describe("release.yml desktop jobs", () => {
     expect(desktop).toContain("pnpm desktop pack --skip-build");
     expect(desktop).toContain("pnpm --silent desktop stage");
     expect(desktop).not.toContain("desktop smoke");
-    expect(desktop).toContain("name: ${{ matrix.variant == 'full' && 'full-' || '' }}desktop-${{ matrix.os }}");
+    expect(desktop).toContain("name: desktop-${{ matrix.os }}");
     const publish = all.get("publish") ?? "";
     for (const glob of ["*-win-x64.*", "*-mac-universal.*", "*-linux-x64.*"]) expect(publish).toContain(glob);
   });
@@ -360,12 +368,15 @@ describe("release.yml web app jobs", () => {
     const readers: string[] = [];
     for (const [name, body] of all) if (/secrets\.CLOUDFLARE_/.test(body)) readers.push(name);
     expect(readers.sort()).toEqual(["accounts", "accounts-check", "add-desktop", "assets", "plan", "webapp", "webapp-deploy"]);
-    for (const file of workflows(GITHUB).filter((entry) => path.basename(entry) !== "release.yml")) expect(readFileSync(file, "utf8")).not.toContain("CLOUDFLARE_");
+    for (const file of workflows(GITHUB).filter((entry) => !["release.yml", "full.yml"].includes(path.basename(entry)))) expect(readFileSync(file, "utf8")).not.toContain("CLOUDFLARE_");
+    // full.yml's assets job lists the language pictures as the release's does.
+    const full = [...jobs(path.join(GITHUB, "full.yml"))].filter(([, body]) => body.includes("CLOUDFLARE_"));
+    expect(full.map(([name]) => name)).toEqual(["assets"]);
   });
 
   // A job-level `env` is in every step, `pnpm install` and its lifecycle scripts included (docs/releasing.md, Web app). The token goes to the step that calls Cloudflare, or to the pack action's input.
   it("holds no Cloudflare token in a job's env or in an install step, only in the steps that call Cloudflare", () => {
-    for (const [name, body] of all) {
+    for (const [name, body] of [...all, ...jobs(path.join(GITHUB, "full.yml"))]) {
       const jobEnv = /^ {4}env:\n((?: {6}.*\n)+)/m.exec(body)?.[1] ?? "";
       expect(jobEnv, name).not.toMatch(/CLOUDFLARE|secrets\.CLOUDFLARE_/);
       const steps = body.split(/\n {6}- /).slice(1);

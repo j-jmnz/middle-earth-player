@@ -17,7 +17,7 @@ Sections 1 to 6 are run by `orchestrator` in order. Section 7 is one cycle run e
   - **Scope.** The Mirror of Galadriel Set 2 joins the roadmap. The First Age sets in Hall of Beorn's export are another publisher's, with no permission on record, and are dropped.
   - **The switch.** Official and Fan-made, on Scenarios, Campaigns and Collection. Campaigns shows it only when a fan-made campaign exists.
   - **Fan-made player cards** are off in the Collection until the player turns them on.
-  - **Pictures.** No build bundles a fan-made picture; they download. "Fan-made only" still downloads the official cards a fan-made scenario or a kept deck uses. The Collection plays no part in the downloads: a fan-made set that is off there still downloads, on every platform (user instructions, 2026-12-08, 2026-12-14).
+  - **Pictures.** Only a full build bundles the fan-made pictures (user instruction, 2026-12-26); in every other build they download. "Fan-made only" still downloads the official cards a fan-made scenario or a kept deck uses. The Collection plays no part in the downloads: a fan-made set that is off there still downloads, on every platform (user instructions, 2026-12-08, 2026-12-14).
   - **Campaign Mode.** Oaths of the Rohirrim has none: its rules sheet prints no campaign rules, so the cycle is `kind: "cycle"`, played from the Scenarios tab.
   - **Donations.** The project's own links stay. The README and the About page say that fan-made content is free and that no donation pays for it. The credit links ALeP's support page for players who want to support the fan-made content (user instruction, 2026-12-06).
 
@@ -89,7 +89,7 @@ Exit: `pnpm browser shot` of each screen with the Children of Eorl data, both th
 
 ## 5. Storage
 
-The Storage page of Settings and the first-launch question (`docs/design-system.md`, Pictures on this device) gain the choice of which pictures download (plan accepted by the user, 2026-12-06). No client bundles a fan-made picture. Nothing fan-made downloads until the player chooses Both or Fan-made; after that the download mode (As I play, Everything now, Only when I ask) applies to fan-made pictures as to official ones.
+The Storage page of Settings and the first-launch question (`docs/design-system.md`, Pictures on this device) gain the choice of which pictures download (plan accepted by the user, 2026-12-06). No client but a full build bundles a fan-made picture. Nothing fan-made downloads until the player chooses Both or Fan-made; after that the download mode (As I play, Everything now, Only when I ask) applies to fan-made pictures as to official ones.
 
 ### 5.1 The setting and the page, web app
 
@@ -102,7 +102,7 @@ Exit: `pnpm browser shot` of the Storage page and the sheet with a fixture fan-m
 
 ### 5.2 The pack and the hosting
 
-- The pack (`scripts/build/pack-scans.ts`) writes each picture's origin in the web app's list of files and bundles no picture of a card with an origin, in any build. A test holds it.
+- The pack (`scripts/build/pack-scans.ts`) writes each picture's origin in the web app's list of files and packs no picture of a card with an origin; only `pnpm assets full` adds them, for a full build. Tests hold both.
 - Fan-made pictures live in their own Cloudflare R2 buckets (`ringsplayer-fan-made`, `ringsplayer-fan-made-test`), apart from the site's static files, the big-files buckets and the asset mirror, so a publisher's change or a withdrawn permission needs no release. The Worker (`webapp/worker.ts`) answers them on the site's own address by sha256, as it answers the big files. A named command fills the bucket from the pinned files; the asset mirror keeps skipping them.
 - `PRIVACY.md` says the site also serves fan-made pictures.
 

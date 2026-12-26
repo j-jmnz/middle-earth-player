@@ -1,4 +1,4 @@
-// The fan-made pictures a phone or desktop build can download (docs/architecture.md, Fan-made pictures on the phone and the desktop). No build bundles one (pack-origin.ts); the pack writes their rows (key, publisher,
+// The fan-made pictures a phone or desktop build can download (docs/architecture.md, Fan-made pictures on the phone and the desktop). Only a full build bundles them (pack-full.ts); the pack writes their rows (key, publisher,
 // SHA-256, size and pixels) into src/screens/images/fan-made/list.ts, which the app reads to offer and verify a download. The rows come from the same plan the web app's list of files does
 // (scripts/webapp/fan-made-pictures.ts). A plain pack writes the empty list and reads no picture and no network; the release's assets job asks for the rows (`PACK_FAN_MADE=1`, docs/development.md, Fan-made
 // pictures in a build) and each row is kept only when the production store holds its file (the bucket the site serves from, or the site itself: `FanMadeStore`), so a release never offers a
@@ -32,11 +32,20 @@ const TIMEOUT_MS = 20_000;
 export function listSource(pictures: readonly Row[]): string {
   const rows = pictures.map((picture) => `  { key: ${JSON.stringify(picture.key)}, publisher: ${JSON.stringify(picture.publisher)}, sha256: ${JSON.stringify(picture.sha256)}, size: ${picture.size}, width: ${picture.width}, height: ${picture.height} },`);
   const body = rows.length > 0 ? `\n${rows.join("\n")}\n` : "";
-  return `import type { FanMadeFile } from "./files";\n\n// Leave this array empty in git. scripts/build/pack-scans.ts replaces it in a release's assets job with the fan-made pictures the site holds (rows only: no build bundles a fan-made picture).\nexport const FAN_MADE_FILES: readonly FanMadeFile[] = [${body}];\n`;
+  return `import type { FanMadeFile } from "./files";\n\n// Leave this array empty in git. scripts/build/pack-scans.ts replaces it in a release's assets job with the fan-made pictures the site holds (rows only: a full build bundles them and keeps this empty, scripts/build/pack-full.ts).\nexport const FAN_MADE_FILES: readonly FanMadeFile[] = [${body}];\n`;
 }
 
 export function writeFanMadeList(listPath: string, pictures: readonly Row[]): void {
   writeFileSync(listPath, listSource(pictures));
+}
+
+/** The source of bundled.ts, which says whether the build's scan map holds the fan-made pictures: true only in a full build (pack-full.ts); every plain pack writes the committed false. */
+export function bundledSource(bundled: boolean): string {
+  return `// Leave this false in git. scripts/build/pack-full.ts sets it to true for a full build (docs/releasing.md, Full builds), whose scan map holds the fan-made pictures: nothing of theirs is left to download.\nexport const FAN_MADE_BUNDLED: boolean = ${bundled};\n`;
+}
+
+export function writeBundled(bundledPath: string, bundled: boolean): void {
+  writeFileSync(bundledPath, bundledSource(bundled));
 }
 
 /**
