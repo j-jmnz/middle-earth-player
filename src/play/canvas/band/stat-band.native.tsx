@@ -9,7 +9,7 @@ import type { IconName } from "../../../ui/icon-map.ts";
 import { withAlphaHex, type TableTokens } from "../../../ui/tokens.ts";
 import { groundOf, statInk } from "../avatars/avatar-marks.native.tsx";
 import { BadgeIcon, type Fonts, type TokenImages } from "../pieces.native.tsx";
-import { TICK, tickPath } from "../stat-tick.ts";
+import { TICK, tickPath } from "../pills/stat-tick.ts";
 import { bandPlan } from "./stat-band.ts";
 
 const ICON: Readonly<Record<AvatarStats["stats"][number]["stat"], IconName>> = { willpower: "willpower", attack: "attack", defense: "defense", threat: "threat", questPoints: "questPoints" };

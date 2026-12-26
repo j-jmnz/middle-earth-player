@@ -1,9 +1,9 @@
 // Rules: rr.modifiers, rr.hit-points (data/rules/entries.json). The long-press preview says a card's numbers now, so nobody adds "+2" to a printed number (user request, 2026-12-26).
 import { describe, expect, it } from "vitest";
 
-import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
-import { TABLES } from "../../ui/words/index.ts";
-import { cardEffects, chipText } from "./card-effects.ts";
+import { idOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { TABLES } from "../../../ui/words/index.ts";
+import { cardEffects, chipText } from "../card-effects.ts";
 import { changeOf, numbersSpeech, numberText, previewNumbers } from "./preview-numbers.ts";
 
 const TRACKER = "01045";

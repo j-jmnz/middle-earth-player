@@ -50,7 +50,7 @@ import { stageTimePreviewWords, timeDialWarms } from "../words/scenarios/ring-ma
 import { clueRole } from "../readouts/eorl/aldburg.ts";
 import { costsOf } from "../../catalog/costs.ts";
 import { effectsOfCard } from "../../rules/families/misc/text.ts";
-import { previewNumbers } from "./preview-numbers.ts";
+import { previewNumbers } from "./preview/preview-numbers.ts";
 import type { ReadyState } from "./preview-words.ts";
 
 // A card code as the preview draws it: its name, its picture (or null) by picture key (picture-key.ts: side B of a revealed quest

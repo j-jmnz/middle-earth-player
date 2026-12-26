@@ -1,8 +1,8 @@
 // The night pill with three dots that stands for the effects a card has no room to draw (docs/design-system-table.md, Tokens and effects): never a bare count, since the effect pills hold the numbers now and "2" would read as one of them. The preview lists every effect.
 import { Circle, Group, RoundedRect } from "@shopify/react-native-skia";
 
-import type { TableTokens } from "../../ui/tokens.ts";
-import { MORE_W } from "./badge-room.ts";
+import type { TableTokens } from "../../../ui/tokens.ts";
+import { MORE_W } from "../badge-room.ts";
 
 export function MorePill({ x, y, t, s }: { x: number; y: number; t: TableTokens; s: number }) {
   const size = MORE_W * s;

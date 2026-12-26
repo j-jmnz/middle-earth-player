@@ -1,6 +1,6 @@
 // The triangle beside a number an effect changed, up for raised and down for lowered, so the change does not hang on colour (docs/design-system-table.md, Tokens
 // and effects; Small phones). The effect pills (pieces.native.tsx, Badges) and the stat band (band/stat-band.native.tsx) draw it, and the pill's width counts it. Pure.
-import { chipText, type StatBadge } from "../cards/card-effects.ts";
+import { chipText, type StatBadge } from "../../cards/card-effects.ts";
 
 /** The room the triangle takes after the number, in points at Medium. */
 export const TICK = 4;

@@ -1,7 +1,7 @@
 // docs/design-system-table.md, Tokens and effects: a pill holds its icon, the number now and a triangle that points the way the number moved.
 import { describe, expect, it } from "vitest";
 
-import type { StatBadge } from "../cards/card-effects.ts";
+import type { StatBadge } from "../../cards/card-effects.ts";
 import { chipWidth, TICK, tickPath } from "./stat-tick.ts";
 
 const badge = (value: number, delta: number): StatBadge => ({ stat: "attack", icon: "attack", word: "Attack", value, delta, lasting: false, floored: false });

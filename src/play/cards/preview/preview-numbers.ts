@@ -2,15 +2,15 @@
 //
 // A card in play's numbers now, for the long-press preview (preview-stats.tsx): the printed picture shows only the printed ones, and its effect lines only the changes, so the player would add them up (user request, 2026-12-26). The numbers
 // are the engine's, read as a portrait's are (avatar-stats.ts); nothing here adds one up.
-import type { ReduceContext } from "../../rules/engine/reduce.ts";
-import { heldBy } from "../../rules/core/holder-classes.ts";
-import { modifiedStat, printedStat } from "../../rules/core/keywords.ts";
-import { printedOf } from "../../rules/core/printed.ts";
-import type { ScenarioState } from "../../rules/core/state.ts";
-import type { Words } from "../../ui/words/index.ts";
-import { questPointsOf } from "../../rules/quest/quest.ts";
-import { avatarStats, type AvatarStatName, statNamesOf } from "./avatar/avatar-stats.ts";
-import type { BadgeStat } from "./card-effects.ts";
+import type { ReduceContext } from "../../../rules/engine/reduce.ts";
+import { heldBy } from "../../../rules/core/holder-classes.ts";
+import { modifiedStat, printedStat } from "../../../rules/core/keywords.ts";
+import { printedOf } from "../../../rules/core/printed.ts";
+import type { ScenarioState } from "../../../rules/core/state.ts";
+import type { Words } from "../../../ui/words/index.ts";
+import { questPointsOf } from "../../../rules/quest/quest.ts";
+import { avatarStats, type AvatarStatName, statNamesOf } from "../avatar/avatar-stats.ts";
+import type { BadgeStat } from "../card-effects.ts";
 
 /** One number of the row: the one now and the printed one, null where the card prints X. `left` is a character's or an enemy's hit points less its damage. */
 export type PreviewNumber = { stat: BadgeStat; now: number; printed: number | null; left?: number };
