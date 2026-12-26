@@ -5,7 +5,7 @@ import { useEffect, useState, type ReactNode } from "react";
 import { Platform, View } from "react-native";
 
 import { onlineConfig, type OnlineStore, type UpdateNeeds } from "../../campaign/online";
-import { foldRounds } from "../../play/store/rounds";
+import { foldRounds } from "../../play/store/log/rounds";
 import { useDatabases } from "../data/databases";
 import { ActionBar, BodyText, NavBar, PrimaryButton, Screen, ScreenScroll } from "../kit/chrome";
 import { RingLoader } from "../kit/ring-loader";

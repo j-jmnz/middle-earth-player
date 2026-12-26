@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { bestWin } from "./best-win.ts";
-import type { RunRecord } from "./runs.ts";
+import type { RunRecord } from "../runs.ts";
 
 // The Log's "Your best win" (docs/design-system-table.md, Reading panels): the lowest score (ltp.scoring) of the same game, never of another scenario, difficulty or number of players.
 const run = (over: Partial<RunRecord>): RunRecord => ({ scenarioId: "s", seatCount: 2, result: "won", lossCause: null, score: 180, rounds: 5, setup: { difficulty: "Normal", modeCard: null, seats: [] }, ...over }) as RunRecord;

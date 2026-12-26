@@ -25,7 +25,7 @@ import { discardDestination } from "../core/destroy.ts";
 import { destroyCard, isPlayerCardEffect, placeDamage } from "../core/keywords.ts";
 import type { CardInstance, ScenarioState } from "../core/state.ts";
 import { flagged, inPlay, livingSeats, updateCard, withSeat } from "../core/state.ts";
-import { setThreat } from "../core/threat-set.ts";
+import { setThreat } from "./threat-set.ts";
 import { printedOf, scenarioOwned, type PrintedCard } from "../core/printed.ts";
 import { isTurncoatCode } from "../core/turncoat-card.ts";
 import { shuffleIntoEncounterDeck } from "./verbs.ts";

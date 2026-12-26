@@ -9,7 +9,7 @@ import { withAlphaHex } from "../../../ui/tokens.ts";
 import { touch, useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { useWords } from "../../../ui/words/index.ts";
-import type { LogFilter } from "../../store/log-entries.ts";
+import type { LogFilter } from "../../store/log/log-entries.ts";
 
 const FILTERS: readonly LogFilter[] = ["all", "quest", "combat", "threat", "cards"];
 

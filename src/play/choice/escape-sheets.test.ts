@@ -8,7 +8,7 @@ import { reduce } from "../../rules/engine/reduce.ts";
 import { revealFromTop, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 
 import { momentOf } from "../store/outcome.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { readoutFor } from "../readouts/readout.ts";
 import type { Sheet, SheetNames } from "./sheet-types.ts";
 import { sheetFor } from "./sheets.ts";

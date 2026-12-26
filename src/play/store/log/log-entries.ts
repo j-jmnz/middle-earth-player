@@ -1,9 +1,9 @@
 // A round of the Log as the panel draws it (docs/design-system-table.md, Reading panels): the steps (log.ts) and the player's own moves (log-moves.ts) under the phase they happened in, with
 // what belongs together in one entry: the resources of a Resource phase, a commitment, the quest and its progress, an ability and what it did, an attack from its start to its end. Pure.
-import type { EngineStep } from "../../rules/engine/reduce.ts";
+import type { EngineStep } from "../../../rules/engine/reduce.ts";
 
-import { plural } from "../words/list.ts";
-import { seatName, seatSubject } from "../words/seat.ts";
+import { plural } from "../../words/list.ts";
+import { seatName, seatSubject } from "../../words/seat.ts";
 import { causeText, logLines, seatsOf, signed, type LogLine, type LogMark, type LogNames } from "./log.ts";
 import { moveWords, namesOf } from "./log-moves.ts";
 import { progressOfQuest } from "./quest-progress.ts";

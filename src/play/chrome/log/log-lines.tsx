@@ -7,7 +7,7 @@ import { useUiScale } from "../../../ui/ui-scale.ts";
 import { withAlphaHex } from "../../../ui/tokens.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { useWords } from "../../../ui/words/index.ts";
-import { entrySpeech, type LogEntry, type LogSection, type ThreatRow } from "../../store/log-entries.ts";
+import { entrySpeech, type LogEntry, type LogSection, type ThreatRow } from "../../store/log/log-entries.ts";
 import { LineMark } from "../table-chrome.tsx";
 import { phaseHeading, roundWords } from "./log-words.ts";
 

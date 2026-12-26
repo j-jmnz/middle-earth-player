@@ -138,7 +138,7 @@ describe("a table this build is too old for", () => {
 });
 
 describe("the rounds the table's Log reads", () => {
-  // The fold the screens give is the table's own (src/play/store/rounds.ts); here one that keeps the round of each move.
+  // The fold the screens give is the table's own (src/play/store/log/rounds.ts); here one that keeps the round of each move.
   const foldRounds: NonNullable<SessionConfig["foldRounds"]> = (kept, before, after, steps) =>
     before.round === after.round ? { earlier: kept.earlier, roundSteps: [...kept.roundSteps, ...steps] } : { earlier: [...kept.earlier, { round: before.round, steps: kept.roundSteps }], roundSteps: steps };
 

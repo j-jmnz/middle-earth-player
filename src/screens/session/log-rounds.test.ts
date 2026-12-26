@@ -1,4 +1,4 @@
-// Rules: rr.step-7-3, rr.step-7-4 (data/rules/entries.json). The rounds the Log shows of real saved games (src/play/store/rounds.ts): what an effect does at the end of a round, after the
+// Rules: rr.step-7-3, rr.step-7-4 (data/rules/entries.json). The rounds the Log shows of real saved games (src/play/store/log/rounds.ts): what an effect does at the end of a round, after the
 // refresh's threat too, is a line of the round it ends, and what the next round asks before its Resource phase collects is that round's. The phases the engine noted for its steps
 // (src/rules/engine/step-notes.ts) come in the order of the round, with the player's own moves among them.
 import { describe, expect, it } from "vitest";
@@ -10,7 +10,7 @@ import type { FixtureName } from "../../campaign/fixtures/registry.ts";
 import type { ReplayObserver } from "../../campaign/replay.ts";
 import { contextOf, resume } from "../../campaign/session.ts";
 import { resumeStandalone } from "../../campaign/standalone.ts";
-import { foldRounds, NO_ROUNDS } from "../../play/store/rounds.ts";
+import { foldRounds, NO_ROUNDS } from "../../play/store/log/rounds.ts";
 import type { ScenarioState } from "../../play/store/store.ts";
 
 const PHASES = ["Beginning of round", "Resource", "Planning", "Quest", "Travel", "Encounter", "Combat", "Refresh", "End of round"] as const;

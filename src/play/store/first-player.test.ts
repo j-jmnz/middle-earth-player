@@ -4,10 +4,10 @@ import { DIAL_SIZE, TOKEN_SIZE, tokenCaption } from "../chrome/top-bar-layout.ts
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { nowFirstOf, stampFirst, tokenMoved, tokenSeat } from "./first-player.ts";
-import { logLines, type LogNames } from "./log.ts";
+import { logLines, type LogNames } from "./log/log.ts";
 import { momentsOf } from "./outcome.ts";
 import { threatSelector } from "./selectors.ts";
-import { NO_ROUNDS, nextRounds } from "./rounds.ts";
+import { NO_ROUNDS, nextRounds } from "./log/rounds.ts";
 import { twoHanded } from "./seat-fixture.ts";
 
 const names: LogNames = { card: (id) => id, code: (code) => code, effectCard: () => null, rule: () => null, line: () => null };

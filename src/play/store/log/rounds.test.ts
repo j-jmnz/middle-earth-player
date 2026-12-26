@@ -1,12 +1,12 @@
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { expectOk } from "../../rules/core/test-fixture.ts";
-import { reduce, startScenario, type EngineStep, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
-import { noteRise } from "../../rules/engine/step-notes.ts";
-import { starterStart, starterWorld } from "../../../test/scenarios/a-shadow-of-the-past/game.ts";
+import { expectOk } from "../../../rules/core/test-fixture.ts";
+import { reduce, startScenario, type EngineStep, type ReduceContext, type ScenarioState } from "../../../rules/engine/reduce.ts";
+import { noteRise } from "../../../rules/engine/step-notes.ts";
+import { starterStart, starterWorld } from "../../../../test/scenarios/a-shadow-of-the-past/game.ts";
 
 import { finishedRound, finishedSteps, logPage, nextRounds, NO_ROUNDS, type Rounds } from "./rounds.ts";
-import { createTableStore } from "./store.ts";
+import { createTableStore } from "../store.ts";
 
 // The Log's record of the whole game (docs/design-system-table.md, Reading panels): each round's steps stay when the next round starts, the refresh and what ends a round belong to the round
 // it ends (rr.step-7-3), where the engine raised the round (src/rules/engine/step-notes.ts), and an Undo over the end of a round brings the round back.

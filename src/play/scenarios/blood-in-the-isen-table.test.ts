@@ -8,7 +8,7 @@ import { isenTable } from "../../../test/scenarios/blood-in-the-isen/moments.ts"
 import type { EngineStep } from "../../rules/core/intents.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { isenBeats } from "../readouts/eorl/isen-beats.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { captionOf, fitsCaption } from "../chrome/top-bar-layout.ts";
 import { fordsStepWords } from "../words/scenarios/blood-in-the-isen/steps.ts";
 

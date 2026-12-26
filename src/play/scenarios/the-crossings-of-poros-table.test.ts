@@ -9,7 +9,7 @@ import { idOf, legalIntents, opened, send, tableFromLayout, type Layout } from "
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { sheetFor } from "../choice/sheets.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { randomStageDetail } from "../words/scenarios/haradrim/poros-table.ts";
 import type { EngineStep } from "../../rules/core/intents.ts";
 import { serpentDetail } from "../readouts/haradrim/serpent.ts";

@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { TABLES } from "../../../ui/words/index.ts";
-import type { RoundFigures } from "../../store/round-figures.ts";
+import type { RoundFigures } from "../../store/log/round-figures.ts";
 import { logWidth } from "./log-width.ts";
 import { phaseHeading, questWords, roundWords, threatWords } from "./log-words.ts";
 

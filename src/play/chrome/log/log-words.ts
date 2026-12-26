@@ -1,7 +1,7 @@
 // The menu words of the Log's figures and headings, for a sighted player and for a screen reader: the round's name, its quest, each player's threat. Pure.
 import { groupWord, type Words } from "../../../ui/words/index.ts";
-import type { Phase } from "../../store/round-notes.ts";
-import type { RoundFigures } from "../../store/round-figures.ts";
+import type { Phase } from "../../store/log/round-notes.ts";
+import type { RoundFigures } from "../../store/log/round-figures.ts";
 import { seatName } from "../../words/seat.ts";
 
 /** The round by name: "Setup", "Round 5". */

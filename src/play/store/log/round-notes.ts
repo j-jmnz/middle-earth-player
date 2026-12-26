@@ -1,7 +1,7 @@
 // What the Log needs beside a round's steps, kept with them as each move is folded in (rounds.ts): the phase and the attack each step belongs to, the threat it left, the player's own moves,
 // which no engine step tells (a card played, the travel), and the tables the round started and ended on, for its summary. Pure.
-import type { EngineStep, PlayerIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
-import { phaseAt, placesOf, threatSetsOf, type ThreatSet } from "../../rules/engine/step-notes.ts";
+import type { EngineStep, PlayerIntent, ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
+import { phaseAt, placesOf, threatSetsOf, type ThreatSet } from "../../../rules/engine/step-notes.ts";
 
 export type Phase = ScenarioState["phase"];
 

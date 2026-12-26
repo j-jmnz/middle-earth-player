@@ -7,7 +7,7 @@ import { View } from "react-native";
 
 import type { BriefingSeat, Problem } from "../../campaign/briefing";
 import { faceOf, onlineConfig, onlineDeckOf, openSpecOf } from "../../campaign/online";
-import { foldRounds } from "../../play/store/rounds";
+import { foldRounds } from "../../play/store/log/rounds";
 import type { World } from "../../campaign/world";
 import type { Difficulty, StartingResources } from "../../catalog/scenario-data";
 import { useDatabases } from "../data/databases";

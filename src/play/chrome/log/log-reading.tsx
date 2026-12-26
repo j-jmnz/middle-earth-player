@@ -4,10 +4,10 @@ import { Platform } from "react-native";
 import { useStore } from "zustand";
 
 import { useSizeClass } from "../../../ui/use-size-class.ts";
-import type { LogNames } from "../../store/log.ts";
-import { logSections, threatTrack, type LogFilter } from "../../store/log-entries.ts";
-import { roundFigures, type Scoring } from "../../store/round-figures.ts";
-import { logPage, type RoundLog } from "../../store/rounds.ts";
+import type { LogNames } from "../../store/log/log.ts";
+import { logSections, threatTrack, type LogFilter } from "../../store/log/log-entries.ts";
+import { roundFigures, type Scoring } from "../../store/log/round-figures.ts";
+import { logPage, type RoundLog } from "../../store/log/rounds.ts";
 import type { TableStore } from "../../store/store.ts";
 import { LogPanel, type LogView } from "./log-panel.tsx";
 import type { RoundRow } from "./log-rounds.tsx";

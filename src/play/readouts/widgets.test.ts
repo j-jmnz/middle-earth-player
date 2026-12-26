@@ -12,7 +12,7 @@ import { fordTable, loadFordWorld, type FordWorld } from "../../../test/scenario
 import { loadWorld, table, type World } from "../../../test/scenarios/a-shadow-of-the-past/scene.ts";
 
 import { ledgerLine, ruleTitle } from "../cards/ledger.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { headingReadout, nightmareCardId, widgetReadouts } from "./widgets.ts";
 
 let ford: FordWorld;

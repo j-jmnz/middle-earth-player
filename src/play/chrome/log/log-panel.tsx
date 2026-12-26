@@ -1,5 +1,5 @@
 // The Log (docs/design-system-table.md, Reading panels): the whole game on paper, one round at a time, in the reading panels' frame. It opens on the round being played; the two buttons
-// beside the round's name go to the rounds before and after it (store/rounds.ts), and the name opens the list of them all, which stands beside the lines where the panel is wide.
+// beside the round's name go to the rounds before and after it (store/log/rounds.ts), and the name opens the list of them all, which stands beside the lines where the panel is wide.
 import { useRef, type ComponentRef, type Ref } from "react";
 import { Platform, Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 
@@ -14,8 +14,8 @@ import { shrinkFloor, textSize, touch, useUiScale } from "../../../ui/ui-scale.t
 import { focusNode } from "../../../ui/use-reader-focus.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { useWords } from "../../../ui/words/index.ts";
-import type { LogFilter, LogSection, threatTrack } from "../../store/log-entries.ts";
-import type { LogPage } from "../../store/rounds.ts";
+import type { LogFilter, LogSection, threatTrack } from "../../store/log/log-entries.ts";
+import type { LogPage } from "../../store/log/rounds.ts";
 import { CLOSE_CLEAR, PanelClose } from "../reading-panels.tsx";
 import { usePanelFocus } from "../use-panel-focus.ts";
 import { Chevron } from "./chevron.tsx";

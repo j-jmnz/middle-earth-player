@@ -6,7 +6,7 @@
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 
-import type { LogMark } from "./log.ts";
+import type { LogMark } from "./log/log.ts";
 import { plural } from "../words/list.ts";
 import { raceTestLine, raceTestTitle } from "../words/scenarios/mordor/race-test.ts";
 import { reshuffleWords } from "./pile-ids.ts";

@@ -1,7 +1,7 @@
 // The words of a player's own move in the Log (round-notes.ts): the card played, the ability used, the travel. Pure.
-import { hostName, playWords } from "../cards/host-words.ts";
-import { listAnd } from "../words/list.ts";
-import { seatSubject } from "../words/seat.ts";
+import { hostName, playWords } from "../../cards/host-words.ts";
+import { listAnd } from "../../words/list.ts";
+import { seatSubject } from "../../words/seat.ts";
 import { seatsOf, type LogNames } from "./log.ts";
 import type { LogMove } from "./round-notes.ts";
 

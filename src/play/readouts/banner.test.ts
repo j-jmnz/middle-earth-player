@@ -14,7 +14,7 @@ import { RING_BEARER, starterStart, starterWorld } from "../../../test/scenarios
 import { buildTable, idsOf, SAM, sceneCards } from "../../../test/harness/scene.ts";
 
 import { momentOf, roundSummary } from "../store/outcome.ts";
-import { finishedSteps, nextRounds, NO_ROUNDS } from "../store/rounds.ts";
+import { finishedSteps, nextRounds, NO_ROUNDS } from "../store/log/rounds.ts";
 import { guideLine } from "../phases/reference.ts";
 import { createTableStore } from "../store/store.ts";
 

@@ -1,18 +1,18 @@
 // Rules: rr.step-1-2, rr.step-7-3, rr.scoring (a score adds 10 for each completed round). The engine steps of the whole game, kept round by round for the Log
 // (docs/design-system-table.md, Reading panels): the finished rounds and the round on the table. The table's store folds each accepted intent in (store.ts, keepIntent),
 // reopening a save folds each replayed one, and the online session folds each entry of the room's log (src/campaign/online/session). Pure.
-import type { EngineStep, PlayerIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
-import { riseOf } from "../../rules/engine/step-notes.ts";
+import type { EngineStep, PlayerIntent, ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
+import { riseOf } from "../../../rules/engine/step-notes.ts";
 
-import { carryHidden, stampHidden, typeIn } from "../readouts/against-the-shadow/blood-steps.ts";
-import { stampControl } from "../readouts/against-the-shadow/osgiliath-steps.ts";
-import { stampVale } from "../readouts/against-the-shadow/vale-steps.ts";
-import { stampBack } from "../readouts/quest-reset.ts";
-import { stampCounted } from "./counted.ts";
-import { stampFirst } from "./first-player.ts";
+import { carryHidden, stampHidden, typeIn } from "../../readouts/against-the-shadow/blood-steps.ts";
+import { stampControl } from "../../readouts/against-the-shadow/osgiliath-steps.ts";
+import { stampVale } from "../../readouts/against-the-shadow/vale-steps.ts";
+import { stampBack } from "../../readouts/quest-reset.ts";
+import { stampCounted } from "../counted.ts";
+import { stampFirst } from "../first-player.ts";
 import { hasWords } from "./log.ts";
 import { listedMove, NO_NOTES, placed, type RoundNotes } from "./round-notes.ts";
-import { stampVillagers } from "./villager-steps.ts";
+import { stampVillagers } from "../villager-steps.ts";
 
 /** One round's engine steps, oldest first, and what the Log keeps beside them (none for a list made without the fold). Round 0 is the Setup. */
 export type RoundLog = { round: number; steps: readonly EngineStep[]; notes?: RoundNotes };

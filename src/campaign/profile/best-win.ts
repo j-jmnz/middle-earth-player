@@ -1,5 +1,5 @@
 // Rules: ltp.scoring (data/rules/entries.json): the lower score is the better one. The player's best win of a scenario, for the Log's list of rounds. Pure.
-import type { RunRecord } from "./runs.ts";
+import type { RunRecord } from "../runs.ts";
 
 /** What a run is weighed by. */
 export type Weighed = Pick<RunRecord, "scenarioId" | "seatCount" | "result" | "lossCause" | "score" | "setup">;

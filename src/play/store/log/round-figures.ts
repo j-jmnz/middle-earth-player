@@ -1,6 +1,6 @@
 // Rules: ltp.scoring, rr.scoring, faq.scoring, rr.step-3-4 (data/rules/entries.json). A round of the Log in figures, for the list of rounds: the quest, each player's threat, the
 // heroes lost and the score a win there would give. Read from the round's steps and the tables it started and ended on (round-notes.ts). Pure.
-import type { ScenarioState } from "../../rules/engine/reduce.ts";
+import type { ScenarioState } from "../../../rules/engine/reduce.ts";
 
 import type { LogNames } from "./log.ts";
 import type { RoundLog } from "./rounds.ts";

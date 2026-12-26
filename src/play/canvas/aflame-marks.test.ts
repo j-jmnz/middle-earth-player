@@ -5,7 +5,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { CODES, idOf, loadRaidWorld, raidTable, type RaidLayout, type RaidWorld } from "../../../test/scenarios/raid-on-the-grey-havens/scene.ts";
 
 import { effectLines, slotNumbers } from "../cards/card-effects.ts";
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 
 let world: RaidWorld;
 

@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import type { EngineStep, PlayerIntent, ScenarioState } from "../../rules/engine/reduce.ts";
+import type { EngineStep, PlayerIntent, ScenarioState } from "../../../rules/engine/reduce.ts";
 
 import type { LogNames } from "./log.ts";
 import { entrySpeech, logSections, threatTrack } from "./log-entries.ts";

@@ -22,9 +22,9 @@ import { threatSourcesOf } from "../readouts/threat-sources.ts";
 import { readoutFor } from "../readouts/readout.ts";
 import { scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { setAsideList } from "../store/set-aside.ts";
-import { logLines, type LogNames } from "../store/log.ts";
+import { logLines, type LogNames } from "../store/log/log.ts";
 import { momentOf } from "../store/outcome.ts";
-import { NO_ROUNDS, nextRounds } from "../store/rounds.ts";
+import { NO_ROUNDS, nextRounds } from "../store/log/rounds.ts";
 import { createTableStore } from "../store/store.ts";
 import { instructionWords } from "../words/instruction.ts";
 

@@ -7,7 +7,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
 import { carriedResources, faceOf, onlineConfig, openSpecOf, parseOnlineDeck, type OnlineStore } from "../../campaign/online";
-import { foldRounds } from "../../play/store/rounds";
+import { foldRounds } from "../../play/store/log/rounds";
 import { gameReport } from "../../campaign/report";
 import { factsJobOf } from "../../campaign/run-facts/play-facts-job";
 import { contextOf } from "../../campaign/session";

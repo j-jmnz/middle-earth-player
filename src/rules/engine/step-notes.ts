@@ -7,7 +7,7 @@ import type { ScenarioState } from "../core/state-types.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { effectById } from "../windows/listen.ts";
 
-export { threatSetsOf, type ThreatSet } from "../core/threat-set.ts";
+export { threatSetsOf, type ThreatSet } from "../interpret/threat-set.ts";
 
 /** `at`: how many steps came before the round rose. `table`: the table the old round left, with the new round's number. */
 export type Rise = { at: number; table: ScenarioState };

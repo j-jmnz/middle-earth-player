@@ -20,7 +20,7 @@ import { sheetFor } from "../choice/sheets.ts";
 import type { PickSheet, SheetNames, WindowSheet } from "../choice/sheet-types.ts";
 import { NO_HIGHLIGHT } from "../store/peek.ts";
 import { momentOf } from "../store/outcome.ts";
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import { cardSpeech, type CardSpeechDeps } from "../words/card-speech.ts";
 
 const built = (layout: Layout = {}) => tableFromLayout("the-dread-realm", { phase: "Quest", deck: ["f0", "f0", "f0", "f0"], ...layout });

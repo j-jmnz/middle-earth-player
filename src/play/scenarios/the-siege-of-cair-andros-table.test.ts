@@ -32,7 +32,7 @@ import { questStatNow } from "../phases/quest-stat.ts";
 import { cairAndrosStageLines } from "../readouts/against-the-shadow/cair-andros.ts";
 import { advanceWords } from "../readouts/quest-advance.ts";
 import { momentOf } from "../store/outcome.ts";
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import { keepIntent, type Kept } from "../store/store.ts";
 import { scenarioDials } from "../readouts/scenario-dials.ts";
 import { adjustWords, threatSourcesOf } from "../readouts/threat-sources.ts";

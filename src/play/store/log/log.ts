@@ -1,32 +1,32 @@
 // The table's log: a round's engine steps in words, each with its cause from phase 8d (the rule title, or the card and
 // its printed line), so a player can check a number against its source. It is text, not a control.
-import type { PlayInto } from "../cards/host-words.ts";
-import { listAnd, plural } from "../words/list.ts";
-import { countedOf } from "./counted.ts";
-import { nowFirstOf, nowFirstWords } from "./first-player.ts";
-import { isBackStep } from "../readouts/quest-reset.ts";
-import { villagersOf } from "./villager-steps.ts";
-import { controlOf } from "../readouts/against-the-shadow/osgiliath-steps.ts";
-import { hiddenLines, hiddenOf } from "../readouts/against-the-shadow/blood-steps.ts";
-import { valeQuiet, valeStepWords } from "../readouts/against-the-shadow/vale-steps.ts";
-import { changeWords } from "../readouts/against-the-shadow/osgiliath.ts";
-import { changedWords } from "../words/scenarios/against-the-shadow/amon-din.ts";
-import { barredWords } from "../words/scenarios/against-the-shadow/osgiliath.ts";
-import { reshuffleWords } from "./pile-ids.ts";
-import { escapeCountedWords, escapeResultTitle } from "../words/scenarios/escape.ts";
-import { attachedWords } from "../words/scenarios/haradrim/capture.ts";
-import { deckDiscardWords } from "../words/scenarios/mordor/deck-discard.ts";
-import { discardedRandomWords } from "../words/scenarios/haradrim/random-discard.ts";
-import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
-import { trackLogLine } from "../words/scenarios/haradrim/track.ts";
-import { raceTestLine } from "../words/scenarios/mordor/race-test.ts";
-import { stageStepLine } from "../words/stage-steps.ts";
-import { discoverLogLine, setAsideLine } from "../words/scenarios/wilderland.ts";
-import { poisonLine, unconsciousLine } from "../words/scenarios/the-hobbit/poison.ts";
-import { fordsStepWords } from "../words/scenarios/blood-in-the-isen/steps.ts";
-import type { Cause } from "../../rules/core/cause.ts";
-import type { EngineStep } from "../../rules/core/intents.ts";
-import { seatInText, seatName, seatSubject } from "../words/seat.ts";
+import type { PlayInto } from "../../cards/host-words.ts";
+import { listAnd, plural } from "../../words/list.ts";
+import { countedOf } from "../counted.ts";
+import { nowFirstOf, nowFirstWords } from "../first-player.ts";
+import { isBackStep } from "../../readouts/quest-reset.ts";
+import { villagersOf } from "../villager-steps.ts";
+import { controlOf } from "../../readouts/against-the-shadow/osgiliath-steps.ts";
+import { hiddenLines, hiddenOf } from "../../readouts/against-the-shadow/blood-steps.ts";
+import { valeQuiet, valeStepWords } from "../../readouts/against-the-shadow/vale-steps.ts";
+import { changeWords } from "../../readouts/against-the-shadow/osgiliath.ts";
+import { changedWords } from "../../words/scenarios/against-the-shadow/amon-din.ts";
+import { barredWords } from "../../words/scenarios/against-the-shadow/osgiliath.ts";
+import { reshuffleWords } from "../pile-ids.ts";
+import { escapeCountedWords, escapeResultTitle } from "../../words/scenarios/escape.ts";
+import { attachedWords } from "../../words/scenarios/haradrim/capture.ts";
+import { deckDiscardWords } from "../../words/scenarios/mordor/deck-discard.ts";
+import { discardedRandomWords } from "../../words/scenarios/haradrim/random-discard.ts";
+import { detachLine, grappleLine } from "../../words/scenarios/grapple.ts";
+import { trackLogLine } from "../../words/scenarios/haradrim/track.ts";
+import { raceTestLine } from "../../words/scenarios/mordor/race-test.ts";
+import { stageStepLine } from "../../words/stage-steps.ts";
+import { discoverLogLine, setAsideLine } from "../../words/scenarios/wilderland.ts";
+import { poisonLine, unconsciousLine } from "../../words/scenarios/the-hobbit/poison.ts";
+import { fordsStepWords } from "../../words/scenarios/blood-in-the-isen/steps.ts";
+import type { Cause } from "../../../rules/core/cause.ts";
+import type { EngineStep } from "../../../rules/core/intents.ts";
+import { seatInText, seatName, seatSubject } from "../../words/seat.ts";
 
 export type LogNames = {
   // The game's extra seat (ScenarioState.ally), named by its title in place of "Player N".

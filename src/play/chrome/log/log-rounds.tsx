@@ -7,7 +7,7 @@ import { withAlphaHex } from "../../../ui/tokens.ts";
 import { touch, useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { useWords } from "../../../ui/words/index.ts";
-import type { RoundFigures } from "../../store/round-figures.ts";
+import type { RoundFigures } from "../../store/log/round-figures.ts";
 import { questWords, roundWords, threatWords } from "./log-words.ts";
 
 /** A round of the list; `figures` null for the Setup and for a round kept with none. */

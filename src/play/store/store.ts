@@ -16,8 +16,8 @@ import { keptPeek, peekSeat } from "./peek.ts";
 import { nextSeen, NONE_SEEN, type SeenCards } from "./seen-top.ts";
 import { draggableIds, dropTargets, type DropTarget } from "./selection.ts";
 import { endGate, leaveGate, nextGate, NO_SPOTLIGHT, type SpotlightGate } from "../spotlight/gate.ts";
-import { type RoundNotes } from "./round-notes.ts";
-import { finishedRound, nextRounds, roundsOf, type RoundLog, type Rounds } from "./rounds.ts";
+import { type RoundNotes } from "./log/round-notes.ts";
+import { finishedRound, nextRounds, roundsOf, type RoundLog, type Rounds } from "./log/rounds.ts";
 import { nextUndoable, type Undoable } from "./undo-history.ts";
 
 // The engine types the screens hold. src/screens reaches the reducer only through src/play and src/campaign.

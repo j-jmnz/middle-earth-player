@@ -8,7 +8,7 @@ import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { CODES, depthsTable, idOf, idsOf, loadDepthsWorld, send, start, type DepthsLayout, type DepthsWorld } from "../../../test/scenarios/the-thing-in-the-depths/scene.ts";
 
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import { tableLayout, type CardSlot, type LayoutViews, type PileViews } from "../layout/layout.ts";
 import { hitBounds, slotBounds } from "../layout/hits.ts";
 import { motionsBetween } from "../motion/motion.ts";

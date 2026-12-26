@@ -10,7 +10,7 @@ import type { ActiveScenario, ReplayObserver } from "../../campaign/replay";
 import type { World } from "../../campaign/world";
 import { cards, packs } from "../../catalog/schema";
 import { createTableStore, keepIntent, type Kept, type PlayerIntent, type ReduceContext, type ScenarioState, type TableStore } from "../../play/store/store";
-import { NO_ROUNDS, roundsOf, type Rounds } from "../../play/store/rounds";
+import { NO_ROUNDS, roundsOf, type Rounds } from "../../play/store/log/rounds";
 import type { Undoable } from "../../play/store/undo-history";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;

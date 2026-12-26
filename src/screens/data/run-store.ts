@@ -1,7 +1,7 @@
 import { and, asc, eq, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import type { Weighed } from "../../campaign/best-win";
+import type { Weighed } from "../../campaign/profile/best-win";
 import { readPlayFacts } from "../../campaign/run-facts/play-facts";
 import { readRunSetup } from "../../campaign/run-facts/run-setup";
 import { backfillRuns, type KnownGame, type KnownSave, type RunRecord } from "../../campaign/runs";
@@ -63,7 +63,7 @@ export function listRunRows<TRun>(user: UserDb<TRun>): RunRecord[] {
     .map(runOfRow);
 }
 
-/** The won runs of one scenario, with what the best of them is picked by (campaign/best-win.ts) and no more, as written: with no flush, so the Log can read them as it opens. */
+/** The won runs of one scenario, with what the best of them is picked by (campaign/profile/best-win.ts) and no more, as written: with no flush, so the Log can read them as it opens. */
 export function wonRuns<TRun>(user: UserDb<TRun>, scenarioId: string): Weighed[] {
   return user
     .select({ scenarioId: runs.scenarioId, seatCount: runs.seatCount, result: runs.result, lossCause: runs.lossCause, score: runs.score, setup: runs.setup })

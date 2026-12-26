@@ -1,9 +1,9 @@
-// What the table's Log says of the score (play/store/round-figures.ts, Scoring), which src/play does not count: the score of a table, and the player's best win of this scenario from History.
+// What the table's Log says of the score (play/store/log/round-figures.ts, Scoring), which src/play does not count: the score of a table, and the player's best win of this scenario from History.
 import { useMemo } from "react";
 
-import { bestWin } from "../../campaign/best-win";
+import { bestWin } from "../../campaign/profile/best-win";
 import { scoreOf } from "../../campaign/score";
-import type { Scoring } from "../../play/store/round-figures";
+import type { Scoring } from "../../play/store/log/round-figures";
 import { useDatabases } from "../data/databases";
 import { wonRuns } from "../data/run-store";
 import type { OpenedTable } from "./view";

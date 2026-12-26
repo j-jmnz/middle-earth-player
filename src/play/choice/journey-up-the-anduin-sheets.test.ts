@@ -5,7 +5,7 @@ import { resolveRecords } from "../../../test/harness/scene-kit.ts";
 import { CODES, idOf, loadUpanduinWorld, upanduinTable, type UpanduinWorld } from "../../../test/scenarios/journey-up-the-anduin/scene.ts";
 
 import { momentOf } from "../store/outcome.ts";
-import { logLines } from "../store/log.ts";
+import { logLines } from "../store/log/log.ts";
 import type { SheetNames } from "./sheet-types.ts";
 import { sheetFor } from "./sheets.ts";
 import { travelRefusals } from "./travel-refusals.ts";

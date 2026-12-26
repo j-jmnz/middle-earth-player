@@ -1,11 +1,11 @@
-// The names the table's log reads its lines with (play/store/log.ts, LogNames): cards by instance and by code, the card a cause names,
+// The names the table's log reads its lines with (play/store/log/log.ts, LogNames): cards by instance and by code, the card a cause names,
 // rule titles and ledger lines. Kept apart from the table view, which hands it the session, the game and the names it already holds.
 import { useMemo } from "react";
 
 import { useWords } from "../../ui/words";
 import { ledgerLine, ruleTitle } from "../../play/cards/ledger";
 import type { SheetNames } from "../../play/choice/sheet-types";
-import { causeKey, type LogNames } from "../../play/store/log";
+import { causeKey, type LogNames } from "../../play/store/log/log";
 import { effectById, playIntoRule, type ScenarioState } from "../../play/store/store";
 import type { OpenedTable } from "./view";
 
