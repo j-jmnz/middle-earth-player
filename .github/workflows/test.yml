@@ -83,10 +83,16 @@ jobs:
           RESULTS: ${{ needs.checks.result }} ${{ needs.shard.result }} ${{ needs.release-plan.result }}
         run: test "$RESULTS" = "success success success"
 
-  # The web build audited with axe-core in Chromium (docs/development.md, Commands). Its own job, so `test` stays as fast.
+  # The web build in Chromium: `a11y` audits it with axe-core (docs/development.md, Commands), `small` opens it at the smallest phone sizes (docs/development.md, Checking a
+  # screen in a browser). Jobs of their own, so `test` stays as fast, and side by side: each exports the web build itself, which costs less time than waiting for the other.
   a11y-web:
+    name: ${{ matrix.check }}-web
     runs-on: ubuntu-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        check: [a11y, small]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: ./.github/actions/install
@@ -94,9 +100,7 @@ jobs:
       # to take five minutes. The script installs them when a library is missing.
       - run: pnpm exec playwright install chromium
       - run: .github/scripts/linux-browser-deps.sh "$(node -e 'console.log(require("playwright").chromium.executablePath())')"
-      - run: pnpm test a11y
-      # The same export at the smallest phone sizes (docs/development.md, Checking a screen in a browser).
-      - run: pnpm test small --skip-export
+      - run: pnpm test ${{ matrix.check }}
 
   # The desktop app launched through Playwright's Electron driver under xvfb (docs/development.md, Commands): isolation, the drawn table, a save dialog for the backup, no request
   # off app://, and a relaunch that finds the save. Catalog only, no scans: the picture assertion is skipped here, and the booklets are packed only when present, so the release

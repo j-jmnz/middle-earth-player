@@ -14,7 +14,7 @@ const root = path.dirname(fileURLToPath(import.meta.url));
 // `pnpm test fast` (VITEST_FAST=1) leaves them out; `pnpm test` and CI run them, first and spread over the shards (scripts/tools/test-sequencer.ts).
 const slowFiles = [
   "scripts/card-smoke/**",
-  "src/play/compiler.test.ts",
+  "src/play/compiler-*.test.ts",
   "src/campaign/fixtures.test.ts",
   // The standalone fixtures' replays and the Nightmare games, each split over shard files that run side by side.
   "src/campaign/fixtures-standalone-*.test.ts",
@@ -26,7 +26,7 @@ const slowFiles = [
   "scripts/checks/caption-fit.test.ts",
 ];
 
-// A plain run leaves out the game files whose inputs did not change since a green run (scripts/tools/test-green.ts): the config is loaded once per run, so the
+// A plain run leaves out the game files whose inputs did not change since a green run here or on main (scripts/tools/test-green.ts): the config is loaded once per run, so the
 // decision is made here and the one line goes to stderr. Watch mode, a file filter, -t, a run with CI set and every pnpm test tool that sets TEST_ALL_GAMES play everything.
 // A shard run excludes nothing: the sequencer deals every file and then drops the skipped ones, so the shards cover the suite whatever each decided.
 const green = plannedSkip(root, { env: process.env, argv: process.argv });

@@ -8,11 +8,14 @@ import { describe, expect, it } from "vitest";
 // The React Compiler (app.json experiments.reactCompiler) silently skips a component or hook it cannot compile, and a skipped
 // one gets no automatic memoization. This runs it in memory over every non-test .ts/.tsx file in src/ui, src/play and src/screens
 // (it only compiles components and hooks, so a file with no hook call and no JSX is skipped unread) and fails on any CompileError, listing file:line and the reason.
+// Vitest runs a file in one worker, so the files are split across COMPILER_SHARDS files (src/play/compiler-<n>.test.ts) that run side by side; a shard takes every COMPILER_SHARDS-th file.
 // Babel ships no types and the repo adds none, so the two calls this uses are typed here.
+export const COMPILER_SHARDS = 4;
+
 const load = createRequire(import.meta.url);
 const { transformSync } = load("@babel/core") as { transformSync(code: string, options: object): unknown };
 const reactCompiler = (load("babel-plugin-react-compiler") as { default: unknown }).default;
-const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..");
+const src = path.resolve(path.dirname(fileURLToPath(import.meta.url)), "..", "..", "src");
 
 function sources(dir: string): string[] {
   return fs.readdirSync(dir, { withFileTypes: true }).flatMap((entry) => {
@@ -61,11 +64,12 @@ function bailouts(file: string): string[] {
   return found;
 }
 
-describe("React Compiler coverage", () => {
-  it("compiles every component and hook in src/ui, src/play and src/screens", () => {
-    const files = [...sources(path.join(src, "ui")), ...sources(path.join(src, "play")), ...sources(path.join(src, "screens"))];
-    expect(files.length).toBeGreaterThan(50);
-    const failures = files.flatMap(bailouts);
-    expect(failures).toEqual([]);
-  }, 120_000);
-});
+export function compilerShard(shard: number): void {
+  describe(`React Compiler coverage, shard ${shard} of ${COMPILER_SHARDS}`, () => {
+    it("compiles every component and hook in src/ui, src/play and src/screens", () => {
+      const files = ["ui", "play", "screens"].flatMap((folder) => sources(path.join(src, folder)));
+      expect(files.length).toBeGreaterThan(50);
+      expect(files.filter((_, index) => index % COMPILER_SHARDS === shard - 1).flatMap(bailouts)).toEqual([]);
+    }, 120_000);
+  });
+}
