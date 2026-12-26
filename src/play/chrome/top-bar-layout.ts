@@ -151,10 +151,13 @@ export function badgeFoot(scale: number): number {
 export function dialScale(scale: number): number {
   return Math.min(scale, UI_SCALES.large);
 }
-/** The first player token's diameter under a seat's label, and inside the caption with the gap after it, in points at Medium. It overhangs the label's column, so the seat that holds it is no wider than the others and the row never moves as it passes. */
+/** The first player token's diameter under a seat's label, and inside the caption with the gap after it, in points at Medium. In the caption it sits in the pill's round end, on a padding of its own, so the longest seat words ("P2 Used", "P1 Food 2") still fit whole. It overhangs the label's column, so the seat that holds it is no wider than the others and the row never moves as it passes. */
 export const TOKEN_SIZE = 16;
-export const CAPTION_TOKEN = 10;
-export const CAPTION_TOKEN_GAP = 1;
+export const CAPTION_TOKEN = 9;
+export const CAPTION_TOKEN_GAP = 2;
+export const CAPTION_TOKEN_PAD = { left: 1.5, right: 3 };
+/** A seat's caption beside the token: "P2 · Used" gives up its dot ("P2 Used"). A number keeps it, so "P1 · 1" never reads as "P11". */
+export const tokenCaption = (caption: string): string => caption.replace(/^(P\d+) \u00b7 (?=\p{L})/u, "$1 ");
 
 // ---- The caption: a scenario dial's name under its ring when the row has no room for it beside the ring (dialZones). All sizes are logical points at Medium. ----
 

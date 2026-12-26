@@ -1,6 +1,6 @@
 // Rules: rr.first-player, rr.step-7-4 (data/rules/entries.json).
 // Who holds the first player token, for the seat dials, the threat panel, the banner and the log. The engine moves the token without a step (at the end of the refresh phase, by a card, or when its holder is eliminated), so the table reads the move from the states
-// before and after the intent and writes it on its own copy of the intent's last step, as it does for the control of Osgiliath locations (readouts/against-the-shadow/osgiliath-steps.ts). Nothing the engine returns, the save or the step log changes. Pure.
+// before and after the intent and writes it on its own copy of one of the intent's steps, as it does for the control of Osgiliath locations (readouts/against-the-shadow/osgiliath-steps.ts). Nothing the engine returns, the save or the step log changes. Pure.
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 
@@ -21,11 +21,16 @@ export const nowFirstWords = (seat: number): string => `Player ${seat + 1} is no
 
 type FirstStep = EngineStep & { nowFirst?: number };
 
-/** The steps with the intent's last step stamped with the seat that took the token. The same steps when it stayed. */
+// The step the token's move is told after: the refresh phase's last threat raise, since the token passes right after it and the same intent can go on into the next round's resources; else the intent's last step.
+const refreshed = (step: EngineStep): boolean => step.kind === "threat" && "rule" in step.cause && step.cause.rule === "rr.step-7-3";
+
+/** The steps with one stamped with the seat that took the token. The same steps when it stayed. */
 export function stampFirst(steps: readonly EngineStep[], before: Table, after: Table): readonly EngineStep[] {
   const seat = tokenMoved(before, after);
   if (seat == null || steps.length === 0) return steps;
-  return steps.map((step, at): FirstStep => (at === steps.length - 1 ? { ...step, nowFirst: seat } : step));
+  const raise = steps.findLastIndex(refreshed);
+  const told = raise < 0 ? steps.length - 1 : raise;
+  return steps.map((step, at): FirstStep => (at === told ? { ...step, nowFirst: seat } : step));
 }
 
 /** The seat a kept step says took the token: null when it was kept without one. */

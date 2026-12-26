@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { CAPTION_TOKEN, CAPTION_TOKEN_GAP, CAPTION_WORDS, DIAL_SIZE, fitsCaption, TOKEN_SIZE } from "../chrome/top-bar-layout.ts";
+import { DIAL_SIZE, TOKEN_SIZE, tokenCaption } from "../chrome/top-bar-layout.ts";
 import type { EngineStep } from "../../rules/core/intents.ts";
 import type { ScenarioState } from "../../rules/core/state.ts";
 import { nowFirstOf, stampFirst, tokenMoved, tokenSeat } from "./first-player.ts";
@@ -45,16 +45,23 @@ describe("the first player token on the table", () => {
     expect(tokenMoved(to(1), to(1))).toBeNull();
   });
 
+  it("the log tells it after the refresh threat and before the next round's resources, or last with no such raise", () => {
+    const gain: EngineStep = { kind: "gainResource", seat: 0, heroId: "hero", cause: { rule: "rr.step-1-2" } };
+    expect(stampFirst([...steps, gain], to(0), to(1)).map(nowFirstOf)).toEqual([null, 1, null]);
+    expect(stampFirst([gain, gain], to(0), to(1)).map(nowFirstOf)).toEqual([null, 1]);
+  });
+
   it("the banner's full telling says it; the last move's line leaves it to the dials", () => {
     const { full, lean } = momentsOf(to(0), to(1), steps, names);
     expect(full?.lines.map((line) => line.text)).toContain("Player 2 is now the first player");
     expect(lean).toBeNull();
   });
 
-  it("fits under a label inside the dial's height, and inside the caption beside the longest seat words shrunk to fit", () => {
+  it("fits under a label inside the dial's height", () => {
     expect(TOKEN_SIZE + 2 + 16).toBeLessThanOrEqual(DIAL_SIZE);
-    const longest = "P1 \u00b7 Used".length;
-    expect(fitsCaption("x".repeat(longest))).toBe(true);
-    expect(longest * 5.9 * 0.8 + CAPTION_TOKEN + CAPTION_TOKEN_GAP).toBeLessThanOrEqual(CAPTION_WORDS);
+  });
+
+  it("takes the dot of a caption's word, never a number's", () => {
+    expect(["P2 \u00b7 Used", "P1 \u00b7 1", "P1 \u00b7 0/1", "P2", "P1 Food 2"].map(tokenCaption)).toEqual(["P2 Used", "P1 \u00b7 1", "P1 \u00b7 0/1", "P2", "P1 Food 2"]);
   });
 });

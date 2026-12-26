@@ -17,7 +17,7 @@ import type { SeatThreat } from "../store/selectors.ts";
 import { threatDelta, threatDeltaWords, threatLevel, threatMeter, threatSound, type ThreatLevel } from "../readouts/threat-level.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { withAlphaHex, type TableToken, type TableTokens } from "../../ui/tokens.ts";
-import { badgeFoot, CAPTION_LINE, CAPTION_OVER, CAPTION_PAD, captionOf, CAPTION_TOKEN, CAPTION_TOKEN_GAP, DIAL_PAD, DIAL_SIZE, spacedSeatMark, TOKEN_SIZE } from "./top-bar-layout.ts";
+import { badgeFoot, CAPTION_LINE, CAPTION_OVER, CAPTION_PAD, captionOf, CAPTION_TOKEN, CAPTION_TOKEN_GAP, CAPTION_TOKEN_PAD, DIAL_PAD, DIAL_SIZE, spacedSeatMark, TOKEN_SIZE, tokenCaption } from "./top-bar-layout.ts";
 import { holdContextMenu, longPressA11y, mergeA11yActions } from "../../ui/long-press-action.ts";
 import { shrinkFloor, textSize, touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
@@ -301,10 +301,10 @@ export function ThreatDial({
           {/* The caption: the name under the ring, over its foot, where the row has no room for it beside the ring. It hangs from the row's foot as the change badge does (inside the bar), takes no room in the row, never takes a tap, and gives way to the change badge, which stands in its place. A seat's caption is its letter ("P1") in the accent while the seat is the one asked. */}
           {captioned === true && !delta ? (
             <View testID={`${id}-caption`} pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (DIAL_PAD - CAPTION_OVER) * s, width: (DIAL + 2 * CAPTION_OVER) * s, alignItems: "center" }}>
-              <View style={{ maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: CAPTION_TOKEN_GAP * s, borderRadius: 999, paddingHorizontal: CAPTION_PAD * s, backgroundColor: withAlphaHex(t.night, 0.88) }}>
+              <View style={{ maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: CAPTION_TOKEN_GAP * s, borderRadius: 999, paddingLeft: (first ? CAPTION_TOKEN_PAD.left : CAPTION_PAD) * s, paddingRight: (first ? CAPTION_TOKEN_PAD.right : CAPTION_PAD) * s, backgroundColor: withAlphaHex(t.night, 0.88) }}>
                 {first ? <FirstPlayerToken testID={`${id}-first`} size={CAPTION_TOKEN * s} coin={t.bone} mark={t.night} /> : null}
-                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={shrinkFloor(textSize(s, 11), fontScale, 0.8)} className={`text-micro ${captionDanger === true ? "text-danger" : role === "acting" ? "text-accent" : "text-bone"}`} style={{ flexShrink: 1, lineHeight: CAPTION_LINE * s }}>
-                  {captionOf(label, short)}
+                <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={shrinkFloor(textSize(s, 11), fontScale, 0.8)} className={`text-micro ${captionDanger === true ? "text-danger" : role === "acting" ? "text-accent" : "text-bone"}`} style={{ flexShrink: 1, lineHeight: CAPTION_LINE * s, ...(first ? { letterSpacing: 0 } : {}) }}>
+                  {first ? tokenCaption(captionOf(label, short)) : captionOf(label, short)}
                 </Text>
               </View>
             </View>
