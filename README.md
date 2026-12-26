@@ -70,7 +70,7 @@
 
 Ringwraiths is the dark theme: pale green moonlight over a black table. Rivendell is the light one: warm parchment. Mordor is the third: black rock under the Eye's red glow, with embers rising and no fog. Its backdrops are generated pictures. Pick one in Settings, or follow your device. You can also pick the interface size, the animation speed and haptics, and see your past games.
 
-Each scenario has its own music, which shifts when a fight starts, and the table has sound effects. The Sound group in Settings controls both.
+Each scenario has its own music, which shifts when a fight starts, and the table has sound effects. The Sound group in Settings controls both. There you can also play your own playlist of the pieces, and at a table you can choose the calm and the fight music of its scenario.
 
 <table>
   <tr>
