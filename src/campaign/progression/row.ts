@@ -10,6 +10,13 @@ export const PROGRESSION_NAME_MAX = 40;
 /** The name a first progression takes; the next ones add their number ("Progression 2"). */
 export const PROGRESSION_NAME = "Progression";
 
+/**
+ * How the player cards of a cycle join the pool (docs/brief.md, Progression): each pack at its own step, or the packs of the whole cycle at the first step of it.
+ * Chosen when the progression begins and never changed after.
+ */
+const CARDS_OPEN = ["pack", "cycle"] as const;
+export type CardsOpen = (typeof CARDS_OPEN)[number];
+
 export type Progression = {
   id: string;
   name: string;
@@ -17,6 +24,8 @@ export type Progression = {
   path: string;
   // Whether it has the Saga Expansions: their steps and their packs.
   sagas: boolean;
+  // How the player cards of a cycle open. A row saved before the choice has none and reads as "pack".
+  cards: CardsOpen;
   // The step it began at: every step before it reads as skipped.
   start: string;
   // The optional steps the player skipped.
@@ -25,7 +34,7 @@ export type Progression = {
   deckList: string;
 };
 
-const itemSchema = z.object({ id: z.string().min(1), name: z.string(), path: z.string().min(1), sagas: z.boolean(), start: z.string().min(1), skipped: z.array(z.string()), deckList: z.string() });
+const itemSchema = z.object({ id: z.string().min(1), name: z.string(), path: z.string().min(1), sagas: z.boolean(), cards: z.enum(CARDS_OPEN).default("pack"), start: z.string().min(1), skipped: z.array(z.string()), deckList: z.string() });
 const rowSchema = z.object({ progressions: z.array(z.unknown()) });
 
 /** A name as the player typed it, trimmed and cut to the limit; null when nothing is left. */
@@ -45,13 +54,13 @@ export function parseProgressions(value: unknown): readonly Progression[] {
     const item = read.data;
     if (seen.has(item.id)) return [];
     seen.add(item.id);
-    return [{ id: item.id, name: cleanProgressionName(item.name) ?? PROGRESSION_NAME, path: item.path, sagas: item.sagas, start: item.start, skipped: [...new Set(item.skipped)], deckList: item.deckList }];
+    return [{ id: item.id, name: cleanProgressionName(item.name) ?? PROGRESSION_NAME, path: item.path, sagas: item.sagas, cards: item.cards, start: item.start, skipped: [...new Set(item.skipped)], deckList: item.deckList }];
   });
 }
 
 /** The row to save. */
-export function progressionsRow(list: readonly Progression[]): { progressions: { id: string; name: string; path: string; sagas: boolean; start: string; skipped: string[]; deckList: string }[] } {
-  return { progressions: list.map((item) => ({ id: item.id, name: item.name, path: item.path, sagas: item.sagas, start: item.start, skipped: [...item.skipped], deckList: item.deckList })) };
+export function progressionsRow(list: readonly Progression[]): { progressions: { id: string; name: string; path: string; sagas: boolean; cards: CardsOpen; start: string; skipped: string[]; deckList: string }[] } {
+  return { progressions: list.map((item) => ({ id: item.id, name: item.name, path: item.path, sagas: item.sagas, cards: item.cards, start: item.start, skipped: [...item.skipped], deckList: item.deckList })) };
 }
 
 /** The name a new progression takes: "Progression", else "Progression 2" and so on, the first not in use. */
@@ -63,15 +72,15 @@ export function nextProgressionName(list: readonly Progression[]): string {
   }
 }
 
-/** What a new progression is made of: the caller makes both ids (src/screens/collection/collections.ts, newId) and has made the deck list. `start` names a step of the path; the first step when absent. */
-export type NewProgression = { id: string; path: ProgressionPath; sagas: boolean; start?: string; deckList: string };
+/** What a new progression is made of: the caller makes both ids (src/screens/collection/collections.ts, newId) and has made the deck list. `start` names a step of the path; the first step when absent. `cards` is "pack" when absent. */
+export type NewProgression = { id: string; path: ProgressionPath; sagas: boolean; cards?: CardsOpen; start?: string; deckList: string };
 
 /** The list with a new progression at its end. A start the path does not hold is the first step; an id already in use leaves the list as it was. */
 export function addProgression(list: readonly Progression[], input: NewProgression): readonly Progression[] {
   if (list.some((item) => item.id === input.id)) return list;
   const first = input.path.steps[0]?.id ?? "";
   const start = input.start !== undefined && input.path.steps.some((step) => step.id === input.start) ? input.start : first;
-  return [...list, { id: input.id, name: nextProgressionName(list), path: input.path.id, sagas: input.sagas, start, skipped: [], deckList: input.deckList }];
+  return [...list, { id: input.id, name: nextProgressionName(list), path: input.path.id, sagas: input.sagas, cards: input.cards ?? "pack", start, skipped: [], deckList: input.deckList }];
 }
 
 /** The list with this progression renamed; a name with nothing in it leaves it as it was. */

@@ -1,8 +1,8 @@
 // The judge reads run rows only (docs/brief.md, Progression): each moment below is a list of runs, never a game.
 import { describe, expect, it } from "vitest";
 
-import { alsoWonIn, dealOf, difficultiesOf, judgedRun, progressOf, summaryOf } from "./judge.ts";
-import { PATH, progression, run } from "./test-kit.ts";
+import { alsoWonIn, dealOf, difficultiesOf, judgedRun, progressOf, runCounts, summaryOf } from "./judge.ts";
+import { CYCLES, PATH, progression, run } from "./test-kit.ts";
 
 const quest = (progress: ReturnType<typeof progressOf>, id: string) => progress.steps.flatMap((step) => step.quests).find((one) => one.scenarioId === id);
 const state = (progress: ReturnType<typeof progressOf>, id: string) => progress.steps.find((step) => step.step.id === id)?.state;
@@ -202,6 +202,19 @@ describe("the judge of a progression", () => {
     expect(dealOf(progression(), PATH, progress, "a1")?.tag.step).toBe("b");
     expect(dealOf(progression(), PATH, progress, "c1")).toBeNull();
     expect(dealOf(progression(), PATH, progress, "unknown")).toBeNull();
+  });
+
+  it("holds the deal and the win to the same pool when the cards open by cycle: a card of a later pack of the cycle counts, one of the next cycle does not", () => {
+    const byCycle = progression({ path: "cycles", cards: "cycle" });
+    const first = run("a1");
+    const deal = dealOf(byCycle, CYCLES, progressOf(byCycle, CYCLES, [first]), "b1");
+    expect([...(deal?.pool ?? [])]).toEqual(["P1", "P2", "P3"]);
+    const won = (packs: string[][], as = byCycle) => quest(progressOf(as, CYCLES, [first, run("b1", { packs })]), "b1")?.won;
+    expect(won([["P3"]])).toBe(true);
+    expect(won([["P4"]])).toBe(false);
+    expect(won([["P3"]], progression({ path: "cycles" }))).toBe(false);
+    expect(runCounts(run("b1", { packs: [["P3"]] }), byCycle, CYCLES)).toBe(true);
+    expect(runCounts(run("b1", { packs: [["P3"]] }), progression({ path: "cycles" }), CYCLES)).toBe(false);
   });
 
   it("names the other places a quest was won, never the progression's own win", () => {

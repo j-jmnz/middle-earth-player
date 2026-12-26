@@ -1,7 +1,7 @@
 // The outcome of a game dealt for a progression (outcome.ts), from run rows: whether the win counts, the next quest, the step it finished and the lines of a loss.
 import { describe, expect, it } from "vitest";
 
-import { PATH, progression, run } from "../../campaign/progression/test-kit";
+import { CYCLES, PATH, progression, run } from "../../campaign/progression/test-kit";
 import { namedCards, progressionOutcome, type OutcomeInput } from "./outcome";
 
 const newCards = (packs: readonly string[]) => ({ names: packs.map((pack) => `Card of ${pack}`), more: 2 });
@@ -20,8 +20,16 @@ describe("the outcome of a game for a progression", () => {
 
   it("names the next step and its new cards when the win finishes the step", () => {
     const read = outcome({ scenarioId: "a3", wins: [run("a1"), run("a2")], pending: run("a3") });
-    expect(read.stepDone).toEqual({ stepName: "A", following: { name: "B", cards: { names: ["Card of P2"], more: 2 }, pack: "P2" } });
+    expect(read.stepDone).toEqual({ stepName: "A", following: { name: "B", cards: { names: ["Card of P2"], more: 2 }, packs: ["P2"] } });
     expect(read.next).toEqual({ scenarioId: "b1" });
+  });
+
+  it("names the cards of the whole cycle at its first step when the cards open by cycle, and no cards inside it", () => {
+    const byCycle = progression({ path: "cycles", cards: "cycle" });
+    const enter = outcome({ progression: byCycle, path: CYCLES, scenarioId: "a1", pending: run("a1") });
+    expect(enter.stepDone?.following).toEqual({ name: "B", cards: { names: ["Card of P2", "Card of P3"], more: 2 }, packs: ["P2", "P3"] });
+    const inside = outcome({ progression: byCycle, path: CYCLES, scenarioId: "o1", wins: [run("a1"), run("b1")], pending: run("o1") });
+    expect(inside.stepDone?.following).toMatchObject({ name: "C", cards: { names: [] }, packs: [] });
   });
 
   it("does not say a step is finished for a quest played again", () => {

@@ -58,11 +58,11 @@ msgstr "Ordre de parution, {name}"
 
 #. js-lingui-explicit-id
 msgid "progRule2"
-msgstr "Chaque produit atteint ajoute ses cartes Joueur à votre réserve."
+msgstr "Votre réserve grandit à mesure que vous atteignez de nouveaux produits."
 
 #. js-lingui-explicit-id
 msgid "progRule3"
-msgstr "Un deck avec une carte d’un produit ultérieur n’est pas jouable."
+msgstr "Un deck avec une carte absente de votre réserve n’est pas jouable."
 
 #. js-lingui-explicit-id
 msgid "progSagas"
@@ -71,6 +71,14 @@ msgstr "Avec les extensions Saga"
 #. js-lingui-explicit-id
 msgid "progSagasDetail"
 msgstr "The Hobbit et The Lord of the Rings, à leur date de parution"
+
+#. js-lingui-explicit-id
+msgid "progCycle"
+msgstr "Cartes Joueur par cycle"
+
+#. js-lingui-explicit-id
+msgid "progCycleDetail"
+msgstr "La première quête d’un cycle ouvre les cartes du cycle entier. Ce choix est définitif."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -291,6 +299,10 @@ msgstr "Modifier le deck {name}"
 #. js-lingui-explicit-id
 msgid "progOnlyUpTo"
 msgstr "Cartes jusqu’à {step} seulement"
+
+#. js-lingui-explicit-id
+msgid "progReachCycle"
+msgstr "{step} et toutes celles de {cycle}"
 
 #. js-lingui-explicit-id
 msgid "progOutcomeWon"

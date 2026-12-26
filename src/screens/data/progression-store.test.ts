@@ -42,8 +42,8 @@ describe("progressions in user.db", () => {
     progressionStore.getState().rename("p1", "My run");
     progressionStore.getState().skip(PATH, "p1", "o", true);
     expect(parseProgressions(stored(user))).toEqual([
-      { id: "p1", name: "My run", path: "test", sagas: true, start: "a", skipped: ["o"], deckList: "l1" },
-      { id: "p2", name: "Progression 2", path: "test", sagas: false, start: "b", skipped: [], deckList: "l2" },
+      { id: "p1", name: "My run", path: "test", sagas: true, cards: "pack", start: "a", skipped: ["o"], deckList: "l1" },
+      { id: "p2", name: "Progression 2", path: "test", sagas: false, cards: "pack", start: "b", skipped: [], deckList: "l2" },
     ]);
     progressionStore.getState().remove("p1");
     expect(parseProgressions(stored(user)).map((item) => item.id)).toEqual(["p2"]);
@@ -79,7 +79,7 @@ describe("progressions in user.db", () => {
 
 describe("the collection of a progression", () => {
   it("is answered by collectionOf with the packs that are not in the pool, and is never saved", () => {
-    const computed = progressionCollection({ id: "p1", name: "Progression" }, PATH, "a", false, false, ["P1", "P2", "P3"]);
+    const computed = progressionCollection({ id: "p1", name: "Progression", sagas: false, cards: "pack", start: "a" }, PATH, "a", false, ["P1", "P2", "P3"]);
     collectionStore.getState().setComputed([computed]);
     const state = collectionStore.getState();
     const read = collectionOf({ active: state.active, collections: state.collections, computed: state.computed }, progressionCollectionId("p1"));

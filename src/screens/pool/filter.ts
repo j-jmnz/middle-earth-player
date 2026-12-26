@@ -48,7 +48,8 @@ export type PoolFilter = {
   // The spheres the pool keeps: a card in any one of them stays. Empty is every sphere.
   spheres: readonly string[];
   typeCode: string | null;
-  pack: { kind: "set"; id: string } | { kind: "pack"; code: string } | null;
+  // `packs`: the packs a step of a progression opens at once (`packsPick`); no row of the chooser is one.
+  pack: { kind: "set"; id: string } | { kind: "pack"; code: string } | { kind: "packs"; codes: readonly string[] } | null;
   trait: string | null;
   // A range for each printed stat the sheet narrows (Cost, Threat, Willpower, Attack, Defense, Hit points).
   stats: StatRanges;
@@ -101,11 +102,25 @@ export function packGroups(sets: readonly { id: string; title: string; packs: re
   return [...official, ...fanMade.map((pack) => ({ id: `fan-made-${pack.code}`, label: pack.name, packs: [pack] }))];
 }
 
+/** The packs a step of a progression opens as a route parameter (`pack` of /pool, `add` of the deck editor), and the Pack filter it asks for. */
+export const packsParam = (codes: readonly string[]): string => codes.join(",");
+export function packsPick(param: string): PoolFilter["pack"] {
+  const codes = param.split(",").filter((code) => code !== "");
+  const [first] = codes;
+  if (first === undefined) return null;
+  return codes.length === 1 ? { kind: "pack", code: first } : { kind: "packs", codes };
+}
+
+/** The packs a pick keeps. */
+function pickedPacks(pick: NonNullable<PoolFilter["pack"]>, groups: readonly PackGroup[]): readonly string[] {
+  if (pick.kind === "pack") return [pick.code];
+  if (pick.kind === "packs") return pick.codes;
+  return groups.find((group) => group.id === pick.id)?.packs.map((pack) => pack.code) ?? [];
+}
+
 function matchesPack(card: PoolCard, filter: PoolFilter, groups: readonly PackGroup[]): boolean {
   if (!filter.pack) return true;
-  const selected = filter.pack;
-  const codes = selected.kind === "pack" ? [selected.code] : (groups.find((group) => group.id === selected.id)?.packs.map((pack) => pack.code) ?? []);
-  return codes.some((code) => card.packCode === code || card.packCodes.includes(code));
+  return pickedPacks(filter.pack, groups).some((code) => card.packCode === code || card.packCodes.includes(code));
 }
 
 /** The codes of a pile's heroes and cards, for the pool's "In deck" switch. */
@@ -215,6 +230,8 @@ export function packDetail(filter: PoolFilter, groups: readonly PackGroup[], w: 
   const selected = filter.pack;
   if (!selected) return w.dlAny;
   if (selected.kind === "set") return groups.find((group) => group.id === selected.id)?.label ?? w.plCycle;
+  // A whole cycle reads by its switch's name; packs no one switch holds (a fan-made cycle) read as "Cycle".
+  if (selected.kind === "packs") return groups.find((group) => selected.codes.every((code) => group.packs.some((pack) => pack.code === code)))?.label ?? w.plCycle;
   for (const group of groups) {
     const pack = group.packs.find((candidate) => candidate.code === selected.code);
     if (pack) return pack.name;

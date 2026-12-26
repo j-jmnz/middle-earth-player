@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { progressOf } from "../../campaign/progression/judge";
-import { PATH, progression, run } from "../../campaign/progression/test-kit";
+import { CYCLES, PATH, progression, run } from "../../campaign/progression/test-kit";
 import { groupKeyOf, releaseItems, startItems, stepKind, type ReleaseItem, type StepRow } from "./release-rows";
 
 const names = (id: string) => `Quest ${id}`;
@@ -10,7 +10,7 @@ const groups = (id: string) => `Group ${id}`;
 
 function itemsFor(extra: Parameters<typeof progression>[0], wins: ReturnType<typeof run>[], fanMade = false) {
   const p = progression(extra);
-  return releaseItems({ progression: p, path: PATH, progress: progressOf(p, PATH, wins, fanMade), wins, scenarioName: names, groupName: groups, newCards: (packs) => packs.length * 10 });
+  return releaseItems({ progression: p, path: PATH, progress: progressOf(p, PATH, wins, fanMade), wins, scenarioName: names, groupName: groups, fanMade, newCards: (packs) => packs.length * 10 });
 }
 
 const steps = (items: readonly ReleaseItem[]): StepRow[] => items.flatMap((item) => (item.kind === "step" ? [item.row] : []));
@@ -91,6 +91,12 @@ describe("the Release order rows", () => {
     expect(itemsFor({}, wins).currentAt).toBe(-1);
   });
 
+  it("counts a whole cycle's packs at its first step when the cards open by cycle, and none at the later ones", () => {
+    const p = progression({ path: "cycles", cards: "cycle" });
+    const rows = steps(releaseItems({ progression: p, path: CYCLES, progress: progressOf(p, CYCLES, []), wins: [], scenarioName: names, groupName: groups, fanMade: false, newCards: (packs) => packs.length * 10 }).items);
+    expect(rows.map((row) => [row.step.id, row.newCards, ...row.newPacks])).toEqual([["a", 10, "P1"], ["b", 20, "P2", "P3"], ["o", 10, "PO"], ["c", 0], ["d", 10, "P4"]]);
+  });
+
   it("words a step's kind", () => {
     const [core, , , saga] = [0, 1, 2, 3].map((at) => PATH.steps[at]);
     expect(stepKind({ ...(core as NonNullable<typeof core>), product: "Core Set" })).toBe("core");
@@ -113,7 +119,7 @@ describe("the step picker", () => {
     const p = progression();
     const wins = [run("a1"), run("a2"), run("a3")];
     const progress = progressOf(p, PATH, wins, false, (id) => id !== "b1");
-    const rows = steps(releaseItems({ progression: p, path: PATH, progress, wins, scenarioName: names, groupName: groups, newCards: () => 10 }).items);
+    const rows = steps(releaseItems({ progression: p, path: PATH, progress, wins, scenarioName: names, groupName: groups, fanMade: false, newCards: () => 10 }).items);
     const coming = rows.find((row) => row.step.id === "b") as StepRow;
     expect(coming).toMatchObject({ state: "coming", quests: null, playable: null, current: false });
     expect(rows.find((row) => row.current)?.step.id).toBe("o");

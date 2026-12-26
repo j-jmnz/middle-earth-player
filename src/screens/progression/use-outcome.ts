@@ -12,6 +12,7 @@ import { openCampaignIds } from "./data";
 import { useProgressions } from "../data/progression-store";
 import { poolOf } from "../pool/cache";
 import { useFanMadeOn } from "./computed";
+import { cardsOfPacks } from "./names";
 import { namedCards, progressionOutcome, type ProgressionOutcome } from "./outcome";
 import { useWonRuns } from "./use-wins";
 
@@ -28,7 +29,7 @@ export function useProgressionOutcome(game: GameOfProgression | null, pending: J
   const wins = useWonRuns(user, tagged);
   const campaigns = useMemo(() => (tagged ? openCampaignIds(user) : new Set<string>()), [user, tagged]);
   const fanMade = useFanMadeOn();
-  const rows = poolOf(catalog).rows;
+  const pool = poolOf(catalog);
   return useMemo(() => {
     const path = progression ? findProgressionPath(progression.path) : undefined;
     if (!game || !progression || !path) return null;
@@ -43,8 +44,8 @@ export function useProgressionOutcome(game: GameOfProgression | null, pending: J
       pending,
       fanMade,
       campaignOpen: box !== null && campaigns.has(box.id),
-      newCards: (packs) => namedCards(rows.filter((row) => packs.includes(row.packCode))),
+      newCards: (packs) => namedCards(cardsOfPacks(pool, packs)),
     });
     return { progression, outcome, campaignName: box?.name ?? null };
-  }, [game, progression, wins, campaigns, pending, rows, fanMade]);
+  }, [game, progression, wins, campaigns, pending, pool, fanMade]);
 }

@@ -11,7 +11,9 @@ import { collectionStore } from "../collection/store";
 import { collectionPacks } from "../collection/sets";
 import { progressionStore } from "../data/progression-store";
 import { notifyRunsChanged } from "../data/runs-changed";
+import { wordsNow } from "../../ui/words";
 import { computedCollections, startProgressionCollections } from "./computed";
+import { reachWord } from "./step-words";
 
 function openUser() {
   const sqlite = new Database(":memory:");
@@ -39,8 +41,16 @@ describe("the computed collections", () => {
     expect(first?.notOwned).toContain("HfG");
   });
 
+  it("holds the packs of the whole cycle from its first step when the cards open by cycle, and says how far they go", () => {
+    progressionStore.getState().add({ id: "p1", path, sagas: false, cards: "cycle", start: "the-hunt-for-gollum", deckList: "list-p1" });
+    const [first] = computedCollections(progressionStore.getState().progressions, [], false, collectionPacks());
+    expect(first?.notOwned).not.toContain("RtM");
+    expect(first?.notOwned).toContain("KD");
+    expect(first?.through && reachWord(first.through, wordsNow())).toBe("The Hunt for Gollum and all of Shadows of Mirkwood");
+  });
+
   it("leaves out a progression whose path the data does not hold", () => {
-    const row = { id: "p9", name: "Progression", path: "gone", sagas: false, start: "x", skipped: [], deckList: "l" };
+    const row = { id: "p9", name: "Progression", path: "gone", sagas: false, cards: "pack" as const, start: "x", skipped: [], deckList: "l" };
     expect(computedCollections([row], [], false, collectionPacks())).toEqual([]);
   });
 });

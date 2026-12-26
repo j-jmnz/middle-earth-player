@@ -9,8 +9,8 @@ export function groupName(campaignId: string): string {
 
 export { scenarioName };
 
-/** How many deck-legal player cards the packs add: each card once, counted in the pack it was first printed in. */
-export function newCardCount(rows: readonly Pick<PoolEntry, "packCode">[], packs: readonly string[]): number {
+/** The deck-legal player cards the packs add: each card once, in the pack it was first printed in. The pool keeps the fan-made cards apart; the packs of a fan-made step are among them. */
+export function cardsOfPacks<T extends Pick<PoolEntry, "packCode">>(pool: { rows: readonly T[]; fanMade: { rows: readonly T[] } }, packs: readonly string[]): T[] {
   const held = new Set(packs);
-  return rows.filter((row) => held.has(row.packCode)).length;
+  return [...pool.rows, ...pool.fanMade.rows].filter((row) => held.has(row.packCode));
 }

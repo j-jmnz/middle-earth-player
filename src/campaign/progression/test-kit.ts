@@ -22,7 +22,22 @@ export const PATH: ProgressionPath = {
   ],
 };
 
-export const progression = (extra: Partial<Progression> = {}): Progression => ({ id: "p1", name: "Progression", path: "test", sagas: false, start: "a", skipped: [], deckList: "list", ...extra });
+/** Core (P1), then cycle X in two products (X1 with P2, X2 with P3) around an optional step (PO) and a Saga Expansion (PS), then cycle Y (P4). */
+export const CYCLES: ProgressionPath = {
+  id: "cycles",
+  name: "Path with cycles",
+  unplaced: [],
+  steps: [
+    step("a", ["a1"], ["P1"], { campaign: "core" }),
+    step("b", ["b1"], ["P2"], { campaign: "x" }),
+    step("o", ["o1"], ["PO"], { campaign: "alone", optional: true }),
+    step("s", ["s1"], ["PS"], { campaign: "saga", saga: true }),
+    step("c", ["c1"], ["P3"], { campaign: "x" }),
+    step("d", ["d1"], ["P4"], { campaign: "y" }),
+  ],
+};
+
+export const progression = (extra: Partial<Progression> = {}): Progression => ({ id: "p1", name: "Progression", path: "test", sagas: false, cards: "pack", start: "a", skipped: [], deckList: "list", ...extra });
 
 type RunOptions = { result?: "won" | "lost"; difficulty?: Difficulty; packs?: string[][] | null; tag?: { id: string; step: string } | null; kind?: "campaign" | "standalone"; campaignId?: string | null; seats?: number };
 
