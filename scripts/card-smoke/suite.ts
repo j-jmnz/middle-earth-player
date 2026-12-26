@@ -15,7 +15,7 @@ const PLAYED_SHARE = 0.75;
 
 // Vitest runs a file in one worker, so the sweep is split across SMOKE_SHARDS files (suite-<n>.test.ts) that run side by
 // side. A shard takes every SMOKE_SHARDS-th code, so each one is a fair sample for the played share.
-export const SMOKE_SHARDS = 4;
+export const SMOKE_SHARDS = 8;
 
 export function smokeShard(shard: number): void {
   const all = smokeCodes();
