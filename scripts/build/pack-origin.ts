@@ -1,6 +1,6 @@
-// Which catalog cards a pack bundles a picture of (docs/architecture.md, Web app, Pictures). A fan-made card (the catalog's `origin` column holds its publisher's id) is never bundled, in any
-// build (phone, desktop, web static files), and never read from the asset mirror: its picture lives in the publisher's own bucket and a player downloads it on request
-// (scripts/webapp/fan-made-pictures.ts). Pure, so pack-scans.test.ts holds it with a fixture card.
+// Which catalog cards a pack bundles a picture of (docs/architecture.md, Web app, Pictures). A fan-made card (the catalog's `origin` column holds its publisher's id) is never bundled by a pack
+// and never read from the asset mirror: its picture lives in the publisher's own bucket and a player downloads it on request (scripts/webapp/fan-made-pictures.ts). Only a full build adds them,
+// after the pack (pack-full.ts). Pure, so pack-scans.test.ts holds it with a fixture card.
 
 /** The part of a catalog card row this decision reads. */
 export type PackRow = { code: string; origin: string | null };

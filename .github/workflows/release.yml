@@ -21,7 +21,7 @@ on:
         type: boolean
         default: true
       full_pictures:
-        description: "Also build the phone and desktop apps with every picture inside, on a pre-release of their own (docs/releasing.md, Full builds). The usual builds do not change."
+        description: "Then start full.yml too: the phone and desktop apps with every picture inside, on a pre-release of their own (docs/releasing.md, Full builds). The usual builds do not change."
         type: boolean
         default: false
       add_desktop_from_run:
@@ -183,15 +183,8 @@ jobs:
 
   # The builds start with the checks and the assets job, not after it: everything before the bundle runs while the assets
   # are packed, and "Wait for the assets" holds the build only if they are not ready by then (docs/releasing.md, Jobs).
-  # With full_pictures, a second leg builds the full APK: the same steps, every picture bundled and no update (docs/releasing.md, Full builds).
   android:
     needs: [plan]
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: ${{ fromJSON(inputs.full_pictures && '["lean","full"]' || '["lean"]') }}
-    # A full leg that fails never holds the release (docs/releasing.md, Full builds): the job's result is the lean leg's.
-    continue-on-error: ${{ matrix.variant == 'full' }}
     runs-on: ubuntu-latest
     environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 150
@@ -204,9 +197,7 @@ jobs:
       APP_VERSION: ${{ needs.plan.outputs.version }}
       # The update server's address, set only once its certificate is committed (docs/releasing.md, Updates for installed apps); empty, the build takes no updates in the app (app.config.js).
       UPDATES_URL: ${{ vars.UPDATES_URL }}
-      # "full" bundles every picture and turns updates off (app.config.js); empty, the build is the usual one.
-      PICTURES: ${{ matrix.variant == 'full' && 'full' || '' }}
-      APK_NAME: middle-earth-player${{ matrix.variant == 'full' && '-full' || '' }}${{ inputs.dry_run && '-dry-run' || '' }}.apk
+      APK_NAME: middle-earth-player${{ inputs.dry_run && '-dry-run' || '' }}.apk
     outputs:
       caches: ${{ steps.caches.outputs.keys }} ${{ steps.metro.outputs.key }}
     steps:
@@ -217,21 +208,9 @@ jobs:
           java-version: 17
       - id: install
         uses: ./.github/actions/install
-      # The native build needs more room than the runner leaves free, but not until Gradle runs, so the deletion goes on
-      # behind the next steps and the build waits for it. It starts only now: pnpm's setup runs the runner's own npm,
-      # which lives in /usr/local/lib/node_modules.
-      - name: Free disk space
-        run: |
-          nohup sh -c 'sudo rm -rf /usr/share/dotnet /usr/local/lib/node_modules /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"; touch "$RUNNER_TEMP/disk.done"' > /dev/null 2>&1 &
-      # Gradle installs the NDK React Native pins and the Android Gradle plugin's default CMake (3.22.1, which no module
-      # overrides) while it configures, about a minute; this starts the same install behind the next steps, and the build
-      # waits for it. If it fails, Gradle installs them itself.
-      - name: Install the NDK, CMake and ccache
-        run: |
-          ndk=$(sed -n 's/^ndkVersion = "\(.*\)"/\1/p' node_modules/react-native/gradle/libs.versions.toml)
-          echo "NDK_VERSION=$ndk" >> "$GITHUB_ENV"
-          nohup sh -c "yes | '$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager' --install 'ndk;$ndk' 'cmake;3.22.1' > '$RUNNER_TEMP/sdk.log' 2>&1; touch '$RUNNER_TEMP/sdk.done'" > /dev/null 2>&1 &
-          command -v ccache > /dev/null || .github/scripts/apt-install.sh ccache
+      # Disk space, the NDK, CMake and ccache, partly behind the next steps; full.yml runs the same script.
+      - name: Ready the runner for the native build
+        run: .github/scripts/android-prepare.sh
       - name: Generate the native project
         run: pnpm exec expo prebuild --platform android --no-install
       # Wrapper validation only: the Gradle home is cached below, keyed on the lockfile. The action's own cache keys on
@@ -242,7 +221,7 @@ jobs:
       # The build caches (docs/releasing.md, Caches). ccache keeps the compiled C++ of every native module, Gradle's home
       # keeps the dependencies, and Metro keeps its transforms.
       - id: caches
-        name: Point the build caches at the runner
+        name: Name the build caches
         env:
           PNPM_KEY: ${{ steps.install.outputs.key }}
         run: |
@@ -253,17 +232,6 @@ jobs:
             echo "gradle=gradle-modules-$lock"
             echo "keys=$PNPM_KEY ccache-android-$lock gradle-modules-$lock"
           } >> "$GITHUB_OUTPUT"
-          {
-            echo "CCACHE_DIR=$RUNNER_TEMP/ccache"
-            echo "CCACHE_MAXSIZE=1G"
-            echo "CCACHE_BASEDIR=$GITHUB_WORKSPACE"
-            # The NDK is installed fresh on every run, so its clang's mtime says nothing; its version does.
-            echo "CCACHE_COMPILERCHECK=string:ndk-$NDK_VERSION"
-            # expo-modules-core compiles with a precompiled header.
-            echo "CCACHE_SLOPPINESS=pch_defines,time_macros,include_file_mtime,include_file_ctime"
-            echo "CMAKE_C_COMPILER_LAUNCHER=ccache"
-            echo "CMAKE_CXX_COMPILER_LAUNCHER=ccache"
-          } >> "$GITHUB_ENV"
       - uses: actions/cache@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         with:
           path: ${{ runner.temp }}/ccache
@@ -289,9 +257,8 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
-      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build). The full build keeps them all.
-      - if: matrix.variant == 'lean'
-        name: Leave the downloaded pictures out of the bundle
+      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build).
+      - name: Leave the downloaded pictures out of the bundle
         run: pnpm --silent assets thin
       - name: Build the release APK
         env:
@@ -299,57 +266,17 @@ jobs:
           KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
           KEY_ALIAS: ${{ secrets.ANDROID_KEY_ALIAS }}
           KEY_PASSWORD: ${{ secrets.ANDROID_KEY_PASSWORD }}
-        run: |
-          signing=()
-          if [ -n "$KEYSTORE" ]; then
-            echo "$KEYSTORE" | base64 --decode > "$RUNNER_TEMP/release.jks"
-            signing=(
-              "-Pandroid.injected.signing.store.file=$RUNNER_TEMP/release.jks"
-              "-Pandroid.injected.signing.store.password=$KEYSTORE_PASSWORD"
-              "-Pandroid.injected.signing.key.alias=$KEY_ALIAS"
-              "-Pandroid.injected.signing.key.password=$KEY_PASSWORD"
-            )
-          fi
-          # The disk space and the NDK started in the background; each gets ten minutes.
-          for marker in disk sdk; do
-            for _ in $(seq 600); do if [ -e "$RUNNER_TEMP/$marker.done" ]; then break; fi; sleep 1; done
-          done
-          tail -n 3 "$RUNNER_TEMP/sdk.log" || true
-          ccache --zero-stats > /dev/null
-          cd android
-          ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a "${signing[@]}"
-          ccache --show-stats
-          mkdir -p "$RUNNER_TEMP/out"
-          mv app/build/outputs/apk/release/app-release.apk "$RUNNER_TEMP/out/$APK_NAME"
-          rm -f "$RUNNER_TEMP/release.jks"
+        run: .github/scripts/build-apk.sh "$APK_NAME"
       # With ANDROID_CERT_SHA256 set (docs/releasing.md, Android key), an APK signed with any other key fails here, before a
       # release that could not install over the last one is published.
       - name: Verify the APK
         env:
           EXPECTED_CERT: ${{ vars.ANDROID_CERT_SHA256 }}
           SIGNED: ${{ needs.plan.outputs.android_signed }}
-        run: |
-          apk="$RUNNER_TEMP/out/$APK_NAME"
-          size=$(stat -c %s "$apk")
-          echo "$APK_NAME: $((size / 1048576)) MB"
-          # A GitHub release asset is at most 2 GiB.
-          if [ "$size" -ge 2147483648 ]; then echo "::error::$APK_NAME is over the 2 GiB release asset limit"; exit 1; fi
-          apksigner=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)apksigner
-          "$apksigner" verify --print-certs "$apk" | tee "$RUNNER_TEMP/certs.txt"
-          grep -m1 'SHA-256 digest' "$RUNNER_TEMP/certs.txt" | awk '{print $NF}' > "$RUNNER_TEMP/out/certificate.sha256"
-          cert=$(cat "$RUNNER_TEMP/out/certificate.sha256")
-          expected=$(echo "$EXPECTED_CERT" | tr -d ': ' | tr '[:upper:]' '[:lower:]')
-          if [ "$SIGNED" != "true" ]; then :
-          elif [ -z "$expected" ]; then
-            echo "::warning::ANDROID_CERT_SHA256 is not set; set it to $cert so a release signed with another key fails (docs/releasing.md, Android key)."
-          elif [ "$cert" != "$expected" ]; then
-            echo "::error::The APK is signed with certificate $cert, not ANDROID_CERT_SHA256 ($expected): players could not update over the last release."
-            exit 1
-          fi
-          (cd "$RUNNER_TEMP/out" && sha256sum "$APK_NAME" > "$APK_NAME.sha256")
+        run: .github/scripts/verify-apk.sh "$APK_NAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.variant == 'full' && 'full-android' || 'android' }}
+          name: android
           path: ${{ runner.temp }}/out/
           retention-days: 14
           compression-level: 0
@@ -359,14 +286,8 @@ jobs:
           path: ${{ steps.metro.outputs.path }}
           key: ${{ steps.metro.outputs.key }}
 
-  # With full_pictures, a second leg builds the full IPA, as the android job does.
   ios:
     needs: [plan]
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: ${{ fromJSON(inputs.full_pictures && '["lean","full"]' || '["lean"]') }}
-    continue-on-error: ${{ matrix.variant == 'full' }}
     # The Xcode 27 image: an app built with an SDK older than iOS 27.1 runs letterboxed on a folding iPhone's inner screen,
     # in a compatibility window that also ignores the table's landscape lock. macos-latest has only Xcode 26.
     runs-on: xcode-27
@@ -379,8 +300,7 @@ jobs:
       # app.config.js stamps the version and the build number from this.
       APP_VERSION: ${{ needs.plan.outputs.version }}
       UPDATES_URL: ${{ vars.UPDATES_URL }}
-      PICTURES: ${{ matrix.variant == 'full' && 'full' || '' }}
-      IPA_NAME: middle-earth-player${{ matrix.variant == 'full' && '-full' || '' }}${{ inputs.dry_run && '-dry-run' || '' }}.ipa
+      IPA_NAME: middle-earth-player${{ inputs.dry_run && '-dry-run' || '' }}.ipa
       MIN_IOS_SDK: "27.1"
     outputs:
       caches: ${{ steps.caches.outputs.keys }} ${{ steps.metro.outputs.key }}
@@ -433,41 +353,15 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
-      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build). The full build keeps them all.
-      - if: matrix.variant == 'lean'
-        name: Leave the downloaded pictures out of the bundle
+      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build).
+      - name: Leave the downloaded pictures out of the bundle
         run: pnpm --silent assets thin
       # One unsigned archive: SideStore and AltStore sign it with the player's Apple ID.
       - name: Archive
-        run: |
-          workspace=$(ls -d ios/*.xcworkspace | head -1)
-          scheme=$(basename "$workspace" .xcworkspace)
-          archive="$RUNNER_TEMP/app.xcarchive"
-          # On the command line, so they reach every target, the pods included. Xcode 26's compilation cache works with
-          # its explicit modules, which ccache cannot cache; the archive needs no editor index.
-          set -o pipefail
-          xcodebuild -quiet -workspace "$workspace" -scheme "$scheme" -configuration Release -destination generic/platform=iOS \
-            -archivePath "$archive" archive CODE_SIGNING_ALLOWED=NO \
-            COMPILATION_CACHE_ENABLE_CACHING=YES COMPILER_INDEX_STORE_ENABLE=NO \
-            2>&1 | tee "$RUNNER_TEMP/xcodebuild.log"
-          du -sh ~/Library/Developer/Xcode/DerivedData/CompilationCache.noindex || true
-          # The sideloading IPA: the app in Payload/, zipped.
-          mkdir -p "$RUNNER_TEMP/out" "$RUNNER_TEMP/ipa/Payload"
-          cp -R "$archive"/Products/Applications/*.app "$RUNNER_TEMP/ipa/Payload/"
-          # The SDK the app was built with: below iOS 27.1, iOS shows it letterboxed on a folding iPhone's inner screen.
-          sdk=$(/usr/libexec/PlistBuddy -c "Print :DTSDKName" "$RUNNER_TEMP"/ipa/Payload/*.app/Info.plist)
-          echo "Built with $sdk"
-          lowest=$(printf '%s\n%s\n' "${sdk#iphoneos}" "$MIN_IOS_SDK" | sort -V | head -1)
-          if [ "$lowest" != "$MIN_IOS_SDK" ]; then echo "::error::Built with $sdk; the release needs the iOS $MIN_IOS_SDK SDK or later"; exit 1; fi
-          (cd "$RUNNER_TEMP/ipa" && zip -qry "$RUNNER_TEMP/out/$IPA_NAME" Payload)
-          size=$(stat -f %z "$RUNNER_TEMP/out/$IPA_NAME")
-          echo "$IPA_NAME: $((size / 1048576)) MB"
-          # A GitHub release asset is at most 2 GiB.
-          if [ "$size" -ge 2147483648 ]; then echo "::error::$IPA_NAME is over the 2 GiB release asset limit"; exit 1; fi
-          (cd "$RUNNER_TEMP/out" && shasum -a 256 "$IPA_NAME" > "$IPA_NAME.sha256")
+        run: .github/scripts/build-ipa.sh "$IPA_NAME"
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.variant == 'full' && 'full-ios' || 'ios' }}
+          name: ios
           path: ${{ runner.temp }}/out/
           retention-days: 14
           compression-level: 0
@@ -480,17 +374,8 @@ jobs:
   # The web export every desktop installer carries, built once: it is the same on every OS (docs/releasing.md, Jobs). Like the native builds it starts
   # beside the assets job and waits for them; CanvasKit's wasm and pdf.js are copied from node_modules, so only the pictures, booklets, catalog, sounds and music come from the artifact.
   # Its Metro cache is under the runner's temp folder like the native builds' (.github/actions/metro-cache).
-  # With full_pictures, a second leg, web-full, makes the full desktop apps' export (docs/releasing.md, Full builds).
   web:
     needs: [plan]
-    strategy:
-      fail-fast: false
-      matrix:
-        variant: ${{ fromJSON(inputs.full_pictures && '["lean","full"]' || '["lean"]') }}
-    # The desktop legs wait for this job by name (wait-for-artifact.sh), so the lean leg keeps the name web.
-    name: ${{ matrix.variant == 'full' && 'web-full' || 'web' }}
-    # A full leg that fails never holds the release (Full builds): the job's result is the lean leg's.
-    continue-on-error: ${{ matrix.variant == 'full' }}
     runs-on: ubuntu-latest
     timeout-minutes: 90
     permissions:
@@ -503,10 +388,6 @@ jobs:
     outputs:
       caches: ${{ steps.install.outputs.key }} ${{ steps.metro.outputs.key }}
     steps:
-      # The export with every picture needs more room than the runner leaves free.
-      - if: matrix.variant == 'full'
-        name: Free disk space
-        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - id: install
         uses: ./.github/actions/install
@@ -521,9 +402,8 @@ jobs:
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
           name: assets
-      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build). The full export keeps them all.
-      - if: matrix.variant == 'lean'
-        name: Leave the downloaded pictures out of the bundle
+      # The official pictures the site serves are downloaded by the app, not bundled (docs/development.md, Official pictures in a build).
+      - name: Leave the downloaded pictures out of the bundle
         run: pnpm --silent assets thin
       - name: Export the web build for the desktop
         run: |
@@ -534,7 +414,7 @@ jobs:
       # Seven days, so a desktop leg re-run after it waited for a macOS runner (runner-retry.yml) still finds it.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.variant == 'full' && 'full-web-dist' || 'web-dist' }}
+          name: web-dist
           path: desktop/build/web/
           include-hidden-files: true
           if-no-files-found: error
@@ -549,19 +429,16 @@ jobs:
   # One installer set per OS, packed from the same export and launched once before it is kept (docs/releasing.md, Jobs). Electron is downloaded here and
   # nowhere else, so its downloads are cached by the lockfile. Like the native builds with the assets, each leg starts beside the web job and waits for its
   # export only before it packs, so the install, the Electron binary and the runner's queue (macOS runners are the scarcest) do not add to the release's time.
-  # With full_pictures, each OS has a second leg that packs the full export into a full shell (docs/releasing.md, Full builds).
   desktop:
     needs: [plan]
     strategy:
       fail-fast: false
       matrix:
         os: [linux, macos, windows]
-        variant: ${{ fromJSON(inputs.full_pictures && '["lean","full"]' || '["lean"]') }}
         include:
           - { os: linux, runner: ubuntu-latest }
           - { os: macos, runner: macos-latest }
           - { os: windows, runner: windows-latest }
-    continue-on-error: ${{ matrix.variant == 'full' }}
     runs-on: ${{ matrix.runner }}
     environment: ${{ (github.ref == 'refs/heads/main' || startsWith(github.ref, 'refs/heads/release/')) && 'release' || '' }}
     timeout-minutes: 120
@@ -573,20 +450,11 @@ jobs:
         shell: bash
     env:
       APP_VERSION: ${{ needs.plan.outputs.version }}
-      # "full" makes a shell that takes no update (desktop/pictures.ts); empty, the usual one.
-      PICTURES: ${{ matrix.variant == 'full' && 'full' || '' }}
-      # The export this leg packs, and the web leg that makes it.
-      WEB_ARTIFACT: ${{ matrix.variant == 'full' && 'full-web-dist' || 'web-dist' }}
-      WEB_JOB: ${{ matrix.variant == 'full' && 'web-full' || 'web' }}
     steps:
       # Git for Windows checks text out with CRLF, which changes hashFiles('pnpm-lock.yaml'): the Windows cache keys would not
       # be the lockfile hash the cleanup job keeps, so their stale entries were never deleted.
       - if: runner.os == 'Windows'
         run: git config --global core.autocrlf false
-      # The full export, its unpacked app, the AppImage, the .deb and their staged copies need more room than the Linux runner leaves free.
-      - if: matrix.variant == 'full' && runner.os == 'Linux'
-        name: Free disk space
-        run: sudo rm -rf /usr/share/dotnet /opt/ghc /usr/local/.ghcup /usr/local/share/boost /opt/hostedtoolcache/CodeQL "$AGENT_TOOLSDIRECTORY/PyPy"
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       # electron_config_cache is read by Electron's install and passed to electron-builder by `pnpm desktop pack` (its Electron zips); ELECTRON_BUILDER_CACHE holds its tools.
       - name: Point the Electron downloads at the runner
@@ -613,10 +481,10 @@ jobs:
       - name: Wait for the web export
         env:
           GH_TOKEN: ${{ github.token }}
-        run: .github/scripts/wait-for-artifact.sh "$WEB_ARTIFACT" "$WEB_JOB" 5400
+        run: .github/scripts/wait-for-artifact.sh web-dist web 5400
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:
-          name: ${{ env.WEB_ARTIFACT }}
+          name: web-dist
           path: desktop/build/web
       # electron-builder signs the Windows installer when these are set (docs/releasing.md, Desktop signing); empty, it does not. Only the Windows leg gets them, and only when
       # the plan job found both secrets (desktop_signed), so one secret alone ships an unsigned installer instead of failing the build.
@@ -629,12 +497,11 @@ jobs:
       - id: stage
         name: Check and name the installers
         env:
-          SUFFIX: ${{ matrix.variant == 'full' && '-full' || '' }}${{ inputs.dry_run && '-dry-run' || '' }}
+          SUFFIX: ${{ inputs.dry_run && '-dry-run' || '' }}
         run: pnpm --silent desktop stage --out "$RUNNER_TEMP/out" --github-output $([ -n "$SUFFIX" ] && echo --suffix "$SUFFIX")
-      # The full legs' artifacts are full-desktop-<os>, which publish's and add-desktop's desktop-* pattern does not take.
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: ${{ matrix.variant == 'full' && 'full-' || '' }}desktop-${{ matrix.os }}
+          name: desktop-${{ matrix.os }}
           path: ${{ runner.temp }}/out/
           if-no-files-found: error
           retention-days: 14
@@ -981,62 +848,24 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: .github/scripts/publish-installs.sh
 
-  # The full builds (full_pictures) go on a pre-release of their own, tagged full-<tag> at the release's commit (docs/releasing.md, Full builds), never on the release: Obtainium, the
-  # SideStore/AltStore source, the README's buttons and the app's update check read only the release, so they keep offering the usual files. A pre-release is never "Latest". Its own job, so
-  # a failure here leaves the release out and a rerun of this job adds the pre-release.
-  publish-full:
+  # Starts full.yml for this release (full_pictures; docs/releasing.md, Full builds), a run of its own that a person can also start at any time after a release. After `publish`, so the full
+  # builds never hold the release or the one-release queue. A dry run starts a dry run of this branch's commit.
+  start-full:
     needs: [plan, publish]
-    if: ${{ !cancelled() && !inputs.dry_run && inputs.full_pictures && needs.publish.result == 'success' }}
+    if: ${{ !cancelled() && inputs.full_pictures && needs.plan.result == 'success' && (inputs.dry_run || needs.publish.result == 'success') }}
     runs-on: ubuntu-latest
-    timeout-minutes: 30
+    timeout-minutes: 5
     permissions:
-      contents: write
+      actions: write
     steps:
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: full-android
-          path: ${{ runner.temp }}/full
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          name: full-ios
-          path: ${{ runner.temp }}/full
-      - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
-        with:
-          pattern: full-desktop-*
-          merge-multiple: true
-          path: ${{ runner.temp }}/full
-      - name: Make the pre-release with every picture
+      - name: Start the full builds
         env:
           GH_TOKEN: ${{ github.token }}
-          TAG: ${{ needs.plan.outputs.tag }}
+          TAG: ${{ !inputs.dry_run && needs.plan.outputs.tag || '' }}
+          DRY_RUN: ${{ inputs.dry_run }}
         run: |
-          cd "$RUNNER_TEMP/full"
-          # Every file a full leg built: the APK, the IPA and the three OSes' installers, each with its .sha256 file. A missing one leaves its glob unexpanded and fails the release command.
-          files=(middle-earth-player-full.apk middle-earth-player-full.ipa middle-earth-player-full-win-x64.* middle-earth-player-full-mac-universal.* middle-earth-player-full-linux-x64.*)
-          assets=()
-          for file in "${files[@]}"; do assets+=("$file"); case "$file" in *.sha256) ;; *) assets+=("$file.sha256") ;; esac; done
-          mapfile -t assets < <(printf '%s\n' "${assets[@]}" | sort -u)
-          {
-            echo "The same app as [$TAG](https://github.com/$GITHUB_REPOSITORY/releases/tag/$TAG), with every card picture in the installer. You do not download pictures after you install it. The files are larger."
-            echo
-            echo "- A full install does not update by itself. To update it, install the next full build. Not every release has a full build."
-            echo "- Install a full build only over an app of the same version or older. An older build can damage saves that a newer version wrote."
-            echo "- Android: download \`middle-earth-player-full.apk\` and open it. It installs over the usual app and keeps your campaigns. Obtainium offers only the usual app."
-            echo "- iPhone and iPad: install \`middle-earth-player-full.ipa\` with SideStore or AltStore. Their source offers the usual app as the next update."
-            echo "- Windows, macOS and Linux: download the installer with \`-full-\` in its name."
-            echo
-            echo "<details><summary>Checksums (SHA-256)</summary>"
-            echo
-            echo '```'
-            cat ./middle-earth-player-*.sha256
-            echo '```'
-            echo
-            echo "Android signing certificate (SHA-256): \`$(cat certificate.sha256)\`"
-            echo
-            echo "</details>"
-          } > "$RUNNER_TEMP/notes.md"
-          gh release create "full-$TAG" "${assets[@]}" --repo "$GITHUB_REPOSITORY" --target "$GITHUB_SHA" --title "$TAG with every picture" \
-            --notes-file "$RUNNER_TEMP/notes.md" --prerelease --latest=false
+          gh workflow run full.yml --repo "$GITHUB_REPOSITORY" --ref "$GITHUB_REF_NAME" -f tag="$TAG" -f dry_run="$DRY_RUN"
+          echo "::notice::The full builds run on their own, in the full workflow."
 
   # The update server's files (docs/releasing.md, Updates for installed apps): the desktop export and the phone bundles, signed with the owner's keys and copied to the owner's R2 bucket. It runs only after the
   # release is made, only for a real release, and only while the owner has set the UPDATES_BUCKET variable; unset, it is skipped and nothing is published. It never holds or fails the release (continue-on-error),
