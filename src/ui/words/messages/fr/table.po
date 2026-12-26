@@ -161,10 +161,6 @@ msgid "dialShowCard"
 msgstr "Afficher la carte"
 
 #. js-lingui-explicit-id
-msgid "tableLogTitle"
-msgstr "Journal"
-
-#. js-lingui-explicit-id
 msgid "logEmpty"
 msgstr "Il ne s’est encore rien passé ce tour-ci."
 
@@ -183,6 +179,74 @@ msgstr "Tour précédent"
 #. js-lingui-explicit-id
 msgid "logNext"
 msgstr "Tour suivant"
+
+#. js-lingui-explicit-id
+msgid "logRounds"
+msgstr "Tours"
+
+#. js-lingui-explicit-id
+msgid "logAllRounds"
+msgstr "Tous les tours"
+
+#. js-lingui-explicit-id
+msgid "logBeginning"
+msgstr "Début du tour"
+
+#. js-lingui-explicit-id
+msgid "logEnding"
+msgstr "Fin du tour"
+
+#. js-lingui-explicit-id
+msgid "logQuestDone"
+msgstr "{willpower} contre {threat}, {progress} de progression"
+
+#. js-lingui-explicit-id
+msgid "logQuestFailed"
+msgstr "{willpower} contre {threat}, échec de {short}"
+
+#. js-lingui-explicit-id
+msgid "logQuestMany"
+msgstr "{count} quêtes, {progress} de progression"
+
+#. js-lingui-explicit-id
+msgid "logQuestNone"
+msgstr "Pas encore"
+
+#. js-lingui-explicit-id
+msgid "logLost"
+msgstr "Héros perdus"
+
+#. js-lingui-explicit-id
+msgid "logScoreIf"
+msgstr "Score en cas de victoire ici"
+
+#. js-lingui-explicit-id
+msgid "logScoreNow"
+msgstr "Score en cas de victoire"
+
+#. js-lingui-explicit-id
+msgid "logBest"
+msgstr "Votre meilleure victoire"
+
+#. js-lingui-explicit-id
+msgid "logBestIn"
+msgstr "{score}, en {rounds, plural, one {# tour} other {# tours}}"
+
+#. js-lingui-explicit-id
+msgid "logInPlay"
+msgstr "En cours"
+
+#. js-lingui-explicit-id
+msgid "logFilterLabel"
+msgstr "Lignes affichées"
+
+#. js-lingui-explicit-id
+msgid "logFilterAll"
+msgstr "Tout"
+
+#. js-lingui-explicit-id
+msgid "logNothing"
+msgstr "Rien de ce type ce tour-ci."
 
 #. js-lingui-explicit-id
 msgid "threatTitle"

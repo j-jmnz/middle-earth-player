@@ -83,7 +83,7 @@ export default function StandaloneTableScreen() {
   return (
     <>
       <TableMusic store={table.store} />
-      <TableView session={session} store={table.store} clock={table.clock} nav={nav} intents={() => table.game().active?.intents ?? null} />
+      <TableView session={session} difficulty={session.stored.loadout?.difficulty ?? null} store={table.store} clock={table.clock} nav={nav} intents={() => table.game().active?.intents ?? null} />
     </>
   );
 }

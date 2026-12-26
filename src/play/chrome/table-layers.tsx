@@ -9,14 +9,12 @@
 //   - While the combat spotlight plays, its scrim (spotlight/scrim.tsx) is over the top bar and the dock, above all of these.
 //   - The peek banner (peek-banner.tsx) is the lowest of them, over the canvas only: the scrims and panels sit above it, and the spotlight's
 //     scrim (the bar and the dock column) never covers it.
-import { useEffect, useEffectEvent, useMemo, useState } from "react";
-import { Platform, Pressable } from "react-native";
+import { useEffect, useEffectEvent, useMemo } from "react";
+import { Pressable } from "react-native";
 import { useStore } from "zustand";
 
 import { grappleDetail } from "../words/scenarios/grapple.ts";
 import { threatRows, threatVerdict } from "../store/foresight.ts";
-import { logLines, type LogNames } from "../store/log.ts";
-import { logPage } from "../store/rounds.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
 import { PortraitsNotice } from "./portraits-notice.tsx";
@@ -32,7 +30,8 @@ import { gridDialIds, scenarioDials, seatMarks } from "../readouts/scenario-dial
 import { heldDials } from "../readouts/widgets.ts";
 import { useGridPick } from "./grid-pick.ts";
 import { DeckList, DialPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
-import { LogPanel } from "./log-panel.tsx";
+import { LogReading, type LogSource } from "./log/log-reading.tsx";
+import { logWidth } from "./log/log-width.ts";
 import { PAUSES_COLUMN_MIN, PAUSES_COLUMN_WIDTH, PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
 import { SettingsPanel } from "./settings-panel.tsx";
 import { IslandPanel } from "../dream-chaser/island-panel.tsx";
@@ -173,21 +172,6 @@ function ThreatSourceReading({ store, ctx, names, picture, onRead, onClose }: { 
   return <ThreatSourceList title={title} total={read.total} cards={cards} adjust={adjustWords(read.adjust)} onRead={onRead} onClose={onClose} />;
 }
 
-function LogReading({ store, logNames, latest, onClose }: { store: TableStore; logNames: LogNames; onClose: () => void; latest: boolean }) {
-  // Only the round, its steps and the finished rounds: the log does not rebuild on an intent that changes none of them, and only the page shown is worded. The quest line names the stat the quest counted, which the table kept with the step (store/counted.ts).
-  const round = useStore(store, (state) => state.game.round);
-  const roundSteps = useStore(store, (state) => state.roundSteps);
-  const earlier = useStore(store, (state) => state.earlier);
-  // The earlier round the player went back to, or null: the panel then follows the round being played.
-  const [viewed, setViewed] = useState<number | null>(null);
-  // An Undo can make it the round being played again.
-  if (viewed === round) setViewed(null);
-  const page = logPage({ earlier, roundSteps }, round, viewed);
-  // In a browser window with height the sheet opens at the newest line.
-  const short = useSizeClass().short;
-  return <LogPanel page={page} current={round} lines={logLines(page.steps, logNames)} latest={latest || (Platform.OS === "web" && !short)} onPage={setViewed} onClose={onClose} />;
-}
-
 // The Island Map: the map as the game lays it out, fitted to the room the panel has (island-table.ts); a tile shows its card large.
 function IslandReading({ store, ctx, width, maxHeight, onRead, onClose }: { store: TableStore; ctx: ReduceContext; width: number; maxHeight: number; onRead: (cardId: string) => void; onClose: () => void }) {
   const s = useUiScale();
@@ -234,7 +218,7 @@ export function TableLayers({
   choice,
   reading,
   onReading,
-  logNames,
+  log,
   screen,
   insets,
   barBottom,
@@ -254,7 +238,7 @@ export function TableLayers({
   choice: TableChoice;
   reading: Reading | null;
   onReading: (next: Reading | null) => void;
-  logNames: LogNames;
+  log: LogSource;
   screen: { width: number; height: number };
   insets: { left: number; right: number; bottom: number };
   // The screen y under the top bar.
@@ -272,6 +256,7 @@ export function TableLayers({
   // The UI scale (ui-scale.ts): the layers' sizes below are Medium's times it.
   const s = useUiScale();
   const w = useWords();
+  const short = useSizeClass().short;
   const menuZone = touch(s, MENU_BUTTON) + BAR_PAD * s;
   // The settings panel reads the settings itself; no state of the game renders this view (the panels that
   // read the game below subscribe to it on their own, and only while they are open).
@@ -316,9 +301,11 @@ export function TableLayers({
   const width = settingsOpen || pausesOpen ? wideWidth : Math.max(READING_MIN * s, box.width);
   const foot = Math.max(insets.bottom, EDGE * s);
   // The Island Map's panel is wider than the reading frame, so its words stand beside the grid (island-table.ts); the "Choice waiting" line under it takes its room from the height.
-  const shown = held?.kind === "island" ? islandPanelWidth(width, widest, s) : gridDial ? Math.max(width, Math.min(widest, GRID_WIDE * s)) : width;
+  // The Log has a list of rounds beside its lines where the window has the room.
+  const logFrame = logWidth(width, widest, short, s);
+  const shown = held?.kind === "log" ? logFrame.width : held?.kind === "island" ? islandPanelWidth(width, widest, s) : gridDial ? Math.max(width, Math.min(widest, GRID_WIDE * s)) : width;
   const room = screen.height - barBottom - foot - EDGE * s;
-  // The Log keeps its full height on a short round: its two round buttons stay under the finger, never over the scrim, where a second tap would close it.
+  // The Log keeps its full height on a short round: its round buttons stay under the finger, never over the scrim, where a second tap would close it.
   const logTop = held?.kind === "log" ? screen.height - foot - room : undefined;
   return (
     <>
@@ -357,7 +344,7 @@ export function TableLayers({
         {held?.kind === "deckList" ? <DeckListReading store={store} ctx={ctx} deck={held.deck} seat={seat} nameOf={nameOf} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "setAside" ? <SetAsideReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
-        {held?.kind === "log" ? <LogReading store={store} logNames={logNames} latest={held.latest === true} onClose={close} /> : null}
+        {held?.kind === "log" ? <LogReading store={store} log={log} latest={held.latest === true} wide={logFrame.wide} onClose={close} /> : null}
         {held?.kind === "threat" ? <ThreatReading store={store} ctx={ctx} names={names} seat={held.seat} onClose={close} /> : null}
         {held?.kind === "dial" ? <DialReading store={store} ctx={ctx} nameOf={nameOf} id={held.id} choice={choice} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "island" ? <IslandReading store={store} ctx={ctx} width={shown} maxHeight={room - (trayShown ? WAITING * s : 0)} onRead={onPreview} onClose={close} /> : null}

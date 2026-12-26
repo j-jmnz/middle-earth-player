@@ -33,7 +33,9 @@ function told(steps: readonly EngineStep[], before: ScenarioState, after: Scenar
  * round rose (`riseOf`) and from there: the first is the round's it finished, the second starts the list again. A finished round with no line to read is not kept.
  */
 export function nextRounds(kept: Rounds, before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[], ctx?: ReduceContext, intent: PlayerIntent | null = null): Rounds {
-  const held = kept.roundNotes ?? { ...NO_NOTES, start: before };
+  const noted = kept.roundNotes ?? NO_NOTES;
+  // A record that starts here (a new game, a table repaired from the host's copy) starts its round here.
+  const held: RoundNotes = noted.start || kept.roundSteps.length > 0 ? noted : { ...noted, start: before };
   const move = listedMove(intent, before, kept.roundSteps.length, ctx);
   const moves = move ? [...held.moves, move] : held.moves;
   if (after.round === before.round) {
