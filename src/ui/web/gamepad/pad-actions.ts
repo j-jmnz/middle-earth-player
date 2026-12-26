@@ -1,7 +1,6 @@
 // What the pad's buttons do on the page (docs/design-system-table.md, Gamepad): the D-pad moves the focus to the nearest control, A presses it, B goes back, and each other button presses the control a mouse
 // would. The table answers first while it is in front (table-port.ts). Nothing here sends an intent: every button ends in a press, a key or a move that a mouse or a keyboard already has.
 import { clearMark, controls, current, inView, isSlider, leave, leaveField, lookAt, modalOpen, moveCaret, moveTo, nudge, openField, openScrim, press, scrollerOf, scrollOn, scrollPage, boxOf, topModal } from "./controls.ts";
-import { hubTab } from "./hub-tab.ts";
 import { nearest, type Box } from "./nearest.ts";
 import type { PadHandlers } from "./pad-loop.ts";
 import type { Direction, PadButton, PadEvent } from "./pad-state.ts";
@@ -12,9 +11,15 @@ import { shownTable, type Spot, type TablePort } from "./table-port.ts";
 export type PadHost = { back: () => void; note: () => void };
 
 const byId = (id: string): HTMLElement | null => document.querySelector<HTMLElement>(`[data-testid="${id}"]`);
-const TABS = '[role="tablist"] [role="tab"]';
-// The rail and the tab bar hold Settings beside the tabs.
-const BAR = '[role="tablist"] *';
+// The hubs, in the tabs' order, by the page's path: the dock's tabs, the rail's and the sidebar's items have the same testIDs.
+const HUBS = ["/", "/scenarios", "/decks", "/cards", "/rules"];
+const HUB_TABS = ["campaigns-tab", "scenarios-tab", "decks-tab", "cards-tab", "rules-tab"];
+const hubNow = (): number => HUBS.indexOf(location.pathname);
+// What a first move leaves out: the tabs, the rail and the sidebar.
+const BAR = '[role="tablist"] *, [data-testid="sidebar"] *';
+
+// The table's reading panel (the Log, the Pauses, a pile's cards), which has no scrim: what is beside it can still be pressed, but the pad starts in it.
+const readingPanel = (): HTMLElement | null => byId("reading");
 
 // The control with this testID, when the player could click it now.
 function pressId(id: string): boolean {
@@ -25,22 +30,27 @@ function pressId(id: string): boolean {
 
 // The tab before or after the one in front.
 function turnTab(by: 1 | -1): void {
-  controls().filter((element) => element.matches(TABS))[hubTab() + by]?.click();
+  const hub = hubNow();
+  const next = hub < 0 ? undefined : HUB_TABS[hub + by];
+  if (next !== undefined) pressId(next);
 }
 
-// Where the last move ended on each layer (a dialog, a popover, the screen itself), so a control that went away and a menu that closed leave the next move a place to start from. Another screen, and a layer that
+// Where the last move ended on each layer (a dialog, a popover, a reading panel, the screen itself), so a control that went away and a menu that closed leave the next move a place to start from. Another screen, and a layer that
 // has just opened, start afresh.
 const lasts = new WeakMap<Element, { box: Box; path: string }>();
-const layer = (): Element => topModal() ?? openScrim() ?? document.body;
+const layer = (): Element => topModal() ?? openScrim() ?? readingPanel() ?? document.body;
 const keepLast = (box: Box) => lasts.set(layer(), { box, path: location.pathname });
 function lastBox(): Box | null {
   const last = lasts.get(layer());
   return last?.path === location.pathname ? last.box : null;
 }
 
-// The first card that glows, else the first control of the screen itself.
+// The first card that glows, else the first control of the open reading panel or of the screen itself.
 function firstPlace(spots: number, elements: readonly HTMLElement[]): number {
   if (spots > 0) return 0;
+  const panel = readingPanel();
+  const inside = panel === null ? -1 : elements.findIndex((element) => panel.contains(element));
+  if (inside >= 0) return inside;
   const first = elements.findIndex((element) => !element.matches(BAR));
   return first >= 0 ? first : elements.length - 1;
 }
@@ -125,8 +135,8 @@ function back(host: PadHost): void {
   // The screen's own Back button first, so what it asks or saves on the way out still happens.
   const own = controls().find((element) => element.dataset["testid"]?.endsWith("-back") === true);
   if (own !== undefined) return own.click();
-  // A hub is the bottom of the stack: its tabs say so.
-  if (controls().some((element) => element.matches(TABS))) return;
+  // A hub is the bottom of the stack.
+  if (hubNow() >= 0) return;
   host.back();
 }
 
@@ -157,7 +167,7 @@ function pressButton(button: PadButton, host: PadHost, was: boolean): void {
     else turnTab(button === "rb" ? 1 : -1);
   } else if (button === "x" || button === "y") {
     if (booklet) pressId(button === "y" ? "booklet-zoom-in" : "booklet-zoom-out");
-  } else if (button === "menu") pressId("settings-open");
+  } else if (button === "menu" && !pressId("settings-open")) pressId("hub-menu-open");
 }
 
 /** The pad's handlers for pad-loop.ts. */

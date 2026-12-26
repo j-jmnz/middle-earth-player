@@ -77,7 +77,7 @@ export function pageCss(touch = false): string {
     // A switch row has no room at its sides, so its ring stands a little outside its words and its switch.
     `html[${PAD_ATTRIBUTE}] [role="switch"]:focus::after { left: -${rem(8)} !important; right: -${rem(8)} !important; border-radius: ${rem(12)} !important; }`,
     // A popover's list clips the ring its rows draw outside themselves.
-    `html[${PAD_ATTRIBUTE}] [data-testid$="-popover-scroll"] :focus > * { outline-offset: -${rem(RING_WIDTH)} !important; }`,
+    `html[${PAD_ATTRIBUTE}] :is([data-testid$="-popover-scroll"], [data-testid$="-menu-scroll"]) :focus > * { outline-offset: -${rem(RING_WIDTH)} !important; }`,
     // A text field the pad has marked and not entered: an input has no pseudo-element. A field inside a capsule wears the ring on the capsule, as it does once entered.
     `html[${PAD_ATTRIBUTE}] [${FIELD_ATTRIBUTE}], html[${PAD_ATTRIBUTE}] .rounded-control:has(> [${FIELD_ATTRIBUTE}]) { outline: ${rem(RING_WIDTH)} solid rgb(var(--accentHigh)); outline-offset: -${rem(RING_WIDTH)}; }`,
     `html[${PAD_ATTRIBUTE}] .rounded-control > [${FIELD_ATTRIBUTE}] { outline-style: none; }`,

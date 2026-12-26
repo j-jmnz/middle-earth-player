@@ -91,6 +91,38 @@ describe("the pad's buttons", () => {
     expect(page.did).toEqual(["look row"]);
   });
 
+  it("goes to the hub beside this one with LB and RB, past no end, and leaves a hub's B alone", () => {
+    page.controls = ["campaigns-tab", "scenarios-tab", "decks-tab"].map((id) => control(id));
+    vi.stubGlobal("location", { pathname: "/scenarios" });
+    for (const button of ["rb", "lb", "b"] as const) press(button);
+    vi.stubGlobal("location", { pathname: "/" });
+    press("lb");
+    expect(page.did).toEqual(["click decks-tab", "click campaigns-tab"]);
+  });
+
+  it("goes back with B from a pushed screen that has the sidebar beside it, where LB and RB do nothing", () => {
+    page.controls = [control("campaigns-tab"), control("scenarios-tab")];
+    vi.stubGlobal("location", { pathname: "/feats" });
+    for (const button of ["rb", "b"] as const) press(button);
+    expect(page.did).toEqual(["back"]);
+  });
+
+  it("opens Settings with Menu, or the hubs' menu that holds it", () => {
+    page.controls = [control("settings-open"), control("hub-menu-open")];
+    press("menu");
+    page.controls = [control("hub-menu-open")];
+    press("menu");
+    expect(page.did).toEqual(["click settings-open", "click hub-menu-open"]);
+  });
+
+  it("starts in the open reading panel, not on what is beside it", () => {
+    const line = control("log-round-1");
+    page.controls = [control("threat-0"), line];
+    vi.stubGlobal("document", { ...document, querySelector: () => ({ contains: (at: unknown) => at === line }) });
+    pad.event({ kind: "move", to: "down" });
+    expect(page.did).toEqual(["to log-round-1"]);
+  });
+
   it("forgets the marked field once another input takes over", () => {
     setPadActive(false);
     expect(page.did).toEqual(["unmark"]);
