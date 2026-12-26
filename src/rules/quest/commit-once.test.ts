@@ -57,6 +57,8 @@ describe("a player commits once (faq.commit-at-once)", () => {
     expect([commitClosed(first, 0), commitClosed(first, 1)]).toEqual([true, false]);
     const turned = noteCommit({ ...made.state, firstPlayer: 1 }, 1);
     expect([commitClosed(turned, 0), commitClosed(turned, 1)]).toEqual([false, true]);
+    // The token moves to the next player after the first has committed (Rowan's Quest Action, or the first player eliminated): the next player still has a commit.
+    expect(commitClosed({ ...first, firstPlayer: 1 }, 1)).toBe(false);
     expect(withMode(first, "staging")).not.toHaveProperty("commits");
   });
 });
@@ -70,6 +72,14 @@ describe("a character that must commit is in the one commit", () => {
     expect(reason([made.hero])).toMatchObject({ ok: false, reason: "dh2 must commit to the quest (Rauros Falls)" });
     const run = send(start(made.state), { type: "Commit", cardIds: [made.hero, made.hero2] }, made.ctx);
     expect(legalIntents(run.state, made.ctx).some((intent) => intent.type === "Pass")).toBe(true);
+  });
+
+  it("lets the seat pass when effects have filled the limit, so no window is without an answer", () => {
+    const made = quest({ play: [TRACKER] });
+    const other = idOf(made.state, TRACKER);
+    const cards = { ...made.state.cards, [other]: { ...(made.state.cards[other] as NonNullable<(typeof made.state.cards)[string]>), committed: true } };
+    const state = { ...made.state, cards, modifiers: [...made.state.modifiers, { instanceId: "table", stat: "commitCharacterLimit" as const, amount: 1, until: "endOfPhase" as const, sourceId: made.hero }, { instanceId: made.hero, stat: "mustCommit" as const, amount: 1, until: "endOfPhase" as const, sourceId: made.hero }] };
+    expect(legalIntents(state, made.ctx).some((intent) => intent.type === "Pass")).toBe(true);
   });
 
   it("asks for no more than the table's limit on a commit allows (905602:A:1)", () => {

@@ -432,7 +432,7 @@ export type ScenarioState = {
   // This round's quest (rr.step-3-4): the characters committed to it, and the seats whose quest succeeded ("If you quest
   // successfully this phase", "After Hirgon quests successfully"). Kept only in a game that reads it (families/costs/pay.ts).
   quested?: { round: number; committed: readonly string[]; succeeded: readonly number[]; failed?: readonly number[] };
-  // The seats that have committed characters in the commit step in progress (faq.commit-at-once, quest/commit-once.ts); absent in every other step.
+  // The seats whose turn to commit characters is over in the commit step in progress (faq.commit-at-once, quest/commit-once.ts); absent in every other step.
   commits?: readonly number[];
   // Each seat's starting threat level (rr.initial-threat-level), kept at setup only when a card of the game reads it (04053:A:2).
   startingThreat?: readonly number[];

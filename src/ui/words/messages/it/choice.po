@@ -38,11 +38,7 @@ msgstr "Tocca altri personaggi per la missione, oppure termina l'impegno."
 
 #. js-lingui-explicit-id
 msgid "chCommitClosed"
-msgstr "Il tuo impegno nella missione è completo. Puoi ancora usare Azioni."
-
-#. js-lingui-explicit-id
-msgid "chCommitClosedArmed"
-msgstr "Tocca di nuovo: la partita prosegue"
+msgstr "Non puoi più impegnare altri personaggi in questa missione. Puoi ancora usare Azioni."
 
 #. js-lingui-explicit-id
 msgid "chDoneEnds"

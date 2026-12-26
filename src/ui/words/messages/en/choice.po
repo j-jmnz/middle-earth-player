@@ -46,11 +46,7 @@ msgstr "Tap more characters to quest, or end the commit."
 
 #. js-lingui-explicit-id
 msgid "chCommitClosed"
-msgstr "Your commit to the quest is complete. You can still use Actions."
-
-#. js-lingui-explicit-id
-msgid "chCommitClosedArmed"
-msgstr "Tap again: the game moves on"
+msgstr "You can commit no more characters to this quest. You can still use Actions."
 
 #. values: done: string
 #. js-lingui-explicit-id

@@ -124,7 +124,9 @@ describe("a commit window that still owes a hero offers Commit only", () => {
     const made = built({ seats: 1 });
     const run = reduce(made.state, { type: "Commit", cardIds: [idOf(made.state, "dh1")] }, made.ctx);
     if (!run.ok) throw new Error(run.reason);
-    expect(windowOf(made, run.state)).toMatchObject({ commit: null, title: "Commit to the quest", note: "Your commit to the quest is complete. You can still use Actions.", pass: "Done", armed: "Tap again: the game moves on" });
+    expect(windowOf(made, run.state)).toMatchObject({ commit: null, title: "Commit to the quest", note: "You can commit no more characters to this quest. You can still use Actions.", pass: "Done", armed: "Tap again to pass" });
+    // An action window that opens inside the commit step (a Sailing test, an attack) is no commit window, so it never says the commit is over.
+    expect(windowOf(made, { ...run.state, window: { kind: "frameAction" } }).note).not.toContain("commit no more");
   });
 
   it("101163:A:1 refuses a Pass naming the hero and the card, and offers Pass again once the hero has committed", () => {

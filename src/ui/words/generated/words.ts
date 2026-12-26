@@ -452,7 +452,6 @@ export function makeWords(i18n: I18n) {
     chMustCommitTap: (values: { owed: string }): string => i18n._("chMustCommitTap", values),
     chCommitMore: text("chCommitMore"),
     chCommitClosed: text("chCommitClosed"),
-    chCommitClosedArmed: text("chCommitClosedArmed"),
     chDoneEnds: (values: { done: string }): string => i18n._("chDoneEnds", values),
     chNoElseQuests: text("chNoElseQuests"),
     chTapToQuest: text("chTapToQuest"),

@@ -200,9 +200,14 @@ function mustCommitLeft(state: ScenarioState, seat: number, ctx: ReduceContext):
   return committers(state, seat, ctx).filter((id) => flagged(state, id, "mustCommit"));
 }
 
+// Those of them the table's limit on a commit lets the seat commit on their own: a Pass waits for no other, or neither it nor a Commit would be legal.
+function mustCommitNow(state: ScenarioState, seat: number, ctx: ReduceContext): string[] {
+  return mustCommitLeft(state, seat, ctx).filter((id) => commitLimitReason(state, seat, [id], ctx.cards) === null);
+}
+
 // The refusal of a Pass while a hero still owes its commitment, naming the hero and the card that says so ("Aragorn must commit to the quest (A Fell Dread)").
 function mustCommitReason(state: ScenarioState, ctx: ReduceContext): string | null {
-  const owed = mustCommitLeft(state, state.activeSeat, ctx);
+  const owed = mustCommitNow(state, state.activeSeat, ctx);
   return owed.length === 0 ? null : owedReason(state, owed, ctx);
 }
 
@@ -213,7 +218,7 @@ function owedReason(state: ScenarioState, owed: readonly string[], ctx: ReduceCo
 }
 
 function passIntents(state: ScenarioState, ctx: ReduceContext): LegalIntent[] {
-  const intents: LegalIntent[] = mustCommitLeft(state, state.activeSeat, ctx).length > 0 ? [] : [{ type: "Pass" }];
+  const intents: LegalIntent[] = mustCommitNow(state, state.activeSeat, ctx).length > 0 ? [] : [{ type: "Pass" }];
   // Events are Actions and may be played in any action window; allies and attachments in the planning phase.
   // The top card of the deck too, when a hero lets the seat play it (Gandalf).
   const top = state.seats[state.activeSeat]?.deck[0];
@@ -299,13 +304,13 @@ function commitReason(
 }
 
 /**
- * The characters that must commit to the quest, if able, and are not among `cardIds`: the seat has no second commit to add them in. One is able while the table's limit on a commit has room for it beside the cards named, or beside those of them that
- * must commit too (a character free to stay gives way).
+ * The characters that must commit to the quest, if able, and are not among `cardIds`: the seat has no second commit to add them in. One is able while the table's limit on a commit has room for it beside the
+ * cards named, or in the place of one of them that is free to stay.
  */
 export function mustCommitMissing(state: ScenarioState, cardIds: readonly string[], ctx: ReduceContext): string[] {
   const owed = mustCommitLeft(state, state.activeSeat, ctx);
   const fits = (ids: readonly string[]) => commitLimitReason(state, state.activeSeat, ids, ctx.cards) === null;
-  return owed.filter((id) => !cardIds.includes(id) && (fits([...cardIds, id]) || fits([...cardIds.filter((one) => owed.includes(one)), id])));
+  return owed.filter((id) => !cardIds.includes(id) && (fits([...cardIds, id]) || cardIds.some((free) => !owed.includes(free) && fits([...cardIds.filter((one) => one !== free), id]))));
 }
 
 function leftOutReason(state: ScenarioState, cardIds: readonly string[], ctx: ReduceContext): string | null {

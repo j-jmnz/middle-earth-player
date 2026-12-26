@@ -123,9 +123,20 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   const pileNote = fromPile.length > 0 ? w.chPileNote({ names: listWords([...new Set(fromPile.map((id) => names.card(id)))], "or", w) }) : null;
   // The eyebrow is the phase; the title says what the window is for.
   const base = { kind: "window" as const, key: `window:${game.round}:${game.mode}:${game.activeSeat}:${game.stepWindows.length}`, step: game.phase, commit, plays, triggers };
-  if (!commit && game.mode === "questCommit") {
-    // The seat's one commit is made, or a later player's is (faq.commit-at-once): the window stays open for Actions only.
-    return { ...base, title: commitTitle(game, names, w), note: [w.chCommitClosed, usable ? w.chTapUse : null, pileNote].filter((part) => part != null).join(" "), howTo: usable ? w.chTapUse : null, readerNote: [w.chCommitClosed, usable && triggers.length > 0 ? w.chReaderUses : null, pileNote].filter((part) => part != null).join(" "), pass: w.dockDone, passNote: game.seatCount === 1 ? w.chPassMoves({ pass: w.dockDone }) : windowPassNote(game, w), armed: w.chCommitClosedArmed };
+  // The seat's turn to commit is over (faq.commit-at-once): its window stays open for Actions. An action window that opens inside the step (a Sailing test, an attack) is worded as any other.
+  if (!commit && game.mode === "questCommit" && game.window?.kind === "pass") {
+    const howTo = usable ? w.chTapUse : null;
+    const said = (hint: string | null) => [w.chCommitClosed, hint, pileNote].filter((part) => part != null).join(" ");
+    return {
+      ...base,
+      title: commitTitle(game, names, w),
+      note: said(howTo),
+      howTo,
+      readerNote: said(triggers.length > 0 ? w.chReaderUses : null),
+      pass: w.dockDone,
+      passNote: game.seatCount === 1 ? w.chPassMoves({ pass: w.dockDone }) : windowPassNote(game, w),
+      armed: w.dockPassArmed,
+    };
   }
   if (commit) {
     // A character an effect committed is on the quest already: passing sends no one else rather than no one.

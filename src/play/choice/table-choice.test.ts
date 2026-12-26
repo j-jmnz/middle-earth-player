@@ -113,8 +113,7 @@ describe("the table answers each moment", () => {
         // The commit window's pass says Done once the seat has committed, and it offers no second commit (faq.commit-at-once).
         if (sheet.kind === "window" && state.mode === "questCommit") {
           const committed = Object.values(state.cards).some((card) => card.committed && card.controller === state.activeSeat);
-          expect(sheet.pass).toBe(committed ? "Done" : "Commit no one");
-          expect(sheet.commit == null).toBe(committed);
+          expect([sheet.pass, sheet.commit == null]).toEqual(committed ? ["Done", true] : ["Commit no one", false]);
           seen.done += committed ? 1 : 0;
         }
         // A sheet answered on the table names only cards the layout draws whole: a card slot (or the playable top of the
