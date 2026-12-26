@@ -10,8 +10,8 @@ import type { ScenarioState } from "../core/state.ts";
  */
 export function noteCommit(state: ScenarioState, seat: number): ScenarioState {
   const place = (one: number) => (one - state.firstPlayer + state.seatCount) % state.seatCount;
-  const over = Array.from({ length: state.seatCount }, (_, one) => one).filter((one) => place(one) <= place(seat));
-  return { ...state, commits: [...new Set([...(state.commits ?? []), ...over])].sort((a, b) => a - b) };
+  const commits = Array.from({ length: state.seatCount }, (_, one) => one).filter((one) => commitClosed(state, one) || place(one) <= place(seat));
+  return { ...state, commits };
 }
 
 /** True once the seat's turn to commit is over: it has committed, or a seat after it in player order has. */
