@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 
 import type { Layout } from "../../../test/harness/layout.ts";
-import { idOf, idsOf, legalIntents, legalTargets, send, start, tableFromLayout } from "../../../test/harness/scene-kit.ts";
-import { mustCommitMissing, reduce } from "../engine/reduce.ts";
+import { idOf, idsOf, legalIntents, legalTargets, type Run, send, start, tableFromLayout } from "../../../test/harness/scene-kit.ts";
+import { mustCommitMissing, type PlayerIntent, reduce } from "../engine/reduce.ts";
 import { withMode } from "../core/state.ts";
 import { commitClosed, noteCommit } from "./commit-once.ts";
 
@@ -60,6 +60,32 @@ describe("a player commits once (faq.commit-at-once)", () => {
     // The token moves to the next player after the first has committed (Rowan's Quest Action, or the first player eliminated): the next player still has a commit.
     expect(commitClosed({ ...first, firstPlayer: 1 }, 1)).toBe(false);
     expect(withMode(first, "staging")).not.toHaveProperty("commits");
+  });
+
+  it("keeps the order the step opened with when a Quest Action moves the first player token in it (305144:A:2)", () => {
+    const ROWAN = "305144";
+    const table = (seat: 0 | 1) => tableFromLayout("passage-through-mirkwood", { seats: 2, stage: "01120", phase: "Quest", deck: [FOREST_ROAD, FOREST_ROAD], play: [{ code: ROWAN, seat }] }, { extra: [ROWAN] });
+    const handOver = (run: Run, made: ReturnType<typeof table>) => {
+      const action = legalIntents(run.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === idOf(made.state, ROWAN));
+      const asked = send(run, action as PlayerIntent, made.ctx);
+      const given = asked.state.window?.kind === "choose" ? send(asked, { type: "Choose", optionId: "seat:1" }, made.ctx) : asked;
+      expect(given.state.firstPlayer).toBe(1);
+      return given;
+    };
+    // The first player gives the token away, then commits: the next player still has their commit.
+    const early = table(0);
+    let run = handOver(start(early.state), early);
+    run = send(run, { type: "Commit", cardIds: [early.hero] }, early.ctx);
+    run = send(run, { type: "Pass" }, early.ctx);
+    expect(run.state.activeSeat).toBe(1);
+    run = send(run, { type: "Commit", cardIds: [early.seat1Hero ?? ""] }, early.ctx);
+    expect(run.state.commits).toEqual([0, 1]);
+    // The first player passes, and the next one takes the token and commits: the first does not commit after that.
+    const late = table(1);
+    run = handOver(send(start(late.state), { type: "Pass" }, late.ctx), late);
+    run = send(run, { type: "Commit", cardIds: [late.seat1Hero ?? ""] }, late.ctx);
+    expect(run.state.commits).toEqual([0, 1]);
+    expect(withMode(run.state, "staging")).not.toHaveProperty("commitOpener");
   });
 });
 

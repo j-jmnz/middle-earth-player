@@ -434,6 +434,8 @@ export type ScenarioState = {
   quested?: { round: number; committed: readonly string[]; succeeded: readonly number[]; failed?: readonly number[] };
   // The seats whose turn to commit characters is over in the commit step in progress (faq.commit-at-once, quest/commit-once.ts); absent in every other step.
   commits?: readonly number[];
+  // The first player that step opened with, once the token has moved in it.
+  commitOpener?: number;
   // Each seat's starting threat level (rr.initial-threat-level), kept at setup only when a card of the game reads it (04053:A:2).
   startingThreat?: readonly number[];
   // The codes in each seat's deck and hand as the game started, kept at setup only when a card of the game reads them (eorl/muster/collection.ts; "If no copy of that attachment was in your deck during setup", 305154:A:2).

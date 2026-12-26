@@ -4,12 +4,12 @@
 // `ScenarioState.commits` holds the seats whose turn to commit is over, until the commit step ends. An effect that commits a character (CommitToQuest) is not a player's commit and is never held back here.
 import type { ScenarioState } from "../core/state.ts";
 
-/**
- * The seat's commit is noted: its turn to commit is over, and so is that of each seat before it in player order, which had its opportunity. The order is read now, so a first player token that moves later
- * in the step (an effect, or its player eliminated) takes the opportunity from no one.
- */
+/** The first player token is about to move: in the commit step the player it leaves is kept, since the step's order is the one it opened with (an effect that moves the token, or its player eliminated). */
+export const noteOpener = (state: ScenarioState): ScenarioState => (state.mode === "questCommit" && state.commitOpener == null ? { ...state, commitOpener: state.firstPlayer } : state);
+
+/** The seat's commit is noted: its turn to commit is over, and so is that of each seat before it in the step's order, which had its opportunity. */
 export function noteCommit(state: ScenarioState, seat: number): ScenarioState {
-  const place = (one: number) => (one - state.firstPlayer + state.seatCount) % state.seatCount;
+  const place = (one: number) => (one - (state.commitOpener ?? state.firstPlayer) + state.seatCount) % state.seatCount;
   const commits = Array.from({ length: state.seatCount }, (_, one) => one).filter((one) => commitClosed(state, one) || place(one) <= place(seat));
   return { ...state, commits };
 }

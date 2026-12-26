@@ -185,7 +185,7 @@ function enterMode(state: ScenarioState, mode: ModeName, crossed: boolean): Scen
   const entering = crossed || state.phase !== phase;
   const begun = entering ? { pendingEvents: [...(state.pendingEvents ?? []), { trigger: "beginningOfPhase" as const, seat: null, phase }] } : {};
   const instance = crossed ? { phaseSeq: (state.phaseSeq ?? 0) + 1 } : {};
-  const { commits: _commits, ...held } = state;
+  const { commits: _commits, commitOpener: _opener, ...held } = state;
   const changed: ScenarioState = { ...held, mode, phase, passed: [], ...begun, ...instance };
   const expiring: ModifierUntil[] = [];
   if (entering) expiring.push("endOfPhase");
