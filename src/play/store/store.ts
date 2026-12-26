@@ -12,11 +12,10 @@ import { isWindowOf } from "../../rules/engine/sender.ts";
 import { clashesOf } from "./clash.ts";
 import { stampVale } from "../readouts/against-the-shadow/vale-steps.ts";
 import { carryHidden } from "../readouts/against-the-shadow/blood-steps.ts";
-import { finishedRoundSteps } from "./outcome.ts";
 import { keptPeek, peekSeat } from "./peek.ts";
 import { draggableIds, dropTargets, type DropTarget } from "./selection.ts";
 import { endGate, leaveGate, nextGate, NO_SPOTLIGHT, type SpotlightGate } from "../spotlight/gate.ts";
-import { nextRounds, type RoundLog, type Rounds } from "./rounds.ts";
+import { finishedSteps, nextRounds, type RoundLog, type Rounds } from "./rounds.ts";
 import { nextUndoable, type Undoable } from "./undo-history.ts";
 
 // The engine types the screens hold. src/screens reaches the reducer only through src/play and src/campaign.
@@ -256,19 +255,19 @@ export function createTableStore(input: TableInput): TableStore {
       undoing = false;
       const seq = (held.moment?.seq ?? 0) + 1;
       const crossed = game.round !== before.round && before.round > 0;
-      const moment: TableMoment | null = wasUndo && state ? null : intent == null && steps.length === 0 ? null : { seq, kind: "sent", before, after: game, steps, ...(crossed ? { ended: { round: before.round, steps: finishedRoundSteps([...held.roundSteps, ...steps]) } } : {}) };
+      const rounds = now.rounds ?? (wasUndo ? held : nextRounds(held, before, game, steps, ctx));
+      const moment: TableMoment | null = wasUndo && state ? null : intent == null && steps.length === 0 ? null : { seq, kind: "sent", before, after: game, steps, ...(crossed ? { ended: { round: before.round, steps: finishedSteps(rounds, before.round) } } : {}) };
       const undone: TableMoment | null = wasUndo ? { seq, kind: "undone", intent: held.history.at(-1)?.intent ?? { type: "Pass" }, left: before, after: game, steps: held.history.at(-1)?.steps ?? [] } : null;
       const shown = undone ?? moment;
       const shows = undone != null || steps.length > 0 || crossed;
-      const { earlier, roundSteps } = now.rounds ?? (wasUndo ? held : nextRounds(held, before, game, steps, ctx));
       set({
         ...showing(game),
         // An online table keeps the area the player looks at through the moves (peek.ts, keptPeek); a local table goes back to the acting seat.
         viewedSeat: keptPeek({ online: online != null, spectating: held.spectating, viewed: held.viewedSeat, waited: held.watching, waits: watching, back: online?.peekReturn?.() === true }),
         watching,
         seatNames: now.names,
-        earlier,
-        roundSteps,
+        earlier: rounds.earlier,
+        roundSteps: rounds.roundSteps,
         history: now.undoable ? [{ before, earlier: held.earlier, roundSteps: held.roundSteps, intent: now.undoable, steps }] : [],
         moment: shown ?? held.moment,
         shown: shows && shown ? shown : held.shown,
@@ -316,12 +315,13 @@ export function createTableStore(input: TableInput): TableStore {
       const told = stampVale(steps, before);
       // A round ends with its refresh: setup (round 0) ends with no summary.
       const crossed = result.state.round !== before.round && before.round > 0;
-      const ended = crossed ? { ended: { round: before.round, steps: finishedRoundSteps([...get().roundSteps, ...told]) } } : {};
+      const kept = keepIntent(get(), before, result.state, steps, intent, ctx);
+      const ended = crossed ? { ended: { round: before.round, steps: finishedSteps(kept, before.round) } } : {};
       const moment: TableMoment = { seq: (get().moment?.seq ?? 0) + 1, kind: "sent", before, after: result.state, steps: told, ...ended };
       const shows = steps.length > 0 || crossed;
       set({
         ...showing(result.state),
-        ...keepIntent(get(), before, result.state, steps, intent, ctx),
+        ...kept,
         moment,
         shown: shows ? moment : get().shown,
         // The attacks this moment resolved play on the canvas before its banner; a pass that shows nothing, or a moment with no attacks

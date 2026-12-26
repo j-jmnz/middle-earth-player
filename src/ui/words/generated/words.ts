@@ -2693,7 +2693,6 @@ export function makeWords(i18n: I18n) {
     a11yClosePanel: text("a11yClosePanel"),
     a11yPlaysIt: text("a11yPlaysIt"),
     a11yShowsDialCard: text("a11yShowsDialCard"),
-    a11yLogRound: (values: { round: number }): string => i18n._("a11yLogRound", values),
     a11yThreatOf: (values: { threat: number; of: number }): string => i18n._("a11yThreatOf", values),
     a11yOpensSettingsLeaves: (values: { label: string }): string => i18n._("a11yOpensSettingsLeaves", values),
     a11yAskAgain: (values: { label: string }): string => i18n._("a11yAskAgain", values),

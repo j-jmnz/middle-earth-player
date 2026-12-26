@@ -7,7 +7,7 @@ import { ScrollView, View } from "react-native";
 import { announce } from "../../ui/announce.ts";
 import { GlassIconButton } from "../../ui/buttons.tsx";
 import { Text } from "../../ui/text.tsx";
-import { useUiScale } from "../../ui/ui-scale.ts";
+import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { useWords, type Words } from "../../ui/words/index.ts";
 import { closesCause, logLineSpeech, type LogLine } from "../store/log.ts";
@@ -31,7 +31,7 @@ function LogEntry({ line, closes, testID, ref }: { line: LogLine; closes: boolea
 }
 
 /** The round a page of the Log holds, by name: "Setup", "Round 5" for the round being played and "Round 2 of 5" for one before it. */
-export function pageWords(round: number, current: number, w: Words): string {
+function pageWords(round: number, current: number, w: Words): string {
   if (round === 0) return w.logSetup;
   return round === current ? w.pausesRound({ round }) : w.logRoundOf({ round, current });
 }
@@ -46,7 +46,7 @@ function Chevron({ back, color }: { back: boolean; color: string }) {
 /** `current`: the round being played. `latest`: the page of that round opens scrolled to its newest lines (opened from the last move's line, the move the player tapped). An earlier round opens at its start. */
 export function LogPanel({ page, current, lines, latest = false, onPage, onClose }: { page: LogPage; current: number; lines: readonly LogLine[]; latest?: boolean; onPage: (round: number) => void; onClose: () => void }) {
   const s = useUiScale();
-  // The log reads oldest first; a screen reader's focus opens on the newest line (the header when there is none).
+  // The log reads oldest first; a screen reader's focus opens on the newest line (the round's name when there is none).
   const focus = usePanelFocus();
   const scroll = useRef<ComponentRef<typeof ScrollView>>(null);
   const toEnd = () => scroll.current?.scrollToEnd({ animated: false });
@@ -58,16 +58,17 @@ export function LogPanel({ page, current, lines, latest = false, onPage, onClose
   };
   return (
     <View testID="log-sheet" collapsable={false} style={{ flexShrink: 1 }}>
-      {/* As tall as the ✕ reaches down (6 pt over the sheet's top, PanelClose), so the round's buttons stand clear below it. */}
-      <View className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s, minHeight: (CLOSE_CLEAR - 6) * s }}>
-        <Text ref={lines.length === 0 ? focus : undefined} accessibilityRole="header" accessibilityLabel={current === 0 ? w.tableLogTitle : w.a11yLogRound({ round: current })} className="font-display text-title text-ink">
+      {/* As tall as the ✕ reaches down (its disc, at least 44 pt, starts 6 pt over the sheet's top: PanelClose), so the round's buttons stand clear below it at every scale. */}
+      <View className="items-center" style={{ paddingHorizontal: CLOSE_CLEAR * s, minHeight: touch(s, CLOSE_CLEAR) - 6 * s }}>
+        <Text accessibilityRole="header" className="font-display text-title text-ink">
           {w.tableLogTitle}
         </Text>
       </View>
       <PanelClose testID="log-close" onPress={onClose} />
-      <View className="mt-1 flex-row items-center justify-between">
+      <View className="mt-2 flex-row items-center justify-between">
         <GlassIconButton paper testID="log-previous" label={w.logPrevious} disabled={previous == null} onPress={() => previous != null && turn(previous)} mark={(color) => <Chevron back color={color} />} />
-        <Text testID="log-round" className="shrink text-center font-display text-heading text-ink">
+        {/* Shrinks to one line: at a phone's largest text size a single word ("Vorbereitung") is wider than the room between the buttons. */}
+        <Text ref={lines.length === 0 ? focus : undefined} testID="log-round" accessibilityRole="header" numberOfLines={1} adjustsFontSizeToFit className="shrink text-center font-display text-heading text-ink">
           {pageWords(page.round, current, w)}
         </Text>
         <GlassIconButton paper testID="log-next" label={w.logNext} disabled={next == null} onPress={() => next != null && turn(next)} mark={(color) => <Chevron back={false} color={color} />} />

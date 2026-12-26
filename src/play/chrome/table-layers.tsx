@@ -180,10 +180,12 @@ function LogReading({ store, logNames, latest, onClose }: { store: TableStore; l
   const earlier = useStore(store, (state) => state.earlier);
   // The earlier round the player went back to, or null: the panel then follows the round being played.
   const [viewed, setViewed] = useState<number | null>(null);
+  // An Undo can make it the round being played again.
+  if (viewed === round) setViewed(null);
   const page = logPage({ earlier, roundSteps }, round, viewed);
   // In a browser window with height the sheet opens at the newest line.
   const short = useSizeClass().short;
-  return <LogPanel page={page} current={round} lines={logLines(page.steps, logNames)} latest={latest || (Platform.OS === "web" && !short)} onPage={(to) => setViewed(to === round ? null : to)} onClose={onClose} />;
+  return <LogPanel page={page} current={round} lines={logLines(page.steps, logNames)} latest={latest || (Platform.OS === "web" && !short)} onPage={setViewed} onClose={onClose} />;
 }
 
 // The Island Map: the map as the game lays it out, fitted to the room the panel has (island-table.ts); a tile shows its card large.
@@ -316,6 +318,8 @@ export function TableLayers({
   // The Island Map's panel is wider than the reading frame, so its words stand beside the grid (island-table.ts); the "Choice waiting" line under it takes its room from the height.
   const shown = held?.kind === "island" ? islandPanelWidth(width, widest, s) : gridDial ? Math.max(width, Math.min(widest, GRID_WIDE * s)) : width;
   const room = screen.height - barBottom - foot - EDGE * s;
+  // The Log keeps its full height on a short round: its two round buttons stay under the finger, never over the scrim, where a second tap would close it.
+  const logTop = held?.kind === "log" ? screen.height - foot - room : undefined;
   return (
     <>
       {peek.words ? <PeekBanner words={peek.words} top={barBottom + PEEK_TOP * s} left={insets.left} width={canvas} onBack={peek.back} /> : null}
@@ -330,7 +334,7 @@ export function TableLayers({
         </>
       ) : null}
       {reading ? <Pressable testID="reading-scrim" accessibilityRole="button" accessibilityLabel={w.a11yClosePanel} onPress={close} style={{ position: "absolute", top: barBottom, left: 0, right: 0, bottom: 0 }} /> : null}
-      <TrayFrame open={reading != null} surface={surface} testID="reading" onClose={close} place={{ right: insets.right, width: shown, bottom: foot, maxHeight: room }}>
+      <TrayFrame open={reading != null} surface={surface} testID="reading" onClose={close} place={{ right: insets.right, width: shown, bottom: foot, maxHeight: room, top: logTop }}>
         {held?.kind === "pile" ? (
           <PileReading
             store={store}

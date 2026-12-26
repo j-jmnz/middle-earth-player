@@ -2,33 +2,27 @@
 // (docs/design-system-table.md, Reading panels): the finished rounds and the round on the table. The table's store folds each accepted intent in (store.ts, keepIntent),
 // reopening a save folds each replayed one, and the online session folds each entry of the room's log (src/campaign/online/session). Pure.
 import type { EngineStep, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
+import { riseOf } from "../../rules/engine/round-rise.ts";
 
 import { carryHidden, stampHidden, typeIn } from "../readouts/against-the-shadow/blood-steps.ts";
 import { stampControl } from "../readouts/against-the-shadow/osgiliath-steps.ts";
 import { stampVale } from "../readouts/against-the-shadow/vale-steps.ts";
 import { stampBack } from "../readouts/quest-reset.ts";
 import { stampCounted } from "./counted.ts";
+import { hasWords } from "./log.ts";
 import { stampVillagers } from "./villager-steps.ts";
 
 /** One round's engine steps, oldest first. Round 0 is the Setup. */
 export type RoundLog = { round: number; steps: readonly EngineStep[] };
 
-/** The finished rounds that wrote a step, oldest first, and the steps of the round on the table. */
+/** The finished rounds that have a line to read, oldest first, and the steps of the round on the table. */
 export type Rounds = { earlier: readonly RoundLog[]; roundSteps: readonly EngineStep[] };
 
 export const NO_ROUNDS: Rounds = { earlier: [], roundSteps: [] };
 
-const ruleOf = (step: EngineStep): string | null => ("cause" in step && step.cause != null && "rule" in step.cause ? step.cause.rule : null);
-
-// Where the new round starts among the steps of a reduce that crossed into it: at the Resource phase's collection or draw, else after the refresh's threat, else at the first step.
-function roundStart(steps: readonly EngineStep[]): number {
-  const opens = steps.findIndex((step) => ruleOf(step) === "rr.step-1-2" || ruleOf(step) === "rr.step-1-3");
-  return opens >= 0 ? opens : steps.findLastIndex((step) => step.kind === "threat" && ruleOf(step) === "rr.step-7-3") + 1;
-}
-
 /**
- * The rounds with one more reduce. One that crosses into a new round gives its steps up to the end of the round to the round it finished and starts the
- * list again with the rest. With `ctx` each quest step also keeps the stat the quest counted (counted.ts).
+ * The rounds with one more reduce, given the step list the reduce returned. One that crosses into a new round gives its steps up to the place where the round rose (`riseOf`) to
+ * the round it finished, and starts the list again with the rest; a finished round with no line to read is not kept. With `ctx` each quest step also keeps the stat the quest counted (counted.ts).
  */
 export function nextRounds(kept: Rounds, before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[], ctx?: ReduceContext): Rounds {
   const crossed = after.round !== before.round;
@@ -38,9 +32,16 @@ export function nextRounds(kept: Rounds, before: ScenarioState, after: ScenarioS
       : stampVale(stampHidden(stampControl(stampVillagers(stampCounted(stampBack(steps, before, after), before, ctx), before, after), before, after), before, after, ctx ? typeIn(after, ctx.cards) : undefined), before);
   // The same list when nothing was told, so the Log does not rebuild. Never `kept` itself: the store passes its whole state.
   if (!crossed) return { earlier: kept.earlier, roundSteps: told.length === 0 ? kept.roundSteps : [...kept.roundSteps, ...told] };
-  const at = roundStart(told);
+  // The stamps above change steps in place in the list, never their number.
+  const at = riseOf(steps) ?? told.length;
   const finished = [...kept.roundSteps, ...told.slice(0, at)];
-  return { earlier: finished.length > 0 ? [...kept.earlier, { round: before.round, steps: finished }] : kept.earlier, roundSteps: told.slice(at) };
+  return { earlier: hasWords(finished) ? [...kept.earlier, { round: before.round, steps: finished }] : kept.earlier, roundSteps: told.slice(at) };
+}
+
+/** The steps of the round a crossing finished, for the banner that sums it up: none when it kept none. */
+export function finishedSteps(rounds: Rounds, round: number): readonly EngineStep[] {
+  const last = rounds.earlier.at(-1);
+  return last?.round === round ? last.steps : [];
 }
 
 /** The fold as the online session calls it for each entry of the room's log, with the bookkeeping step of a hidden card's move (carryHidden) that the table's own store adds before it. */

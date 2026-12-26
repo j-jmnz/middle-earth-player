@@ -79,11 +79,12 @@ export const setFrom = (s: Session): Seat | null => s.setFrom;
 /** Whether the last move can be taken back now, as the table's Undo shows it. */
 export const canUndo = (s: Session): boolean => whyNot(s) === null && s.stack.at(-1)?.seat === s.seat && s.stack.at(-1)?.hidden === false;
 
-/** The rounds of the table shown: the confirmed table's, with the player's moves the room has not answered while the table shows them, or without the move an Undo takes back. */
-export function roundsShown(s: Session): LogRounds {
+/** The rounds of the table shown, or null when the session folds none (the table then folds each move itself): the confirmed table's, with the player's moves the room has not answered while the table shows them, or without the move an Undo takes back. */
+export function roundsShown(s: Session): LogRounds | null {
   const pending = s.pending;
   const fold = s.config.foldRounds;
-  if (!pending || pending.dropped || pending.after === null || !fold) return s.rounds;
+  if (!fold) return null;
+  if (!pending || pending.dropped || pending.after === null) return s.rounds;
   if (pending.kind === "undo") return s.stack.at(-1)?.rounds ?? s.rounds;
   return pending.tried.reduce((rounds, one) => fold(rounds, one.before, one.state, one.steps, s.config.ctx), s.rounds);
 }

@@ -8,11 +8,13 @@ import { EFFECTS } from "../../effects/index.ts";
 import { expectOk } from "../../rules/core/test-fixture.ts";
 import type { EngineStep } from "../../rules/core/intents.ts";
 import { reduce, startScenario, type ScenarioState } from "../../rules/engine/reduce.ts";
+import { noteRise } from "../../rules/engine/round-rise.ts";
 import { nextIntent } from "../../../test/harness/auto-player.ts";
 import { RING_BEARER, starterStart, starterWorld } from "../../../test/scenarios/a-shadow-of-the-past/game.ts";
 import { buildTable, idsOf, SAM, sceneCards } from "../../../test/harness/scene.ts";
 
-import { finishedRoundSteps, momentOf, roundSummary } from "../store/outcome.ts";
+import { momentOf, roundSummary } from "../store/outcome.ts";
+import { finishedSteps, nextRounds, NO_ROUNDS } from "../store/rounds.ts";
 import { guideLine } from "../phases/reference.ts";
 import { createTableStore } from "../store/store.ts";
 
@@ -77,7 +79,10 @@ describe("the round summary", () => {
       { kind: "threat", seat: 0, amount: 1, cause: rule("rr.step-7-3") },
       { kind: "draw", seat: 0, cardId: "next", cause: rule("rr.step-1-3") },
     ];
-    const finished = finishedRoundSteps(steps);
+    // The round rose with seven steps behind it: the last draw is the next round's.
+    noteRise(steps, 7);
+    const at = (round: number) => ({ round, scenarioId: "s", cards: {}, seats: [] }) as unknown as ScenarioState;
+    const finished = finishedSteps(nextRounds(NO_ROUNDS, at(2), at(3), steps), 2);
     expect(finished).toHaveLength(7);
     const after = { seatCount: 1, seats: [{ threat: 33 }], cards: {} } as unknown as ScenarioState;
     const summary = roundSummary(2, finished, after, (id) => id === "hero");

@@ -464,15 +464,6 @@ function compose(groups: readonly Group[], most: number | null): Moment | null {
   return { title: lead.title || "This turn", tone: lead.tone, lines: [...kept, ...shown.filter((group) => group.whole).flatMap(told)] };
 }
 
-/** The steps of a reduce that belong to the round it finished: up to and including the refresh's threat (rr.step-7-3). */
-export function finishedRoundSteps(steps: readonly EngineStep[]): readonly EngineStep[] {
-  let cut = -1;
-  steps.forEach((step, index) => {
-    if (step.kind === "threat" && "rule" in step.cause && step.cause.rule === "rr.step-7-3") cut = index;
-  });
-  return cut < 0 ? steps : steps.slice(0, cut + 1);
-}
-
 /**
  * The round in a few lines, for the banner when it ends: each seat's threat from the start of the round to its end, the
  * progress placed, the damage players' cards took and enemies took, the enemies defeated and the cards drawn. Every number is

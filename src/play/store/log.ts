@@ -1,4 +1,4 @@
-// The table's log: this round's engine steps in words, each with its cause from phase 8d (the rule title, or the card and
+// The table's log: a round's engine steps in words, each with its cause from phase 8d (the rule title, or the card and
 // its printed line), so a player can check a number against its source. It is text, not a control.
 import { listAnd, plural } from "../words/list.ts";
 import { countedOf } from "./counted.ts";
@@ -224,6 +224,10 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
       return discoverLogLine({ location: names.card(step.locationId), looked: step.looked.length, loot: step.loot ? names.card(step.loot) : null, hazard: step.hazard ? names.card(step.hazard) : null });
   }
 }
+
+/** Whether the steps give the log a line: a frame push or pop gives none, unless the table kept a scenario's change with it (the stamps below). */
+export const hasWords = (steps: readonly EngineStep[]): boolean =>
+  steps.some((step) => (step.kind !== "push" && step.kind !== "pop") || villagersOf(step).length > 0 || controlOf(step) != null || hiddenOf(step) != null);
 
 /** The round's steps as log lines, oldest first. Frame pushes and pops are bookkeeping and are left out. A quest step names the stat it counted when the table kept it (counted.ts), else it names none. */
 export function logLines(steps: readonly EngineStep[], names: LogNames): LogLine[] {

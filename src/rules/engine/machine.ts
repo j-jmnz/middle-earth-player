@@ -12,6 +12,7 @@ import { commitFortitude } from "../families/mount-doom/commit.ts";
 import { commitEscape } from "../families/escape/commit.ts";
 import type { EngineStep, PlayerIntent } from "../core/intents.ts";
 import { queueEvent } from "../windows/queue.ts";
+import { noteRise } from "./round-rise.ts";
 import { exhaustAnnounced } from "../windows/exhaust.ts";
 import { drawMany, gainSeatResources, type ReduceContext } from "../interpret/interpret.ts";
 import { applyPass, modeAfterPass } from "../windows/pass.ts";
@@ -235,7 +236,7 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
     }
     case "beginRound":
       // The end-of-round effects are done (they held the table in the End of round phase): the round begins.
-      return state.phase === "End of round" ? { ...state, phase: "Beginning of round", boundaryPhase: "Beginning of round" } : enterBegin(state, ctx);
+      return state.phase === "End of round" ? { ...state, phase: "Beginning of round", boundaryPhase: "Beginning of round" } : enterBegin(state, ctx, steps);
     case "resourceGrant":
       return askCurrentStage(state, steps) ?? familyRoundStart(state, ctx, steps) ?? grant(state, steps, ctx);
     case "resourceActions":
@@ -307,7 +308,8 @@ function automatic(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]
   }
 }
 
-function enterBegin(state: ScenarioState, ctx: ReduceContext): ScenarioState {
+function enterBegin(state: ScenarioState, ctx: ReduceContext, steps: readonly EngineStep[]): ScenarioState {
+  noteRise(steps);
   const bumped = pruneRoundCaps(pruneRoundRecords({ ...state, round: state.round + 1 }));
   if (hasTiming(bumped, ctx, "beginningOfPhase")) return openPass(bumped);
   return withMode(bumped, "resourceGrant");

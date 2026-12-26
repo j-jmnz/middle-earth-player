@@ -154,8 +154,8 @@ describe("the rounds the table's Log reads", () => {
     expect(roundsShown(a.session)).toEqual(first);
     net.act(b, { type: "intent", intent: keep });
     const told = roundsShown(a.session);
-    expect(told.earlier.map((one) => one.round)).toEqual([0]);
-    expect(told.roundSteps.length).toBeGreaterThan(0);
+    expect(told?.earlier.map((one) => one.round)).toEqual([0]);
+    expect(told?.roundSteps.length).toBeGreaterThan(0);
     expect(roundsShown(b.session)).toEqual(told);
     const opened = onlineStep(openSession(kit.config("b2", { foldRounds }), b.copy!).session, { type: "work", shouldYield: () => false }, 0);
     expect(roundsShown(opened.session)).toEqual(told);

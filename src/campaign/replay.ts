@@ -79,7 +79,7 @@ export type Replayed =
   | { ok: false; reason: "engineVersion" | "dataHash" | "seed" | "intent" };
 
 // Sees each accepted intent of a replay: the state before, the state after, the engine steps between them, and the intent.
-// The table uses it to rebuild the log of the round it reopens on and what Undo can take back.
+// The table uses it to rebuild the log of every round and what Undo can take back.
 export type ReplayObserver = (before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[], intent: PlayerIntent) => void;
 
 // Why an open game is not replayed as it stands: another engine version, or other data. `world` is the worldHash of the world the

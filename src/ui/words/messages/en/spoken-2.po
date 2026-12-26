@@ -369,11 +369,6 @@ msgstr "Plays it"
 msgid "a11yShowsDialCard"
 msgstr "Shows the dial's card large"
 
-#. values: round: number
-#. js-lingui-explicit-id
-msgid "a11yLogRound"
-msgstr "Log, round {round}"
-
 #. values: threat: number, of: number
 #. js-lingui-explicit-id
 msgid "a11yThreatOf"
