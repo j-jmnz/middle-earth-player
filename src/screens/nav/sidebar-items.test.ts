@@ -4,11 +4,11 @@ import { SIDEBAR_GROUPS, hiddenEditor, showsSidebar, sidebarCurrent } from "./si
 
 describe("the sidebar", () => {
   it("lights each item on its own path", () => {
-    for (const item of SIDEBAR_GROUPS.flatMap((group) => group.items)) expect(sidebarCurrent(item.path), item.path).toBe(item.key);
+    for (const item of SIDEBAR_GROUPS.flat()) expect(sidebarCurrent(item.path), item.path).toBe(item.key);
   });
 
   it("draws an icon beside every word: the gear for Settings, a game icon for the rest", () => {
-    expect(SIDEBAR_GROUPS.flatMap((group) => group.items).filter((item) => !item.icon).map((item) => item.key)).toEqual(["settings"]);
+    expect(SIDEBAR_GROUPS.flat().filter((item) => !item.icon).map((item) => item.key)).toEqual(["settings"]);
   });
 
   it("lights the item that owns a pushed screen", () => {

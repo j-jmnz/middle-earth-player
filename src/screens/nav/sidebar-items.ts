@@ -14,35 +14,26 @@ export type SidebarItem = {
   icon?: IconName;
 };
 
-/** The groups under their headings, in order, then the foot, which has none. */
-export const SIDEBAR_GROUPS: readonly { heading: "play" | "build" | "reference" | null; items: readonly SidebarItem[] }[] = [
-  {
-    heading: "play",
-    items: [
-      { key: "campaigns", path: "/", testID: "campaigns-tab", icon: "oneRing" },
-      { key: "scenarios", path: "/scenarios", testID: "scenarios-tab", icon: "attack" },
-      { key: "online", path: "/online/tables", screen: "online/tables", testID: "sidebar-online", icon: "players" },
-    ],
-  },
-  {
-    heading: "build",
-    items: [
-      { key: "decks", path: "/decks", testID: "decks-tab", icon: "hero" },
-      { key: "cards", path: "/cards", testID: "cards-tab", icon: "unique" },
-      { key: "collection", path: "/collection", screen: "collection", testID: "collection-open", icon: "box" },
-    ],
-  },
-  { heading: "reference", items: [{ key: "rules", path: "/rules", testID: "rules-tab", icon: "lore" }] },
-  {
-    heading: null,
-    items: [
-      { key: "news", path: "/news", screen: "news", testID: "news-open", icon: "news" },
-      { key: "history", path: "/history", screen: "history", testID: "history-open", icon: "clock" },
-      { key: "feats", path: "/feats", screen: "feats/index", testID: "feats-open", icon: "trophy" },
-      { key: "profile", path: "/profile", screen: "profile", testID: "sidebar-profile", icon: "person" },
-      { key: "settings", path: "/settings", screen: "settings/index", testID: "settings-open" },
-    ],
-  },
+/** The groups from the top, a gap between them and no headings. The last is the foot. */
+export const SIDEBAR_GROUPS: readonly (readonly SidebarItem[])[] = [
+  [
+    { key: "campaigns", path: "/", testID: "campaigns-tab", icon: "oneRing" },
+    { key: "scenarios", path: "/scenarios", testID: "scenarios-tab", icon: "attack" },
+    { key: "online", path: "/online/tables", screen: "online/tables", testID: "sidebar-online", icon: "players" },
+  ],
+  [
+    { key: "decks", path: "/decks", testID: "decks-tab", icon: "hero" },
+    { key: "cards", path: "/cards", testID: "cards-tab", icon: "unique" },
+    { key: "collection", path: "/collection", screen: "collection", testID: "collection-open", icon: "box" },
+  ],
+  [{ key: "rules", path: "/rules", testID: "rules-tab", icon: "lore" }],
+  [
+    { key: "news", path: "/news", screen: "news", testID: "news-open", icon: "news" },
+    { key: "history", path: "/history", screen: "history", testID: "history-open", icon: "clock" },
+    { key: "feats", path: "/feats", screen: "feats/index", testID: "feats-open", icon: "trophy" },
+    { key: "profile", path: "/profile", screen: "profile", testID: "sidebar-profile", icon: "person" },
+    { key: "settings", path: "/settings", screen: "settings/index", testID: "settings-open" },
+  ],
 ];
 
 // The routes that have the whole window: the three tables, and the fixture routes a script opens.
