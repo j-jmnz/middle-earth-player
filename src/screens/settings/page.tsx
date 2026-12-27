@@ -6,6 +6,7 @@ import { ScrollView, useWindowDimensions, View } from "react-native";
 
 import { Label } from "../kit/chrome";
 import { SettingRows, type MusicPage } from "../../play/chrome/setting-row";
+import { ownScenarios } from "./music/listed";
 import { categoryOf, rowsFor, type CategoryId } from "../../play/chrome/settings-catalog";
 import { SETTINGS_PLATFORM } from "../../play/chrome/settings-platform";
 import type { AlwaysRow } from "../../play/chrome/settings-words";
@@ -36,7 +37,7 @@ export function CategoryPage({
   onChange: (change: Partial<TableSettings>) => void;
   saves?: ReactNode;
   scrollRef: RefObject<ComponentRef<typeof ScrollView> | null>;
-  // Opens a list of the Sound page (music/pages.tsx).
+  // Opens a list of the Sound page (music/view.tsx).
   onOpen: (page: MusicPage) => void;
 }) {
   const s = useUiScale();
@@ -67,7 +68,7 @@ export function CategoryPage({
             {category.note}
           </Label>
         ) : null}
-        {id === "saves" ? <ScrollToEnd.Provider value={() => scrollRef.current?.scrollToEnd({ animated: false })}>{saves}</ScrollToEnd.Provider> : <SettingRows rows={rowsFor(category.rows, SETTINGS_PLATFORM)} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" onOpen={onOpen} />}
+        {id === "saves" ? <ScrollToEnd.Provider value={() => scrollRef.current?.scrollToEnd({ animated: false })}>{saves}</ScrollToEnd.Provider> : <SettingRows rows={rowsFor(category.rows, SETTINGS_PLATFORM)} settings={settings} onChange={onChange} always={always} testPrefix="app-settings" onOpen={onOpen} ownScenarios={ownScenarios(settings.scenarioMusic).length} />}
         {id === "playing" ? (
           <Label testID="app-settings-feats-note" className="pt-1">
             {w.featsNote}

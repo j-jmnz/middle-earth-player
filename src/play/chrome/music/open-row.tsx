@@ -1,4 +1,4 @@
-// A settings row that opens a list of its own (docs/design-system.md, Settings): its name, what it is set to now and a chevron.
+// A settings row that opens a list of its own (docs/design-system.md, The music pages): its name, what it is set to now and a chevron.
 import type { ComponentRef, Ref } from "react";
 import { Pressable, View } from "react-native";
 
@@ -11,7 +11,7 @@ import { touch, useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { Chevron } from "../log/chevron.tsx";
 
-export function OpenRow({ title, detail, dim = false, onPress, testID, pressRef }: { title: string; detail: string; dim?: boolean; onPress: () => void; testID: string; pressRef?: Ref<ComponentRef<typeof Pressable>> }) {
+export function OpenRow({ title, detail, dim = false, chevron = true, onPress, testID, pressRef }: { title: string; detail: string; dim?: boolean; chevron?: boolean; onPress: () => void; testID: string; pressRef?: Ref<ComponentRef<typeof Pressable>> }) {
   const t = useTableTokens();
   const s = useUiScale();
   const ring = useFocusRing();
@@ -26,7 +26,7 @@ export function OpenRow({ title, detail, dim = false, onPress, testID, pressRef 
                 {detail}
               </Text>
             </View>
-            <Chevron to="right" color={t.faint} size={8} weight={2.5} />
+            {chevron ? <Chevron to="right" color={t.faint} size={8} weight={2.5} /> : null}
           </View>
         </View>
       )}

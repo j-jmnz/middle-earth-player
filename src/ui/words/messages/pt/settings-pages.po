@@ -599,20 +599,24 @@ msgstr "Limpar"
 
 #. js-lingui-explicit-id
 msgid "setTitleScenarioMusic"
-msgstr "Suas escolhas por cenário"
+msgstr "Música por cenário"
 
 #. values: count: number
 #. js-lingui-explicit-id
 msgid "scenarioMusicCount"
-msgstr "{count, plural, =0 {Nenhuma ainda} one {# cenário} other {# cenários}}"
+msgstr "{count, plural, =0 {Escolha os trechos de qualquer cenário} one {# cenário com trechos seus} other {# cenários com trechos seus}}"
 
 #. js-lingui-explicit-id
 msgid "scenarioMusicNote"
-msgstr "Estes trechos tocam na mesa do cenário deles, também com a sua playlist ligada. Para escolher, abra Ajustes da mesa durante uma partida e depois Música deste cenário."
+msgstr "Escolha um trecho calmo e um de combate para qualquer cenário. Eles tocam na mesa dele, também com a sua playlist ligada."
 
 #. js-lingui-explicit-id
-msgid "scenarioMusicNone"
-msgstr "Nenhum cenário tem escolha própria."
+msgid "scenarioMusicYours"
+msgstr "Suas escolhas"
+
+#. js-lingui-explicit-id
+msgid "scenarioMusicOwn"
+msgstr "Sua escolha"
 
 #. values: piece: string
 #. js-lingui-explicit-id
@@ -623,10 +627,6 @@ msgstr "Calma: {piece}"
 #. js-lingui-explicit-id
 msgid "musicFightLine"
 msgstr "Combate: {piece}"
-
-#. js-lingui-explicit-id
-msgid "musicNoChoice"
-msgstr "sem escolha"
 
 #. js-lingui-explicit-id
 msgid "musicReset"

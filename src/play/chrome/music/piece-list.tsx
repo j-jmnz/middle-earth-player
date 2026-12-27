@@ -1,4 +1,4 @@
-// Every piece of music the bundle carries, under its film's name (docs/design-system.md, Settings): the list behind My playlist and behind
+// Every piece of music the bundle carries, under its film's name (docs/design-system.md, The music pages): the list behind My playlist and behind
 // Music for this scenario. The caller groups and names it for a screen reader. Leaving the list, or a screen opened over it, stops the piece that plays from it.
 import { useEffect } from "react";
 import { View } from "react-native";
