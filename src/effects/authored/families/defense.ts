@@ -85,7 +85,7 @@ export const RECORDS: readonly Effect[] = [
   {"id":"12007:response:1","cardCode":"12007","lines":["12007:A:1"],"timing":"response","trigger":"shadowRaisedAttack","subject":{"type":"enemy","control":"any"},"cost":{"kind":"playEvent"},"condition":{"kind":"matches","card":"defender","pick":{"type":"character","control":"any"},"inPlay":true},"instructions":[
     {"verb":"ModifyStat","stat":"defense","amount":3,"until":"endOfAttack","target":"defender"},
     {"verb":"Choose","who":"actor","options":[
-      {"id":"ready","requires":{"kind":"resources","min":2,"sphere":"tactics","group":true},"instructions":[{"verb":"SpendResources","amount":2,"sphere":"tactics","group":true},{"verb":"Ready","target":"defender"},{"verb":"ModifyStat","stat":"attack","amount":3,"until":"endOfPhase","target":"defender"}]},
+      {"id":"ready","requires":{"kind":"resources","min":2,"sphere":"tactics","group":true},"instructions":[{"verb":"SpendResources","amount":2,"sphere":"tactics","group":true},{"verb":"Ready","target":"defender"},{"verb":"ModifyStat","stat":"nextAttackBonus","amount":3,"until":"endOfPhase","target":"defender"}]},
       {"id":"decline","instructions":[]}]}]},
   {"id":"17144:shadow:1","cardCode":"17144","lines":["17144:A:3"],"timing":"shadow","instructions":[{"verb":"Ready","target":"defender"}]},
 

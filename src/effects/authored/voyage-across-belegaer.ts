@@ -78,7 +78,8 @@ const oddCostResource = (code: string, line: string, limit: "oncePerRound" | "tw
   trigger: "played",
   subject: { type: "card", control: "you", oddCost: true },
   limit,
-  instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AddResources", amount: 1, to: "picked" }],
+  // "A hero's resource pool": any player's hero.
+  instructions: [{ verb: "Pick", pick: { type: "hero", control: "any" } }, { verb: "AddResources", amount: 1, to: "picked" }],
 });
 
 export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([

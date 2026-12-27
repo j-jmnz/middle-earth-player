@@ -90,7 +90,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; st
 110138:A:3 (front): Response: After you play a card with an odd printed cost, add 1 resource to a hero's resource pool. (Limit once per round.)
   110138:response:1: Response after this card is played (heard about card (you control) with an odd printed cost (a card with no printed cost, or with X, is not); limit once per round)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose hero (you control)
+    - choose hero (any player controls)
     - add 1 resources to the picked card
 
 110138:A:4 (front): If the Duskbringer is destroyed, its controller is eliminated from the game.
@@ -110,7 +110,7 @@ Scenario piles that place cards with no record (staging: 11022 Scouting Ship; st
 110138:B:4 (back): Response: After you play a card with an odd printed cost, add 1 resource to a hero's resource pool. (Limit twice per round.)
   110138:response:2: Response after this card is played (heard about card (you control) with an odd printed cost (a card with no printed cost, or with X, is not); limit twice per round)
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose hero (you control)
+    - choose hero (any player controls)
     - add 1 resources to the picked card
 
 110138:B:5 (back): If the Duskbringer is destroyed, its controller is eliminated from the game.

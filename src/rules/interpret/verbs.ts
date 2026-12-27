@@ -259,12 +259,14 @@ export function runExtraVerb(
       const id = refCard(state, instruction.to ?? "host", scope);
       const hero = id ? state.cards[id] : undefined;
       const amount = resolveAmount(state, instruction.amount, scope, ctx);
-      if (!hero || hero.controller == null || amount <= 0 || !mayGainResources(state, hero.id, focus.sourceId, ctx)) return state;
+      // A Captive or a staged hero is in play under no player's control and keeps its resource pool: the step names its owner's seat.
+      const seat = hero?.controller ?? (hero?.captive === true ? hero.owner : null);
+      if (!hero || seat == null || amount <= 0 || !mayGainResources(state, hero.id, focus.sourceId, ctx)) return state;
       for (let added = 0; added < amount; added += 1) {
-        steps.push({ kind: "gainResource", seat: hero.controller, heroId: hero.id, cause: currentCause(steps, UNATTRIBUTED) });
+        steps.push({ kind: "gainResource", seat, heroId: hero.id, cause: currentCause(steps, UNATTRIBUTED) });
       }
       // "After a card effect adds resources to a hero's pool" (rr.resources).
-      return queueEvent(updateCard(state, hero.id, { resources: hero.resources + amount }), { trigger: "resourcesAdded", seat: hero.controller, cardId: hero.id, ...(focus.sourceId ? { other: focus.sourceId } : {}) });
+      return queueEvent(updateCard(state, hero.id, { resources: hero.resources + amount }), { trigger: "resourcesAdded", seat, cardId: hero.id, ...(focus.sourceId ? { other: focus.sourceId } : {}) });
     }
     case "Delay":
       return scheduleDelayed(state, instruction, focus, ctx, currentCause(steps, UNATTRIBUTED));

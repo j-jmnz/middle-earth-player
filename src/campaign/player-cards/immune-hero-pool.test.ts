@@ -158,6 +158,10 @@ describe("Tides of Fate (12007:A:1)", () => {
     const readied = choose(played, tab, "ready");
     expect([pool(readied, tab, BEORN), pool(readied, tab, GIMLI)]).toEqual([0, 0]);
     expect(readied.state.cards[idsOf(tab, EOWYN)]?.exhausted).toBe(false);
+    // "+3 Attack for its next attack this phase": the bonus waits for that attack and is spent by it, so a second attack does not have it.
+    const bonuses = readied.state.modifiers.filter((modifier) => modifier.instanceId === idsOf(tab, EOWYN) && modifier.amount === 3).map((modifier) => modifier.stat);
+    expect(bonuses).toContain("nextAttackBonus");
+    expect(bonuses).not.toContain("attack");
   });
 });
 

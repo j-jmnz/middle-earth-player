@@ -150,6 +150,20 @@ describe("the other ships' abilities", () => {
   });
 });
 
+describe("Duskbringer (110138:A:3, 110138:B:4)", () => {
+  it("adds the resource to the pool of any player's hero (\"a hero's resource pool\")", () => {
+    const made = make({ seats: 2, ships: [{ code: SHIPS.duskbringer, seat: 0 }], hand: ["odd"], phase: "Planning", resources: 9 });
+    const card = Object.values(made.state.cards).find((candidate) => candidate.code === "odd" && candidate.zone === "hand");
+    let run = send(start(made.state), { type: "PlayCard", cardId: card?.id ?? "", payments: [{ heroId: made.hero, amount: 1 }] }, made.ctx);
+    const response = legalIntents(run.state, made.ctx).find((item) => item.type === "Trigger");
+    run = send(run, response as PlayerIntent, made.ctx);
+    const theirs = made.seat1Hero ?? "";
+    const before = run.state.cards[theirs]?.resources ?? 0;
+    run = send(run, { type: "Choose", optionId: theirs }, made.ctx);
+    expect(run.state.cards[theirs]?.resources).toBe(before + 1);
+  });
+});
+
 describe("the Glórinaith's Action (110139:A:4, 110139:B:5)", () => {
   // The enemy engaged is non-unique; the decks hold known cards (the encounter deck: "f0", the player's deck: "filler").
   const act = (face: "up" | "B", choose: (state: ScenarioState) => string) => {
