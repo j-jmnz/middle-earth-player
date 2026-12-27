@@ -346,7 +346,7 @@ Scenario piles that place cards with no record (quest: 503001 An Unexpected Part
 503019:A:1 (front): Action: Add Thror's Golden Cup to the victory display. Each player adds 2 resources to the pool of a hero they control.
   503019:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
     - for each player, first player first:
-      - choose hero (you control)
+      - choose hero (you control) including one immune to player card effects (the effect works on the hero's resource pool, not on the hero)
       - add 2 resources to the picked card
 
 ## 503020 The Arkenstone

@@ -15,10 +15,10 @@ import { isCharacterType, printedOf, type PrintedCard, type Sphere } from "../..
 import { queueEvent } from "../../windows/queue.ts";
 import { exhaustAnnounced } from "../../windows/exhaust.ts";
 import type { GameEvent, PendingAttack, ScenarioState } from "../../core/state.ts";
-import { flagged, inPlay, livingSeats, modifierActive } from "../../core/state.ts";
+import { flagged, inPlay, modifierActive } from "../../core/state.ts";
 import { gameReads } from "../../core/game-reads.ts";
 import { hasTrait } from "../../interpret/conditions.ts";
-import { groupResources } from "./conditions.ts";
+import { spendablePools } from "../costs/verbs.ts";
 import { noteAttackDamage } from "./damage.ts";
 import { combatDamage } from "./excess.ts";
 import { listened, queueHeard } from "./listen.ts";
@@ -213,7 +213,8 @@ function runReadies(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[
       continue;
     }
     const sphere = ready.pay.sphere as Exclude<Sphere, "neutral">;
-    if (unharmedDefenders(next, attack).length === 0 || groupResources(next, livingSeats(next), sphere, ctx) < ready.pay.amount) continue;
+    // The offer counts the pools SpendResources pays from, so "ready" is never free.
+    if (unharmedDefenders(next, attack).length === 0 || spendablePools(next, ready.seat, { sphere, group: true }, ctx).total < ready.pay.amount) continue;
     const current = next.pendingAttack;
     if (!current) break;
     const waiting: ScenarioState = { ...next, pendingAttack: { ...current, awaiting: "end", awaitDepth: next.stack.length } };

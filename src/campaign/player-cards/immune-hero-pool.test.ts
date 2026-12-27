@@ -1,4 +1,4 @@
-// Rules: rr.immune, rr.resources, rr.cost, faq.resource-pool-of-an-immune-hero, faq.immune-expanded (data/rules/entries.json).
+// Rules: rr.immune, rr.resources, rr.cost, faq.resource-pool-of-an-immune-hero, faq.immune-expanded (data/rules/entries.json); rulings 2.86 and 3.059 (data/rulings/index.json).
 // A hero's resource pool is a separate game element from the hero, so the immunity of Beorn (131005:A:2) does not cover his resources: he pays for the
 // player cards that ask for a payment (Winged Guardian 02004:A:3, Tides of Fate 12007:A:1), and a card that names a pool and does not choose the hero
 // (the `poolReach` pick field: Errand-rider 05003:A:1, Parting Gifts 02052:A:1) reaches it. A card that says "choose a hero" (Knowledge of the Enemy 22139:A:1) does not. A hero that gained the icon
@@ -11,7 +11,7 @@ import { updateCard } from "../../rules/core/state.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { begin, idsOf, type Run, type Scene, type Table } from "../../../test/harness/scene.ts";
-import { atDefense, choices, passAll, playCode, playerTable, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
+import { atDefense, attacking, choices, combat, passAll, playCode, playerTable, sendUnledgered, triggers } from "../../../test/harness/player-table.ts";
 
 const BEORN = "131005";
 const GIMLI = "01004";
@@ -26,7 +26,13 @@ const KNOWLEDGE = "22139";
 const RUMOUR = "02124";
 const SONG_OF_BATTLE = "02104";
 const SONG_OF_WISDOM = "02034";
+const HOLD = "12140";
+const LEGACY = "07011";
+const HUNTERS = "17032";
+const BERAVOR = "01012";
 const WEAK = "weak";
+// An enemy that Beorn destroys alone, printed threat 3.
+const FRAIL = "frail";
 // A card whose shadow effect gives the attacking enemy +1 Attack, for Tides of Fate.
 const BOOST = "01089";
 
@@ -34,8 +40,9 @@ let base: Awaited<ReturnType<typeof starterBase>>;
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([BEORN, GIMLI, THALIN, THEODRED, EOWYN, GUARDIAN, TIDES, RIDER, GIFTS, KNOWLEDGE, RUMOUR, SONG_OF_BATTLE, SONG_OF_WISDOM, BOOST]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([BEORN, GIMLI, THALIN, THEODRED, EOWYN, GUARDIAN, TIDES, RIDER, GIFTS, KNOWLEDGE, RUMOUR, SONG_OF_BATTLE, SONG_OF_WISDOM, BOOST, HOLD, LEGACY, HUNTERS, BERAVOR]))]);
   cards.set(WEAK, definePrinted({ code: WEAK, name: "Weak", type: "enemy", threat: 1, engagementCost: 40, attack: 1, defense: 0, health: 9 }));
+  cards.set(FRAIL, definePrinted({ code: FRAIL, name: "Frail", type: "enemy", threat: 3, engagementCost: 40, attack: 1, defense: 0, health: 1 }));
   base = { ...starter, cards };
 });
 
@@ -84,7 +91,8 @@ describe("Winged Guardian (02004:A:3) and the hero that pays", () => {
 });
 
 describe("cards that name a resource pool", () => {
-  it("Errand-rider (05003:A:1) moves a resource from Beorn's pool, and to it", () => {
+  // Ruling 3.059: "Beorn's immunity to player card effects does not extend to his resource pool."
+  it("Errand-rider (05003:A:1) moves a resource from Beorn's pool, and to it (ruling 3.059)", () => {
     const from = pools({ heroes: own(BEORN, EOWYN), allies: own(RIDER) }, { [BEORN]: 1 });
     expect(triggers(from.state, from)).toContain("05003:action:1");
     const rode = (tab: Table): Run => {
@@ -105,6 +113,20 @@ describe("cards that name a resource pool", () => {
     for (let guard = 0; guard < 3 && run.state.window?.kind === "choose"; guard += 1) run = choose(run, tab, choices(run.state, tab)[0] ?? "");
     expect(pool(run, tab, BEORN)).toBeGreaterThan(0);
     expect(pool(run, tab, THEODRED)).toBe(0);
+  });
+
+  it("Legacy of Númenor (07011:A:2) adds a resource to each hero's pool, Beorn's too", () => {
+    const tab = pools({ seats: 2, heroes: [...own(BEORN, THEODRED), { code: EOWYN, seat: 1 }], hand: own(LEGACY) }, {});
+    const run = playCode(tab, LEGACY);
+    expect([BEORN, EOWYN, THEODRED].map((code) => pool(run, tab, code))).toEqual([1, 1, 1]);
+  });
+
+  // Ruling 2.86: "Can I use Proud Hunters to add resources to Beorn's resource pool even though he is immune to player card effects? Yes."
+  it("Proud Hunters (17032:A:2) adds the enemy's printed threat to Beorn's pool (ruling 2.86)", () => {
+    const tab = pools({ heroes: own(BEORN, GIMLI, BERAVOR), hand: own(HUNTERS), engaged: own(FRAIL) }, {});
+    const killed = sendUnledgered(begin(attacking(tab.state)), { type: "DeclareAttackers", enemyId: idsOf(tab, FRAIL), attackerIds: [idsOf(tab, BEORN)] }, tab.ctx);
+    const run = sendUnledgered(killed, { type: "Trigger", cardId: idsOf(tab, HUNTERS), effectId: "17032:response:1", payments: [] }, tab.ctx);
+    expect(pool(run, tab, BEORN)).toBe(3);
   });
 
   it("Knowledge of the Enemy (22139:A:1) says \"choose a hero\", so Beorn is not offered", () => {
@@ -136,5 +158,43 @@ describe("Tides of Fate (12007:A:1)", () => {
     const readied = choose(played, tab, "ready");
     expect([pool(readied, tab, BEORN), pool(readied, tab, GIMLI)]).toEqual([0, 0]);
     expect(readied.state.cards[idsOf(tab, EOWYN)]?.exhausted).toBe(false);
+  });
+});
+
+describe("Hold the Line (12140:A:1)", () => {
+  // Hold the Line is a Leadership event, so Théodred is in play for it. Éowyn defends alone against the Weak and takes no damage. `apart` gives each player a staging area of their own before the attack ends.
+  function held(heroes: Scene["heroes"], resources: Readonly<Record<string, number>>, options: { attached?: Scene["attached"]; apart?: boolean } = {}): { tab: Table; run: Run } {
+    const tab = pools({ seats: heroes?.some((entry) => entry.seat === 1) ? 2 : 1, heroes: heroes ?? [], hand: own(HOLD), engaged: own(WEAK), attached: options.attached ?? [] }, resources);
+    const attacked = passAll(combat(tab.state, tab), tab.ctx);
+    expect(triggers(attacked.state, tab)).toContain("12140:response:1");
+    const played = sendUnledgered(attacked, { type: "Trigger", cardId: idsOf(tab, HOLD), effectId: "12140:response:1", payments: [] }, tab.ctx);
+    const defended = choose(played, tab, idsOf(tab, EOWYN));
+    const ready = options.apart ? { ...defended, state: { ...defended.state, separate: true as const } } : defended;
+    return { tab, run: passAll(choose(ready, tab, "done"), tab.ctx) };
+  }
+
+  it("readies the defender for 2 of Beorn's resources", () => {
+    const { tab, run } = held(own(EOWYN, THEODRED, BEORN), { [BEORN]: 2 });
+    expect(choices(run.state, tab)).toEqual(["ready", "decline"]);
+    const paid = choose(run, tab, "ready");
+    expect(pool(paid, tab, BEORN)).toBe(0);
+    expect(paid.state.cards[idsOf(tab, EOWYN)]?.exhausted).toBe(false);
+  });
+
+  it("takes the resources of a hero that gained the Tactics icon", () => {
+    const { tab, run } = held(own(EOWYN, THEODRED), { [THEODRED]: 2 }, { attached: [{ code: SONG_OF_BATTLE, host: THEODRED }] });
+    const paid = choose(run, tab, "ready");
+    expect(pool(paid, tab, THEODRED)).toBe(0);
+    expect(paid.state.cards[idsOf(tab, EOWYN)]?.exhausted).toBe(false);
+  });
+
+  it("counts the other player's resources only while the players share a staging area", () => {
+    const heroes = [...own(EOWYN, THEODRED), { code: GIMLI, seat: 1 }];
+    const together = held(heroes, { [GIMLI]: 2 });
+    expect(pool(choose(together.run, together.tab, "ready"), together.tab, GIMLI)).toBe(0);
+    const apart = held(heroes, { [GIMLI]: 2 }, { apart: true });
+    expect(choices(apart.run.state, apart.tab)).not.toContain("ready");
+    expect(apart.run.state.cards[idsOf(apart.tab, EOWYN)]?.exhausted).toBe(true);
+    expect(pool(apart.run, apart.tab, GIMLI)).toBe(2);
   });
 });

@@ -8,7 +8,7 @@ import type { ScenarioState } from "./state.ts";
 import { flagged, heldAmount } from "./state.ts";
 import { inPlay } from "./zones.ts";
 
-export { shieldedSeat } from "../families/player-objectives/immunity.ts";
+export { shieldedFrom, shieldedSeat } from "../families/player-objectives/immunity.ts";
 
 // The damage a card takes of `amount` once Toughness has reduced it (mec109.toughness): the printed keyword, and the Toughness the card holds from a card effect ("gains Toughness 2 until the end of the round", 143043:A:2).
 export function toughnessOf(state: ScenarioState, id: string, printed: PrintedCard): number {

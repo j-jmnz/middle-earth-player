@@ -112,5 +112,17 @@
   "sha256": "2a9bb146ada58154e20d4992df9177555619a355c5b0086a6ac719564adc79a2",
   "status": "agrees",
   "test": "src/campaign/campaign.test.ts"
+ },
+ {
+  "id": "2.86",
+  "sha256": "4b54b1e17d681b45badc575e4b2a4fbb7c10177851557998b6ec2ef217cae11f",
+  "status": "agrees",
+  "test": "src/campaign/player-cards/immune-hero-pool.test.ts"
+ },
+ {
+  "id": "3.059",
+  "sha256": "66045f7dcea04495d55889c804c85c07126db41e0a8dbf663573aa876a958d2e",
+  "status": "agrees",
+  "test": "src/campaign/player-cards/immune-hero-pool.test.ts"
  }
 ]

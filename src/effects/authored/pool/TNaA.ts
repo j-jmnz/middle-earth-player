@@ -47,7 +47,7 @@ export const RECORDS: readonly Effect[] = [
     subject: "self",
     condition: SIDE_B,
     instructions: [
-      { verb: "Each", pick: STARTING, instructions: [{ verb: "AddResources", amount: 3, to: "picked" }] },
+      { verb: "Each", pick: { ...STARTING, poolReach: true }, instructions: [{ verb: "AddResources", amount: 3, to: "picked" }] },
       { verb: "Each", pick: { type: "card", control: "you", from: "deck" }, upTo: 2, rest: [], instructions: [{ verb: "MovePicked", to: "hand" }] },
       { verb: "ShuffleDeck" },
     ],

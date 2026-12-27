@@ -283,6 +283,9 @@ describe("309050:B:1 Tower of Orthanc shields the other players from the card wh
     const heroes = (from: ScenarioState) => pickCandidates(from, { type: "hero", control: "any" }, 0, [], source, ctx).map((id) => from.cards[id]?.controller);
     expect(heroes(state).sort()).toEqual([0, 1]);
     expect(heroes(shielded)).toEqual([0]);
+    // A Pick of a hero's pool passes the hero's own immunity (faq.resource-pool-of-an-immune-hero), not the shield.
+    const poolOwners = pickCandidates(shielded, { type: "hero", control: "any", poolReach: true }, 0, [], source, ctx).map((id) => shielded.cards[id]?.controller);
+    expect(poolOwners).toEqual([0]);
     // A seat that is itself the maker is not shielded from its own card, and another card is not shielded at all.
     expect(pickCandidates(shielded, { type: "hero", control: "any" }, 0, [], cardIn(state, "scout", 0), ctx)).toHaveLength(2);
   });

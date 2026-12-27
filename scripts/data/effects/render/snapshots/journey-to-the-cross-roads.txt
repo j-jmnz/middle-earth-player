@@ -15,8 +15,8 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
       * option "heal" (only if there is a damaged hero (any player controls) to choose):
         - choose damaged hero (any player controls)
         - heal 2 damage from the picked card
-      * option "resources" (only if there is a hero (any player controls) to choose):
-        - choose hero (any player controls)
+      * option "resources" (only if there is a hero (any player controls) including one immune to player card effects (the effect works on the hero's resource pool, not on the hero) to choose):
+        - choose hero (any player controls) including one immune to player card effects (the effect works on the hero's resource pool, not on the hero)
         - add 2 resources to the picked card
       * option "draw":
         - choose player (any player controls)
@@ -28,8 +28,8 @@ Scenario piles that place cards with no record (quest: 144068 Ambush the Men of 
       * option "heal" (only if there is a damaged hero (any player controls) to choose):
         - choose damaged hero (any player controls)
         - heal 2 damage from the picked card
-      * option "resources" (only if there is a hero (any player controls) to choose):
-        - choose hero (any player controls)
+      * option "resources" (only if there is a hero (any player controls) including one immune to player card effects (the effect works on the hero's resource pool, not on the hero) to choose):
+        - choose hero (any player controls) including one immune to player card effects (the effect works on the hero's resource pool, not on the hero)
         - add 2 resources to the picked card
       * option "draw":
         - choose player (any player controls)
