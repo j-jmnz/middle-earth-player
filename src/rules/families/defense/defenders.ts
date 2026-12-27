@@ -1,7 +1,7 @@
 // Rules: rr.multiple-defenders, rr.step-6-4-1, rr.step-6-4-3, rr.step-6-4-4, rr.defending-player, rr.cancel
 // (data/rules/entries.json). Several defenders against one attack, defenders declared by an effect, the damage of a defended
 // attack, a canceled attack, and what the end of an attack announces about its defenders.
-import type { Instruction, PickSpec, SimpleInstruction } from "../../../catalog/boundary.ts";
+import type { Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 import { canDefend } from "../../combat/combat.ts";
 import { pushEffectFrame } from "../../interpret/effect-frames.ts";
@@ -194,11 +194,9 @@ export function readyUnharmed(state: ScenarioState): ScenarioState {
 }
 
 // "The players as a group may spend 2 Tactics resources to ready each defending character that takes no damage": a choice,
-// paid one resource at a time from any player's hero that can pay for the sphere.
-function payToReady(amount: number, sphere: Sphere): Instruction[] {
-  const pick: PickSpec = { type: "hero", control: "any", hasResources: true, printedIcon: sphere };
-  const pay = Array.from({ length: amount }, (): SimpleInstruction[] => [{ verb: "Pick", pick }, { verb: "SpendFromPool", amount: 1 }]).flat();
-  return [{ verb: "Choose", who: "actor", options: [{ id: "ready", instructions: [...pay, { verb: "ReadyUnharmed" }] }, { id: "decline", instructions: [] }] }];
+// paid one resource at a time from the pool of any player's hero that can pay for the sphere (SpendResources).
+function payToReady(amount: number, sphere: Exclude<Sphere, "neutral">): Instruction[] {
+  return [{ verb: "Choose", who: "actor", options: [{ id: "ready", instructions: [{ verb: "SpendResources", amount, sphere, group: true }, { verb: "ReadyUnharmed" }] }, { id: "decline", instructions: [] }] }];
 }
 
 // The readies waiting on the attack run at its end: one without a payment at once, one with a payment as a choice.
@@ -214,7 +212,7 @@ function runReadies(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[
       next = ids.filter((id) => inPlay(next.cards[id]?.zone ?? "removed")).reduce((current, id) => readyCard(current, id), next);
       continue;
     }
-    const sphere = ready.pay.sphere as Sphere;
+    const sphere = ready.pay.sphere as Exclude<Sphere, "neutral">;
     if (unharmedDefenders(next, attack).length === 0 || groupResources(next, livingSeats(next), sphere, ctx) < ready.pay.amount) continue;
     const current = next.pendingAttack;
     if (!current) break;

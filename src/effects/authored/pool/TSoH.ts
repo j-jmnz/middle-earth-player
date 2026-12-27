@@ -17,7 +17,7 @@ export const RECORDS: readonly Effect[] = [
   {"id":"16003:response:1","cardCode":"16003","lines":["16003:A:2"],"timing":"response","trigger":"enteredPlay","subject":"self","instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any"}},{"verb":"Ready","target":"picked"}]},
   // 16007 Unlikely Friendship
   {"id":"16007:constant:1","cardCode":"16007","lines":["16007:A:1"],"timing":"constant","instructions":[{"verb":"PlayOnlyIf","condition":UNLIKELY_FRIENDS}]},
-  {"id":"16007:action:1","cardCode":"16007","lines":["16007:A:2"],"timing":"action","instructions":[{"verb":"Draw","amount":1},{"verb":"Pick","pick":{"type":"hero","control":"you"}},{"verb":"AddResources","amount":1,"to":"picked"}]},
+  {"id":"16007:action:1","cardCode":"16007","lines":["16007:A:2"],"timing":"action","instructions":[{"verb":"Draw","amount":1},{"verb":"Pick","pick":{"type":"hero","control":"you","poolReach":true}},{"verb":"AddResources","amount":1,"to":"picked"}]},
   // 16008 Well Warned. A Response event is played from its Response window, where PlayOnlyIf is not read, so the Response
   // carries the same play restriction as its condition.
   {"id":"16008:constant:1","cardCode":"16008","lines":["16008:A:1"],"timing":"constant","instructions":[{"verb":"PlayOnlyIf","condition":NOBLE_AND_SCOUT}]},

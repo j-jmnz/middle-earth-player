@@ -205,7 +205,7 @@ export const RECORDS: readonly Effect[] = [
         who: "actor",
         options: [
           { id: "draw", instructions: [{ verb: "Draw", amount: 1 }] },
-          { id: "resource", requires: { kind: "canPick", pick: { type: "hero", control: "any", trait: "Noble" } }, instructions: [{ verb: "Pick", pick: { type: "hero", control: "any", trait: "Noble" } }, { verb: "AddResources", amount: 1, to: "picked" }] },
+          { id: "resource", requires: { kind: "canPick", pick: { type: "hero", control: "any", trait: "Noble", poolReach: true } }, instructions: [{ verb: "Pick", pick: { type: "hero", control: "any", trait: "Noble", poolReach: true } }, { verb: "AddResources", amount: 1, to: "picked" }] },
         ],
       },
     ],

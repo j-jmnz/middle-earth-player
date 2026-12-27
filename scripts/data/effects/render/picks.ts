@@ -101,6 +101,7 @@ export const renderPick: PickRenderer = (value, ctx) => {
   note(["hasShadow"], pick.hasShadow === true ? "with a shadow card" : null);
   note(["facedownShadow"], pick.facedownShadow === true ? "holding a facedown shadow card" : null);
   note(["shadowReach"], pick.shadowReach === true ? "including one immune to player card effects (the effect works on its shadow card, not on the enemy)" : null);
+  note(["poolReach"], pick.poolReach === true ? "including one immune to player card effects (the effect works on the hero's resource pool, not on the hero)" : null);
   note(["nextToSource"], pick.nextToSource === true ? "lying right above or below this card in its owner's discard pile" : null);
   note(["atCave"], pick.atCave === true ? "of a player whose token is on this cave (or on the cave this card is attached to)" : null);
   note(["looked"], pick.looked === true ? "among the cards this effect looked at or discarded" : null);

@@ -193,8 +193,8 @@ export const RECORDS: readonly Effect[] = [
     condition: { kind: "not", condition: { kind: "matches", card: "subject", pick: { type: "card", control: "any", keyword: "surge" } } },
     instructions: [
       { verb: "ModifyStat", stat: "gainsSurge", amount: 1, until: "endOfRound", target: "subject" },
-      { verb: "Pick", pick: { type: "hero", control: "you", trait: "Scout" }, when: { kind: "canPick", pick: { type: "hero", control: "you", trait: "Scout" } } },
-      { verb: "AddResources", amount: 1, to: "picked", when: { kind: "canPick", pick: { type: "hero", control: "you", trait: "Scout" } } },
+      { verb: "Pick", pick: { type: "hero", control: "you", trait: "Scout", poolReach: true }, when: { kind: "canPick", pick: { type: "hero", control: "you", trait: "Scout", poolReach: true } } },
+      { verb: "AddResources", amount: 1, to: "picked", when: { kind: "canPick", pick: { type: "hero", control: "you", trait: "Scout", poolReach: true } } },
       { verb: "WatchReveals", effect: "discard", type: "location", not: true, until: "endOfPhase" },
     ],
   },

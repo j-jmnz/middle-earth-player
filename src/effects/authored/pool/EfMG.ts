@@ -18,7 +18,7 @@ export const RECORDS: readonly Effect[] = [
   // pile (its cost), then the location joins it.
   {"id":"10035:response:1","cardCode":"10035","lines":["10035:A:2"],"timing":"response","trigger":"leftPlay","subject":{"type":"location","control":"any","nonUnique":true},"cost":{"kind":"playEvent"},"instructions":[{"verb":"AddSourceToVictory"},{"verb":"AddToVictory","target":"subject"}]},
   // 10037 Keen as Lances
-  {"id":"10037:action:1","cardCode":"10037","lines":["10037:A:2"],"timing":"action","instructions":[{"verb":"AddSourceToVictory"},{"verb":"Choose","who":"actor","options":[{"id":"resources","instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any"}},{"verb":"AddResources","amount":2,"to":"picked"}]},{"id":"draw","instructions":[{"verb":"Draw","amount":3}]},{"id":"threat","instructions":[{"verb":"LowerThreat","amount":4,"who":"actor"}]}]}]},
+  {"id":"10037:action:1","cardCode":"10037","lines":["10037:A:2"],"timing":"action","instructions":[{"verb":"AddSourceToVictory"},{"verb":"Choose","who":"actor","options":[{"id":"resources","instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any","poolReach":true}},{"verb":"AddResources","amount":2,"to":"picked"}]},{"id":"draw","instructions":[{"verb":"Draw","amount":3}]},{"id":"threat","instructions":[{"verb":"LowerThreat","amount":4,"who":"actor"}]}]}]},
 ];
 
 export const REPLACES: readonly string[] = [];

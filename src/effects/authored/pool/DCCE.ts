@@ -243,7 +243,7 @@ export const RECORDS: readonly Effect[] = [
   { id: "11183:action:1", cardCode: "11183", lines: ["11183:B:4"], timing: "action", cost: [{ kind: "exhaustSelf" }, { kind: "resources", amount: 3, from: "host" }], instructions: [{ verb: "Ready", target: "host" }] },
 
   // 11184 Galdor's Counsel (Leadership), 11185 (Tactics), 11186 (Spirit), 11187 (Lore).
-  counsel("11184", 1, [{ verb: "Pick", pick: { type: "hero", control: "any" } }, { verb: "AddResources", amount: counselX(true), to: "picked" }]),
+  counsel("11184", 1, [{ verb: "Pick", pick: { type: "hero", control: "any", poolReach: true } }, { verb: "AddResources", amount: counselX(true), to: "picked" }]),
   counsel("11185", 1, [{ verb: "Pick", pick: { type: "enemy", control: "any", staging: true, nonUnique: true } }, { verb: "DamageCard", amount: counselX(false), target: "picked" }]),
   counsel("11186", 1, [{ verb: "Pick", pick: { type: "location", control: "any", stagingOnly: true, nonUnique: true } }, { verb: "PlaceProgressOn", amount: counselX(false), target: "picked" }]),
   counsel("11187", 1, [

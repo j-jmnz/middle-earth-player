@@ -378,7 +378,7 @@ function attackingNow(state: ScenarioState, id: string): boolean {
 }
 
 // A Pick names cards or players a player may choose for the instructions after it. The seat is the one making the choice.
-// Cards that are immune to player card effects cannot be chosen by a player card's Pick (mec109.immune-to-player-card-effects).
+// Cards that are immune to player card effects cannot be chosen by a player card's Pick (mec109.immune-to-player-card-effects), but a Pick of a hero's resource pool (`poolReach`) reaches the pool of an immune hero (faq.resource-pool-of-an-immune-hero).
 // An encounter card's Pick (141049:A:1, 141054:A:2, 141071:A:2) is not a player card effect.
 export function pickCandidates(
   state: ScenarioState,
@@ -438,7 +438,7 @@ function candidatesOf(
     if (spec.attachedTo && spec.controlled && instance.controller == null) return false;
     // Only an attachment a player may discard is offered for one (141071:A:2): a Permanent card on a hero is not.
     if (spec.type === "attachment" && !counting && printedOf(ctx.cards, instance.code).keywords.permanent && (state.cards[instance.host ?? ""]?.zone === "heroes" || state.cards[instance.host ?? ""]?.captive === true)) return false;
-    if ((playerEffect && spec.shadowReach !== true && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId), sourceId)) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
+    if ((playerEffect && spec.shadowReach !== true && spec.poolReach !== true && !playerCardEffectCanChoose(printedOf(ctx.cards, instance.code), state, id, sourcePrinted(state, ctx.cards, sourceId), sourceId)) || heroLockedInDiscard(state, id, ctx) || (playerEffect && spec.hasShadow && shadowCardsLocked(state))) return false;
     // "Immune to non-Master card effects": a card without that Trait cannot choose or affect it (families/misc/guards.ts).
     if (!counting && immuneToSource(state, id, sourceId, ctx)) return false;
     return matchesPick(state, id, spec, at, ctx);

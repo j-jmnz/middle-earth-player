@@ -9,7 +9,7 @@ import { RECORDS as TOS } from "./ToS.ts";
 // An Eagle ally, any player's, entering a player's play area (Alagos): a hero of the player it entered goes to the Eagle's controller's pick.
 const EAGLE_ALLY = { type: "ally", control: "any", trait: "Eagle" } as const;
 // A hero of the player the answered event happened to (302038:A:2).
-const EVENT_SEAT_HERO = { type: "hero", control: "any", controlledBy: "eventSeat" } as const;
+const EVENT_SEAT_POOL = { type: "hero", control: "any", controlledBy: "eventSeat", poolReach: true } as const;
 // A hero with the trait Eagle or Noble, printed or gained (302040:A:2).
 const EAGLE_OR_NOBLE_HERO: PickSpec = { type: "hero", control: "you", traits: ["Eagle", "Noble"] };
 // An Eagle ally the player owns, under any player's control (Breath of Arda, Golden Crown).
@@ -46,7 +46,7 @@ export const RECORDS: readonly Effect[] = withCopies([
     trigger: "enteredPlayArea",
     subject: EAGLE_ALLY,
     limit: "oncePerRound",
-    instructions: [{ verb: "Pick", pick: EVENT_SEAT_HERO }, { verb: "AddResources", amount: 1, to: "picked" }],
+    instructions: [{ verb: "Pick", pick: EVENT_SEAT_POOL }, { verb: "AddResources", amount: 1, to: "picked" }],
   },
   // 302039 Faunith: the Eagle ally is played (paid for, with its resource match), then its controller may exhaust it to commit it or to deal 1 damage to an enemy in the staging area (rr.then, rr.cost). An ally that cannot be exhausted, or cannot commit (commit option) or aim (damage option), is left alone: the damage option does not ask that the ally can quest.
   {

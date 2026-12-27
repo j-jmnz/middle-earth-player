@@ -120,9 +120,9 @@ const OWN: readonly Effect[] = [
     cardCode: "06003",
     lines: ["06003:A:1"],
     timing: "action",
-    condition: { kind: "canPick", pick: { type: "hero", control: "you", minResources: 2 } },
+    condition: { kind: "canPick", pick: { type: "hero", control: "you", minResources: 2, poolReach: true } },
     instructions: [
-      { verb: "Pick", pick: { type: "hero", control: "you", minResources: 2 } },
+      { verb: "Pick", pick: { type: "hero", control: "you", minResources: 2, poolReach: true } },
       { verb: "DiscardResources", amount: 2 },
       { verb: "AddResources", amount: 3, to: "picked" },
     ],

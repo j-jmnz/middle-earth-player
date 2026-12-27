@@ -63,6 +63,7 @@ describe("effects render read fields, picks", () => {
     guardsSource: true,
     discarded: true,
     shadowReach: true,
+    poolReach: true,
     copyInDiscard: true,
     controlled: true,
     questCard: true,

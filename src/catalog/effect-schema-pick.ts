@@ -206,6 +206,9 @@ export const pickSchema = z.strictObject({
   facedownShadow: z.boolean().optional(),
   // The pick works on the enemy's shadow cards, which are separate from the enemy: an enemy immune to player card effects is offered too (Gilraen, 306182:A:2; shadow cards are separate cards, mec109.immune-to-player-card-effects).
   shadowReach: z.literal(true).optional(),
+  // The pick chooses a resource pool, not the hero: the line names a hero's pool with no "choose a hero" (Errand-rider, 05003:A:1), and the pool is a separate game element, so a hero immune to player card effects (Beorn, 131005) is
+  // offered too (faq.resource-pool-of-an-immune-hero).
+  poolReach: z.literal(true).optional(),
   // The enemy making the attack in progress (`false`: any other enemy, "another enemy engaged with you").
   attackingEnemy: z.boolean().optional(),
   // The attachments family's filters (src/rules/families/attachments/pick.ts): a card attached to another card (`false`: one attached

@@ -30,7 +30,7 @@ const CONEYS_CHOICE: Instruction = {
   different: true,
   options: [
     { id: "heal", requires: { kind: "canPick", pick: { ...ANY_HERO, damaged: true } }, instructions: [{ verb: "Pick", pick: { ...ANY_HERO, damaged: true } }, { verb: "Heal", amount: 2, target: "picked" }] },
-    { id: "resources", requires: { kind: "canPick", pick: ANY_HERO }, instructions: [{ verb: "Pick", pick: ANY_HERO }, { verb: "AddResources", amount: 2, to: "picked" }] },
+    { id: "resources", requires: { kind: "canPick", pick: { ...ANY_HERO, poolReach: true } }, instructions: [{ verb: "Pick", pick: { ...ANY_HERO, poolReach: true } }, { verb: "AddResources", amount: 2, to: "picked" }] },
     { id: "draw", instructions: [{ verb: "Pick", pick: ANY_PLAYER }, { verb: "Draw", amount: 2, who: "picked" }] },
     { id: "threat", instructions: [{ verb: "Pick", pick: ANY_PLAYER }, { verb: "LowerThreat", amount: 2, who: "picked" }] },
   ],

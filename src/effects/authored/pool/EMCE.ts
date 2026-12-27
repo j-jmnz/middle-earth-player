@@ -79,7 +79,7 @@ export const RECORDS: readonly Effect[] = [
   // 12202 Helm of Heroes (treasure). Restricted. +2 Defense; after its character takes damage from an enemy's attack, 1 resource goes to a hero's pool of the player's choice.
   {"id":"12202:constant:1","cardCode":"12202","lines":["12202:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"character"}}]},
   {"id":"12202:constant:2","cardCode":"12202","lines":["12202:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"defense","amount":2,"until":"whileSourceInPlay","target":"host"}]},
-  {"id":"12202:response:1","cardCode":"12202","lines":["12202:A:3"],"timing":"response","trigger":"damagedByAttack","subject":"host","instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any"}},{"verb":"AddResources","amount":1,"to":"picked"}]},
+  {"id":"12202:response:1","cardCode":"12202","lines":["12202:A:3"],"timing":"response","trigger":"damagedByAttack","subject":"host","instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any","poolReach":true}},{"verb":"AddResources","amount":1,"to":"picked"}]},
   // 12203 Jewels of Wilderland (treasure). +1 Willpower; Action: exhaust it and discard a card from hand to draw a card.
   {"id":"12203:constant:1","cardCode":"12203","lines":["12203:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"character"}}]},
   {"id":"12203:constant:2","cardCode":"12203","lines":["12203:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"willpower","amount":1,"until":"whileSourceInPlay","target":"host"}]},

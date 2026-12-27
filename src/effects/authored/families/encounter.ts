@@ -30,7 +30,7 @@ export const RECORDS: readonly Effect[] = [
   {"id":"02080:action:1","cardCode":"02080","lines":["02080:A:2"],"timing":"action","condition":{"kind":"phase","is":"Quest"},"instructions":[{"verb":"RevealFewer","amount":1,"min":1}]},
   // 02124 Rumour from the Earth: the event stays in the hand only if the Lore resource was paid.
   {"id":"02124:action:1","cardCode":"02124","lines":["02124:A:1"],"timing":"action","instructions":[{"verb":"LookAtTop"},{"verb":"Choose","who":"actor","options":[
-    {"id":"return","requires":{"kind":"canPick","pick":{"type":"hero","control":"you","hasResources":true,"printedIcon":"lore"}},"instructions":[{"verb":"PayResources","amount":1,"sphere":"lore"},{"verb":"ReturnEventToHand","when":{"kind":"matches","card":"picked","pick":{"type":"hero","control":"any"}}}]},
+    {"id":"return","requires":{"kind":"resources","min":1,"sphere":"lore"},"instructions":[{"verb":"PayResources","amount":1,"sphere":"lore"},{"verb":"ReturnEventToHand","when":{"kind":"matches","card":"picked","pick":{"type":"hero","control":"any"}}}]},
     {"id":"discard","instructions":[]}]}]},
   // 02125 Shadow of the Past
   {"id":"02125:action:1","cardCode":"02125","lines":["02125:A:1"],"timing":"action","instructions":[{"verb":"MoveEncounterCard","card":"discardTop","to":"deckTop"}]},

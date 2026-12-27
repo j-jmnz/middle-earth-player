@@ -9,9 +9,9 @@ export const RECORDS: readonly Effect[] = [
   {"id":"02051:constant:2","cardCode":"02051","lines":["02051:A:2"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"willpower","amount":1,"until":"whileSourceInPlay","target":"host"}]},
   // 02052 Parting Gifts. "Any number" is the player's choice of how many to move: MoveResources moves at most what the first
   // hero holds, so every count up to 9, or all of them, can be chosen.
-  {"id":"02052:action:1","cardCode":"02052","lines":["02052:A:1"],"timing":"action","condition":{"kind":"canPick","pick":{"type":"hero","control":"any","spheres":["leadership"],"hasResources":true}},"instructions":[
-    {"verb":"Pick","pick":{"type":"hero","control":"any","spheres":["leadership"],"hasResources":true}},
-    {"verb":"Pick","pick":{"type":"hero","control":"any","different":true}},
+  {"id":"02052:action:1","cardCode":"02052","lines":["02052:A:1"],"timing":"action","condition":{"kind":"canPick","pick":{"type":"hero","control":"any","spheres":["leadership"],"hasResources":true,"poolReach":true}},"instructions":[
+    {"verb":"Pick","pick":{"type":"hero","control":"any","spheres":["leadership"],"hasResources":true,"poolReach":true}},
+    {"verb":"Pick","pick":{"type":"hero","control":"any","different":true,"poolReach":true}},
     {"verb":"Choose","who":"actor","options":[
       {"id":"all","instructions":[{"verb":"MoveResources","all":true}]},
       {"id":"1","instructions":[{"verb":"MoveResources","amount":1}]},

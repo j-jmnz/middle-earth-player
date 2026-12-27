@@ -14,7 +14,7 @@ const SIDE_B = { kind: "faceUp", side: "B" } as const;
 const OWN_HERO = { type: "hero", control: "you" } as const;
 const GREY_WANDERER_OPTIONS: Extract<Effect["instructions"][number], { verb: "Choose" }>["options"] = [
   { id: "ready", requires: { kind: "canPick", pick: { ...OWN_HERO, state: "exhausted" } }, instructions: [{ verb: "Pick", pick: OWN_HERO }, { verb: "Ready", target: "picked" }] },
-  { id: "resources", requires: { kind: "canPick", pick: OWN_HERO }, instructions: [{ verb: "Pick", pick: OWN_HERO }, { verb: "AddResources", amount: 2, to: "picked" }] },
+  { id: "resources", requires: { kind: "canPick", pick: { ...OWN_HERO, poolReach: true } }, instructions: [{ verb: "Pick", pick: { ...OWN_HERO, poolReach: true } }, { verb: "AddResources", amount: 2, to: "picked" }] },
   { id: "heal", requires: { kind: "canPick", pick: { ...OWN_HERO, damaged: true } }, instructions: [{ verb: "Pick", pick: OWN_HERO }, { verb: "Heal", amount: 3, target: "picked" }] },
 ];
 // Council of the Wise: a seat's option already taken this round is a flag it holds until the end of the round.
@@ -615,8 +615,8 @@ export const RECORDS: readonly Effect[] = [
           { id: "draw", requires: notTaken("councilDraw"), instructions: [{ verb: "Draw", amount: 1 }, taken("councilDraw")] },
           {
             id: "resource",
-            requires: { kind: "all", conditions: [notTaken("councilResource"), { kind: "canPick", pick: { type: "hero", control: "you" } }] },
-            instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AddResources", amount: 1, to: "picked" }, taken("councilResource")],
+            requires: { kind: "all", conditions: [notTaken("councilResource"), { kind: "canPick", pick: { type: "hero", control: "you", poolReach: true } }] },
+            instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", poolReach: true } }, { verb: "AddResources", amount: 1, to: "picked" }, taken("councilResource")],
           },
         ],
       },

@@ -99,7 +99,7 @@ export const PLAYER_STARTER_TEMPLATES: readonly Template[] = [
               who: "actor",
               options: [
                 { id: "draw", instructions: [{ verb: "Pick", pick: { type: "player", control: "any" } }, { verb: "Draw", amount: count(match[1]), who: "picked" }] },
-                { id: "resource", instructions: [{ verb: "Pick", pick: { type: "hero", control: "any" } }, { verb: "AddResources", amount: count(match[2]), to: "picked" }] },
+                { id: "resource", instructions: [{ verb: "Pick", pick: { type: "hero", control: "any", poolReach: true } }, { verb: "AddResources", amount: count(match[2]), to: "picked" }] },
                 { id: "shadow", requires: { kind: "canPick", pick: shadowed }, instructions: [{ verb: "Pick", pick: shadowed }, { verb: "DiscardShadow" }] },
               ],
             },
