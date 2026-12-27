@@ -114,7 +114,6 @@ function Sidebar({ pathname }: { pathname: string }) {
   const feats = useStore(tableSettings, (state) => state.settings.feats !== "off");
   const news = useNewsLine();
   const light = t.depth === "light";
-  const headings = { play: w.navGroupPlay, build: w.navGroupBuild, reference: w.navGroupReference };
   // History opens on the kind of the side the player is on, as the hubs' own History does.
   const kind = current === "scenarios" || current === "online" ? "standalone" : "campaign";
   const draw = (item: SidebarItem) => {
@@ -136,17 +135,17 @@ function Sidebar({ pathname }: { pathname: string }) {
         zIndex: 1,
       }}
     >
-      <ScrollView contentContainerStyle={{ flexGrow: 1, paddingTop: Math.max(insets.top, 24 * s), paddingBottom: Math.max(insets.bottom, 16 * s) }} showsVerticalScrollIndicator={false}>
-        {SIDEBAR_GROUPS.map((group) => (
-          <View key={group.heading ?? "foot"} className={group.heading ? undefined : "mt-auto"} style={{ paddingTop: 16 * s }}>
-            {group.heading ? (
-              <Text accessibilityRole="header" className="pb-1 font-bold uppercase text-eyebrow text-faint" style={{ paddingLeft: 16 * s }}>
-                {headings[group.heading]}
-              </Text>
-            ) : null}
-            {group.items.map(draw)}
-          </View>
-        ))}
+      <ScrollView contentContainerStyle={{ flexGrow: 1, gap: 16 * s, paddingTop: Math.max(insets.top, 24 * s), paddingBottom: Math.max(insets.bottom, 16 * s) }} showsVerticalScrollIndicator={false}>
+        {SIDEBAR_GROUPS.map((items, at) => {
+          const foot = at === SIDEBAR_GROUPS.length - 1;
+          return (
+            <View key={items[0]?.key} className={foot ? "mt-auto" : undefined}>
+              {/* The line that parts the foot from the places above it, as far from its items as the groups are from each other. */}
+              {foot ? <View testID="sidebar-divider" pointerEvents="none" style={{ height: 1, marginHorizontal: 16 * s, marginBottom: 16 * s, backgroundColor: palette.hairline }} /> : null}
+              {items.map(draw)}
+            </View>
+          );
+        })}
       </ScrollView>
     </View>
   );
