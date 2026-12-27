@@ -136,11 +136,16 @@ function Sidebar({ pathname }: { pathname: string }) {
       }}
     >
       <ScrollView contentContainerStyle={{ flexGrow: 1, gap: 16 * s, paddingTop: Math.max(insets.top, 24 * s), paddingBottom: Math.max(insets.bottom, 16 * s) }} showsVerticalScrollIndicator={false}>
-        {SIDEBAR_GROUPS.map((items, at) => (
-          <View key={items[0]?.key} className={at === SIDEBAR_GROUPS.length - 1 ? "mt-auto" : undefined}>
-            {items.map(draw)}
-          </View>
-        ))}
+        {SIDEBAR_GROUPS.map((items, at) => {
+          const foot = at === SIDEBAR_GROUPS.length - 1;
+          return (
+            <View key={items[0]?.key} className={foot ? "mt-auto" : undefined}>
+              {/* The line that parts the foot from the places above it, as far from its items as the groups are from each other. */}
+              {foot ? <View testID="sidebar-divider" pointerEvents="none" style={{ height: 1, marginHorizontal: 16 * s, marginBottom: 16 * s, backgroundColor: palette.hairline }} /> : null}
+              {items.map(draw)}
+            </View>
+          );
+        })}
       </ScrollView>
     </View>
   );
