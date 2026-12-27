@@ -213,7 +213,7 @@ function pool(state: ScenarioState, spec: PickSpec, asking: number, ctx: ReduceC
     // An ally a guard holds in the staging area (Arwen under Goblin Gate, 901402:B:1) is an ally in play that no player controls: any player's filter sees it, `controlled` leaves it out.
     if (spec.control !== "you" && !spec.controlled && state.modifiers.length > 0) raw.push(...state.staging.filter((id) => flagged(state, id, "guardedAlly")));
   }
-  raw.push(...enemyLocationPool(state, spec, raw, ctx.cards, asking), ...(spec.captive === "include" && spec.control !== "you" ? captiveIds(state, "include", ctx.cards) : []));
+  raw.push(...enemyLocationPool(state, spec, raw, ctx.cards, asking), ...((spec.captive === "include" || spec.poolReach) && spec.control !== "you" ? captiveIds(state, "include", ctx.cards) : []));
   return raw;
 }
 
@@ -378,7 +378,7 @@ function attackingNow(state: ScenarioState, id: string): boolean {
 }
 
 // A Pick names cards or players a player may choose for the instructions after it. The seat is the one making the choice.
-// Cards that are immune to player card effects cannot be chosen by a player card's Pick (mec109.immune-to-player-card-effects), but a Pick of a hero's resource pool (`poolReach`) reaches the pool of an immune hero (faq.resource-pool-of-an-immune-hero). A Tower of Orthanc shield keeps the pools of the other players' heroes out as well (alep.faq-309050).
+// Cards that are immune to player card effects cannot be chosen by a player card's Pick (mec109.immune-to-player-card-effects), but a Pick of a hero's resource pool (`poolReach`) reaches the pool of an immune hero (faq.resource-pool-of-an-immune-hero). A Tower of Orthanc shield keeps the pools of the other players' heroes out as well (alep.faq-309050). It names the pool of a Captive or a staged hero too: he is in play under no player's control.
 // An encounter card's Pick (141049:A:1, 141054:A:2, 141071:A:2) is not a player card effect.
 export function pickCandidates(
   state: ScenarioState,

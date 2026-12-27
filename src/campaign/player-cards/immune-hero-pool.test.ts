@@ -7,7 +7,7 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../effects/index.ts";
 import { definePrinted } from "../../rules/core/printed.ts";
-import { updateCard } from "../../rules/core/state.ts";
+import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
 import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { begin, idsOf, type Run, type Scene, type Table } from "../../../test/harness/scene.ts";
@@ -158,10 +158,13 @@ describe("Tides of Fate (12007:A:1)", () => {
     const readied = choose(played, tab, "ready");
     expect([pool(readied, tab, BEORN), pool(readied, tab, GIMLI)]).toEqual([0, 0]);
     expect(readied.state.cards[idsOf(tab, EOWYN)]?.exhausted).toBe(false);
-    // "+3 Attack for its next attack this phase": the bonus waits for that attack and is spent by it, so a second attack does not have it.
-    const bonuses = readied.state.modifiers.filter((modifier) => modifier.instanceId === idsOf(tab, EOWYN) && modifier.amount === 3).map((modifier) => modifier.stat);
-    expect(bonuses).toContain("nextAttackBonus");
-    expect(bonuses).not.toContain("attack");
+    // "+3 Attack for its next attack this phase": Éowyn's first attack has the bonus, a second one in the phase has not.
+    const strikes = (state: ScenarioState) => sendUnledgered(begin(attacking(state)), { type: "DeclareAttackers", enemyId: idsOf(tab, WEAK), attackerIds: [idsOf(tab, EOWYN)] }, tab.ctx).state;
+    const once = strikes(readied.state);
+    const first = (once.cards[idsOf(tab, WEAK)]?.damage ?? 0) - (readied.state.cards[idsOf(tab, WEAK)]?.damage ?? 0);
+    const again = strikes(updateCard({ ...once, declaredAttacks: [] }, idsOf(tab, EOWYN), { exhausted: false }));
+    const second = (again.cards[idsOf(tab, WEAK)]?.damage ?? 0) - (once.cards[idsOf(tab, WEAK)]?.damage ?? 0);
+    expect([first, second]).toEqual([4, 1]);
   });
 });
 

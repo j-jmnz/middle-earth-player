@@ -23,7 +23,7 @@ export const ASKS: Readonly<Record<string, Ask>> = {
   // 16061:A:3 (Uruk Chieftain): the first player picks among tied players (haradrim-asks.ts).
   ...URUK_CHIEFTAIN_ASKS,
 
-  // 16031:A:1 (Kahliel): at the beginning of the planning phase he may add 1 resource to a hero in play (any player's; a hero in the staging area is immune).
+  // 16031:A:1 (Kahliel): at the beginning of the planning phase he may add 1 resource to a hero in play (any player's; a hero in the staging area or a guarded hero too).
   "16031:response:1 @0 Pick": { owned: true, note: "Kahliel: choose a hero in play to add 1 resource to.", verb: "Add" },
 
   // 16032:A:1 (Firyal): she looks at the top card of the encounter deck, then may discard it.

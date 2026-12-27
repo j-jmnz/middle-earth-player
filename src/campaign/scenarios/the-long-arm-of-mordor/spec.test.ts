@@ -251,8 +251,17 @@ describe("16031:A:1 Kahliel and the pool of an immune hero", () => {
     const given = resolveRecords(staged, made.ctx, KAHLIEL, "response", kahliel, () => hero).state;
     expect(given.cards[hero]?.zone).toBe("captive");
     expect(given.cards[hero]?.resources).toBe((staged.cards[hero]?.resources ?? 0) + 1);
+    // So can a player card that names a hero's pool.
+    expect(pickCandidates(staged, { type: "hero", control: "any", poolReach: true }, 0, [], null, made.ctx)).toContain(hero);
     // A pick of the hero itself still leaves an immune hero out.
     expect(pickCandidates(staged, { type: "hero", control: "any", captive: "include" }, 0, [], kahliel, made.ctx)).not.toContain(hero);
+  });
+
+  it("16031:A:1 reaches the pool of a hero an enemy guards", () => {
+    const { made, state } = guardedGame();
+    const held = captivesOf(state).find((card) => card.guardedHero === true)?.id ?? "";
+    expect(pickCandidates(state, { type: "hero", control: "any", poolReach: true }, 0, [], null, made.ctx)).toContain(held);
+    expect(pickCandidates(state, { type: "hero", control: "any", captive: "include" }, 0, [], null, made.ctx)).not.toContain(held);
   });
 });
 

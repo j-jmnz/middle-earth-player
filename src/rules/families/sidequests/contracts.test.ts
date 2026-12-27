@@ -149,6 +149,8 @@ describe("The Grey Wanderer (22074)", () => {
     const contract = Object.values(state.cards).find((card) => card.code === "22074");
     expect(charm).toMatchObject({ zone: "play", host: state.seats[0].heroes[0] });
     expect(contract?.face).toBe("B");
+    // The Setup marks the starting hero the Action of side B helps (22074:B:2).
+    expect(state.cards[state.seats[0].heroes[0] ?? ""]?.startingHero).toBe(true);
   });
 
   it("side B: the first non-unique card played each planning phase needs no resource match (22074:B:1)", () => {

@@ -105,7 +105,7 @@ export function amountWords(amount: Amount | undefined, fallback = 1): string {
   return typeof amount === "number" ? String(amount) : "X";
 }
 
-const STAT_WORDS: Readonly<Record<string, string>> = { willpower: "Willpower", attack: "Attack", defense: "Defense", threat: "Threat", hitPoints: "hit points", drawOnAttackDestroy: "card drawn each time they attack and destroy an enemy" };
+const STAT_WORDS: Readonly<Record<string, string>> = { willpower: "Willpower", attack: "Attack", defense: "Defense", threat: "Threat", hitPoints: "hit points", nextAttackBonus: "Attack for its next attack", drawOnAttackDestroy: "card drawn each time they attack and destroy an enemy" };
 
 // "the chosen card", "that card", "it": what a card reference names in a sentence.
 function refWords(ref: string | undefined): string {

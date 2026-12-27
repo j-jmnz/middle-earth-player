@@ -2,7 +2,7 @@
 // The flags a card's pills and preview say: the "cannot"s an effect put on it, the one "must" and the notes, each with its icon, its words and the way it is drawn.
 import type { IconName } from "../../../ui/icon-map.ts";
 
-export type FlagStat = "cannotAttack" | "cannotTakeDamage" | "cannotTakeNonCombatDamage" | "cannotBeEngaged" | "cannotBeOptionallyEngaged" | "damageLimit" | "cancelsDamage" | "mustCommit" | "cannotQuest" | "noPlayerAttachments" | "bilboLimitedToGollum" | "resourcesPooled" | "pooledResources" | "excessDamagesAflame";
+export type FlagStat = "nextAttackBonus" | "cannotAttack" | "cannotTakeDamage" | "cannotTakeNonCombatDamage" | "cannotBeEngaged" | "cannotBeOptionallyEngaged" | "damageLimit" | "cancelsDamage" | "mustCommit" | "cannotQuest" | "noPlayerAttachments" | "bilboLimitedToGollum" | "resourcesPooled" | "pooledResources" | "excessDamagesAflame";
 
 // The short word on the pill of a card that must commit to the quest (A Fell Dread, 101163:A:1): a "must", not a "cannot", so it is drawn as the Willpower icon and this word on an accent pill, never struck through.
 export const MUST_COMMIT_WORD = "Quest";
@@ -33,9 +33,11 @@ export const FLAGS: readonly FlagBadge[] = [
   { flag: "resourcesPooled", icon: "resource", kind: "note", word: "Its resources count on Captain Sahír too" },
   { flag: "pooledResources", icon: "resource", kind: "note", word: "Counts Na'asiyah's resources as its own" },
   { flag: "excessDamagesAflame", icon: "hitPoints", kind: "note", word: "Excess damage goes on an Aflame location" },
+  // Tides of Fate (12007:A:1), Swift and Strong (19090:A:1): Attack kept for the character's next attack this phase, which its Attack does not show until it attacks.
+  { flag: "nextAttackBonus", icon: "attack", kind: "note", word: "+%n Attack for its next attack" },
 ];
 
-// A flag's words; "%n" is the amount the effect holds (a damage limit).
+// A flag's words; "%n" is the amount the effect holds (a damage limit, an Attack bonus).
 export function flagWord(word: string, amount: number): string {
   return word.replace("%n", String(amount));
 }

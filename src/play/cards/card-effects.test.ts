@@ -44,6 +44,13 @@ describe("effects on a card", () => {
     expect(effectLines(hurt, tab.ctx, gimli, () => "Gimli")).toEqual(["+3 Attack from its own text, while it is in play"]);
   });
 
+  it("note the Attack kept for the next attack, which the card's own Attack does not show yet (Tides of Fate, 12007:A:1)", () => {
+    const [frodo = "", sam = ""] = kept.seats[0].heroes;
+    const state = addModifier(kept, sam, frodo, "nextAttackBonus", 3, "endOfPhase");
+    expect(cardEffects(state, ctx, sam)).toMatchObject({ stats: [], flags: [{ flag: "nextAttackBonus", kind: "note", word: "+3 Attack for its next attack" }] });
+    expect(effectLines(state, ctx, sam, () => "Tides of Fate")).toEqual(["+3 Attack for its next attack: Tides of Fate, until the end of the phase"]);
+  });
+
   it("show each changed number with the engine's value and the change, and each cannot", () => {
     const [frodo = "", sam = ""] = kept.seats[0].heroes;
     let state = addModifier(kept, sam, frodo, "attack", 2, "endOfPhase");

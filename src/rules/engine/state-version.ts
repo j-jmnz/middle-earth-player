@@ -8,7 +8,7 @@ import { legalIntents } from "./legal.ts";
 import { snapshotOf } from "./undo.ts";
 
 /** The version of the stored state's shape. It changes only when a state field changes shape, not with a rule. */
-export const STATE_VERSION = 2;
+export const STATE_VERSION = 3;
 
 /** A table as stored: the scenario state without its Undo log, which a restored table starts afresh. Plain JSON. */
 export type StoredState = Omit<ScenarioState, "undo">;
@@ -23,6 +23,16 @@ export const STATE_MIGRATIONS: readonly ((state: StoredState) => StoredState)[] 
   (state) => (state.delayed.some((entry) => (entry.until as string) === "startOfGame")
     ? { ...state, delayed: state.delayed.map((entry) => ((entry.until as string) === "startOfGame" ? { ...entry, until: "beforeOpeningHand" as const } : entry)) }
     : state),
+  // 2 to 3: The Grey Wanderer (22074:B:2) reads the mark of the starting hero (`startingHero`, set at the Setup), which an older table does not hold. Its player has
+  // 1 starting hero, so the first hero of the seat is marked.
+  (state) => {
+    const cards = { ...state.cards };
+    for (const seat of state.seats) {
+      const first = cards[seat.heroes[0] ?? ""];
+      if (first && seat.play.some((id) => cards[id]?.code === "22074") && !seat.heroes.some((id) => cards[id]?.startingHero === true)) cards[first.id] = { ...first, startingHero: true };
+    }
+    return { ...state, cards };
+  },
 ];
 
 /** The state brought to `STATE_VERSION`, or null when it is from a version this build does not know (a newer one, or none). */

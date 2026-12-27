@@ -10,10 +10,8 @@ const IN_VICTORY = { kind: "sourceIn", zone: "victory" } as const;
 // The side of a contract a record belongs to.
 const SIDE_A = { kind: "faceUp", side: "A" } as const;
 const SIDE_B = { kind: "faceUp", side: "B" } as const;
-// The Grey Wanderer's choose two: the player's only hero is the starting hero.
-const OWN_HERO = { type: "hero", control: "you" } as const;
-// "Your starting hero": the hero chosen before the game began, not one a card brings into play later (families/sidequests/starting.ts).
-const STARTING_HERO = { ...OWN_HERO, startingHero: true } as const;
+// The Grey Wanderer's choose two. "Your starting hero": the hero chosen before the game began, not one a card brings into play later (families/sidequests/starting.ts).
+const STARTING_HERO = { type: "hero", control: "you", startingHero: true } as const;
 const GREY_WANDERER_OPTIONS: Extract<Effect["instructions"][number], { verb: "Choose" }>["options"] = [
   { id: "ready", requires: { kind: "canPick", pick: { ...STARTING_HERO, state: "exhausted" } }, instructions: [{ verb: "Pick", pick: STARTING_HERO }, { verb: "Ready", target: "picked" }] },
   { id: "resources", requires: { kind: "canPick", pick: { ...STARTING_HERO, poolReach: true } }, instructions: [{ verb: "Pick", pick: { ...STARTING_HERO, poolReach: true } }, { verb: "AddResources", amount: 2, to: "picked" }] },
@@ -572,8 +570,7 @@ export const RECORDS: readonly Effect[] = [
     instructions: [
       { verb: "Pick", pick: { type: "card", control: "you", from: "deck", cardType: "attachment", cost: 1, intoPlay: true } },
       { verb: "PutIntoPlay", card: "picked" },
-      // "Then": the card stays on side A when no attachment was put into play (rr.then).
-      { verb: "FlipCard", when: { kind: "matches", card: "picked", inPlay: true } },
+      { verb: "FlipCard", when: { kind: "matches", card: "picked", inPlay: true } }, // "Then": not when no attachment was put into play (rr.then).
     ],
   },
   {
