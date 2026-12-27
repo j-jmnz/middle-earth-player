@@ -26,7 +26,8 @@ export function declareStrike(state: ScenarioState, strike: PendingStrike): Scen
   return spendNextAttackBonuses(noteAttackers({ ...state, pendingStrike: { ...strike, ...engaged, ...outer } }, strike), strike.attackerIds);
 }
 
-function spendNextAttackBonuses(state: ScenarioState, attackerIds: readonly string[]): ScenarioState {
+/** The state with the Attack these characters keep for their next attack turned into Attack for this one: what an attack they declare now reads (the attack sheet forecasts it). The same state when they keep none. */
+export function spendNextAttackBonuses(state: ScenarioState, attackerIds: readonly string[]): ScenarioState {
   const kept = state.modifiers.filter((modifier) => modifier.stat === "nextAttackBonus" && attackerIds.includes(modifier.instanceId));
   if (kept.length === 0) return state;
   const bonuses: Modifier[] = kept.map((modifier) => ({ instanceId: modifier.instanceId, sourceId: modifier.sourceId, stat: "attack", amount: modifier.amount, until: "endOfAttack" }));
