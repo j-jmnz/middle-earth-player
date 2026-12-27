@@ -15338,60 +15338,6 @@
         "height": 480,
         "type": "png"
       }
-    },
-    {
-      "code": "50830",
-      "original": "752ce4d11f3d8b8ed51d6cb52ffd261ce5478d9ca412c6c92d08df506fd7806e",
-      "chosen": "ai",
-      "reason": "the upscaled title matches the name",
-      "name": "Hechicería de Carn Dûm",
-      "aiDistance": 1,
-      "plainDistance": 1,
-      "aiRead": "HECHICERÍA DE CARN DOm 4",
-      "plainRead": "HECHICERIA DE CARN Dima",
-      "file": {
-        "sha256": "a73d93e88f5827f873ead5a8f5bd14b5569d4579ddda4c339007149566dd0d22",
-        "size": 1044736,
-        "width": 848,
-        "height": 1200,
-        "type": "webp"
-      }
-    },
-    {
-      "code": "50831",
-      "original": "3384d7c6fa345652303b3ff25b534323f9baedc36dfd8f03788f193ff8e61bc0",
-      "chosen": "plain",
-      "reason": "the upscaled title is too far from the name",
-      "name": "Atrapado Entre la Muchedumbre",
-      "aiDistance": 5,
-      "plainDistance": 5,
-      "aiRead": "ATRADADO ENTRE LA HMIUCHEDIMRE",
-      "plainRead": "ATRADADO ENTRE LA MUCHE DIUMINLE",
-      "file": {
-        "sha256": "3384d7c6fa345652303b3ff25b534323f9baedc36dfd8f03788f193ff8e61bc0",
-        "size": 306749,
-        "width": 341,
-        "height": 480,
-        "type": "png"
-      }
-    },
-    {
-      "code": "50832",
-      "original": "5cf449e544e8d8c2dbee015ce60541ad759117bb0dd9890aba17d6ce3b577141",
-      "chosen": "ai",
-      "reason": "the upscaled title matches the name",
-      "name": "Guerreros Fatigados",
-      "aiDistance": 0,
-      "plainDistance": 0,
-      "aiRead": "\"GUERREROS FATIGADOS]",
-      "plainRead": "GUERREROS FATIGADOS",
-      "file": {
-        "sha256": "7c7301ba2a93bf2f23c139542291327e9ad8ac986f388858da448d1bc781f17c",
-        "size": 1092908,
-        "width": 850,
-        "height": 1200,
-        "type": "webp"
-      }
     }
   ]
 }
