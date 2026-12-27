@@ -8,6 +8,7 @@ import type { EngineStep } from "../../../rules/core/intents.ts";
 import { destroyCard } from "../../../rules/core/destroy.ts";
 import { flagged, updateCard, type ScenarioState } from "../../../rules/core/state.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
+import { pickCandidates } from "../../../rules/interpret/pick.ts";
 import { spawn, moveCard } from "../../../rules/core/zones.ts";
 import { settle } from "../../../rules/engine/machine.ts";
 import { validatePayments } from "../../../rules/player/payments.ts";
@@ -237,6 +238,30 @@ describe("16073:B:1 an enemy guarding a hero gets +1 Threat, +1 Attack, +1 Defen
     expect(flagged(state, guard, "immuneToPlayerCards")).toBe(true);
     const free = idsOf(state, "16062").find((id) => id !== guard && heroGuardedBy(state, id) == null);
     if (free) expect(flagged(state, free, "immuneToPlayerCards")).toBe(false);
+  });
+});
+
+describe("16031:A:1 Kahliel and the pool of an immune hero", () => {
+  // A hero in the staging area is immune to player card effects; his resource pool is not (faq.resource-pool-of-an-immune-hero).
+  it("16031:A:1 offers a hero in the staging area, and the resource goes to that hero's pool", () => {
+    const made = table(objective({ seats: 2, phase: "Planning" }, { code: KAHLIEL, seat: 0 }));
+    const staged = runInstruction(made, opened(made).state, { verb: "MoveHeroesToStaging" });
+    const hero = stagedHeroes(staged)[0]?.id ?? "";
+    const kahliel = Object.values(staged.cards).find((card) => card.code === KAHLIEL)?.id ?? "";
+    const given = resolveRecords(staged, made.ctx, KAHLIEL, "response", kahliel, () => hero).state;
+    expect(given.cards[hero]?.zone).toBe("captive");
+    expect(given.cards[hero]?.resources).toBe((staged.cards[hero]?.resources ?? 0) + 1);
+    // So can a player card that names a hero's pool.
+    expect(pickCandidates(staged, { type: "hero", control: "any", poolReach: true }, 0, [], null, made.ctx)).toContain(hero);
+    // A pick of the hero itself still leaves an immune hero out.
+    expect(pickCandidates(staged, { type: "hero", control: "any", captive: "include" }, 0, [], kahliel, made.ctx)).not.toContain(hero);
+  });
+
+  it("16031:A:1 reaches the pool of a hero an enemy guards", () => {
+    const { made, state } = guardedGame();
+    const held = captivesOf(state).find((card) => card.guardedHero === true)?.id ?? "";
+    expect(pickCandidates(state, { type: "hero", control: "any", poolReach: true }, 0, [], null, made.ctx)).toContain(held);
+    expect(pickCandidates(state, { type: "hero", control: "any", captive: "include" }, 0, [], null, made.ctx)).not.toContain(held);
   });
 });
 

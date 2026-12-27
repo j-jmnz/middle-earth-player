@@ -26,7 +26,7 @@ export const RECORDS: readonly Effect[] = [
   // 07010 Keys of Orthanc (line 1 is the generated 07010:constant:1)
   {"id":"07010:response:1","cardCode":"07010","lines":["07010:A:2"],"timing":"response","trigger":"doomedRaised","eventSeat":"you","cost":{"kind":"exhaustSelf"},"instructions":[{"verb":"AddResources","amount":1,"to":"host"}]},
   // 07011 Legacy of Númenor (line 1 is Doomed)
-  {"id":"07011:action:1","cardCode":"07011","lines":["07011:A:2"],"timing":"action","instructions":[{"verb":"Each","pick":{"type":"hero","control":"any"},"instructions":[{"verb":"AddResources","amount":1,"to":"picked"}]}]},
+  {"id":"07011:action:1","cardCode":"07011","lines":["07011:A:2"],"timing":"action","instructions":[{"verb":"Each","pick":{"type":"hero","control":"any","poolReach":true},"instructions":[{"verb":"AddResources","amount":1,"to":"picked"}]}]},
   // 07012 Deep Knowledge (line 1 is Doomed)
   {"id":"07012:action:1","cardCode":"07012","lines":["07012:A:2"],"timing":"action","instructions":[{"verb":"ForEachPlayer","order":"firstFirst","instructions":[{"verb":"Draw","amount":2}]}]},
   // 07013 The Wizard's Voice (line 1 is Doomed)

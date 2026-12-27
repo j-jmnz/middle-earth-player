@@ -21,7 +21,7 @@ const DISCARDED_CARD: PickSpec = { type: "card", control: "you", from: "discard"
 const BEORNING_IN_DISCARD: PickSpec = { type: "card", control: "you", from: "discard", cardType: "ally", trait: "Beorning", intoPlay: true };
 // A Beorning ally the actor controls (Descendants of Beorn), and a Beorning hero of any player.
 const BEORNING_ALLY: PickSpec = { type: "ally", control: "you", trait: "Beorning" };
-const BEORNING_HERO: PickSpec = { type: "hero", control: "any", trait: "Beorning" };
+const BEORNING_POOL: PickSpec = { type: "hero", control: "any", trait: "Beorning", poolReach: true };
 
 const FRONT = { kind: "faceUp", side: "A" } as const;
 const BACK = { kind: "faceUp", side: "B" } as const;
@@ -39,7 +39,7 @@ export const RECORDS: readonly Effect[] = withCopies([
     subject: { type: "attachment", control: "any" },
     condition: { kind: "matches", card: "other", pick: { type: "location", control: "any" } },
     limit: "oncePerRound",
-    instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AddResources", amount: 1, to: "picked" }],
+    instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", poolReach: true } }, { verb: "AddResources", amount: 1, to: "picked" }],
   },
   // The Quest Action is offered while a player can take the token: one who does not hold it and was never chosen by a Rowan (the seat flag lasts the rest of the game, whichever Rowan chose). The chosen player holds the token from now on and passes it at the refresh phase.
   {
@@ -228,8 +228,8 @@ export const RECORDS: readonly Effect[] = withCopies([
     subject: BEORNING_ALLY,
     whenFirst: true,
     cost: { kind: "playEvent" },
-    condition: { kind: "all", conditions: [{ kind: "matches", card: "subject", pick: { type: "ally", control: "any", damaged: true } }, { kind: "canPick", pick: BEORNING_HERO }] },
-    instructions: [{ verb: "Pick", pick: BEORNING_HERO }, { verb: "AddResources", amount: { damageUpToPrinted: "subject" }, to: "picked" }],
+    condition: { kind: "all", conditions: [{ kind: "matches", card: "subject", pick: { type: "ally", control: "any", damaged: true } }, { kind: "canPick", pick: BEORNING_POOL }] },
+    instructions: [{ verb: "Pick", pick: BEORNING_POOL }, { verb: "AddResources", amount: { damageUpToPrinted: "subject" }, to: "picked" }],
   },
   // 305152 Beorn's Welcome: played only with a Beorning hero of the player; attaches to any hero, one for each. Heard after a spend from the host's pool that is no payment for playing a card (costs/pay.ts); the Welcome exhausts as the cost.
   {

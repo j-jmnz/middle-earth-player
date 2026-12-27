@@ -7,8 +7,8 @@ export const RECORDS: readonly Effect[] = [
   {"id":"10140:action:1","cardCode":"10140","lines":["10140:A:1"],"timing":"action","limit":"oncePerRound","condition":{"kind":"handHasCard"},"instructions":[
     {"verb":"DiscardFromHand","amount":1},
     {"verb":"Choose","who":"actor","options":[
-      {"id":"noldor","requires":{"kind":"canPick","pick":{"type":"hero","control":"any","trait":"Noldor"}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any","trait":"Noldor"}},{"verb":"AddResources","amount":1,"to":"picked"}]},
-      {"id":"aragorn","requires":{"kind":"canPick","pick":{"type":"hero","control":"any","names":["Aragorn"]}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any","names":["Aragorn"]}},{"verb":"AddResources","amount":1,"to":"picked"}]}]}]},
+      {"id":"noldor","requires":{"kind":"canPick","pick":{"type":"hero","control":"any","trait":"Noldor","poolReach":true}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any","trait":"Noldor","poolReach":true}},{"verb":"AddResources","amount":1,"to":"picked"}]},
+      {"id":"aragorn","requires":{"kind":"canPick","pick":{"type":"hero","control":"any","names":["Aragorn"],"poolReach":true}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any","names":["Aragorn"],"poolReach":true}},{"verb":"AddResources","amount":1,"to":"picked"}]}]}]},
   // 10142 Sword of Númenor: A:2 is the generated 10142:constant:1, so the attach line takes the next number.
   {"id":"10142:constant:2","cardCode":"10142","lines":["10142:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","hosts":[{"type":"hero","control":"any","traits":["Dúnedain","Gondor"]}]}]},
   // 10143 Fornost Bowman

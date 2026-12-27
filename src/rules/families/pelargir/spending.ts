@@ -1,7 +1,7 @@
 // Rules: rr.cannot, rr.resources (data/rules/entries.json); ledger line 05058:A:1.
 // Orc Vanguard in the staging area: no resource can be spent from the pool of a hero with a Leadership, Spirit or Lore icon. Resources can still be gained and moved, and discarded (a discard is not spending). A constant on the hero sets `cannotSpendResources`; every spender reads it:
 // costs/pay.ts payerOk, costs/verbs.ts spendablePools and SpendResources from one pool, encounter/items.ts PayResources, play/leave.ts SpendFrom, defense/index.ts SpendFromPool. What is offered before a spend reads it too, so a locked pool is not
-// offered for a payment it cannot make (interpret/pick.ts `spends`, windows/choices.ts, player/potential.ts, defense/conditions.ts groupResources).
+// offered for a payment it cannot make (interpret/pick.ts `spends`, windows/choices.ts, player/potential.ts, costs/verbs.ts spendablePools).
 import type { Instruction } from "../../../catalog/boundary.ts";
 import { flagged, type ScenarioState } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";

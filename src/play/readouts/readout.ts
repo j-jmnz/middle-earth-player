@@ -6,6 +6,7 @@
 // is going on (an enemy can attack during staging), the Hide numbers, otherwise willpower against threat while questing.
 // Every number is read with the engine's own functions on the current state; the picks only say whose numbers to add.
 import { attackStrength } from "../../rules/combat/combat.ts";
+import { spendNextAttackBonuses } from "../../rules/families/attack/flow.ts";
 import { hasSpectral } from "../../rules/families/attack/spectral.ts";
 import { countsDefenseIfDeclared } from "../../rules/families/attack/preview.ts";
 import { DEFENDERS_FRAME, declaredDefenders, pooledDefense, standingDefenders } from "../../rules/families/defense/defenders.ts";
@@ -189,7 +190,8 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     const enemy = game.cards[enemyId];
     if (!enemy) return null;
     const attackers = strike?.attackerIds ?? choice?.ids ?? [];
-    const total = attackStrength(game, attackers, enemyId, ctx.cards);
+    // Attack kept for the next attack counts in this one (Tides of Fate); a declared attack has it already.
+    const total = attackStrength(strike ? game : spendNextAttackBonuses(game, attackers), attackers, enemyId, ctx.cards);
     // An enemy that does not count its Defense against this attack (an attacker's ignoresDefense, the enemy's defenseUncounted) shows 0.
     const defense = countsDefenseIfDeclared(game, enemyId, attackers, ctx) ? modifiedStat(game, enemy, "defense", ctx.cards) : 0;
     // Whether the attack destroys the enemy (toughness and indestructible are the engine's), or how far short it falls.

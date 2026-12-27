@@ -45,8 +45,8 @@ export const RECORDS: readonly Effect[] = [
         who: "actor",
         options: [
           { id: "draw", requires: { kind: "not", condition: OTHER_CONTROLS }, instructions: [{ verb: "Draw", amount: 1 }] },
-          { id: "resource", requires: { kind: "not", condition: OTHER_CONTROLS }, instructions: [{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AddResources", amount: 1, to: "picked" }] },
-          { id: "both", requires: OTHER_CONTROLS, instructions: [{ verb: "Draw", amount: 1 }, { verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AddResources", amount: 1, to: "picked" }] },
+          { id: "resource", requires: { kind: "not", condition: OTHER_CONTROLS }, instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", poolReach: true } }, { verb: "AddResources", amount: 1, to: "picked" }] },
+          { id: "both", requires: OTHER_CONTROLS, instructions: [{ verb: "Draw", amount: 1 }, { verb: "Pick", pick: { type: "hero", control: "you", poolReach: true } }, { verb: "AddResources", amount: 1, to: "picked" }] },
         ],
       },
     ],

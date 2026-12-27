@@ -148,6 +148,14 @@ describe("the other ships' abilities", () => {
       expect(causeProblems(run.steps), face).toEqual([]);
     }
   });
+
+  it("Duskbringer offers any player's hero (110138:A:3)", () => {
+    const made = make({ seats: 2, ships: [{ code: SHIPS.duskbringer, seat: 0 }], hand: ["odd"], phase: "Planning", resources: 9 });
+    const card = Object.values(made.state.cards).find((candidate) => candidate.code === "odd" && candidate.zone === "hand")?.id ?? "";
+    const played = send(start(made.state), { type: "PlayCard", cardId: card, payments: [{ heroId: made.hero, amount: 1 }] }, made.ctx);
+    const answered = send(played, legalIntents(played.state, made.ctx).find((item) => item.type === "Trigger") as PlayerIntent, made.ctx);
+    expect(answered.state.window).toMatchObject({ kind: "choose", options: expect.arrayContaining([made.hero, made.seat1Hero]) });
+  });
 });
 
 describe("the Glórinaith's Action (110139:A:4, 110139:B:5)", () => {

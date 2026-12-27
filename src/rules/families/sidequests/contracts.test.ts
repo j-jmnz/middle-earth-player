@@ -149,6 +149,8 @@ describe("The Grey Wanderer (22074)", () => {
     const contract = Object.values(state.cards).find((card) => card.code === "22074");
     expect(charm).toMatchObject({ zone: "play", host: state.seats[0].heroes[0] });
     expect(contract?.face).toBe("B");
+    // The Setup marks the starting hero the Action of side B helps (22074:B:2).
+    expect(state.cards[state.seats[0].heroes[0] ?? ""]?.startingHero).toBe(true);
   });
 
   it("side B: the first non-unique card played each planning phase needs no resource match (22074:B:1)", () => {
@@ -170,7 +172,7 @@ describe("The Grey Wanderer (22074)", () => {
     const base = seat(1, ["dwarf"]);
     const contract = withContract(base.state, "22074");
     const hero = base.heroes[0] ?? "";
-    let state = flipped(updateCard(contract.state, hero, { damage: 4, exhausted: true, resources: 0 }), contract.id);
+    let state = flipped(updateCard(contract.state, hero, { damage: 4, exhausted: true, resources: 0, startingHero: true }), contract.id);
     state = { ...state, seats: [{ ...state.seats[0], threat: 20 }, state.seats[1]] };
     state = trigger(state, contract.id, "22074:action:1", ctx);
     expect(state.cards[contract.id]?.exhausted).toBe(true);
@@ -181,6 +183,30 @@ describe("The Grey Wanderer (22074)", () => {
     expect(state.window).toMatchObject({ kind: "choose", options: ["ready", "resources"] });
     state = send(state, { type: "Choose", optionId: "resources" }, ctx);
     expect(state.cards[hero]).toMatchObject({ damage: 1, resources: 2, exhausted: true });
+  });
+
+  it("side B: a hero that came into play later is not the starting hero (22074:B:2)", () => {
+    const base = seat(1, ["dwarf", "rohan"]);
+    const contract = withContract(base.state, "22074");
+    const [first, later] = [base.heroes[0] ?? "", base.heroes[1] ?? ""];
+    let state = flipped(updateCard(updateCard(contract.state, first, { resources: 0, startingHero: true }), later, { resources: 0, exhausted: true, damage: 1 }), contract.id);
+    state = trigger(state, contract.id, "22074:action:1", ctx);
+    // Only the pool of the starting hero is left to help: he is ready and undamaged.
+    if (state.window?.kind === "choose") state = send(state, { type: "Choose", optionId: "resources" }, ctx);
+    expect(state.cards[first]?.resources).toBe(2);
+    expect(state.cards[later]).toMatchObject({ resources: 0, exhausted: true, damage: 1 });
+  });
+
+  it("Setup does not flip the card when the deck holds no attachment with printed cost 1 (22074:A:2, rr.then)", () => {
+    const filler = codes("f", 20);
+    const cards = new Map([...SIDE_CARDS, ...filler.map((code) => [code, definePrinted({ code, name: code, type: "event", sphere: "neutral", cost: 0 })] as const)]);
+    const gameCtx = { effects: RECORDS, cards };
+    const started = startScenario(
+      { seatCount: 1, seed: 4, threatModifier: 0, definition: fixtureDefinition(["stage"]), seats: [{ heroes: ["dwarf"], deck: ["22074", ...filler] }], encounterDeck: [], questDeck: ["stage"] },
+      gameCtx,
+    );
+    const kept = reduce(started, { type: "Keep" }, gameCtx);
+    expect(Object.values((kept.ok ? kept.state : started).cards).find((card) => card.code === "22074")?.face).not.toBe("B");
   });
 });
 

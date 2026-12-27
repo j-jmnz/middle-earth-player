@@ -317,9 +317,15 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
     note: "In a campaign, another version of the same hero is no hero change: it adds nothing to the starting threat, and the hero keeps the Permanent cards recorded on them.",
   },
   { version: 114, scenarios: "all", note: "Each player commits characters to the quest once in a quest phase, all at the same time, and then uses the Responses to that commit. Before, you could look at a card with Longbeard Elder or Firyal and then commit more characters. A character that must commit has to be in that commit." },
+  { version: 115, scenarios: "all", note: "A hero's resource pool is separate from the hero, so Beorn's immunity to player card effects does not cover his resources. He can pay for Winged Guardian and Tides of Fate. Cards like Errand-rider and Parting Gifts can move resources to and from his pool. Legacy of Númenor adds a resource to his pool as well. Before, Winged Guardian stayed in play for free when only Beorn had a Tactics resource." },
+  { version: 115, scenarios: "all", note: "A hero that gained a Tactics resource icon can pay for Winged Guardian, Tides of Fate and Hold the Line, and one that gained a Lore icon can pay for Rumour from the Earth." },
+  { version: 115, scenarios: "all", note: "Tides of Fate gives its +3 Attack to the next attack only, not to each attack in the phase. The Grey Wanderer helps your starting hero only, not a hero that came into play later, and its Setup flips it only when an attachment was put into play." },
+  { version: 115, scenarios: ["the-long-arm-of-mordor"], note: "Kahliel, and player cards that name a hero's resource pool, can reach the pool of a hero in the staging area or of a guarded hero." },
+  { version: 115, scenarios: ["the-uruk-hai"], note: "Eastemnet adds its resource to the pool of each Captive as well, and player cards that name a hero's resource pool can reach a Captive's pool." },
+  { version: 115, scenarios: ["voyage-across-belegaer", "flight-of-the-stormcaller", "the-city-of-corsairs", "a-storm-on-cobas-haven"], note: "The Duskbringer can add its resource to the pool of any player's hero." },
 ];
 
-export const ENGINE_VERSION = 114;
+export const ENGINE_VERSION = 115;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

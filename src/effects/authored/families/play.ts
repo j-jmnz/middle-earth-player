@@ -79,8 +79,8 @@ export const RECORDS: readonly Effect[] = [
         options: [
           {
             id: "move",
-            requires: { kind: "canPick", pick: { type: "hero", control: "you", hasResources: true } },
-            instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", hasResources: true } }, { verb: "Pick", pick: { type: "hero", control: "other" } }, { verb: "MoveResources", amount: 1 }],
+            requires: { kind: "canPick", pick: { type: "hero", control: "you", hasResources: true, poolReach: true } },
+            instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", hasResources: true, poolReach: true } }, { verb: "Pick", pick: { type: "hero", control: "other", poolReach: true } }, { verb: "MoveResources", amount: 1 }],
           },
           { id: "discard", instructions: [{ verb: "Discard", target: { kind: "self" } }] },
         ],
@@ -240,8 +240,8 @@ export const RECORDS: readonly Effect[] = [
     lines: ["146006:A:1"],
     timing: "action",
     fromHand: true,
-    condition: { kind: "all", conditions: [CAN_ENTER, { kind: "canPick", pick: { type: "hero", control: "you", trait: "Rohan", hasResources: true } }] },
-    instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", trait: "Rohan", hasResources: true } }, { verb: "SpendFrom", amount: 1 }, { verb: "PutIntoPlay", until: "endOfPhase", then: "discard" }],
+    condition: { kind: "all", conditions: [CAN_ENTER, { kind: "canPick", pick: { type: "hero", control: "you", trait: "Rohan", hasResources: true, poolReach: true } }] },
+    instructions: [{ verb: "Pick", pick: { type: "hero", control: "you", trait: "Rohan", hasResources: true, poolReach: true } }, { verb: "SpendFrom", amount: 1 }, { verb: "PutIntoPlay", until: "endOfPhase", then: "discard" }],
   },
 ];
 

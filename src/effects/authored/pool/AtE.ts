@@ -7,7 +7,7 @@ export const RECORDS: readonly Effect[] = [
   {"id":"10054:response:1","cardCode":"10054","lines":["10054:A:2"],"timing":"response","trigger":"declaredDefender","subject":{"type":"hero","control":"any","other":true},"cost":{"kind":"exhaustSelf"},"instructions":[{"verb":"ModifyStat","stat":"defense","amount":{"stat":"defense","of":"self"},"until":"endOfAttack","target":"subject"}]},
   // 10055 Ranger Provisions
   {"id":"10055:constant:1","cardCode":"10055","lines":["10055:A:1"],"timing":"constant","instructions":[{"verb":"AttachesTo","hosts":[{"type":"location","control":"any"}],"limitPerHost":true}]},
-  {"id":"10055:response:1","cardCode":"10055","lines":["10055:A:2"],"timing":"response","trigger":"hostLeftPlay","condition":{"kind":"subjectExplored"},"instructions":[{"verb":"Each","pick":{"type":"hero","control":"you","who":"firstPlayer"},"instructions":[{"verb":"AddResources","amount":1,"to":"picked"}]}]},
+  {"id":"10055:response:1","cardCode":"10055","lines":["10055:A:2"],"timing":"response","trigger":"hostLeftPlay","condition":{"kind":"subjectExplored"},"instructions":[{"verb":"Each","pick":{"type":"hero","control":"you","who":"firstPlayer","poolReach":true},"instructions":[{"verb":"AddResources","amount":1,"to":"picked"}]}]},
   // 10056 Dúnedain Message
   {"id":"10056:action:1","cardCode":"10056","lines":["10056:A:1"],"timing":"action","instructions":[{"verb":"Pick","pick":{"type":"card","control":"you","from":"deck","cardType":"player-side-quest"}},{"verb":"MovePicked","to":"hand"},{"verb":"ShuffleDeck"}]},
   // 10057 Longbeard Sentry

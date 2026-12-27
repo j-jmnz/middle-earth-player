@@ -8,7 +8,7 @@ export const RECORDS: readonly Effect[] = [
   {"id":"04129:action:1","cardCode":"04129","lines":["04129:A:1"],"timing":"action","instructions":[
     {"verb":"ChooseX","min":0,"max":[{"count":{"type":"hero","control":"you","trait":"Dwarf","state":"ready"}}]},
     {"verb":"Repeat","times":{"x":true},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"you","trait":"Dwarf","state":"ready"}},{"verb":"Exhaust","target":{"kind":"picked"}}]},
-    {"verb":"Pick","pick":{"type":"hero","control":"any"},"when":{"kind":"less","left":0,"right":{"x":true}}},
+    {"verb":"Pick","pick":{"type":"hero","control":"any","poolReach":true},"when":{"kind":"less","left":0,"right":{"x":true}}},
     {"verb":"AddResources","amount":{"x":true},"to":"picked","when":{"kind":"less","left":0,"right":{"x":true}}},
     {"verb":"Draw","amount":1}]},
   // 04130 Hardy Leadership (line 1 is the generated 04130:constant:1). "Each Dwarf": every Dwarf character in play.

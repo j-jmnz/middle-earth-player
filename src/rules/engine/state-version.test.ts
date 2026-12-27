@@ -59,6 +59,21 @@ describe("the version 1 checkpoint of The One Ring's Setup", () => {
   });
 });
 
+describe("the version 2 table of The Grey Wanderer", () => {
+  const marks = (state: StoredState | null) => Object.values(state?.cards ?? {}).filter((card) => card.startingHero === true).map((card) => card.id);
+  const [aragorn] = start.seats[0].heroes;
+  // A card of the deck stands in for the contract in play.
+  const contract = start.seats[0].hand[0] ?? "";
+  const held = (code: string): StoredState => {
+    const table = storedState(start);
+    return { ...table, cards: { ...table.cards, [contract]: { ...table.cards[contract]!, code, zone: "play" } }, seats: [{ ...table.seats[0], play: [contract] }, table.seats[1]] };
+  };
+  it("gets the mark of its starting hero, and a table without the contract gets none (22074:B:2)", () => {
+    expect(marks(migrateState(2, held("22074")))).toEqual([aragorn]);
+    expect(marks(migrateState(2, held("d1")))).toEqual([]);
+  });
+});
+
 describe("checkState", () => {
   it("accepts a state the engine plays", () => {
     expect(checkState(start, ctx, { scenarioId: start.scenarioId, seatCount: 1 })).toEqual([]);

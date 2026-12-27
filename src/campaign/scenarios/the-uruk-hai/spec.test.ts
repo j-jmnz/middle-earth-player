@@ -28,6 +28,7 @@ const ROWS: readonly Row[] = [
   { line: "143030:A:1", name: "the first option raises the pursuit value by 3", layout: { staging: ["143022"], pursuit: 10, captive: CAPTIVE }, act: [reveal("143030"), answer("pursuit")], expect: X(13) },
   { line: "143031:A:1", name: "each committed character gets -1 Willpower until the end of the round", layout: { committed: ["dh1"] }, act: reveal("143031"), expect: stat("dh1", "willpower", 1) },
   { line: "143027:A:1", name: "its Response, as the active location, adds 1 resource to each hero", layout: { active: "143027" }, act: resolve("143027", "response"), expect: [resourcesOn("dh1", 1), resourcesOn("dh2", 1)] },
+  { line: "143027:A:1", name: "its Response adds 1 resource to the pool of a Captive too", layout: { active: "143027", staging: ["143022"], captive: CAPTIVE }, act: resolve("143027", "response"), expect: resourcesOn(CAPTIVE.hero, 1) },
   { line: "143018:A:3", name: "its Response adds 1 resource to the attached hero", layout: { attached: [{ code: "143018", to: "dh1" }] }, act: resolve("143018", "response"), expect: resourcesOn("dh1", 1) },
   { line: "143019:A:3", name: "the hero gets +1 Willpower", layout: { attached: [{ code: "143019", to: "dh1" }] }, act: [], expect: stat("dh1", "willpower", 3) },
   // "Setup: Attach to a hero."

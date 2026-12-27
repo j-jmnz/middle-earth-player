@@ -6,7 +6,7 @@ export const RECORDS: readonly Effect[] = [
   // 05002 Boromir
   {"id":"05002:constant:1","cardCode":"05002","lines":["05002:A:1"],"timing":"constant","condition":{"kind":"matches","card":"self","pick":{"type":"hero","control":"any","hasResources":true}},"instructions":[{"verb":"ModifyStat","stat":"attack","amount":1,"until":"whileSourceInPlay","holders":{"type":"ally","control":"any","trait":"Gondor"}}]},
   // 05003 Errand-rider. MoveResources moves from the card picked before the last (the hero you control) to the last.
-  {"id":"05003:action:1","cardCode":"05003","lines":["05003:A:1"],"timing":"action","cost":{"kind":"exhaustSelf"},"condition":{"kind":"canPick","pick":{"type":"hero","control":"you","hasResources":true}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"you","hasResources":true}},{"verb":"Pick","pick":{"type":"hero","control":"any","different":true}},{"verb":"MoveResources","amount":1}]},
+  {"id":"05003:action:1","cardCode":"05003","lines":["05003:A:1"],"timing":"action","cost":{"kind":"exhaustSelf"},"condition":{"kind":"canPick","pick":{"type":"hero","control":"you","hasResources":true,"poolReach":true}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"you","hasResources":true,"poolReach":true}},{"verb":"Pick","pick":{"type":"hero","control":"any","different":true,"poolReach":true}},{"verb":"MoveResources","amount":1}]},
   // 05004 Citadel Custodian
   {"id":"05004:constant:1","cardCode":"05004","lines":["05004:A:1"],"timing":"constant","instructions":[{"verb":"ReduceCost","amount":{"count":{"type":"ally","control":"any","trait":"Gondor"}}}]},
   // 05006 Wealth of Gondor
@@ -29,7 +29,7 @@ export const RECORDS: readonly Effect[] = [
   // 05017 Ranger Spikes
   {"id":"05017:constant:1","cardCode":"05017","lines":["05017:A:3"],"timing":"constant","instructions":[{"verb":"ModifyStat","stat":"noEngagementChecks","amount":1,"until":"whileSourceInPlay","target":"host"},{"verb":"ModifyStat","stat":"threat","amount":-2,"until":"whileSourceInPlay","target":"host"}]},
   // 05018 Envoy of Pelargir
-  {"id":"05018:response:1","cardCode":"05018","lines":["05018:A:1"],"timing":"response","trigger":"enteredPlay","subject":"self","condition":{"kind":"canPick","pick":{"type":"hero","control":"any","traits":["Gondor","Noble"]}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any","traits":["Gondor","Noble"]}},{"verb":"AddResources","amount":1,"to":"picked"}]},
+  {"id":"05018:response:1","cardCode":"05018","lines":["05018:A:1"],"timing":"response","trigger":"enteredPlay","subject":"self","condition":{"kind":"canPick","pick":{"type":"hero","control":"any","traits":["Gondor","Noble"],"poolReach":true}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"any","traits":["Gondor","Noble"],"poolReach":true}},{"verb":"AddResources","amount":1,"to":"picked"}]},
 ];
 
 export const REPLACES: readonly string[] = ["05009:constant:1"];

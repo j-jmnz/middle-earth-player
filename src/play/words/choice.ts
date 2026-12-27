@@ -76,13 +76,19 @@ function readyPaymentWords(choose: ChooseInstruction, option: ChooseInstruction[
   return option.instructions.length === 0 && choose.options.some((entry) => isPay(entry)) ? `Leave ${name} exhausted this round` : null;
 }
 
+// Tides of Fate (12007:A:1): the group's payment, the ready and the Attack for the next attack in the two lines a phone's row holds; the sheet's "i" has the card's full text.
+function readyBonusWords([spend, ready, bonus, ...rest]: readonly Instruction[]): string | null {
+  if (spend?.verb !== "SpendResources" || ready?.verb !== "Ready" || bonus?.verb !== "ModifyStat" || bonus.stat !== "nextAttackBonus" || rest.length > 0) return null;
+  return `Pay ${amountWords(spend.amount)} ${capital(spend.sphere ?? "resources")}: ready it, +${amountWords(bonus.amount)} Attack for its next attack`;
+}
+
 /** A branch of a Choose instruction in words: "Remove 2 progress from the quest", "Remove 2 heroes you control from the quest". */
 export function branchWords(choose: ChooseInstruction, optionId: string, game: ScenarioState, names: ChoiceNames, sourceId: string | null, now?: BranchNow, ctx?: ReduceContext): string {
   const command = commandBranchWords(choose, optionId, now?.x) ?? seatChoiceRow(choose, optionId, game) ?? eorlBranchWords(choose, optionId, game, names.card, names.code) ?? isenBranchWords(choose, optionId, game);
   if (command) return command;
   const option = choose.options.find((entry) => entry.id === optionId);
   if (!option) return capital(optionId);
-  const refresh = readyPaymentWords(choose, option, game, names, sourceId);
+  const refresh = readyPaymentWords(choose, option, game, names, sourceId) ?? readyBonusWords(option.instructions);
   if (refresh) return refresh;
   const opting = objectiveBranchWords(choose, optionId, game, ctx, sourceId ? names.card(sourceId) : null);
   if (opting) return opting;

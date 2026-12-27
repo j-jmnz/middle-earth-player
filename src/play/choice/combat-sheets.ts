@@ -9,6 +9,7 @@ import { hasType } from "../../rules/core/printed.ts";
 import { alsoLocationOf } from "../readouts/fell-summer/oldforest.ts";
 import { attackNote } from "../words/fell-summer/oldforest-table.ts";
 import { attackStrength } from "../../rules/combat/combat.ts";
+import { spendNextAttackBonuses } from "../../rules/families/attack/flow.ts";
 import { countsDefenseIfDeclared } from "../../rules/families/attack/preview.ts";
 import { attackStatOf } from "../../rules/families/pelargir/stage-attack.ts";
 import { legalTargets, type LegalIntent, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
@@ -82,7 +83,7 @@ function attackNumbers(game: ScenarioState, ctx: ReduceContext): { attack: numbe
 }
 
 /** The attackers that can join an attack on one enemy, for the second half of the player-attack sheet. */
-function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNames, enemyId: string): MultiSheet {
+export function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNames, enemyId: string): MultiSheet {
   const enemy = game.cards[enemyId];
   const defense = enemy ? modifiedStat(game, enemy, "defense", ctx.cards) : 0;
   // The stat each row shows is the one the attack reads: Willpower against a Spectral enemy (50312:A:1), and on stage 3 of The Drúadan Forest (06044:B:2).
@@ -99,7 +100,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
   const also = alsoLocationOf(game, ctx, enemyId);
   const explored = also ? ` ${attackNote(also.progress, also.questPoints)}` : "";
   // The Escort's warning is about damage: it arms while the attackers picked exceed its Defense (the engine's attackStrength).
-  const over = escort ? { defense: countsDefenseIfDeclared(game, enemyId, [], ctx) ? defense : 0, strengths: Object.fromEntries(characters.map((id) => [id, attackStrength(game, [id], enemyId, ctx.cards)])), uncounted: characters.filter((id) => !countsDefenseIfDeclared(game, enemyId, [id], ctx)) } : null;
+  const over = escort ? { defense: countsDefenseIfDeclared(game, enemyId, [], ctx) ? defense : 0, strengths: Object.fromEntries(characters.map((id) => [id, attackStrength(spendNextAttackBonuses(game, [id]), [id], enemyId, ctx.cards)])), uncounted: characters.filter((id) => !countsDefenseIfDeclared(game, enemyId, [id], ctx)) } : null;
   return {
     kind: "multi",
     key: `attackers:${enemyId}`,
@@ -108,7 +109,7 @@ function attackersSheet(game: ScenarioState, ctx: ReduceContext, names: SheetNam
     note: fateTargetNote(game, ctx, enemyId, defense, names.card(enemyId)) ?? (willpowerAttack(game) ? `${willpowerAttackWords(defense)} Choose the characters that attack it.` : `${valeAttackNote(game, ctx, enemyId).trim()} Defense ${defense}.${explored}${rule ? ` ${rule}` : ""} Choose the characters that attack it.`.trim()),
     verb: "Attack",
     stats: statOf(game, ctx, enemyId, "defense"),
-    options: characters.map((id) => ({ ...option(game, names, id), stats: statOf(game, ctx, id, read) })),
+    options: characters.map((id) => ({ ...option(game, names, id), stats: statOf(spendNextAttackBonuses(game, [id]), ctx, id, read) })),
     build: { kind: "attack", enemyId },
     ...(caution ? { caution } : {}),
     ...(over ? { cautionOver: over } : {}),

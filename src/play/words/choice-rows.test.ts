@@ -67,6 +67,10 @@ describe("the branches of a choice that differ in cost, card kind or the enemies
     return rows;
   };
 
+  it("Tides of Fate's ready says its cost and both gains in the two lines of a phone's row (12007:A:1)", () => {
+    expect(branchesOf("12007:response:1")[0]?.[0]).toBe("Pay 2 Tactics: ready it, +3 Attack for its next attack");
+  });
+
   it("Need Brooks No Delay's non-unique and unique cards (300020:A:2)", () => {
     expect(branchesOf("300020:action:1")).toEqual([["Play a non-unique card with printed cost 2 or less from the top 10 cards of your deck for no cost", "Play a unique card with printed cost 3 or less from the top 10 cards of your deck for no cost"]]);
   });

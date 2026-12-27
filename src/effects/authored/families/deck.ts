@@ -81,7 +81,7 @@ export const RECORDS: readonly Effect[] = [
   // 08010 The White Council (line 1, its X, is another record's).
   {"id":"08010:action:1","cardCode":"08010","lines":["08010:A:2"],"timing":"action","instructions":[{"verb":"ForEachPlayer","order":"firstFirst","instructions":[{"verb":"Choose","who":"actor","different":true,"options":[
     {"id":"ready","requires":{"kind":"canPick","pick":{"type":"hero","control":"you"}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"you"}},{"verb":"Ready","target":"picked"}]},
-    {"id":"resource","requires":{"kind":"canPick","pick":{"type":"hero","control":"you"}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"you"}},{"verb":"AddResources","amount":1,"to":"picked"}]},
+    {"id":"resource","requires":{"kind":"canPick","pick":{"type":"hero","control":"you","poolReach":true}},"instructions":[{"verb":"Pick","pick":{"type":"hero","control":"you","poolReach":true}},{"verb":"AddResources","amount":1,"to":"picked"}]},
     {"id":"draw","instructions":[{"verb":"Draw","amount":1}]},
     {"id":"shuffle","requires":{"kind":"all","conditions":[{"kind":"canPick","pick":{"type":"card","control":"you","from":"discard"}},NO_EVENT_SHUFFLE_FREE]},"instructions":[{"verb":"Pick","pick":{"type":"card","control":"you","from":"discard"}},{"verb":"PutOnDeck","position":"shuffle"}]}]}]}]},
   // 08032 Message from Elrond: the chosen player may give one card from the hand to another player; with no other player in the game the Action changes nothing, so it is not offered.

@@ -36,7 +36,7 @@ const FIRST_CARD_NEEDS_NO_MATCH: Instruction = { verb: "IgnoreResourceMatch", pi
 
 export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
   [
-    // 16031 Kahliel. At the beginning of the planning phase he may add 1 resource to the pool of a hero in play (a hero in the staging area is immune to player card effects: it is not offered).
+    // 16031 Kahliel. At the beginning of the planning phase he may add 1 resource to the pool of a hero in play (a hero in the staging area or guarded is immune to player card effects, but its pool is not: faq.resource-pool-of-an-immune-hero).
     {
       id: "16031:response:1",
       cardCode: "16031",
@@ -44,7 +44,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       timing: "response",
       trigger: "beginningOfPhase",
       condition: { kind: "phase", is: "Planning" },
-      instructions: [{ verb: "Pick", pick: { type: "hero", control: "any" } }, { verb: "AddResources", amount: 1, to: "picked" }],
+      instructions: [{ verb: "Pick", pick: { type: "hero", control: "any", poolReach: true } }, { verb: "AddResources", amount: 1, to: "picked" }],
     },
     // "If Kahliel leaves play, you are eliminated from the game" (and its three twins, copied below): the seat that controlled the objective-hero when it left play (the event's seat; the card, out of play, has no controller to compare), however it leaves play. It cannot be modified or blanked.
     { id: "16031:triggered:1", cardCode: "16031", lines: ["16031:A:2"], timing: "triggered", trigger: "leftPlay", subject: "self", instructions: [{ verb: "EliminatePlayer" }] },

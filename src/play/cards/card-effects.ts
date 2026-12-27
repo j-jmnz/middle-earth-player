@@ -184,8 +184,13 @@ function effectsOnCard(game: ScenarioState, ctx: ReduceContext, cardId: string):
   }
   // A card engaged with each player is engaged, so "Cannot be engaged" would contradict it: its words say it (engagedWithAllWords). So does City Guard while its cost makes it considered engaged with a player: its chip and preview say it; with nobody engaged the badge shows.
   const engagedWithAll = flagged(game, cardId, "engagedWithAll") || (flagged(game, cardId, "engagedByCost") && consideredEngagedSeats(game, cardId, livingSeats(game)).length > 0);
-  const flags = FLAGS.filter((entry) => flagged(game, cardId, entry.flag) && !(engagedWithAll && entry.flag === "cannotBeEngaged")).map((entry) => ({ ...entry, word: flagWord(entry.word, placedLimit(game, cardId, Number.POSITIVE_INFINITY)) }));
+  const flags = FLAGS.filter((entry) => flagged(game, cardId, entry.flag) && !(engagedWithAll && entry.flag === "cannotBeEngaged")).map((entry) => ({ ...entry, word: flagWord(entry.word, entry.flag === "nextAttackBonus" ? nextAttackBonus(game, cardId) : placedLimit(game, cardId, Number.POSITIVE_INFINITY)) }));
   return { stats, flags };
+}
+
+// The Attack the card holds for its next attack this phase, every effect together: the attack spends them all.
+function nextAttackBonus(game: ScenarioState, cardId: string): number {
+  return game.modifiers.reduce((total, modifier) => (modifier.stat === "nextAttackBonus" && modifier.instanceId === cardId && modifierActive(game, modifier) ? total + modifier.amount : total), 0);
 }
 
 // The effects that end on their own with a phase, a round or an attack.

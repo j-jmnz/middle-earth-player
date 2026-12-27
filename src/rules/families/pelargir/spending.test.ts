@@ -9,7 +9,7 @@ import type { ScenarioState } from "../../core/state.ts";
 import type { Effect } from "../../../catalog/boundary.ts";
 import { ally, enemy, hero, offered, recordsOf, send, table, treachery, until, type Table, type TableSpec } from "../defense/table.ts";
 import { canPayCancel } from "../../windows/cancel.ts";
-import { groupResources } from "../defense/conditions.ts";
+import { spendablePools } from "../costs/verbs.ts";
 import { legalIntents as legalState } from "../../engine/reduce.ts";
 import { send as sendOn, idOf, legalIntents as legalOn, finish } from "../../../../test/harness/scene-kit.ts";
 import { CODES, table as siege } from "../../../../test/scenarios/the-siege-of-cair-andros/table.ts";
@@ -154,8 +154,8 @@ describe("Orc Vanguard's lock is read before the pick of a spend", () => {
 
   it("the group payment to ready defenders (payToReady) does not count the resources of a locked hero", () => {
     const built = table({ cards: [hero("a"), hero("b")], effects: [], heroes: [{ code: "a" }, { code: "b" }] });
-    expect(groupResources(built.state, [0], "tactics", built.ctx)).toBe(6);
-    expect(groupResources(locked(built.state, built.ids.a ?? ""), [0], "tactics", built.ctx)).toBe(3);
+    expect(spendablePools(built.state, 0, { sphere: "tactics", group: true }, built.ctx).total).toBe(6);
+    expect(spendablePools(locked(built.state, built.ids.a ?? ""), 0, { sphere: "tactics", group: true }, built.ctx).total).toBe(3);
   });
 
   it("a cancel offer is not opened when only a locked hero can pay for it", () => {

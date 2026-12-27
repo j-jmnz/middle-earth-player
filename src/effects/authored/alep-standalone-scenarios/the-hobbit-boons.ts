@@ -96,6 +96,6 @@ export const BOON_RECORDS: readonly Effect[] = [
     instructions: [EACH_PLAYER([{ verb: "Choose", who: "actor", options: [{ id: "return", requires: { kind: "canPick", pick: { type: "ally", control: "you", from: "discard" } }, instructions: [{ verb: "Pick", pick: { type: "ally", control: "you", from: "discard" } }, { verb: "PutIntoPlay", card: "picked" }] }, { id: "skip", instructions: [] }] }])],
   },
   { id: "503018:action:1", cardCode: "503018", lines: ["503018:A:1"], timing: "action", condition: FIVE_ARMIES, cost: VICTORY, instructions: [{ verb: "RevealByCode", code: "503058" }] },
-  { id: "503019:action:1", cardCode: "503019", lines: ["503019:A:1"], timing: "action", cost: VICTORY, instructions: [EACH_PLAYER([{ verb: "Pick", pick: { type: "hero", control: "you" } }, { verb: "AddResources", amount: 2, to: "picked" }])] },
+  { id: "503019:action:1", cardCode: "503019", lines: ["503019:A:1"], timing: "action", cost: VICTORY, instructions: [EACH_PLAYER([{ verb: "Pick", pick: { type: "hero", control: "you", poolReach: true } }, { verb: "AddResources", amount: 2, to: "picked" }])] },
   { id: "503020:action:1", cardCode: "503020", lines: ["503020:A:1"], timing: "action", condition: FIVE_ARMIES, cost: VICTORY, instructions: [EITHER("503060", "503059", THREE_PLAYERS)] },
 ];
