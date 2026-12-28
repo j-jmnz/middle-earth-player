@@ -19,6 +19,11 @@ describe("the site's codes", () => {
     expect(["01074", "146041", "00019", "50224", "50301", "147001", "148021", "50630", "50701", "50832", "101156", "101164"].map(siteCodeOf)).toEqual(["01074", "146041", "150119", "150224", "150301", "150401", "150521", "150630", "150701", "150832", "10156", "10164"]);
   });
 
+  it("number the Nightmare decks up to Into Fangorn by cycle and scenario", () => {
+    expect(["900102", "900305", "900402", "901202", "901302", "902702", "903014"].map(siteCodeOf)).toEqual(["201102", "201305", "202102", "203302", "204102", "206602", "207314"]);
+    expect(["903102", "907208"].map(siteCodeOf)).toEqual(["903102", "907208"]);
+  });
+
   it("put a few cards in each other's place", () => {
     expect(["16022", "16023", "16028"].map((code) => [ours(code).type, siteCodeOf(code)])).toEqual([["treachery", "16028"], ["encounter-side-quest", "16022"], ["enemy", "16023"]]);
     expect(["03070", "03071", "03072", "03073", "03074"].map(siteCodeOf)).toEqual(["03074", "03070", "03072", "03071", "03073"]);
@@ -33,13 +38,13 @@ describe("the site's codes", () => {
 
 describe("the site's record", () => {
   it("gives the name, the type and the numbers", () => {
-    expect(recordOf(KING_SPIDER)).toEqual({ name: "Rey Araña", type: "Enemigo", numbers: { engagementCost: 20, threat: 2, attack: 3, defense: 1, health: 3 }, stage: null });
-    expect(recordOf(DARK_HALLS)).toEqual({ name: "Salas Oscuras", type: "Lugar", numbers: { threat: 2, questPoints: 4 }, stage: null });
+    expect(recordOf(KING_SPIDER)).toEqual({ name: "Rey Araña", nameB: "Rey Araña", type: "Enemigo", numbers: { engagementCost: 20, threat: 2, attack: 3, defense: 1, health: 3 }, stage: null });
+    expect(recordOf(DARK_HALLS)).toEqual({ name: "Salas Oscuras", nameB: "Salas Oscuras", type: "Lugar", numbers: { threat: 2, questPoints: 4 }, stage: null });
   });
 
-  it("gives side A's name, the last bracket of a side quest and a quest's stage, without the unique mark or the victory points", () => {
-    expect(recordOf(hover("<span class='icon-unique'></span>Asaltar el Castillo / Sin Cuartel", "Misión Secundaria", '(0)&nbsp;(12) <span class="pull-right">Victoria: 10 (9)</span>'))).toEqual({ name: "Asaltar el Castillo", type: "Misión Secundaria", numbers: { questPoints: 12 }, stage: null });
-    expect(recordOf(hover("Reunir la Leva", "Misión", "(1 C-D)&nbsp;(-)"))).toEqual({ name: "Reunir la Leva", type: "Misión", numbers: {}, stage: "1C" });
+  it("gives each side's name, the last bracket of a side quest and a quest's stage, without the unique mark or the victory points", () => {
+    expect(recordOf(hover("<span class='icon-unique'></span>Asaltar el Castillo / Sin Cuartel", "Misión Secundaria", '(0)&nbsp;(12) <span class="pull-right">Victoria: 10 (9)</span>'))).toEqual({ name: "Asaltar el Castillo", nameB: "Sin Cuartel", type: "Misión Secundaria", numbers: { questPoints: 12 }, stage: null });
+    expect(recordOf(hover("Reunir la Leva", "Misión", "(1 C-D)&nbsp;(-)"))).toEqual({ name: "Reunir la Leva", nameB: "Reunir la Leva", type: "Misión", numbers: {}, stage: "1C" });
   });
 
   it("mends the accents of an old code page, and leaves a right name alone", () => {

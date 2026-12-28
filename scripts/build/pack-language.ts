@@ -15,7 +15,7 @@ import type { PreparedFile } from "../../src/screens/images/language/files.ts";
 import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { ROOT } from "../data/paths.ts";
 import { fetchAtPin, sha256 } from "../data/sources/fetch.ts";
-import { eachAtOnce, languageCacheDir, languagePinPath, languageRawPath, politeGet, type LanguageFile, type LanguageSource } from "../data/sources/language-pictures.ts";
+import { eachAtOnce, keyOf, languageCacheDir, languagePinPath, languageRawPath, politeGet, type LanguageFile, type LanguageSource } from "../data/sources/language-pictures.ts";
 import { bytes, isDirectRun, runPack, type Log } from "../log.ts";
 import { aiEntryFor, readReport, upscaledFile } from "./upscale/report.ts";
 
@@ -35,9 +35,6 @@ export const LANGUAGES: readonly Language[] = [
   { language: "spanish", code: "es", exportName: "SPANISH_FILES", file: "es.ts" },
   { language: "german", code: "de", exportName: "GERMAN_FILES", file: "de.ts" },
 ];
-
-/** The key a picture has in the list and the image store: `<code>` for side A, `<code>.B` for side B. */
-export const keyOf = (row: Pick<LanguageFile, "code" | "side">): string => (row.side === "B" ? `${row.code}.B` : row.code);
 
 /** An original scaled to PREPARED_SIDE on its long side (never enlarged) as a JPEG, the English pictures' format; metadata is dropped, the picture is neither turned nor cut. A transparent corner is flattened onto black, the colour of the English pictures' frame. */
 export async function prepareOriginal(body: Uint8Array): Promise<Uint8Array> {
@@ -114,13 +111,13 @@ export function upscaledReader(options: { language: LanguageSource; mirror: Prep
   if (options.language !== "spanish") return undefined;
   const report = options.report === undefined ? readReport(options.language) : options.report;
   return async (row) => {
-    const entry = aiEntryFor(report, row.code, row.sha256);
+    const entry = aiEntryFor(report, row);
     if (!entry) return null;
     const file = upscaledFile(options.language, entry.file.sha256, options.cacheDir);
     const cached = existsSync(file) ? new Uint8Array(readFileSync(file)) : null;
     const body = cached && sha256(cached) === entry.file.sha256 ? cached : await options.mirror(entry.file.sha256);
     if (!body || sha256(body) !== entry.file.sha256) {
-      options.log.warn(`${row.code}: the upscaled picture ${entry.file.sha256} is neither cached nor in the mirror; the original is used`);
+      options.log.warn(`${keyOf(row)}: the upscaled picture ${entry.file.sha256} is neither cached nor in the mirror; the original is used`);
       return null;
     }
     if (body !== cached) {

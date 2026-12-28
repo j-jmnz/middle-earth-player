@@ -9,7 +9,7 @@ import { describe, expect, it } from "vitest";
 
 import { sha256 } from "../data/sources/fetch.ts";
 import type { LanguageFile } from "../data/sources/language-pictures.ts";
-import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, keyOf, listSource, loadOriginal, manifestRows, noRows, prepareAll, prepareLanguage, prepareOriginal, upscaledReader, writeLists, type PrepareOptions } from "./pack-language.ts";
+import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, listSource, loadOriginal, manifestRows, noRows, prepareAll, prepareLanguage, prepareOriginal, upscaledReader, writeLists, type PrepareOptions } from "./pack-language.ts";
 import { upscaledFile, type UpscaledReport } from "./upscale/report.ts";
 import { MAX_SIDE } from "./pack-scans.ts";
 
@@ -58,11 +58,6 @@ describe("preparing an original", () => {
     const corner = new Uint8Array(await sharp({ create: { width: 40, height: 40, channels: 4, background: { r: 255, g: 255, b: 255, alpha: 0 } } }).png().toBuffer());
     const { data } = await sharp(await prepareOriginal(corner)).raw().toBuffer({ resolveWithObject: true });
     expect([...data.subarray(0, 3)].every((value) => value < 8)).toBe(true);
-  });
-
-  it("names side B with a suffix", () => {
-    expect(keyOf({ code: "01001", side: "A" })).toBe("01001");
-    expect(keyOf({ code: "01001", side: "B" })).toBe("01001.B");
   });
 });
 

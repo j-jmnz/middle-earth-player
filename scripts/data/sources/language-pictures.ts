@@ -7,7 +7,7 @@ import { combinedPin, sha256, writeRaw, type SourceFile, type SourceRecord } fro
 
 // What the Spanish and German card-picture adapters share (docs/architecture.md, Language pictures on every platform). Unlike the
 // Italian pictures, the project keeps its own copy of each file: it is cached in `.cache/pictures-<language>` under `<code>.<type>`, pinned in data/sources.json like any
-// picture and held in the asset mirror (pnpm data mirror push spanish german). The rows are written to data/raw/<language>/files.json.
+// picture (a side B under `<code>.B.<type>`) and held in the asset mirror (pnpm data mirror push spanish german). The rows are written to data/raw/<language>/files.json.
 
 export type LanguageSource = "spanish" | "german";
 export type ImageType = "png" | "jpeg" | "webp";
@@ -18,8 +18,11 @@ export type LanguageFile = { code: string; side: "A" | "B"; url: string; sha256:
 /** The cache folder of a language's originals, a sibling of `.cache/pictures`. */
 export const languageCacheDir = (language: LanguageSource): string => path.join(path.dirname(PICTURE_CACHE_DIR), `pictures-${language}`);
 
-/** The path a kept file has in data/sources.json: `pictures-<language>/<code>.<type>`. */
-export const languagePinPath = (language: LanguageSource, file: Pick<LanguageFile, "code" | "type">): string => `pictures-${language}/${file.code}.${file.type === "jpeg" ? "jpg" : file.type}`;
+/** The key a picture has in the lists and the image store: `<code>` for side A, `<code>.B` for side B. */
+export const keyOf = (row: Pick<LanguageFile, "code" | "side">): string => (row.side === "B" ? `${row.code}.B` : row.code);
+
+/** The path a kept file has in data/sources.json: `pictures-<language>/<key>.<type>`. */
+export const languagePinPath = (language: LanguageSource, file: Pick<LanguageFile, "code" | "side" | "type">): string => `pictures-${language}/${keyOf(file)}.${file.type === "jpeg" ? "jpg" : file.type}`;
 
 export class NotAnImageError extends Error {}
 
@@ -91,7 +94,7 @@ export async function eachAtOnce<T>(items: readonly T[], concurrency: number, wo
   );
 }
 
-/** Writes the originals into the language's cache folder (the folder is cleared of nothing: a file is named by its code and type). Returns the pins. */
+/** Writes the originals into the language's cache folder (the folder is cleared of nothing: a file is named by its code, side and type). Returns the pins. */
 export function keepOriginals(language: LanguageSource, kept: readonly { row: LanguageFile; body: Uint8Array }[], dir: string = languageCacheDir(language)): SourceFile[] {
   mkdirSync(dir, { recursive: true });
   return kept.map(({ row, body }) => {

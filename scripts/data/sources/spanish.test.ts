@@ -1,11 +1,11 @@
 import { describe, expect, it } from "vitest";
 
+import { keyOf } from "./language-pictures.ts";
 import { PNG } from "./test-images.ts";
-import { askSpanish, askSpanishNames, getSpanish, namesOfPage, spanishCards, spanishEncounterUrl, spanishRecordUrl, spanishUrl } from "./spanish.ts";
-import type { MatchCard } from "./spanish-match.ts";
+import { askSpanish, askSpanishNames, getSpanish, namesOfPage, spanishCards, spanishEncounterUrl, spanishRecordUrl, spanishSideBUrl, spanishUrl, type AskedCard } from "./spanish.ts";
 import type { Log } from "../../log.ts";
 
-const card = (code: string, type: string, facts: Partial<MatchCard> = {}) => ({ code, type, engagementCost: null, threat: null, attack: null, defense: null, health: null, questPoints: null, stage: null, ...facts }) as MatchCard;
+const card = (code: string, type: string, facts: Partial<AskedCard> = {}) => ({ code, type, engagementCost: null, threat: null, attack: null, defense: null, health: null, questPoints: null, stage: null, back: null, ...facts }) as AskedCard;
 
 describe("the Spanish file rule", () => {
   it("has a folder for player cards and one for encounter cards, with the site's record of an encounter code", () => {
@@ -25,10 +25,10 @@ describe("asking the site", () => {
   const html = new TextEncoder().encode("<!DOCTYPE html><html>no</html>");
   const picture = { status: 200, body: PNG };
   const recordFor = (name: string, type: string, stats = "") => ({ status: 200, body: new TextEncoder().encode(JSON.stringify({ textout: `<h4 class="tcard-name">${name}</h4><div class="card-info">${type}</div><div class="card-stats">${stats}</div>` })) });
-  const ask = async (cards: readonly MatchCard[], answers: Record<string, { status: number; body: Uint8Array }>) => {
+  const ask = async (cards: readonly AskedCard[], answers: Record<string, { status: number; body: Uint8Array }>) => {
     const asked: string[] = [];
     const kept: string[] = [];
-    const run = await askSpanish(cards, (url) => (asked.push(url), Promise.resolve(answers[url] ?? { status: 404, body: new Uint8Array() })), (row) => void kept.push(row.code));
+    const run = await askSpanish(cards, (url) => (asked.push(url), Promise.resolve(answers[url] ?? { status: 404, body: new Uint8Array() })), (row) => void kept.push(keyOf(row)));
     return { run, asked, kept };
   };
 
@@ -55,6 +55,31 @@ describe("asking the site", () => {
     expect(run.rows.map((row) => row.url)).toEqual([spanishUrl("131020"), spanishEncounterUrl("147024")]);
     expect(asked).toContain(spanishUrl("147024"));
     expect(asked).not.toContain(spanishEncounterUrl("131020"));
+  });
+
+  it("asks a card with a side B for it, beside side A in either folder, with side B's own name", async () => {
+    const back = { name: null, text: "" } as unknown as AskedCard["back"];
+    const quest = spanishEncounterUrl("19135");
+    const contract = spanishUrl("22074");
+    expect(spanishSideBUrl(quest)).toBe("https://susurrosdelbosqueviejo.com/images/cartasenc/19136.B.png");
+    const { run, kept } = await ask([card("19135", "quest", { back }), card("22074", "contract", { back })], { [quest]: picture, [spanishSideBUrl(quest)]: picture, [spanishRecordUrl("19135")]: recordFor("Explorando Gundabad / Los Niveles Superiores", "Misión"), [contract]: picture, [spanishSideBUrl(contract)]: picture });
+    expect(run.rows.map((row) => [row.code, row.side, row.name])).toEqual([["19135", "A", "Explorando Gundabad"], ["19135", "B", "Los Niveles Superiores"], ["22074", "A", undefined], ["22074", "B", undefined]]);
+    expect([...kept].sort()).toEqual(["19135", "19135.B", "22074", "22074.B"]);
+  });
+
+  it("names the facedown side of an uncharted location Lost Island", async () => {
+    const back = { name: null, text: "Uncharted.\nCannot have player card attachments." } as unknown as AskedCard["back"];
+    const url = spanishEncounterUrl("11027");
+    const { run } = await ask([card("11027", "location", { back })], { [url]: picture, [spanishSideBUrl(url)]: picture, [spanishRecordUrl("11027")]: recordFor("Templo de Morgoth", "Lugar") });
+    expect(run.rows.map((row) => row.name)).toEqual(["Templo de Morgoth", "Isla Perdida"]);
+  });
+
+  it("keeps side A alone when the site lacks side B, and asks no side B of a one-sided or a refused card", async () => {
+    const back = { name: null, text: "" } as unknown as AskedCard["back"];
+    const { run, asked } = await ask([card("12122", "quest", { back }), card("01001", "hero"), card("01076", "quest", { back })], { [spanishEncounterUrl("12122")]: picture, [spanishRecordUrl("12122")]: recordFor("Q", "Misión"), [spanishUrl("01001")]: picture, [spanishEncounterUrl("01076")]: picture });
+    expect(run.rows.map(keyOf)).toEqual(["01001", "12122"]);
+    expect(run.notHeld).toBe(0);
+    expect(asked.filter((url) => url.endsWith(".B.png"))).toEqual([spanishSideBUrl(spanishEncounterUrl("12122"))]);
   });
 
   it("refuses a picture of another card, and one with no record, with the reason", async () => {

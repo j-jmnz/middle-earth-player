@@ -20,11 +20,15 @@ const RENUMBERED: readonly { ours: RegExp; site: string }[] = [
   { ours: /^1011(5[6-9]|6[0-4])$/, site: "101" }, // The Dread Realm
 ];
 
+// The site's code prefix of each Nightmare deck it holds, in the order of ours: 900101 is deck 01 card 01, the site's 201101. It has the decks up to Into Fangorn (9030) and no deck's setup card.
+const NIGHTMARE_DECKS = ["2011", "2012", "2013", "2021", "2022", "2023", "2024", "2025", "2026", "2031", "2032", "2033", "2041", "2042", "2043", "2044", "2045", "2046", "2051", "2052", "2053", "2061", "2062", "2063", "2064", "2065", "2066", "2071", "2072", "2073"];
+
 // Single cards that stand in each other's place on the site, matched by their text: three of The Sands of Harad (Mirage, Seek Shade, Were-worm) and four "Search for an Exit" stages of Khazad-dûm. One "Exploring Gundabad" stage has the next number.
 const SWAPPED: Readonly<Record<string, string>> = { "16022": "16028", "16023": "16022", "16028": "16023", "03070": "03074", "03071": "03070", "03073": "03071", "03074": "03073", "19135": "19136" };
 
-// Cards whose record has one number typed wrong beside the right name (Marauding Orc's engagement cost is 35 there, 25 on the card), so their numbers are not compared.
-const WRONG_NUMBER: ReadonlySet<string> = new Set(["02082", "03055", "06072", "09045", "10040", "10139", "12151", "146047"]);
+// Cards whose record has one number typed wrong beside the right name (Marauding Orc's engagement cost is 35 there, 25 on the card), so their numbers are not compared. The last three are Nightmare
+// cards whose Spanish print itself has one number other than our data (Ravenous Hawk has 3 hit points there, 4 here).
+const WRONG_NUMBER: ReadonlySet<string> = new Set(["02082", "03055", "06072", "09045", "10040", "10139", "12151", "146047", "900402", "900505", "901602"]);
 
 /** The code the site's encounter folder has a card of ours under. */
 export function siteCodeOf(code: string): string {
@@ -34,11 +38,13 @@ export function siteCodeOf(code: string): string {
     const digits = ours.exec(code)?.[1];
     if (digits !== undefined) return `${site}${digits}`;
   }
-  return code;
+  const nightmare = /^90(\d\d)(\d\d)$/.exec(code);
+  const deck = nightmare && NIGHTMARE_DECKS[Number(nightmare[1]) - 1];
+  return deck ? `${deck}${nightmare[2]}` : code;
 }
 
-/** What the site's record of an encounter code says: the card's Spanish name (side A's), its type word and the numbers it prints. */
-export type SiteRecord = { name: string; type: string; numbers: Partial<Record<"engagementCost" | "threat" | "attack" | "defense" | "health" | "questPoints", number>>; stage: string | null };
+/** What the site's record of an encounter code says: the card's Spanish name on each side, its type word and the numbers it prints. */
+export type SiteRecord = { name: string; nameB: string; type: string; numbers: Partial<Record<"engagementCost" | "threat" | "attack" | "defense" | "health" | "questPoints", number>>; stage: string | null };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 /** The site's HTML entities as characters. */
@@ -70,8 +76,9 @@ export function recordOf(hover: string): SiteRecord | null {
   const bracket = enemy ? brackets[0] : brackets.at(-1);
   if (bracket !== undefined) numbers[enemy ? "engagementCost" : "questPoints"] = bracket;
   const stage = /\((\d+) ([A-Z])-[A-Z]\)/.exec(stats);
-  // A double-sided card's name is "<side A> / <side B>".
-  return { name: (text(name).split(" / ")[0] ?? "").trim(), type: text(type), numbers, stage: stage ? `${stage[1]}${stage[2]}` : null };
+  // A double-sided card's name is "<side A> / <side B>", or one name when both sides have it.
+  const [nameA = "", nameB = nameA] = text(name).split(" / ").map((side) => side.trim());
+  return { name: nameA, nameB, type: text(type), numbers, stage: stage ? `${stage[1]}${stage[2]}` : null };
 }
 
 // The site's type words for each of our types. It prints a few in English ("Quest"), though the card is Spanish.

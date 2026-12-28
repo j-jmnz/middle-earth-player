@@ -5,7 +5,7 @@ import sharp from "sharp";
 
 import { parseArgs } from "../../cli-args.ts";
 import { loadCards } from "../../data/load-cards.ts";
-import { languageCacheDir, languageRawPath, politeGet, type LanguageFile } from "../../data/sources/language-pictures.ts";
+import { keyOf, languageCacheDir, languageRawPath, politeGet, type LanguageFile } from "../../data/sources/language-pictures.ts";
 import { sha256 } from "../../data/sources/fetch.ts";
 import { MODEL_FILE, SPANISH_DATA_FILE, type ToolSources } from "../../data/sources/upscale.ts";
 import { mirrorFromEnv, mirrorReader } from "../../data/mirror/client.ts";
@@ -14,7 +14,7 @@ import { loadOriginal } from "../pack-language.ts";
 import { UPSCALED_CACHE_DIR } from "../../data/paths.ts";
 import { modelPath, openSession } from "./onnx.ts";
 import { openTitleReader, type TitleReader } from "./ocr.ts";
-import { CHECK_VERSION, readReport, upscaledDir, upscaledFile, writeReport, type UpscaledEntry, type UpscaledReport } from "./report.ts";
+import { CHECK_VERSION, entryKey, readReport, upscaledDir, upscaledFile, writeReport, type UpscaledEntry, type UpscaledReport } from "./report.ts";
 import { SCALE, upscaleRgb, type TileSession } from "./tiling.ts";
 import { bandOf, bestReading, choosePicture, type Band } from "./title.ts";
 
@@ -23,6 +23,8 @@ import { bandOf, bestReading, choosePicture, type Band } from "./title.ts";
 // SHA-256 in `.cache/language-upscaled/<language>/`, so a rerun or a restart skips the cards done. The choices are written to data/raw/<language>/upscaled.json.
 
 export const PREPARED_SIDE = 1200;
+/** An original this large on its long side (a third of the Nightmare scans) is kept as it is: the upscale would gain next to nothing and take several times as long. */
+export const LARGE_SIDE = 1000;
 const USAGE = "Usage: pnpm assets upscale spanish [--codes <code,code,...>]";
 
 /** What a card's work leaves in the cache: the upscaled picture's hash and size, and the OCR readings of both pictures' title bands (null when its type has no band). */
@@ -46,14 +48,19 @@ export type RunOptions = { rows: readonly LanguageFile[]; types: ReadonlyMap<str
 
 const workPath = (options: Pick<RunOptions, "cacheDir" | "language">, original: string): string => path.join(upscaledDir(options.language, options.cacheDir), `${original}.json`);
 
+const entryStart = (row: LanguageFile) => ({ code: row.code, ...(row.side === "B" ? { side: "B" as const } : {}), original: row.sha256 });
+const originalFile = (row: LanguageFile): UpscaledEntry["file"] => ({ sha256: row.sha256, size: row.size, width: row.width, height: row.height, type: row.type });
+
+/** The entry of an original that is large already. */
+const largeEntry = (row: LanguageFile): UpscaledEntry => ({ ...entryStart(row), chosen: "plain", reason: "the scan is large already", name: row.name ?? null, aiDistance: null, plainDistance: null, aiRead: null, plainRead: null, file: originalFile(row) });
+
 /** The choice of a card from its cached work and its name. */
 export function entryOf(row: LanguageFile, work: CardWork): UpscaledEntry {
   const ai = bestReading(work.aiReads ?? [], row.name ?? "");
   const plain = bestReading(work.plainReads ?? [], row.name ?? "");
   const choice = choosePicture(row.name, work.aiReads && work.plainReads ? { ai: ai.text, plain: plain.text } : null);
   return {
-    code: row.code,
-    original: row.sha256,
+    ...entryStart(row),
     chosen: choice.chosen,
     reason: choice.reason,
     name: row.name ?? null,
@@ -61,7 +68,7 @@ export function entryOf(row: LanguageFile, work: CardWork): UpscaledEntry {
     plainDistance: choice.plainDistance,
     aiRead: work.aiReads ? ai.text : null,
     plainRead: work.plainReads ? plain.text : null,
-    file: choice.chosen === "ai" ? { ...work.ai, type: "webp" } : { sha256: row.sha256, size: row.size, width: row.width, height: row.height, type: row.type },
+    file: choice.chosen === "ai" ? { ...work.ai, type: "webp" } : originalFile(row),
   };
 }
 
@@ -73,6 +80,10 @@ export async function upscaleCards(options: RunOptions): Promise<{ entry: Upscal
   mkdirSync(upscaledDir(options.language, options.cacheDir), { recursive: true });
   try {
     for (const row of options.rows) {
+      if (Math.max(row.width, row.height) >= LARGE_SIDE) {
+        out.push({ entry: largeEntry(row), seconds: 0 });
+        continue;
+      }
       const cached = workPath(options, row.sha256);
       let work: CardWork | null = null;
       if (existsSync(cached)) {
@@ -84,7 +95,7 @@ export async function upscaleCards(options: RunOptions): Promise<{ entry: Upscal
         const begin = performance.now();
         const body = await options.loadOriginal(row);
         const done = await upscalePicture(body, (session ??= await options.session()), (tile, total) => {
-          if (tile % 50 === 0) options.log.debug(`${row.code}: tile ${tile} of ${total}`);
+          if (tile % 50 === 0) options.log.debug(`${keyOf(row)}: tile ${tile} of ${total}`);
         });
         const hash = sha256(done.image);
         writeFileSync(upscaledFile(options.language, hash, options.cacheDir), done.image);
@@ -101,7 +112,7 @@ export async function upscaleCards(options: RunOptions): Promise<{ entry: Upscal
         seconds = (performance.now() - begin) / 1000;
       }
       const entry = entryOf(row, work);
-      options.log.info(`${row.code} ${entry.chosen}${seconds > 0 ? ` (${duration(seconds * 1000)})` : " (cached)"}: ${JSON.stringify(entry.name)} ai ${JSON.stringify(entry.aiRead)} [${entry.aiDistance}] plain ${JSON.stringify(entry.plainRead)} [${entry.plainDistance}]; ${entry.reason}`);
+      options.log.info(`${keyOf(row)} ${entry.chosen}${seconds > 0 ? ` (${duration(seconds * 1000)})` : " (cached)"}: ${JSON.stringify(entry.name)} ai ${JSON.stringify(entry.aiRead)} [${entry.aiDistance}] plain ${JSON.stringify(entry.plainRead)} [${entry.plainDistance}]; ${entry.reason}`);
       out.push({ entry, seconds });
     }
   } finally {
@@ -110,11 +121,11 @@ export async function upscaleCards(options: RunOptions): Promise<{ entry: Upscal
   return out;
 }
 
-/** The report with `entries` merged over the earlier one by code (a card not run keeps its entry). */
+/** The report with `entries` merged over the earlier one by code and side (a picture not run keeps its entry). */
 export function mergeReport(before: UpscaledReport | null, entries: readonly UpscaledEntry[]): UpscaledReport {
-  const byCode = new Map((before?.files ?? []).map((entry) => [entry.code, entry]));
-  for (const entry of entries) byCode.set(entry.code, entry);
-  return { version: CHECK_VERSION, model: MODEL_FILE.sha256, ocrData: SPANISH_DATA_FILE.sha256, files: [...byCode.values()] };
+  const byKey = new Map((before?.files ?? []).map((entry) => [entryKey(entry), entry]));
+  for (const entry of entries) byKey.set(entryKey(entry), entry);
+  return { version: CHECK_VERSION, model: MODEL_FILE.sha256, ocrData: SPANISH_DATA_FILE.sha256, files: [...byKey.values()] };
 }
 
 async function main(log: Log): Promise<void> {
@@ -124,7 +135,10 @@ async function main(log: Log): Promise<void> {
   if (language !== "spanish" || extra.length > 0) throw new Error(USAGE);
   const wanted = parsed.flags.get("codes")?.split(",").map((code) => code.trim()).filter(Boolean);
   const all = (JSON.parse(readFileSync(languageRawPath("spanish"), "utf8")) as { files: LanguageFile[] }).files;
-  const rows = wanted ? wanted.map((code) => all.find((row) => row.code === code) ?? (() => { throw new Error(`no Spanish original for ${code}`); })()) : all;
+  const unknown = wanted?.find((code) => !all.some((row) => row.code === code));
+  if (unknown !== undefined) throw new Error(`no Spanish original for ${unknown}`);
+  // A code names both sides of its card.
+  const rows = wanted ? wanted.flatMap((code) => all.filter((row) => row.code === code)) : all;
   const types = new Map(loadCards().map((card) => [card.code, card.type]));
   const mirror = mirrorReader(mirrorFromEnv(), log);
   const tools: ToolSources = { mirror };
