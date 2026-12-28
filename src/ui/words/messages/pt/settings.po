@@ -89,6 +89,14 @@ msgid "scaleXLarge"
 msgstr "Muito grande"
 
 #. js-lingui-explicit-id
+msgid "orientationPortrait"
+msgstr "Vertical"
+
+#. js-lingui-explicit-id
+msgid "orientationLandscape"
+msgstr "Horizontal"
+
+#. js-lingui-explicit-id
 msgid "confirmStandard"
 msgstr "Padrão"
 
@@ -131,6 +139,10 @@ msgstr "Tema"
 #. js-lingui-explicit-id
 msgid "setTitleScale"
 msgstr "Tamanho do texto e dos botões"
+
+#. js-lingui-explicit-id
+msgid "setTitleOrientation"
+msgstr "Orientação da tela"
 
 #. js-lingui-explicit-id
 msgid "setTitleContrast"
@@ -247,6 +259,10 @@ msgstr "Progresso no fim da partida"
 #. js-lingui-explicit-id
 msgid "setLineTheme"
 msgstr "Ringwraith é escuro, Rivendell é claro, Mordor é escuro e vermelho. Auto segue o seu dispositivo."
+
+#. js-lingui-explicit-id
+msgid "setLineOrientation"
+msgstr "Auto mantém um celular na vertical e deixa um tablet girar. A mesa está sempre na horizontal."
 
 #. js-lingui-explicit-id
 msgid "setLineContrastIos"
@@ -415,6 +431,10 @@ msgstr "tema escuro claro mordor vermelho fogo noite noturno modo cor cores apar
 #. js-lingui-explicit-id
 msgid "wordsScale"
 msgstr "escala interface tamanho texto fonte letra grande maior menor pequeno zoom ampliar ui scale text size font big bigger larger small"
+
+#. js-lingui-explicit-id
+msgid "wordsOrientation"
+msgstr "orientação tela horizontal vertical girar rotação virar deitado screen landscape portrait rotate turn sideways handheld"
 
 #. js-lingui-explicit-id
 msgid "wordsContrast"

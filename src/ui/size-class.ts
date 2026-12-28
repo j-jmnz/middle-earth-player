@@ -134,6 +134,14 @@ export function showsRail(size: SizeClass): boolean {
   return size === "expanded";
 }
 
+/**
+ * Whether the tabs stand at the left at all: in the rail, or in a short window that is not compact (a phone on its side) in the compact rail, since a
+ * dock would take a fifth of its height. The pages lay out by `showsRail`: beside a medium window's compact rail they stay centred, with the menu in their head.
+ */
+export function tabsAtSide(size: SizeClass, short: boolean): boolean {
+  return showsRail(size) || (short && size !== "compact");
+}
+
 /** Whether the window is large: 1200 logical points wide or more and not short. */
 export function isLargeWindow(windowWidth: number, windowHeight: number, scale = 1): boolean {
   return windowWidth / scale >= LARGE_MIN && !isShortWindow(windowHeight, scale);

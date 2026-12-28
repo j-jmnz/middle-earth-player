@@ -42,6 +42,9 @@ export type TableSettings = {
   spotlight: boolean;
   // How large the whole UI draws: Small, Medium, Large or Extra large (ui-scale.ts holds the factors).
   uiScale: UiScaleOption;
+  // Which way the app's screens stand on a phone or a tablet, the table aside, which is always in landscape (screen-orientation.ts): Auto (a phone in portrait, a tablet any way up),
+  // Portrait or Landscape (issue 736: a handheld whose own screen is landscape). The web and the desktop draw no row for it.
+  orientation: OrientationOption;
   // A buzz on the table's key moments. Off plays none.
   haptics: boolean;
   // Sound effects on the table's and the screens' moments (src/ui/sound/sound.ts). Off plays none; a bundle without the files plays none either.
@@ -134,6 +137,8 @@ export type TableSettings = {
 
 export const UI_SCALE_OPTIONS = ["small", "medium", "large", "xlarge"] as const;
 export type UiScaleOption = (typeof UI_SCALE_OPTIONS)[number];
+export const ORIENTATION_OPTIONS = ["auto", "portrait", "landscape"] as const;
+export type OrientationOption = (typeof ORIENTATION_OPTIONS)[number];
 export const REDUCE_MOTION_OPTIONS = ["system", "always"] as const;
 export type ReduceMotionOption = (typeof REDUCE_MOTION_OPTIONS)[number];
 export const THEME_OPTIONS = ["dark", "light", "mordor", "system"] as const;
@@ -174,7 +179,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, musicSource: "score", playlist: [], playlistOrder: "order", scenarioMusic: {}, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", orientation: "auto", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, musicSource: "score", playlist: [], playlistOrder: "order", scenarioMusic: {}, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -206,6 +211,7 @@ export function parseSettings(raw: unknown): TableSettings {
     revealWait: REVEAL_WAIT_OPTIONS.find((option) => option === value.revealWait) ?? DEFAULT_SETTINGS.revealWait,
     spotlight: flag(value.spotlight, true),
     uiScale: UI_SCALE_OPTIONS.find((option) => option === value.uiScale) ?? DEFAULT_SETTINGS.uiScale,
+    orientation: ORIENTATION_OPTIONS.find((option) => option === value.orientation) ?? DEFAULT_SETTINGS.orientation,
     haptics: flag(value.haptics, DEFAULT_SETTINGS.haptics),
     sounds: flag(value.sounds, DEFAULT_SETTINGS.sounds),
     soundVolume: typeof value.soundVolume === "number" ? clampVolume(value.soundVolume) : DEFAULT_SETTINGS.soundVolume,

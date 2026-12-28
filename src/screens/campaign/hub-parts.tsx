@@ -10,7 +10,8 @@ import { useTheme } from "../../ui/theme";
 import { useTableTokens } from "../../ui/use-table-tokens";
 import { textSize, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
-import { PAGE_INSET, columnsFor } from "../../ui/size-class";
+import { MIN_MAIN } from "../nav/split-columns";
+import { PAGE_INSET, RAIL, columnsFor } from "../../ui/size-class";
 import { useWords } from "../../ui/words";
 import { withSound } from "../../ui/sound/sound";
 import { SceneArt, type BundledPicture } from "../art/art";
@@ -20,7 +21,7 @@ import { FoldSection } from "../kit/fold-section";
 import { HeroTile, type HeroFace } from "../art/hero-tile";
 import { HeroTrio } from "../art/hero-trio";
 import { usePalette } from "../kit/palette-hook";
-import { LARGE_NAME, ROW_GAP, extraLines, paintingHeight } from "./hub-fit";
+import { LARGE_NAME, ROW_GAP, extraLines, isLowHero, lowPaintingHeight, lowTitleExtra, paintingHeight } from "./hub-fit";
 import { Text } from "../../ui/text";
 import { RunMoreButton, type Frame } from "./run-menu";
 import { CATALOG_TILE, useGridWidth } from "./use-grid-width";
@@ -43,7 +44,9 @@ export function RunHero({ title, detail, overline, next, seats, testID }: { titl
   const insets = useSafeAreaInsets();
   const shadow = useTitleShadow();
   const w = useWords();
-  const big = size === "compact" ? 38 : 60;
+  // A phone or a handheld on its side takes the phone's title, and paintings that leave Resume on the first screen.
+  const low = isLowHero(size, height / s);
+  const big = size === "compact" || low ? 38 : 60;
   const rows = seats.filter((seat) => seat.length > 0);
   // Two seats take two shorter, denser rows; a tight window (Large or Extra large scale, a short phone) shorter tiles still, so the hero's primary
   // stays on the first screen; a compact window too short for them all takes them shorter still (hub-fit.ts).
@@ -52,10 +55,15 @@ export function RunHero({ title, detail, overline, next, seats, testID }: { titl
   const usual = size === "compact" ? (two ? (tight ? 80 : 92) : tight ? 112 : 140) : two ? 130 : 180;
   const inset = (insets.top + Math.max(insets.bottom, 12)) / s;
   const extra = extraLines({ title, next, overline: overline != null, room: width / s - 2 * PAGE_INSET });
-  const tile = (size === "compact" ? paintingHeight({ tall: height / s, rows: rows.length, usual, inset, extra }) : usual) * s;
+  // The title's room beside the rail: at least MIN_MAIN where the other journeys may stand beside the hero.
+  const lowRoom = size === "expanded" ? MIN_MAIN : width / s - RAIL - 2 * PAGE_INSET;
+  const lowInset = (insets.top + insets.bottom) / s;
+  const lowExtra = lowTitleExtra({ title, overline: overline != null, room: lowRoom });
+  const fitted = low ? lowPaintingHeight({ tall: height / s, rows: rows.length, usual, inset: lowInset, extra: lowExtra }) : usual;
+  const tile = (size === "compact" ? paintingHeight({ tall: height / s, rows: rows.length, usual, inset, extra }) : fitted) * s;
   const slots = Math.max(3, ...rows.map((row) => row.length));
   // Four to a phone's row are as narrow as two seats' tiles, so their names take the dense size too, as does a tile too short for the large one.
-  const dense = two || (size === "compact" && (slots > 3 || tile < LARGE_NAME * s));
+  const dense = two || (size === "compact" && slots > 3) || ((size === "compact" || low) && tile < LARGE_NAME * s);
   const names = (row: readonly HeroFace[]) => row.map((hero) => hero.name).join(", ");
   const spoken = two ? rows.map((row, seat) => w.hubPlayerNames({ seat: seat + 1, names: names(row) })).join("; ") : names(rows[0] ?? []);
   return (

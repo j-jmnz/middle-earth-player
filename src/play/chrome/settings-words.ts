@@ -4,7 +4,7 @@
 import { Platform } from "react-native";
 
 import { FAN_MADE_PUBLISHERS } from "../../catalog/publishers.ts";
-import type { CardQualityOption, FeatsOption, FullCardOption, PortraitSizeOption, TableLookOption, ConfirmTimeOption, MarkColorOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
+import type { CardQualityOption, FeatsOption, FullCardOption, PortraitSizeOption, TableLookOption, ConfirmTimeOption, MarkColorOption, OrientationOption, ReduceMotionOption, RevealWaitOption, StrongOutlinesOption, TableListOption, ThemeOption, TitleFaceOption, UiScaleOption } from "../../ui/table-settings.ts";
 import type { Speed } from "../../ui/motion-tokens.ts";
 import type { ThemeName } from "../../ui/theme.ts";
 import type { Words } from "../../ui/words/index.ts";
@@ -16,6 +16,7 @@ export const reduceMotionWords = (w: Words): Readonly<Record<ReduceMotionOption,
 export const speedWords = (w: Words): Readonly<Record<Speed, string>> => ({ normal: w.speedNormal, quick: w.speedQuick, slow: w.speedSlow });
 export const revealWaitWords = (w: Words): Readonly<Record<RevealWaitOption, string>> => ({ auto: w.revealMoveOn, tap: w.revealWaitForTap });
 export const scaleWords = (w: Words): Readonly<Record<UiScaleOption, string>> => ({ small: w.scaleSmall, medium: w.scaleMedium, large: w.scaleLarge, xlarge: w.scaleXLarge });
+export const orientationWords = (w: Words): Readonly<Record<OrientationOption, string>> => ({ auto: w.optionAuto, portrait: w.orientationPortrait, landscape: w.orientationLandscape });
 export const tableListWords = (w: Words): Readonly<Record<TableListOption, string>> => ({ system: w.optionAuto, always: w.optionOn });
 export const confirmTimeWords = (w: Words): Readonly<Record<ConfirmTimeOption, string>> => ({ standard: w.confirmStandard, long: w.confirmLong, none: w.confirmNone, once: w.confirmOnce });
 export const strongOutlinesWords = (w: Words): Readonly<Record<StrongOutlinesOption, string>> => ({ system: w.optionAuto, always: w.optionOn, off: w.optionOff });

@@ -169,6 +169,19 @@ describe("the table's panel", () => {
     expect(ids("hover")).not.toContain("setting:fullCard");
   });
 
+  it("draws Screen orientation on the phone's Appearance page only, and finds it by the words a player uses", () => {
+    const app: SettingsPlatform = { ...PHONE, turns: true };
+    expect(homeOf("orientation")).toBe("look");
+    expect(rowsFor(["scale", "orientation"], app)).toEqual(["scale", "orientation"]);
+    expect(rowsFor(["scale", "orientation"], COMPUTER)).toEqual(["scale"]);
+    for (const query of ["landscape", "rotate", "sideways"]) {
+      expect(ids(query, app), query).toEqual(["setting:orientation"]);
+      expect(ids(query, COMPUTER), query).toEqual([]);
+    }
+    // The table is in landscape whatever it says, so the table's panel leaves it out.
+    expect(PANEL_ROWS).not.toContain("orientation");
+  });
+
   it("draws Portrait size after Cards in play, only while Cards in play is Portraits", () => {
     const look = CATEGORIES.find((category) => category.id === "look");
     expect(look?.rows.slice(look.rows.indexOf("tableLook"), look.rows.indexOf("tableLook") + 2)).toEqual(["tableLook", "portraitSize"]);

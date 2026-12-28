@@ -16,7 +16,7 @@ import { useWords } from "../../../ui/words";
 // between turns (docs/design-system.md, Navigation). Each tab carries one of the game's printed icons (RingsDB font): the One Ring for
 // the saga, the crossed axes for a single battle, a hero for the decks built around them, the unique star for the card pool, and the
 // Lore book for the rules. Settings is not a tab: the menu on each hub, or the rail's foot, pushes it. In an expanded window (a tablet
-// in landscape) the dock becomes a rail down the left edge.
+// in landscape) and on a phone on its side the dock becomes a rail down the left edge.
 
 // A hub's screen: it tells the splash it has mounted (nav/tabs-warm.ts). A parent's effect runs after its children's, so the hub's own first effects have run.
 function Hub({ name, children }: { name: string; children: ReactNode }) {
@@ -29,7 +29,7 @@ function Hub({ name, children }: { name: string; children: ReactNode }) {
 export default function TabLayout() {
   const palette = usePalette();
   const w = useWords();
-  const { rail } = useSizeClass();
+  const { sideTabs } = useSizeClass();
   const insets = useSafeAreaInsets();
   const beside = useMemo(() => ({ ...insets, left: 0 }), [insets]);
   // The Scenarios tab carries the tables that wait for the player's decision, from the stored rows (online/front/use-tables.ts); where online play is not live it carries none.
@@ -47,10 +47,10 @@ export default function TabLayout() {
         // The rail takes the left safe inset, so a screen beside it must not pad for it again. One tree for both, so a turn of the tablet keeps the hub mounted.
         screenLayout={({ children, route }: { children: ReactNode; route: { name: string } }) => (
           <Hub name={route.name}>
-            <SafeAreaInsetsContext.Provider value={rail ? beside : insets}>{children}</SafeAreaInsetsContext.Provider>
+            <SafeAreaInsetsContext.Provider value={sideTabs ? beside : insets}>{children}</SafeAreaInsetsContext.Provider>
           </Hub>
         )}
-        screenOptions={{ headerShown: false, lazy: false, sceneStyle: { backgroundColor: palette.night }, tabBarPosition: rail ? "left" : "bottom" }}
+        screenOptions={{ headerShown: false, lazy: false, sceneStyle: { backgroundColor: palette.night }, tabBarPosition: sideTabs ? "left" : "bottom" }}
       >
         <Tabs.Screen name="index" options={{ tabBarIcon: dockIcon("oneRing"), title: w.tabCampaigns, tabBarButtonTestID: "campaigns-tab" }} />
         <Tabs.Screen name="scenarios" options={{ tabBarIcon: dockIcon("attack"), title: w.tabScenarios, tabBarButtonTestID: "scenarios-tab", ...(waiting > 0 ? { tabBarBadge: waiting, tabBarAccessibilityLabel: tabLabel(waiting, w) } : undefined) }} />

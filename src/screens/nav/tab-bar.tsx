@@ -1,20 +1,20 @@
 // The tabs (docs/design-system.md, Navigation): a dock at the foot of a phone and a tablet in portrait, a rail down the left edge of an
 // expanded window. Five hubs: Campaigns, Scenarios, Decks, Cards, Rules. News, History, Feats, Profile and Settings
 // are pushed screens, opened by the menu at the top right of each hub (hub-menu.tsx); beside the rail, News and Settings are at its foot. Re-exported by chrome.tsx.
-import { type ComponentProps, type ReactElement, type ReactNode } from "react";
+import { type ReactElement, type ReactNode } from "react";
 import { Pressable, ScrollView, useWindowDimensions, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
-import { useRouter, type Tabs } from "expo-router";
+import { useRouter } from "expo-router";
 
 import { GearMark } from "../kit/chrome-marks";
 import { HubMenuButton } from "./hub-menu";
+import { CompactRail } from "./compact-rail";
 import { TabBadge } from "./tab-badge";
+import { pressSettings, tabItem, useRailNews, type TabBarProps } from "./tab-item";
 import { useTitleShadow } from "../kit/chrome-text";
 import { usePalette } from "../kit/palette-hook";
 import { NewsIcon } from "../news/news-icon";
-import { useNewsLine } from "../news/store";
 import { GameIcon } from "../../ui/game-icon";
-import { playSound, withSound } from "../../ui/sound/sound";
 import { iconAspect, type IconName } from "../../ui/icon-map";
 import { raisedEdgeOf } from "../../ui/surfaces";
 import { withAlphaHex } from "../../ui/tokens";
@@ -24,8 +24,6 @@ import { shrinkFloor, textSize, useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
-
-type TabBarProps = Parameters<NonNullable<ComponentProps<typeof Tabs>["tabBar"]>>[0];
 
 // A dock icon is 24 pt tall (26 in the rail), and a wide one (the One Ring) may run to 32 pt across, so each carries about the same
 // weight and the labels sit on one line.
@@ -54,44 +52,14 @@ export function dockIcon(name: IconName) {
 }
 
 /**
- * What a tab's button shares in the dock and the rail: whether it is the current one, the word that names it, and the props that make
- * it a tab to a screen reader and press it (the tabPress event, then the tab's sound and the navigation unless it was prevented). The web's
- * rail (tab-bar.canvaskit.tsx) presses its tabs through it too.
- */
-export function tabItem(props: TabBarProps, route: TabBarProps["state"]["routes"][number], index: number) {
-  const { state, descriptors, emitter, navigateToTab } = props;
-  const focused = state.index === index;
-  const { options } = descriptors[route.key];
-  return {
-    focused,
-    options,
-    word: options.title ?? route.name,
-    // The count the tab carries (the Scenarios tab's tables that wait), 0 for none.
-    badge: typeof options.tabBarBadge === "number" && options.tabBarBadge > 0 ? options.tabBarBadge : 0,
-    button: {
-      testID: options.tabBarButtonTestID,
-      collapsable: false,
-      accessibilityRole: "tab" as const,
-      accessibilityState: { selected: focused },
-      accessibilityLabel: options.tabBarAccessibilityLabel,
-      onPress: () => {
-        const event = emitter.emit({ type: "tabPress", target: route.key, canPreventDefault: true });
-        if (focused || event.defaultPrevented) return;
-        playSound("ui.tab");
-        navigateToTab(route.key);
-      },
-    },
-  };
-}
-
-/**
- * The tabs: a dock at the foot of the screen, or in an expanded window (a tablet in landscape) a rail down the left edge, and nothing
- * in a large one (docs/design-system.md, Navigation). The tabs/_layout.tsx puts the bar where this draws it. Same tabs, testIDs and `tablist` role.
+ * The tabs: a dock at the foot of the screen, or in an expanded window (a tablet in landscape) a rail down the left edge, compact in a
+ * short window (a phone on its side, compact-rail.tsx), and nothing in a large one (docs/design-system.md, Navigation). The tabs/_layout.tsx puts the bar where this draws it. Same tabs, testIDs and `tablist` role.
  */
 export function AppTabBar(props: TabBarProps) {
-  const { rail, large } = useSizeClass();
+  const { rail, sideTabs, large, short } = useSizeClass();
   // A large window draws none: the sidebar beside the root stack holds the tabs (sidebar.tsx).
   if (large) return null;
+  if (sideTabs && short) return <CompactRail {...props} />;
   return rail ? <RailTabBar {...props} /> : <DockTabBar {...props} />;
 }
 
@@ -230,19 +198,6 @@ function RailTabBar(props: TabBarProps) {
       </ScrollView>
     </View>
   );
-}
-
-/** Settings' press from the rail: its open sound, then the Settings page. */
-export function pressSettings(router: ReturnType<typeof useRouter>): () => void {
-  return withSound(() => router.push("/settings"), "ui.open");
-}
-
-/** The News button of a rail: what it says to a screen reader, with what is new, and its press. */
-export function useRailNews(): object {
-  const router = useRouter();
-  const w = useWords();
-  const news = useNewsLine();
-  return { testID: "news-open", collapsable: false, accessibilityRole: "button", accessibilityLabel: news ? `${w.newsTitle}, ${news}` : w.newsTitle, onPress: withSound(() => router.push("/news"), "ui.open") };
 }
 
 /**

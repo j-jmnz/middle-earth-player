@@ -93,6 +93,14 @@ msgid "scaleXLarge"
 msgstr "Extra large"
 
 #. js-lingui-explicit-id
+msgid "orientationPortrait"
+msgstr "Portrait"
+
+#. js-lingui-explicit-id
+msgid "orientationLandscape"
+msgstr "Landscape"
+
+#. js-lingui-explicit-id
 msgid "confirmStandard"
 msgstr "Standard"
 
@@ -136,6 +144,10 @@ msgstr "Theme"
 #. js-lingui-explicit-id
 msgid "setTitleScale"
 msgstr "Text and button size"
+
+#. js-lingui-explicit-id
+msgid "setTitleOrientation"
+msgstr "Screen orientation"
 
 #. js-lingui-explicit-id
 msgid "setTitleContrast"
@@ -253,6 +265,10 @@ msgstr "Progress at the end of a game"
 #. js-lingui-explicit-id
 msgid "setLineTheme"
 msgstr "Ringwraith is dark, Rivendell is light, Mordor is dark and red. Auto follows your device."
+
+#. js-lingui-explicit-id
+msgid "setLineOrientation"
+msgstr "Auto keeps a phone in portrait and lets a tablet turn. The table is always in landscape."
 
 #. What the phone calls the setting Auto reads: iOS Increase Contrast, Android High contrast text.
 #. js-lingui-explicit-id
@@ -431,6 +447,10 @@ msgstr "dark light mordor red fire night mode colour color appearance"
 #. js-lingui-explicit-id
 msgid "wordsScale"
 msgstr "ui scale interface text size font big bigger larger small zoom"
+
+#. js-lingui-explicit-id
+msgid "wordsOrientation"
+msgstr "screen orientation direction landscape portrait rotate rotation turn sideways horizontal vertical handheld"
 
 #. js-lingui-explicit-id
 msgid "wordsContrast"

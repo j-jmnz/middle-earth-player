@@ -26,6 +26,7 @@ import { completeStarterInsert, insertStarterDecks } from "../deck/starter-decks
 import { openDatabases, type AppDatabases } from "../data/open-databases";
 import { palettes, themeVars } from "../kit/palette.js";
 import { tableSettings, type ThemeOption } from "../../ui/table-settings";
+import { readingOrientation, screenOrientation } from "../../ui/screen-orientation";
 import { ThemeContext, useResolvedTheme, type ThemeName } from "../../ui/theme";
 import { REM_BASE, UiScaleContext, uiFactor } from "../../ui/ui-scale";
 import { useDocumentLanguage } from "../../ui/words/use-document-language";
@@ -129,6 +130,8 @@ export default function RootLayout() {
   const scale = uiFactor(scaleSetting);
   const themeStyle = useMemo(() => vars(themeVars(resolved)), [resolved]);
   const tablet = useIsTablet();
+  const orientationSetting = useStore(tableSettings, (state) => state.settings.orientation);
+  const reading = readingOrientation(orientationSetting);
   // A launch on a hub keeps the splash until every hub has mounted behind it (nav/tabs-warm.ts), so no tab mounts under the player's first tap on the dock.
   const segments = useSegments();
   const [waitsForHubs] = useState(() => opensOnHubs(segments));
@@ -310,9 +313,9 @@ export default function RootLayout() {
           ) : databases ? (
             <DatabaseBoundary>
               <DatabaseProvider databases={databases}>
-                {/* A tablet (shorter side 600 points or more) turns every route but the table, which is landscape only. A phone is portrait
-                    except on the table and on the card, booklet, glossary and rule screens, which are "all" on phones and tablets alike,
-                    so a phone's landscape table is not turned back to read a card. */}
+                {/* The table is landscape only. Every other route follows the Screen orientation setting (src/ui/screen-orientation.ts): on Auto a
+                    tablet (shorter side 600 points or more) turns and a phone is portrait, except on the card, booklet, glossary and rule
+                    screens, which are "all" there, so a phone's landscape table is not turned back to read a card. */}
                 {/* A screen two or more pushes down is hidden (React Activity: its effects stop and its renders wait, its state stays), so a
                     stack of screens does not keep rendering under the one on top. This is expo-router 58's freezeOnBlur, which it ignores. */}
                 {/* The update ribbon stands above the stack, on every screen but the table (src/screens/update/ribbon.tsx). */}
@@ -325,7 +328,7 @@ export default function RootLayout() {
                     screenOptions={{
                       headerShown: false,
                       contentStyle: { backgroundColor: palette.night },
-                      orientation: tablet ? "all" : "portrait",
+                      orientation: screenOrientation(orientationSetting, tablet),
                       statusBarHidden: true,
                     }}
                   >
@@ -334,11 +337,11 @@ export default function RootLayout() {
                     <Stack.Screen name="table/[saveId]" options={{ orientation: "landscape", gestureEnabled: false }} />
                     <Stack.Screen name="standalone/table/[gameId]" options={{ orientation: "landscape", gestureEnabled: false }} />
                     <Stack.Screen name="online/table/[code]" options={{ orientation: "landscape", gestureEnabled: false }} />
-                    <Stack.Screen name="card/[code]" options={{ orientation: "all" }} />
-                    <Stack.Screen name="booklet/[id]" options={{ orientation: "all" }} />
-                    {/* The table's Rules opens the glossary, so it and a rule are "all" too. */}
-                    <Stack.Screen name="glossary" options={{ orientation: "all" }} />
-                    <Stack.Screen name="rule/[id]" options={{ orientation: "all" }} />
+                    <Stack.Screen name="card/[code]" options={{ orientation: reading }} />
+                    <Stack.Screen name="booklet/[id]" options={{ orientation: reading }} />
+                    {/* The table's Rules opens the glossary, so it and a rule stand as a card does. */}
+                    <Stack.Screen name="glossary" options={{ orientation: reading }} />
+                    <Stack.Screen name="rule/[id]" options={{ orientation: reading }} />
                   </Stack>
                 </SidebarFrame>
                 </SatDownFrame>

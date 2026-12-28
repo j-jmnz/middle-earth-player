@@ -15,8 +15,8 @@ export const SCENARIO_TILE = 150;
 
 /** `width` is in screen points; `measure` is the grid's `onLayout`. */
 export function useGridWidth(): { width: number; measure: (event: LayoutChangeEvent) => void } {
-  const { s, width: windowWidth, rail, large } = useSizeClass();
-  const [width, setWidth] = useState(() => Math.min(HUB_WIDE * s, Math.max(0, roomWidth(windowWidth, large, s) - (rail && !large ? RAIL * s : 0) - 2 * PAGE_INSET * s)));
+  const { s, width: windowWidth, sideTabs, large } = useSizeClass();
+  const [width, setWidth] = useState(() => Math.min(HUB_WIDE * s, Math.max(0, roomWidth(windowWidth, large, s) - (sideTabs && !large ? RAIL * s : 0) - 2 * PAGE_INSET * s)));
   return {
     width,
     measure: (event) => {
