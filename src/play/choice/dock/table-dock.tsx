@@ -13,6 +13,7 @@ import { lineCount } from "./armed-room.ts";
 import { isDense, labelChars, PILL_PT, planWords, rowsRoom, smallPictures, TITLE_PX, trayRoom, wordsWindow } from "./budget.ts";
 import { RowsRoom } from "./rows-room.ts";
 import { dockLines } from "./lines.ts";
+import { useSteady } from "./steady.ts";
 import { useReaderMoment } from "./use-reader-moment.ts";
 import { momentHint } from "../reader-moment.ts";
 import { useReaderMode } from "../../../ui/screen-reader.ts";
@@ -99,6 +100,7 @@ export function TableDock({
   onTop,
   onHeight,
   onNumbers,
+  numbersTaken,
   lineCap,
 }: {
   // The step in words ("Combat", "Pauses on, Combat"): not drawn, the rail names the phase; a screen reader hears it before the title.
@@ -158,6 +160,8 @@ export function TableDock({
   onHeight?: (height: number, hasNumbers: boolean) => void;
   // The height of the readout's numbers row while it shows: the head plans against the dock with it, whether or not the quest meter has taken it over (command-head.ts, dockWithNumbers).
   onNumbers?: (height: number) => void;
+  // The height of the numbers row the quest meter has taken from the readout, 0 while the dock draws it: the words and the rows are budgeted as if it stood here (column-plan.ts, numbersTaken).
+  numbersTaken: number;
 }) {
   const t = useTableTokens();
   const w = useWords();
@@ -171,7 +175,10 @@ export function TableDock({
   useReaderMoment(titleRef, { momentKey, title: lead + title, note, stay });
   // A reader hears the moment's note after the title, as its hint (use-reader-moment.ts).
   const readerHint = useReaderMode() ? momentHint(note) : undefined;
+  // `block` is the pinned block with its numbers row, counted back while the quest meter has it: the words and the rows get the same lines either way, so the dock
+  // never grows into the room the row left, where it would turn the meter off, take the row back and shrink again on every frame.
   const [room, setRoom] = useState({ column: 0, block: 0, text: 198 });
+  const block = useSteady(room.block);
   const measure = () => root.current?.measureInWindow((_x, y) => onTop?.(Math.round(y)));
   // The folded line is one line on a short phone (under DENSE_BELOW tall, as the choice rows) and two on a taller one.
   const { height: screenHeight, fontScale } = useWindowDimensions();
@@ -182,7 +189,7 @@ export function TableDock({
   // The words' window (budget in dock/budget.ts): the title keeps the lines that fit above the folded line and the buttons (and, with the
   // choice open, above one row), and the rest of it waits behind the "i", which sits on the title row when the room cannot hold a
   // folded line. With the choice open the folded line waits behind the "i" too.
-  const space = room.column > 0 ? wordsWindow({ room: room.column, block: room.block + (trayOpen ? trayRoom(smallPictures(screenHeight, s), fontScale) * s : 0), dense }, s) : Infinity;
+  const space = room.column > 0 ? wordsWindow({ room: room.column, block: block + (trayOpen ? trayRoom(smallPictures(screenHeight, s), fontScale) * s : 0), dense }, s) : Infinity;
   // The readout's result (one line while the rows are open) and the refusal (three lines) are fixed slots on a dense dock; a cut one is whole behind the "i".
   const chars = labelChars(room.text, s, fontScale);
   const cutWords = (dense && trayOpen && readout?.result != null && lineCount(readout.result, chars) > 1) || (dense && refusal != null && lineCount(refusal, chars) > 3);
@@ -261,10 +268,10 @@ export function TableDock({
             ) : null}
           </View>
         </ScrollView>
-        <RowsRoom value={dense && trayOpen && room.column > 0 ? rowsRoom({ column: room.column, block: room.block, titleLines: plan.titleLines, dense, text: fontScale }, s) : 0}>{tray}</RowsRoom>
+        <RowsRoom value={dense && trayOpen && room.column > 0 ? rowsRoom({ column: room.column, block, titleLines: plan.titleLines, dense, text: fontScale }, s) : 0}>{tray}</RowsRoom>
         <View
           collapsable={false}
-          onLayout={(event) => setRoom((now) => ({ ...now, block: Math.round(event.nativeEvent.layout.height) }))}
+          onLayout={(event) => setRoom((now) => ({ ...now, block: Math.round(event.nativeEvent.layout.height) + numbersTaken }))}
           className={dense ? "gap-0.5" : "gap-1"}
           style={{ flexShrink: 0, paddingTop: trayOpen ? (dense ? 2 : 4) * s : 0 }}
         >

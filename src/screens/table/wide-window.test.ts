@@ -46,7 +46,7 @@ const INSETS = { top: 0, right: 0, bottom: 0, left: 0 };
 const layoutOf = useTableLayout;
 
 const layoutInput = (screen: { width: number; height: number }, insets: typeof INSETS, s: number): TableLayoutInput => ({
-  screen, insets, s, canvasX: 0, columnHeight: 0, dockHeight: 0, numbersRow: 0, dockHasNumbers: false, feet: null, peekWords: false, separate: false, questNumbers: false, scaleLive: false,
+  screen, insets, s, canvasX: 0, columnHeight: 0, dockHeight: 0, planDock: 0, numbersRow: 0, feet: null, peekWords: false, separate: false, questNumbers: false, scaleLive: false,
 });
 
 // What the table view gets at a window, a Text size and a fit: the scale and insets the fit frame hands down (fitInsets, the frame's own function), the layout the view asks for with them
