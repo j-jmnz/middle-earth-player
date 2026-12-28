@@ -25,7 +25,7 @@ import type { ScenarioState } from "../core/state.ts";
 import { flagged, heldAmount, livingSeats, updateCard } from "../core/state.ts";
 import { attachTo, moveCard } from "../core/zones.ts";
 import { matchesPick, pickCandidates } from "../interpret/pick.ts";
-import { iconLost, playingIcons, spheresOf } from "../families/costs/pay.ts";
+import { distinctRule, iconLost, playingIcons, spheresOf } from "../families/costs/pay.ts";
 import { deckPlayIcons } from "./deck-play.ts";
 
 type AttachRule = Extract<Instruction, { verb: "AttachesTo" }>;
@@ -176,7 +176,8 @@ export function playCost(state: ScenarioState, cardId: string, seat: number, ctx
   const reduced = costReduction(state, cardId, seat, ctx, hostId);
   if (reduced.amount > 0) cost = Math.max(Math.min(cost, reduced.min), cost - reduced.amount);
   // A constant of a card in play makes it cost more (IncreaseCost, rr.modifiers: not below 0).
-  return Math.max(0, cost + costIncrease(state, cardId, seat, ctx));
+  // "You must use resources from 3 different heroes' pools": no reduction takes it below 1 from each of them (ruling 3.115).
+  return Math.max(distinctRule(state, cardId, ctx)?.min ?? 0, cost + costIncrease(state, cardId, seat, ctx));
 }
 
 // How many Restricted attachments a character can hold: 2, and more when a card says it can have additional ones (rr.restricted).

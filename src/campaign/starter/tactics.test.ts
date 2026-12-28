@@ -24,6 +24,10 @@ const SPEARMAN = "01029";
 const BLADE_MASTERY = "01032";
 const RAIN = "01033";
 const THICKET = "01036";
+const MERRY = "141003";
+const SAM = "141002";
+const FRODO = "141001";
+const MEAL = "04010";
 const SWIFT = "01037";
 const STAND = "01038";
 const GONDOLIN = "01039";
@@ -42,7 +46,7 @@ let base: Awaited<ReturnType<typeof starterBase>>;
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([FERRY, GIMLI, LEGOLAS, THALIN, SPEARMAN, BLADE_MASTERY, RAIN, THICKET, SWIFT, STAND, GONDOLIN, PLATE, AXE, BEECHBONE]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([FERRY, GIMLI, LEGOLAS, THALIN, SPEARMAN, BLADE_MASTERY, RAIN, THICKET, MERRY, SAM, FRODO, MEAL, SWIFT, STAND, GONDOLIN, PLATE, AXE, BEECHBONE]))]);
   cards.set(ORC, definePrinted({ code: ORC, name: "Orc", type: "enemy", traits: ["Orc"], threat: 1, engagementCost: 40, attack: 2, defense: 1, health: 5 }));
   cards.set(GOBLIN, definePrinted({ code: GOBLIN, name: "Goblin", type: "enemy", traits: ["Goblin"], threat: 1, engagementCost: 40, attack: 2, defense: 1, health: 5 }));
   cards.set(WEAK, definePrinted({ code: WEAK, name: "Weak", type: "enemy", threat: 1, engagementCost: 40, attack: 1, defense: 0, health: 1 }));
@@ -215,6 +219,25 @@ describe("Thicket of Spears (01036:A:1 and A:2)", () => {
     const tab = scene();
     const state = updateCard(tab.state, idsOf(tab, THALIN), { resources: 0 });
     expect(legalIntents(state, tab.ctx)).not.toContainEqual({ type: "PlayCard", cardId: idsOf(tab, THICKET) });
+  });
+
+  // Ruling 3.115: Good Meal on Merry lowers the cost by 2, but "you must spend at least 1 resource from 3 different heroes' resource pools".
+  it("still takes 3 heroes' pools after Good Meal on Merry, and is not playable when Merry is the only Tactics hero", () => {
+    const after = (others: readonly string[]): { tab: Table; state: ScenarioState } => {
+      const tab = table({ heroes: [MERRY, ...others].map((code) => ({ code, seat: 0 })), hand: [{ code: THICKET, seat: 0 }, { code: MEAL, seat: 0 }], engaged: [{ code: ORC, seat: 0 }] }, 3);
+      let run = send(begin(tab.state), { type: "PlayCard", cardId: idsOf(tab, MEAL), hostId: idsOf(tab, MERRY), payments: [] }, tab.ctx);
+      run = send(run, { type: "Trigger", cardId: idsOf(tab, MEAL), effectId: "04010:action:1" }, tab.ctx);
+      return { tab, state: run.state };
+    };
+    const pay = ({ tab, state }: ReturnType<typeof after>, codes: readonly string[], amount = 1): string | null => refusal(state, { type: "PlayCard", cardId: idsOf(tab, THICKET), payments: codes.map((code) => ({ heroId: idsOf(tab, code), amount })) }, tab.ctx);
+    const tactics = after([GIMLI, LEGOLAS]);
+    expect(pay(tactics, [MERRY])).not.toBeNull();
+    expect(pay(tactics, [MERRY, GIMLI])).not.toBeNull();
+    expect(pay(tactics, [MERRY, GIMLI, LEGOLAS])).toBeNull();
+    const alone = after([SAM, FRODO]);
+    expect(pay(alone, [MERRY])).not.toBeNull();
+    expect(pay(alone, [MERRY, SAM, FRODO])).not.toBeNull();
+    expect(legalIntents(alone.state, alone.tab.ctx)).not.toContainEqual({ type: "PlayCard", cardId: idsOf(alone.tab, THICKET) });
   });
 
   it("the chosen player's engaged enemies cannot attack that player this phase", () => {
