@@ -5,12 +5,13 @@ import { RECORDS } from "../../../effects/authored/families/costs.ts";
 
 import { holds } from "../../interpret/conditions.ts";
 import { expectOk } from "../../core/test-fixture.ts";
-import { modifiedStat } from "../../core/keywords.ts";
+import { addModifier, modifiedStat } from "../../core/keywords.ts";
 import { legalIntents, reduce } from "../../engine/reduce.ts";
 import { flagged, updateCard, withThreat, type ScenarioState } from "../../core/state.ts";
 import { attachTo, spawn } from "../../core/zones.ts";
 import { card, put, table } from "./fixture.ts";
 import { noteEvent } from "./pay.ts";
+import { playOptions } from "./play.ts";
 
 // Rules: rr.play-and-put-into-play, rr.initiating-abilities-playing-cards, rr.cost, rr.resource-match, rr.resources,
 // rr.attachment-cards, rr.limits, rr.doomed-x, rr.then, rr.may, rr.step-3-4, wor.guarded-x (data/rules/entries.json).
@@ -116,13 +117,21 @@ describe("an event an effect plays at no cost", () => {
 // Cards with their own rule on the pools that pay, played by an effect that lowers the cost or by one at no cost.
 const thicket = card("01036", "event", "tactics", 3);
 const knight = card("12139", "ally", "leadership", 3);
+const feast = card("300008", "event", "leadership", 4);
 const cheaper = card("cheaper", "event", "neutral", 0);
 const CHEAPER: Effect = { id: "cheaper:action:1", cardCode: "cheaper", lines: ["cheaper:A:1"], timing: "action", instructions: [{ verb: "PlayFromHand", pick: { type: "card", control: "you" }, reduce: 1, min: 0 }] };
+const FEAST: Effect[] = [
+  { id: "300008:constant:1", cardCode: "300008", lines: ["300008:A:1"], timing: "constant", instructions: [{ verb: "PayDistinctHeroes", max: 1 }] },
+  { id: "300008:action:1", cardCode: "300008", lines: ["300008:A:2"], timing: "action", instructions: [{ verb: "LowerThreat", amount: 5, who: "actor" }] },
+];
+// A card in play that raises the cost by 2: less the effect's 1, the card takes 4 resources from 3 heroes or more.
+const dearer = card("dearer", "ally", "neutral", 1);
+const DEARER: Effect = { id: "dearer:constant:1", cardCode: "dearer", lines: ["dearer:A:1"], timing: "constant", instructions: [{ verb: "IncreaseCost", pick: { type: "card", control: "any", cardType: "event", minCost: 3 }, amount: 2 }] };
 const THICKET_ACTION: Effect = { id: "01036:action:1", cardCode: "01036", lines: ["01036:A:2"], timing: "action", instructions: [{ verb: "LowerThreat", amount: 5, who: "actor" }] };
 
 describe("a card with a rule on the pools that pay, played by an effect (PayDistinctHeroes)", () => {
   const scene = (heroes: readonly string[], held: string, giver: string) => {
-    const { state, ids, ctx } = table([...FREE, CHEAPER, THICKET_ACTION], [...CARDS, freeFromHand, cheaper, thicket, knight, card("tac4", "hero", "tactics", null), card("lead2", "hero", "leadership", null)], [heroes]);
+    const { state, ids, ctx } = table([...FREE, CHEAPER, ...FEAST, DEARER, THICKET_ACTION], [...CARDS, freeFromHand, cheaper, thicket, knight, feast, dearer, card("tac4", "hero", "tactics", null), card("lead2", "hero", "leadership", null)], [heroes]);
     const target = put(state, held, "hand");
     const source = put(target.state, giver, "hand");
     const play = (from: ScenarioState): ScenarioState => expectOk(reduce(from, { type: "PlayCard", cardId: source.id, payments: [] }, ctx)).state;
@@ -156,6 +165,34 @@ describe("a card with a rule on the pools that pay, played by an effect (PayDist
     const played = play(updateCard(state, heroes[0] ?? "", { resources: 1 }));
     expect(played.cards[target]?.zone).toBe("play");
     expect(pools(played)).toEqual([1, 1, 3]);
+  });
+
+  it("reads the lowered cost for an event of a single pool: two heroes that each hold it may pay", () => {
+    const { state, heroes, ctx, target, play, pools } = scene(["lead", "lead2"], "300008", "cheaper");
+    const asked = play(state);
+    expect(asked.window).toMatchObject({ kind: "choose", options: heroes });
+    const played = expectOk(reduce(asked, { type: "Choose", optionId: heroes[1] ?? "" }, ctx)).state;
+    expect(played.cards[target]?.zone).toBe("discard");
+    expect(pools(played)).toEqual([3, 0]);
+  });
+
+  // A hero whose resources cannot be spent (Orc Vanguard, 05058) is not one of the 3 pools.
+  it("is not played, by an effect or from the hand, when a third hero's resources are locked", () => {
+    const { state, heroes, ctx, target } = scene(["tac", "tac2", "tac3"], "01036", "cheaper");
+    const locked = addModifier(state, heroes[0] ?? "", heroes[0] ?? "", "cannotSpendResources", 1, "endOfRound");
+    expect(playOptions(state, { verb: "PlayFromHand", pick: { type: "card", control: "you", cardType: "event", minCost: 3 }, reduce: 1 }, 0, null, ctx)).toEqual([target]);
+    expect(playOptions(locked, { verb: "PlayFromHand", pick: { type: "card", control: "you", cardType: "event", minCost: 3 }, reduce: 1 }, 0, null, ctx)).toEqual([]);
+    expect(legalIntents(locked, ctx)).not.toContainEqual({ type: "PlayCard", cardId: target });
+  });
+
+  it("asks for each pool while a fourth hero could pay, when the cost is more than 3", () => {
+    const { state, heroes, ctx, play } = scene(["tac", "tac2", "tac3", "tac4"], "01036", "cheaper");
+    const poor = heroes.slice(1).reduce((now, id) => updateCard(now, id, { resources: 1 }), put(state, "dearer", "play").state);
+    const paid = updateCard(poor, heroes[0] ?? "", { resources: 5 });
+    let now = play(paid);
+    expect(now.window).toMatchObject({ kind: "choose", options: heroes });
+    now = expectOk(reduce(now, { type: "Choose", optionId: heroes[0] ?? "" }, ctx)).state;
+    expect(now.window).toMatchObject({ kind: "choose", options: heroes.slice(1) });
   });
 });
 
