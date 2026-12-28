@@ -262,7 +262,7 @@ msgstr "Ringwraith ist dunkel, Rivendell ist hell, Mordor ist dunkel und rot. Au
 
 #. js-lingui-explicit-id
 msgid "setLineOrientation"
-msgstr "Auto hält ein Smartphone im Hochformat, ein Tablet darf sich drehen. Der Tisch ist immer im Querformat."
+msgstr "Auto hält ein Smartphone im Hochformat, ein Tablet darf sich drehen. Querformat passt zu einem Handheld mit breitem Bildschirm. Der Tisch ist immer im Querformat."
 
 #. js-lingui-explicit-id
 msgid "setLineContrastIos"

@@ -49,8 +49,17 @@ describe("a low hero, on a phone or a handheld on its side", () => {
     expect(lowTitleExtra({ title: "Fellowship of the Ring", room: 600 })).toBe(0);
     expect(lowTitleExtra({ title: "Fellowship of the Ring", room: 400 })).toBe(40);
     expect(lowTitleExtra({ title: "Mirkwood", overline: true, room: 400 })).toBe(16);
-    expect(lowPaintingHeight({ tall: tall(360), rows: 2, usual: 130, extra: 40 })).toBe(46);
+    expect(lowPaintingHeight({ tall: tall(360), rows: 2, usual: 130 })).toBe(52);
+    expect(lowPaintingHeight({ tall: tall(320), rows: 2, usual: 130 })).toBe(46);
     expect(lowPaintingHeight({ tall: tall(360), rows: 0, usual: 180 })).toBe(180);
+  });
+});
+
+describe("a low hero with no room for its paintings", () => {
+  it("leaves them out, so Resume stays on the first screen at a large text size", () => {
+    expect(lowPaintingHeight({ tall: tall(360, 1.3), rows: 1, usual: 180 })).toBe(0);
+    expect(lowPaintingHeight({ tall: tall(360, 1.15), rows: 2, usual: 130 })).toBe(0);
+    expect(lowPaintingHeight({ tall: 360, rows: 2, usual: 130 })).toBe(46);
   });
 });
 

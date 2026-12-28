@@ -81,15 +81,18 @@ export function lowTitleRoom(size: SizeClass, width: number): number {
 
 /** The least a low hero's painting keeps: its marks and a dense name on one line, since its tiles are wide. */
 const LOW_LEAST = 46;
+/** The points the gaps around them give up before the paintings are left out. */
+const LOW_SLACK = 38;
 
 /** The height a low hero's title takes past its one line, `room` wide: a line over it, and its lines after the first. */
 export function lowTitleExtra({ title, overline = false, room }: { title: string; overline?: boolean; room: number }): number {
   return (overline ? OVERLINE : 0) + (wordLines(title, TITLE.size, room) - 1) * TITLE.line;
 }
 
-/** A low hero's painting's height with `rows` seats: `usual`, or its even share of the room left when the primary must end on the first screen. */
+/** A low hero's painting's height with `rows` seats: `usual`, or its even share of the room left when the primary must end on the first screen; 0, no paintings, where the least ones do not fit. */
 export function lowPaintingHeight({ tall, rows, usual, inset = 0, extra = 0 }: { tall: number; rows: number; usual: number; inset?: number; extra?: number }): number {
   if (rows <= 0) return usual;
   const room = tall - inset - extra - LOW_AROUND - lowDrop(tall) - ROW_GAP * (rows - 1);
+  if (rows * LOW_LEAST > room + LOW_SLACK) return 0;
   return Math.max(LOW_LEAST, Math.min(usual, Math.floor(room / rows)));
 }

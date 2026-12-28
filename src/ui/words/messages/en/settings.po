@@ -268,7 +268,7 @@ msgstr "Ringwraith is dark, Rivendell is light, Mordor is dark and red. Auto fol
 
 #. js-lingui-explicit-id
 msgid "setLineOrientation"
-msgstr "Auto keeps a phone in portrait and lets a tablet turn. The table is always in landscape."
+msgstr "Auto keeps a phone in portrait and lets a tablet turn. Landscape suits a handheld with a wide screen. The table is always in landscape."
 
 #. What the phone calls the setting Auto reads: iOS Increase Contrast, Android High contrast text.
 #. js-lingui-explicit-id

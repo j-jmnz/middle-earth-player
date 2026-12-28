@@ -262,7 +262,7 @@ msgstr "Ringwraith é escuro, Rivendell é claro, Mordor é escuro e vermelho. A
 
 #. js-lingui-explicit-id
 msgid "setLineOrientation"
-msgstr "Auto mantém um celular na vertical e deixa um tablet girar. A mesa está sempre na horizontal."
+msgstr "Auto mantém um celular na vertical e deixa um tablet girar. Horizontal combina com um portátil de tela larga. A mesa está sempre na horizontal."
 
 #. js-lingui-explicit-id
 msgid "setLineContrastIos"

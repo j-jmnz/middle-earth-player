@@ -262,7 +262,7 @@ msgstr "Ringwraith est sombre, Rivendell est clair, Mordor est sombre et rouge. 
 
 #. js-lingui-explicit-id
 msgid "setLineOrientation"
-msgstr "Auto garde un téléphone en portrait et laisse une tablette pivoter. La table est toujours en paysage."
+msgstr "Auto garde un téléphone en portrait et laisse une tablette pivoter. Paysage convient à une console portable à écran large. La table est toujours en paysage."
 
 #. js-lingui-explicit-id
 msgid "setLineContrastIos"

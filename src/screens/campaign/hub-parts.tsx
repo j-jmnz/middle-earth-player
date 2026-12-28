@@ -83,7 +83,7 @@ export function RunHero({ title, detail, overline, next, seats, testID }: { titl
           </Text>
         ) : null}
       </View>
-      {rows.length > 0 ? (
+      {rows.length > 0 && tile > 0 ? (
         <View className="mt-4" style={{ gap: ROW_GAP * s }} accessible accessibilityLabel={w.hubFellowship({ spoken })}>
           {rows.map((row, index) => (
             <View key={index} className="flex-row">

@@ -3,7 +3,7 @@
 // pinned Deal bar. One seat's fellowship is seat-picker.tsx.
 import { useRouter } from "expo-router";
 import { createContext, useDeferredValue, useMemo, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
-import { ScrollView, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Problem, ScenarioFacts } from "../../campaign/briefing";
@@ -22,7 +22,7 @@ import { useListPreview } from "../pool/list-preview";
 import { fanMadeShown } from "../data/fan-made";
 import { FanMadeNote } from "./fan-made-note";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
-import { BRIEFING_SCENE_RANGE, SCENE_HEIGHT, lowScene } from "./layout";
+import { BRIEFING_SCENE_RANGE, lowScene, sceneHeight } from "./layout";
 import { useDatabases } from "../data/databases";
 import { usePalette } from "../kit/palette-hook";
 import { PAGE_INSET, capWidth } from "../../ui/size-class";
@@ -127,11 +127,9 @@ export function BriefingScreen({
       {aside}
     </>
   );
-  const { size, s, small, short } = useSizeClass();
+  const { size, s, small, short, height: windowHeight } = useSizeClass();
   const low = lowScene({ size, small, short });
-  const bannerHeight = low ? SCENE_HEIGHT.low : SCENE_HEIGHT.tall;
-  // Two panes: the scene is as tall as the window at most, so a short landscape window shows the name and stages at its foot.
-  const { height: windowHeight } = useWindowDimensions();
+  const bannerHeight = sceneHeight({ size, small, short, tall: windowHeight / s });
   const side = { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s + insets.right };
   // Past the scene, a night bar shows behind Back and Booklet so they never sit on the words that scroll under them. The shade
   // belongs to the layout whose scroll set it: a window crossing 840 pt remounts the scroll, so the other layout starts clear.
@@ -173,6 +171,7 @@ export function BriefingScreen({
   // Medium keeps the phone's order in a reading column under the full-width scene.
   const cap = capWidth(size, "readable", s);
   const column = cap == null || expanded ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: "center" } as const);
+  // In two panes the scene is as tall as the window at most, so a short landscape window shows the name and stages at its foot.
   const scene = (
     // Faded out at its foot, and in two panes at its right edge too, so it ends in the fog with no line (GroundedScene).
     <GroundedScene scenarioId={scenarioId} height={expanded ? Math.min(560 * s + top, windowHeight) : bannerHeight * s + top} shade={0.4} fade={0.25} edge={expanded}>
@@ -465,10 +464,11 @@ export function DealBar({
 }) {
   const w = useWords();
   const note = waiting ?? dealSentence(dropsOpen, w);
-  const { size, small } = useSizeClass();
-  // A small phone's bar gives one reason at a time, the first to put right, so the choices keep the window.
+  const { size, small, short } = useSizeClass();
+  // The bar on a small phone, and on a phone on its side, gives one reason at a time, the first to put right, so the choices keep the window.
+  const brief = lowScene({ size, small, short });
   const lines = dealLines(problems, w);
-  const said = small ? lines.slice(0, 1) : lines;
+  const said = brief ? lines.slice(0, 1) : lines;
   // Stacked over a phone's full-width button the lines are centred; elsewhere they start where the button does.
   const noteClass = size === "compact" ? "text-center" : "";
   const notes = (
@@ -478,13 +478,13 @@ export function DealBar({
           {line.text}
         </Label>
       ))}
-      {dealError && (problems.length === 0 || !small) ? (
+      {dealError && (problems.length === 0 || !brief) ? (
         <Label tone="danger" testID="briefing-deal-error" className={small ? "text-center" : ""}>
           {dealError}
         </Label>
       ) : null}
       {children}
-      {note && (problems.length === 0 || !small) ? (
+      {note && (problems.length === 0 || !brief) ? (
         <Label tone="muted" testID="briefing-deal-note" className={noteClass}>
           {note}
         </Label>

@@ -35,6 +35,8 @@ type Screen = {
   first?: string;
   /** A save fixture opened before the screen, which makes it the run Campaigns opens on. */
   seed?: string;
+  /** The testID of the choice that must be whole in the first window with the phone on its side. */
+  sideways?: string;
   /** The table: read on its side. */
   landscape?: boolean;
 };
@@ -68,8 +70,8 @@ const ALL: readonly Screen[] = [
   { name: "Adding cards", route: "/deck/wisdom-and-wizardry", ready: "deck-editor", tap: ['[data-testid^="deck-add-"]:visible'], primary: "pool-done", first: '[data-testid^="card-"]' },
   { name: "Campaign path", route: "/path/save-e2e-lost", ready: "path-play", primary: "path-play" },
   // Two seats, each a row, both over the bar.
-  { name: "Briefing", route: "/briefing/save-e2e-duo/a-shadow-of-the-past", ready: "deal", primary: "seat-fold-1", seed: "duo" },
-  { name: "Standalone briefing", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", primary: "seat-fold-0" },
+  { name: "Briefing", route: "/briefing/save-e2e-duo/a-shadow-of-the-past", ready: "deal", primary: "seat-fold-1", sideways: "difficulty-normal", seed: "duo" },
+  { name: "Standalone briefing", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", primary: "seat-fold-0", sideways: "difficulty-normal" },
   { name: "Briefing, a long name", route: "/standalone/briefing/mustering-of-the-rohirrim", ready: "deal", primary: "seat-fold-0" },
   { name: "Briefing, the decks open", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", tap: ['[data-testid="seat-fold-0"]:visible'], primary: "deal" },
   { name: "Quest stage", route: "/table/save-e2e-duo", ready: "quest-advance", landscape: true },
@@ -82,11 +84,12 @@ const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 const GERMAN = new Set(["Language", "Language, the list open", "Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
 
 // The screens also read with the phone on its side, which Settings' Screen orientation allows. The dock is a rail there, and half the height goes to the head,
-// so a list's first item has no line to keep; the main button counts on Campaigns alone.
+// so a list's first item has no line to keep; the main button counts where it is on the first screen, and a briefing shows its first choice.
 const SIDEWAYS = new Set(["Campaigns", "Campaigns, two seats", "Scenarios", "Decks", "Cards", "Cards filter", "News", "Briefing", "Standalone briefing"]);
 
-function onItsSide({ first: _, primary, seed = "lost", ...screen }: Screen): Screen {
-  return { ...screen, seed, ...(primary && /^Campaigns|filter$/.test(screen.name) ? { primary } : {}) };
+function onItsSide({ first: _, primary, sideways, seed = "lost", ...screen }: Screen): Screen {
+  const shown = sideways ?? (/^Campaigns|filter$/.test(screen.name) ? primary : undefined);
+  return { ...screen, seed, ...(shown ? { primary: shown } : {}) };
 }
 
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {

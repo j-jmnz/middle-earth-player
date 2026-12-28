@@ -1,5 +1,5 @@
 // The layout of a briefing's pinned bar (docs/design-system.md, Briefing): its lines, then its button, which is as wide as its words
-// outside compact. In an expanded window the button starts the bar and the lines stand beside it.
+// outside compact. In an expanded window, and in a short one, the button starts the bar and the lines stand beside it.
 import { View } from "react-native";
 import type { ReactNode } from "react";
 
@@ -9,8 +9,9 @@ import { useSizeClass } from "../../ui/use-size-class";
 const NOTES_MIN = 200;
 
 export function DealLayout({ notes, action, extra }: { notes: ReactNode; action: ReactNode; extra?: ReactNode }) {
-  const { size, s } = useSizeClass();
-  if (size !== "expanded") {
+  const { size, s, short } = useSizeClass();
+  const beside = size === "expanded" || (short && size !== "compact");
+  if (!beside) {
     return (
       <View className="gap-2">
         {notes}
