@@ -1,4 +1,4 @@
-// The hubs' menu in a window with a dock (docs/design-system.md, Navigation; user decision, 2026-12-22): one round button of three bars at the top right of
+// The hubs' menu in a window with a dock, or with the five tabs alone in the compact rail (docs/design-system.md, Navigation; user decision, 2026-12-22): one round button of three bars at the top right of
 // every hub opens a popover with News, History, Feats, Profile and Settings. In a wider window the rail or the sidebar holds those, and no button is drawn.
 // One layer over the tabs and their dock holds the popover (`HubMenuFrame`, routes/(tabs)/_layout.tsx), in a run's More menu (campaign/run-menu.tsx).
 import { useFocusEffect, useNavigationContainerRef, useRouter } from "expo-router";

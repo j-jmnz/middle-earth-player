@@ -1,7 +1,7 @@
 // The Screen orientation setting (screen-orientation.ts): what each choice does to a phone's and a tablet's screens, the reading routes and the sheets.
 import { describe, expect, it } from "vitest";
 
-import { readingOrientation, screenOrientation, sheetOrientations } from "./screen-orientation.ts";
+import { canHoldOrientation, readingOrientation, screenOrientation, sheetOrientations } from "./screen-orientation.ts";
 
 describe("the screens' orientation", () => {
   it("on Auto, keeps a phone in portrait and lets a tablet turn", () => {
@@ -22,12 +22,20 @@ describe("the screens' orientation", () => {
     expect(readingOrientation("landscape")).toBe("landscape");
   });
 
-  it("opens a sheet the way the screen under it stands", () => {
-    expect(sheetOrientations("auto", false)).toEqual(["portrait"]);
-    expect(sheetOrientations("auto", true)).toEqual(expect.arrayContaining(["portrait", "portrait-upside-down", "landscape-left", "landscape-right"]));
-    expect(sheetOrientations("portrait", true)).toEqual(["portrait"]);
-    for (const tablet of [false, true]) {
-      expect(sheetOrientations("landscape", tablet)).toEqual(["landscape", "landscape-left", "landscape-right"]);
+  it("opens a sheet the way the window stands, so one over the table does not turn it", () => {
+    const landscape = ["landscape", "landscape-left", "landscape-right"];
+    for (const option of ["auto", "portrait", "landscape"] as const) {
+      expect(sheetOrientations(option, false, false)).toEqual(["portrait"]);
+      expect(sheetOrientations(option, false, true)).toEqual(landscape);
     }
+    expect(sheetOrientations("portrait", true, true)).toEqual(landscape);
+    expect(sheetOrientations("auto", true, true)).toEqual(expect.arrayContaining(["portrait", "portrait-upside-down", "landscape-left", "landscape-right"]));
+  });
+
+  it("is offered wherever the system honours it: not on a tablet from Android 16", () => {
+    expect(canHoldOrientation("android", 36, true)).toBe(false);
+    expect(canHoldOrientation("android", 35, true)).toBe(true);
+    expect(canHoldOrientation("android", 36, false)).toBe(true);
+    expect(canHoldOrientation("ios", 26, true)).toBe(true);
   });
 });

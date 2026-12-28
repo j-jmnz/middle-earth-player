@@ -1,6 +1,15 @@
 import { describe, expect, it } from "vitest";
 
-import { coverColumns, coverWidth } from "./layout";
+import { coverColumns, coverWidth, lowScene } from "./layout";
+
+describe("the briefing's low scene", () => {
+  it("is a small phone's and a phone's on its side, where the panes are stacked", () => {
+    expect(lowScene({ size: "compact", small: true, short: false })).toBe(true);
+    expect(lowScene({ size: "medium", small: false, short: true })).toBe(true);
+    expect(lowScene({ size: "expanded", small: false, short: true })).toBe(false);
+    expect(lowScene({ size: "medium", small: false, short: false })).toBe(false);
+  });
+});
 
 describe("the briefing's seat covers", () => {
   it("shows one cover a row until the pane is 600 wide", () => {

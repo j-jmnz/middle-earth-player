@@ -22,7 +22,7 @@ import { useListPreview } from "../pool/list-preview";
 import { fanMadeShown } from "../data/fan-made";
 import { FanMadeNote } from "./fan-made-note";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
-import { BRIEFING_SCENE_RANGE } from "./layout";
+import { BRIEFING_SCENE_RANGE, SCENE_HEIGHT, lowScene } from "./layout";
 import { useDatabases } from "../data/databases";
 import { usePalette } from "../kit/palette-hook";
 import { PAGE_INSET, capWidth } from "../../ui/size-class";
@@ -48,9 +48,6 @@ function difficultyNote(difficulty: Difficulty, w: Words, startingResources?: St
 // The Eye of Sauron marks Nightmare on the switch (the Scenarios list's game line and the table's top bar carry it too).
 const DIFFICULTY_ICONS: Partial<Record<Difficulty, "nightmare">> = { Nightmare: "nightmare" };
 
-// The scene's height, and on a small phone, where the choices would start under the first window.
-const BANNER_HEIGHT = 330;
-const SMALL_BANNER = 210;
 
 /** A saved deck's cards, or its side deck (which the loadout takes a loot deck from, src/catalog/loot.ts), one code per copy. */
 export function expand(cards: readonly { code: string; count: number }[] | undefined): string[] {
@@ -130,8 +127,9 @@ export function BriefingScreen({
       {aside}
     </>
   );
-  const { size, s, small } = useSizeClass();
-  const bannerHeight = small ? SMALL_BANNER : BANNER_HEIGHT;
+  const { size, s, small, short } = useSizeClass();
+  const low = lowScene({ size, small, short });
+  const bannerHeight = low ? SCENE_HEIGHT.low : SCENE_HEIGHT.tall;
   // Two panes: the scene is as tall as the window at most, so a short landscape window shows the name and stages at its foot.
   const { height: windowHeight } = useWindowDimensions();
   const side = { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s + insets.right };
@@ -140,8 +138,8 @@ export function BriefingScreen({
   const expanded = size === "expanded";
   const [shade, setShade] = useState({ expanded, past: false });
   const past = shade.expanded === expanded && shade.past;
-  // A small phone's scene is low, so its name reaches Back sooner.
-  const threshold = (small ? 60 : bannerHeight - 80) * s;
+  // A low scene's name reaches Back sooner.
+  const threshold = (low ? 60 : bannerHeight - 80) * s;
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = event.nativeEvent.contentOffset.y > threshold;
     if (next !== past) setShade({ expanded, past: next });
@@ -255,7 +253,7 @@ export function BriefingScreen({
       >
         {scene}
         <View style={side}>
-          {small && banner && scenarioId && fanMadeShown() ? <FanMadeNote scenarioId={scenarioId} /> : null}
+          {low && banner && scenarioId && fanMadeShown() ? <FanMadeNote scenarioId={scenarioId} /> : null}
           {column ? (
             <View style={column}>
               {children}
@@ -287,8 +285,8 @@ export function BriefingScreen({
 function BannerWords({ eyebrow, name, titleTestID }: { eyebrow: string; name: string; titleTestID: string }) {
   const titleShadow = useTitleShadow();
   const light = useTheme() === "light";
-  const { size, s, small } = useSizeClass();
-  const big = small ? 28 : size === "compact" ? 36 : 56;
+  const { size, s, small, short } = useSizeClass();
+  const big = lowScene({ size, small, short }) ? 28 : size === "compact" ? 36 : 56;
   return (
     <>
       {/* Every word over the scene carries the title's shadow: a long name pushes the overline up into the bright sky. */}
@@ -321,14 +319,14 @@ function StageChips({ stages }: { stages: readonly string[] }) {
 
 /** Over the scene: an overline with the scenario's number and its campaign, its name large, and its stages in order as chips. */
 export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: ScenarioFacts; eyebrow: string; scenarioId?: string }) {
-  const { small } = useSizeClass();
+  const low = lowScene(useSizeClass());
   return (
     <>
       <BannerWords eyebrow={eyebrow} name={facts.name} titleTestID="briefing-title" />
-      {/* A small phone's scene has no room for them; a briefing's Quest cards rows open each stage. */}
-      {small ? null : <StageChips stages={facts.stages} />}
-      {/* The frame puts it under a small phone's scene, which is too low for it. */}
-      {scenarioId && fanMadeShown() && !small ? <FanMadeNote scenarioId={scenarioId} /> : null}
+      {/* A low scene has no room for them; a briefing's Quest cards rows open each stage. */}
+      {low ? null : <StageChips stages={facts.stages} />}
+      {/* The frame puts it under a low scene, which has no room for it. */}
+      {scenarioId && fanMadeShown() && !low ? <FanMadeNote scenarioId={scenarioId} /> : null}
     </>
   );
 }

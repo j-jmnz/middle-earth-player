@@ -6,7 +6,7 @@ import type { ViewStyle } from "react-native";
 
 export type SizeClass = "compact" | "medium" | "expanded";
 
-/** A tablet: a screen whose shorter side is at least this many points. Only a tablet rotates the tabs. */
+/** A tablet: a screen whose shorter side is at least this many points. On Auto only a tablet turns (screen-orientation.ts). */
 export const TABLET_MIN_SIDE = 600;
 /** The width at which compact becomes medium, in logical points. */
 export const MEDIUM_MIN = 600;
@@ -129,7 +129,7 @@ export function heightUnderKeyboard(visible: number, page: number): number {
   return Math.max(visible, page);
 }
 
-/** Whether the tabs sit in a rail at the left rather than a dock at the foot. */
+/** Whether the window has the full rail at the left, with News and Settings at its foot, in an expanded window. */
 export function showsRail(size: SizeClass): boolean {
   return size === "expanded";
 }

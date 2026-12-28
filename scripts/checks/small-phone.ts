@@ -81,6 +81,14 @@ const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 // The screens whose words are longest in German, the longest of the menu languages (docs/design-system.md, Type).
 const GERMAN = new Set(["Language", "Language, the list open", "Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
 
+// The screens also read with the phone on its side, which Settings' Screen orientation allows. The dock is a rail there, and half the height goes to the head,
+// so a list's first item has no line to keep; the main button counts on Campaigns alone.
+const SIDEWAYS = new Set(["Campaigns", "Campaigns, two seats", "Scenarios", "Decks", "Cards", "Cards filter", "News", "Briefing", "Standalone briefing"]);
+
+function onItsSide({ first: _, primary, seed = "lost", ...screen }: Screen): Screen {
+  return { ...screen, seed, ...(primary && /^Campaigns|filter$/.test(screen.name) ? { primary } : {}) };
+}
+
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
   const at = `${screen.name}${language} ${size.width}x${size.height}`;
   try {
@@ -121,12 +129,14 @@ async function readSize(base: string, size: Size, language: "English" | "German"
   return found;
 }
 
-/** The table's screens, with the phone of `size` on its side. */
-async function readTable(base: string, { width, height }: Size): Promise<string[]> {
+/** The table's screens and those a player can turn, with the phone of `size` on its side. */
+async function readSideways(base: string, { width, height }: Size): Promise<string[]> {
   const size = { width: height, height: width };
   const app = await openApp({ base, size, out: path.join(ROOT, ".agent", "shots") });
   const found: string[] = [];
   try {
+    await app.seed("lost");
+    for (const screen of SCREENS.filter((item) => SIDEWAYS.has(item.name)).map(onItsSide)) found.push(...(await readScreen(app, screen, size, " (on its side)")));
     await app.seed("duo");
     for (const screen of SCREENS.filter((item) => item.landscape)) found.push(...(await readScreen(app, screen, size, "")));
   } finally {
@@ -143,7 +153,7 @@ async function main(log: Log): Promise<void> {
     const readers = [
       ...PORTRAITS.map((size) => () => readSize(base, size, "English", log)),
       ...PORTRAITS.map((size) => () => readSize(base, size, "German", log)),
-      ...PORTRAITS.map((size) => () => readTable(base, size)),
+      ...PORTRAITS.map((size) => () => readSideways(base, size)),
     ];
     const found: string[] = [];
     await eachAtOnce(readers, READERS, async (read) => {

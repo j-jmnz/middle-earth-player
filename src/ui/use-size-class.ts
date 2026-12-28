@@ -19,7 +19,9 @@ export function useSizeClass(): SizeInfo {
   const s = useUiScale();
   const size = sizeClass(width, s);
   const short = isShortWindow(height, s);
-  return { size, width, height, s, rail: showsRail(size), sideTabs: tabsAtSide(size, short), large: isLargeWindow(width, height, s), short, small: isSmallPhone(width, heightUnderKeyboard(height, pageHeight()), s) };
+  // Without the keyboard, so the tabs do not move while the player types.
+  const steady = heightUnderKeyboard(height, pageHeight());
+  return { size, width, height, s, rail: showsRail(size), sideTabs: tabsAtSide(size, isShortWindow(steady, s)), large: isLargeWindow(width, height, s), short, small: isSmallPhone(width, steady, s) };
 }
 
 /** Whether the window is a small phone's on its side (size-class.ts, isSmallTable). */

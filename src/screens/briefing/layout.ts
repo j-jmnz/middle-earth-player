@@ -1,6 +1,7 @@
 // The briefing's expanded layout numbers (docs/design-system.md, Briefing and Tablets). Pure, so a
 // test reads them. The scene pane at the left is 360 to 480 points (Medium's); the seats at the right pick from two covers a row once
 // that pane is 600 wide.
+import type { SizeClass } from "../../ui/size-class";
 
 /** The scene pane's width range, in Medium's points (`TwoPane range`). */
 export const BRIEFING_SCENE_RANGE = { min: 360, max: 480 } as const;
@@ -8,6 +9,14 @@ export const BRIEFING_SCENE_RANGE = { min: 360, max: 480 } as const;
 export const TWO_COVERS_MIN = 600;
 /** The padding at the right pane's trailing edge, which its list does not reach. */
 export const BRIEFING_PANE_PAD = 24;
+/** The scene's height over a stacked briefing, and in a low window, where the choices would start under the first screen. */
+export const SCENE_HEIGHT = { tall: 330, low: 210 } as const;
+
+/** Whether a stacked briefing's scene is the low one, with a smaller name and no stage chips: on a small phone, and on a phone on its side. */
+export function lowScene({ size, small, short }: { size: SizeClass; small: boolean; short: boolean }): boolean {
+  return small || (short && size !== "expanded");
+}
+
 /** The gap between two covers in a row. */
 export const COVER_GAP = 12;
 

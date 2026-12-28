@@ -40,7 +40,7 @@ Open work that users filed is tracked as GitHub issues. Read the one for your ta
 - The player deck stays hidden; the two-handed peek shows the whole seat (user, 2026-10-26).
 - Back order on the table is spotlight, scrub, peek, then the rest (user, 2026-10-27).
 - Pinned RevCore encounter scans that are 2010/2012 Core Set printings are accepted where the text matches (user, 2026-10-27).
-- The table is landscape only; only a tablet (shortest side 600 pt) rotates other routes (user, 2026-10-28), unless the player sets Screen orientation (issue 736).
+- The table is landscape only; on Auto only a tablet rotates other routes (user, 2026-10-28; #736).
 - The hand scrub starts after a 150 ms hold and shows a fanned risen hand; the card preview has no Close (user, 2026-10-28).
 - In Daylight, gold is a bronze with a cream `onGold` (user, 2026-10-28).
 - The quest meter (the command column's head) shows only in the Quest phase (user, 2026-11-03).

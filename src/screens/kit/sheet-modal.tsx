@@ -1,5 +1,5 @@
 // The one Modal the paper sheets open in (docs/design-system.md, Tablets): the filter sheet and the deck editor's unsaved-changes sheet.
-// It dims the screen behind with a tap-to-close scrim, stands the way the screens do (sheetOrientations, src/ui/screen-orientation.ts: an iOS Modal is portrait only unless told), and
+// It dims the screen behind with a tap-to-close scrim, stands the way the window does (sheetOrientations, src/ui/screen-orientation.ts: an iOS Modal is portrait only unless told), and
 // outside compact floats the sheet centred, at most 560 wide with all four corners rounded. In compact it is the phone's sheet,
 // risen from the bottom edge, as before.
 import type { ReactNode } from "react";
@@ -33,14 +33,14 @@ export function SheetModal({
   children: ReactNode;
 }) {
   const palette = usePalette();
-  const { size, s } = useSizeClass();
+  const { size, s, width, height } = useSizeClass();
   const floating = size !== "compact";
   const tablet = useIsTablet();
   const orientation = useStore(tableSettings, (state) => state.settings.orientation);
   useOpenSound(visible);
   useCountedSheet(visible);
   return (
-    <Modal visible={visible} transparent animationType={animationType} onRequestClose={onRequestClose} supportedOrientations={sheetOrientations(orientation, tablet)}>
+    <Modal visible={visible} transparent animationType={animationType} onRequestClose={onRequestClose} supportedOrientations={sheetOrientations(orientation, tablet, width > height)}>
       {/* A reader's escape gesture closes the sheet, as the scrim and Back do. */}
       <View className={floating ? "flex-1 items-center justify-center" : "flex-1 justify-end"} accessibilityViewIsModal onAccessibilityEscape={onRequestClose}>
         <Pressable accessibilityRole="button" accessibilityLabel={scrimLabel} onPress={onRequestClose} style={{ position: "absolute", top: 0, right: 0, bottom: 0, left: 0, backgroundColor: palette.night, opacity: 0.72 }} />
