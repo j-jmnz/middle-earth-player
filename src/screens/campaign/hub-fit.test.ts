@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { extraLines, heroDrop, paintingHeight, wordLines } from "./hub-fit.ts";
+import { extraLines, heroDrop, isLowHero, lowDrop, lowPaintingHeight, lowTitleExtra, lowTitleRoom, paintingHeight, wordLines } from "./hub-fit.ts";
 
 const SMALL = 0.875;
 const tall = (height: number, s = SMALL) => height / s;
@@ -21,6 +21,53 @@ describe("paintingHeight", () => {
   it("never goes under the room of its marks and a name on two lines", () => {
     expect(paintingHeight({ tall: tall(480), rows: 4, usual: 92 })).toBe(58);
     expect(paintingHeight({ tall: 400, rows: 0, usual: 92 })).toBe(92);
+  });
+});
+
+describe("a low hero, on a phone or a handheld on its side", () => {
+  it("is a window past compact as low as a phone or a handheld on its side", () => {
+    expect(isLowHero("medium", tall(360))).toBe(true);
+    expect(isLowHero("expanded", tall(540))).toBe(true);
+    expect(isLowHero("compact", tall(568))).toBe(false);
+    expect(isLowHero("expanded", 744)).toBe(false);
+    expect(isLowHero("expanded", 650)).toBe(false);
+  });
+
+  it("starts its words right under the head in a short window, and lower in a taller one", () => {
+    expect(lowDrop(tall(390))).toBe(8);
+    expect(lowDrop(tall(540))).toBeGreaterThan(60);
+  });
+
+  it("gives the paintings the height the words and Resume leave", () => {
+    const low = lowPaintingHeight({ tall: tall(360), rows: 1, usual: 180 });
+    expect(low).toBeGreaterThanOrEqual(92);
+    expect(lowPaintingHeight({ tall: tall(411), rows: 1, usual: 180 })).toBeGreaterThan(low);
+    expect(lowPaintingHeight({ tall: 479, rows: 1, usual: 180 })).toBeLessThanOrEqual(180);
+  });
+
+  it("takes a second line of the title off them, and never goes under their marks and a name", () => {
+    expect(lowTitleExtra({ title: "Fellowship of the Ring", room: 600 })).toBe(0);
+    expect(lowTitleExtra({ title: "Fellowship of the Ring", room: 400 })).toBe(40);
+    expect(lowTitleExtra({ title: "Mirkwood", overline: true, room: 400 })).toBe(16);
+    expect(lowPaintingHeight({ tall: tall(360), rows: 2, usual: 130 })).toBe(52);
+    expect(lowPaintingHeight({ tall: tall(320), rows: 2, usual: 130 })).toBe(46);
+    expect(lowPaintingHeight({ tall: tall(360), rows: 0, usual: 180 })).toBe(180);
+  });
+});
+
+describe("a low hero with no room for its paintings", () => {
+  it("leaves them out, so Resume stays on the first screen at a large text size", () => {
+    expect(lowPaintingHeight({ tall: tall(360, 1.3), rows: 1, usual: 180 })).toBe(0);
+    expect(lowPaintingHeight({ tall: tall(360, 1.15), rows: 2, usual: 130 })).toBe(0);
+    expect(lowPaintingHeight({ tall: 360, rows: 2, usual: 130 })).toBe(46);
+  });
+});
+
+describe("lowTitleRoom", () => {
+  it("is the hero's column where the other journeys can stand beside it, else a reading column", () => {
+    expect(lowTitleRoom("expanded", 964)).toBe(444);
+    expect(lowTitleRoom("expanded", 846)).toBe(640);
+    expect(lowTitleRoom("medium", 640)).toBe(504);
   });
 });
 

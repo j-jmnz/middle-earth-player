@@ -35,6 +35,8 @@ type Screen = {
   first?: string;
   /** A save fixture opened before the screen, which makes it the run Campaigns opens on. */
   seed?: string;
+  /** The testID of the choice that must be whole in the first window with the phone on its side. */
+  sideways?: string;
   /** The table: read on its side. */
   landscape?: boolean;
 };
@@ -68,8 +70,8 @@ const ALL: readonly Screen[] = [
   { name: "Adding cards", route: "/deck/wisdom-and-wizardry", ready: "deck-editor", tap: ['[data-testid^="deck-add-"]:visible'], primary: "pool-done", first: '[data-testid^="card-"]' },
   { name: "Campaign path", route: "/path/save-e2e-lost", ready: "path-play", primary: "path-play" },
   // Two seats, each a row, both over the bar.
-  { name: "Briefing", route: "/briefing/save-e2e-duo/a-shadow-of-the-past", ready: "deal", primary: "seat-fold-1", seed: "duo" },
-  { name: "Standalone briefing", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", primary: "seat-fold-0" },
+  { name: "Briefing", route: "/briefing/save-e2e-duo/a-shadow-of-the-past", ready: "deal", primary: "seat-fold-1", sideways: "difficulty-normal", seed: "duo" },
+  { name: "Standalone briefing", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", primary: "seat-fold-0", sideways: "difficulty-normal" },
   { name: "Briefing, a long name", route: "/standalone/briefing/mustering-of-the-rohirrim", ready: "deal", primary: "seat-fold-0" },
   { name: "Briefing, the decks open", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", tap: ['[data-testid="seat-fold-0"]:visible'], primary: "deal" },
   { name: "Quest stage", route: "/table/save-e2e-duo", ready: "quest-advance", landscape: true },
@@ -80,6 +82,15 @@ const only = process.argv.includes("--only") ? (process.argv[process.argv.indexO
 const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 // The screens whose words are longest in German, the longest of the menu languages (docs/design-system.md, Type).
 const GERMAN = new Set(["Language", "Language, the list open", "Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
+
+// The screens also read with the phone on its side, which Settings' Screen orientation allows. The dock is a rail there, and half the height goes to the head,
+// so a list's first item has no line to keep; the main button counts where it is on the first screen, and a briefing shows its first choice.
+const SIDEWAYS = new Set(["Campaigns", "Campaigns, two seats", "Scenarios", "Decks", "Cards", "Cards filter", "News", "Briefing", "Standalone briefing"]);
+
+function onItsSide({ first: _, primary, sideways, seed = "lost", ...screen }: Screen): Screen {
+  const shown = sideways ?? (/^Campaigns|filter$/.test(screen.name) ? primary : undefined);
+  return { ...screen, seed, ...(shown ? { primary: shown } : {}) };
+}
 
 async function readScreen(app: App, screen: Screen, size: Size, language: string): Promise<string[]> {
   const at = `${screen.name}${language} ${size.width}x${size.height}`;
@@ -121,12 +132,14 @@ async function readSize(base: string, size: Size, language: "English" | "German"
   return found;
 }
 
-/** The table's screens, with the phone of `size` on its side. */
-async function readTable(base: string, { width, height }: Size): Promise<string[]> {
+/** The table's screens and those a player can turn, with the phone of `size` on its side. */
+async function readSideways(base: string, { width, height }: Size): Promise<string[]> {
   const size = { width: height, height: width };
   const app = await openApp({ base, size, out: path.join(ROOT, ".agent", "shots") });
   const found: string[] = [];
   try {
+    await app.seed("lost");
+    for (const screen of SCREENS.filter((item) => SIDEWAYS.has(item.name)).map(onItsSide)) found.push(...(await readScreen(app, screen, size, " (on its side)")));
     await app.seed("duo");
     for (const screen of SCREENS.filter((item) => item.landscape)) found.push(...(await readScreen(app, screen, size, "")));
   } finally {
@@ -143,7 +156,7 @@ async function main(log: Log): Promise<void> {
     const readers = [
       ...PORTRAITS.map((size) => () => readSize(base, size, "English", log)),
       ...PORTRAITS.map((size) => () => readSize(base, size, "German", log)),
-      ...PORTRAITS.map((size) => () => readTable(base, size)),
+      ...PORTRAITS.map((size) => () => readSideways(base, size)),
     ];
     const found: string[] = [];
     await eachAtOnce(readers, READERS, async (read) => {

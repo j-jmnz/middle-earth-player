@@ -10,7 +10,7 @@ import { ChoiceList } from "../../ui/choices/choice-list.tsx";
 import { Segmented } from "../../ui/choices/segmented.tsx";
 import { SettingSwitch } from "../../ui/setting-switch.tsx";
 import { useSettingLine } from "../../ui/use-size-class.ts";
-import { confirmTimeWords, featsWords, fogLine, fullCardWords, markColorWords, onOffWords, portraitSizeWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, tableLookWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";
+import { confirmTimeWords, featsWords, fogLine, fullCardWords, markColorWords, onOffWords, orientationWords, portraitSizeWords, qualityWords, reduceMotionWords, revealWaitWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, tableLookWords, themeLabels, themeWords, titleFaceWords, contrastLine, type AlwaysRow } from "./settings-words.ts";
 import { drawnFor, settingTitles, type SettingId } from "./settings-catalog.ts";
 import { PLATFORM_CLAUSES, tableListDetail, useShortcutsOn } from "./settings-platform.ts";
 import { DecisionNotifyRow } from "./rows/notify-row.tsx";
@@ -23,7 +23,7 @@ import { VolumeSlider } from "../../ui/sound/volume-slider.tsx";
 import { SPEEDS } from "../../ui/motion-tokens.ts";
 import { useReduceMotion } from "../../ui/motion-run.ts";
 import { LANGUAGE_NAMES, LANGUAGE_OPTIONS, useWords } from "../../ui/words/index.ts";
-import { CARD_QUALITY_OPTIONS, FULL_CARD_OPTIONS, PORTRAIT_SIZE_OPTIONS, TABLE_LOOK_OPTIONS, CONFIRM_TIME_OPTIONS, FEATS_OPTIONS, MARK_COLOR_OPTIONS, MUSIC_SOURCE_OPTIONS, PLAYLIST_ORDER_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
+import { CARD_QUALITY_OPTIONS, FULL_CARD_OPTIONS, PORTRAIT_SIZE_OPTIONS, TABLE_LOOK_OPTIONS, CONFIRM_TIME_OPTIONS, FEATS_OPTIONS, MARK_COLOR_OPTIONS, MUSIC_SOURCE_OPTIONS, ORIENTATION_OPTIONS, PLAYLIST_ORDER_OPTIONS, REDUCE_MOTION_OPTIONS, REVEAL_WAIT_OPTIONS, STRONG_OUTLINES_OPTIONS, TABLE_LIST_OPTIONS, THEME_OPTIONS, TITLE_FACE_OPTIONS, UI_SCALE_OPTIONS, type TableSettings } from "../../ui/table-settings.ts";
 import { useTheme } from "../../ui/theme.ts";
 import { useUiScale } from "../../ui/ui-scale.ts";
 import { Text } from "../../ui/text.tsx";
@@ -126,6 +126,8 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, onOpen,
       return <ChoiceRow title={title} detail={line(w.setLineTheme)} id={tid("theme")} options={THEME_OPTIONS} words={themeWords(w)} labels={themeLabels(w)} value={settings.theme} onChange={(theme) => onChange({ theme })} />;
     case "scale":
       return <ChoiceRow title={title} id={tid("scale")} options={UI_SCALE_OPTIONS} words={scaleWords(w)} value={settings.uiScale} onChange={(uiScale) => onChange({ uiScale })} />;
+    case "orientation":
+      return <ChoiceRow title={title} detail={line(w.setLineOrientation)} id={tid("orientation")} options={ORIENTATION_OPTIONS} words={orientationWords(w)} value={settings.orientation} onChange={(orientation) => onChange({ orientation })} />;
     case "contrast":
       return <ChoiceRow title={title} detail={line(contrastLine(w))} id={tid("contrast")} options={STRONG_OUTLINES_OPTIONS} words={strongOutlinesWords(w)} value={settings.highContrast} onChange={(highContrast) => onChange({ highContrast })} />;
     case "sphereTally":

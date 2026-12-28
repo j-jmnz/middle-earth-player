@@ -1,6 +1,8 @@
-// How tall the current run's paintings are in a compact window (docs/design-system.md, Campaigns (campaign list)): their usual height
+// How tall the current run's paintings are in a compact window and in a low one, a phone or a handheld on its side (docs/design-system.md, Campaigns (campaign list)): their usual height
 // where the hero's primary still ends above the dock, less in a window too short for that. Numbers are Medium's points; `tall` is the
 // window's height over the UI scale.
+import { PAGE_INSET, RAIL, READABLE, type SizeClass } from "../../ui/size-class.ts";
+import { SIDE_PANE, sideSplit } from "../nav/split-columns.ts";
 
 /** What stands above and under the paintings: the head on two rows, the title's two lines, the next stop's name on one, Resume, and the gaps between them. */
 const AROUND = 338;
@@ -52,4 +54,45 @@ export function paintingHeight({ tall, rows, usual, inset = 0, extra = 0 }: { ta
   if (rows <= 0) return usual;
   const room = tall - inset - extra - AROUND - DOCK - CLEAR - heroDrop(tall) - ROW_GAP * (rows - 1);
   return Math.max(LEAST, Math.min(usual, Math.floor(room / rows)));
+}
+
+/** Under this height a window past compact is low: a 1080p handheld's 540 screen points at Small (617) are, and with two seats the tall hero's primary would end under its foot. */
+const LOW_WINDOW = 620;
+
+/** Whether the hero is a low one: a phone or a handheld on its side, or a tablet's or a browser's window as low as one. */
+export function isLowHero(size: SizeClass, tall: number): boolean {
+  return size !== "compact" && tall < LOW_WINDOW;
+}
+
+/** The drop of a low hero's words: they start right under the head in a short window, where the primary under them needs the height, and lower as it grows. */
+export function lowDrop(tall: number): number {
+  return Math.min(96, Math.max(8, tall - 540));
+}
+
+/** What stands around a low hero's paintings besides the drop: the head, one line of the title at 38, the next stop's name, Resume, and the gaps. */
+const LOW_AROUND = 284;
+
+/** The room a low hero's title has in a window `width` wide: beside the rail, the hero's column where the other journeys can stand beside it, else a reading column. */
+export function lowTitleRoom(size: SizeClass, width: number): number {
+  const page = width - RAIL - 2 * PAGE_INSET;
+  const split = size === "expanded" ? sideSplit(page, 1, SIDE_PANE) : null;
+  return split ? split.main : Math.min(page, READABLE);
+}
+
+/** The least a low hero's painting keeps: its marks and a dense name on one line, since its tiles are wide. */
+const LOW_LEAST = 46;
+/** The points the gaps around them give up before the paintings are left out. */
+const LOW_SLACK = 38;
+
+/** The height a low hero's title takes past its one line, `room` wide: a line over it, and its lines after the first. */
+export function lowTitleExtra({ title, overline = false, room }: { title: string; overline?: boolean; room: number }): number {
+  return (overline ? OVERLINE : 0) + (wordLines(title, TITLE.size, room) - 1) * TITLE.line;
+}
+
+/** A low hero's painting's height with `rows` seats: `usual`, or its even share of the room left when the primary must end on the first screen; 0, no paintings, where the least ones do not fit. */
+export function lowPaintingHeight({ tall, rows, usual, inset = 0, extra = 0 }: { tall: number; rows: number; usual: number; inset?: number; extra?: number }): number {
+  if (rows <= 0) return usual;
+  const room = tall - inset - extra - LOW_AROUND - lowDrop(tall) - ROW_GAP * (rows - 1);
+  if (rows * LOW_LEAST > room + LOW_SLACK) return 0;
+  return Math.max(LOW_LEAST, Math.min(usual, Math.floor(room / rows)));
 }

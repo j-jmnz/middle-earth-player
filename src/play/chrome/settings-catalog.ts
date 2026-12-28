@@ -11,6 +11,7 @@ export type SettingId =
   | "language"
   | "theme"
   | "scale"
+  | "orientation"
   | "contrast"
   | "sphereTally"
   | "titleFace"
@@ -62,7 +63,7 @@ export type CategoryId = "look" | "language" | "motion" | "sound" | "playing" | 
 // What a platform draws: the web and the desktop have a mouse (Show the full card); the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
 // files, the web app (settings-platform.ts).
-export type SettingsPlatform = { haptics: boolean; notices?: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: "official" | "fan-made"; accounts?: boolean; statistics?: boolean; onlinePlay?: boolean; mouse?: boolean };
+export type SettingsPlatform = { haptics: boolean; notices?: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: "official" | "fan-made"; accounts?: boolean; statistics?: boolean; onlinePlay?: boolean; mouse?: boolean; turns?: boolean };
 
 // The words that find the Saves page for its Online save group (`catWordsAccount`). They are searched only where the platform says the account server is live (`accounts`, set by screens/settings/platform.ts),
 // so a player finds no trace of accounts before it is.
@@ -74,6 +75,7 @@ export function settingTitles(w: Words = wordsNow()): Readonly<Record<SettingId,
     language: w.languageTitle,
     theme: w.setTitleTheme,
     scale: w.setTitleScale,
+    orientation: w.setTitleOrientation,
     contrast: w.setTitleContrast,
     sphereTally: w.setTitleSphereTally,
     titleFace: w.setTitleTitleFace,
@@ -128,6 +130,7 @@ function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
     language: w.languageLine,
     theme: w.setLineTheme,
     scale: "",
+    orientation: w.setLineOrientation,
     contrast: contrastLine(w),
     sphereTally: w.setLineSphereTally,
     titleFace: w.setLineTitleFace,
@@ -181,6 +184,7 @@ function keywordsOf(w: Words): Readonly<Record<SettingId, string>> {
     language: w.wordsLanguage,
     theme: w.wordsTheme,
     scale: w.wordsScale,
+    orientation: w.wordsOrientation,
     contrast: w.wordsContrast,
     sphereTally: w.wordsSphereTally,
     titleFace: w.wordsTitleFace,
@@ -254,7 +258,7 @@ export type CategoryDef = { id: CategoryId; rows: readonly SettingId[] };
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly CategoryDef[] = [
-  { id: "look", rows: ["theme", "scale", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
+  { id: "look", rows: ["theme", "scale", "orientation", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
   // Language holds the menu language; its page holds the card pictures' language beside it (src/screens/settings/language/page.tsx).
   { id: "language", rows: ["language"] },
   { id: "motion", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"] },
@@ -355,6 +359,8 @@ export function shown(id: SettingId, platform: SettingsPlatform): boolean {
   if (id === "tableList") return platform.tableList;
   // A mouse is on the web and the desktop only (settings-platform.canvaskit.ts).
   if (id === "fullCard") return platform.mouse === true;
+  // Only the phone app can hold a screen in portrait or landscape: a browser and a desktop window have the shape the player gives them.
+  if (id === "orientation") return platform.turns === true;
   if (id === "sounds" || id === "soundVolume" || id === "decisionSound") return platform.sounds;
   if (MUSIC_ROWS.includes(id)) return platform.music;
   // Only a phone can stop another app's audio, and only an app that plays something has a reason to.

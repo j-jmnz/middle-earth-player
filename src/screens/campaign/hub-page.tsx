@@ -11,7 +11,7 @@ import { useUiScale } from "../../ui/ui-scale";
 import { useSizeClass } from "../../ui/use-size-class";
 import { HeroArt } from "../art/art";
 import { HubHeader, Screen, ScreenScroll } from "../kit/chrome";
-import { heroDrop as heroDropOf } from "./hub-fit";
+import { heroDrop as heroDropOf, isLowHero, lowDrop } from "./hub-fit";
 import { SHADOW_ROOM } from "../kit/chrome-frame";
 import { ToastView } from "../kit/toast-view";
 import { useFirstAward } from "../feats/use-first-award";
@@ -44,15 +44,16 @@ type HeadProps = {
  */
 function useHubHead({ testID, title, actions, hero, heroAction, heroTestID, sceneId, others, headOnly = false }: HeadProps): { head: ReactNode; art: ReactNode; wide: boolean } {
   const s = useUiScale();
-  const { width, height } = useSizeClass();
+  const { width, height, size: windowSize } = useSizeClass();
   const columns = useSplitColumns(SIDE_PANE);
   const { size } = columns;
   const split = size === "expanded" && hero && others ? columns.side : null;
   const twoColumns = split != null;
-  // The hero words sit low over the scene: the scene's art fills the top of the page and they start where it begins to fade. A short
+  // The hero words sit low over the scene: the scene's art fills the top of the page and they start where it begins to fade. A low
   // or scaled window (its height in points over the UI scale) drops them less, so the hero's primary stays on the first screen.
   const tall = height / s;
-  const heroDrop = hero ? (size === "compact" ? heroDropOf(tall) : clamp(tall * 0.2, 96, 330)) * s : 0;
+  const wideDrop = isLowHero(windowSize, tall) ? lowDrop(tall) : clamp(tall * 0.2, 96, 330);
+  const heroDrop = hero ? (size === "compact" ? heroDropOf(tall) : wideDrop) * s : 0;
   const header = <HubHeader title={title}>{actions}</HubHeader>;
   // On a tablet the hero keeps a readable measure rather than spanning its column.
   const measure = size === "expanded" ? { maxWidth: 620 * s } : undefined;

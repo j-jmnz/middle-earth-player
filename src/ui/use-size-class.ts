@@ -5,10 +5,10 @@
 import { createContext, createElement, useContext, useEffect, useState, type ReactNode } from "react";
 import { Dimensions, useWindowDimensions, type ScaledSize } from "react-native";
 
-import { fillsWidth, heightUnderKeyboard, isLargeWindow, isShortWindow, isSmallPhone, isSmallTable, isTabletScreen, settingLineStyles, showsRail, sizeClass, type ControlSlot, type SettingLine, type SizeClass } from "./size-class.ts";
+import { fillsWidth, heightUnderKeyboard, isLargeWindow, isShortWindow, isSmallPhone, isSmallTable, isTabletScreen, settingLineStyles, showsRail, sizeClass, tabsAtSide, type ControlSlot, type SettingLine, type SizeClass } from "./size-class.ts";
 import { useUiScale } from "./ui-scale.ts";
 
-export type SizeInfo = { size: SizeClass; width: number; height: number; s: number; rail: boolean; large: boolean; short: boolean; small: boolean };
+export type SizeInfo = { size: SizeClass; width: number; height: number; s: number; rail: boolean; sideTabs: boolean; large: boolean; short: boolean; small: boolean };
 
 // The page's own height on the web, which a keyboard does not change; 0 elsewhere.
 const pageHeight = (): number => (typeof document === "undefined" ? 0 : document.documentElement.clientHeight);
@@ -18,7 +18,10 @@ export function useSizeClass(): SizeInfo {
   const { width, height } = useWindowDimensions();
   const s = useUiScale();
   const size = sizeClass(width, s);
-  return { size, width, height, s, rail: showsRail(size), large: isLargeWindow(width, height, s), short: isShortWindow(height, s), small: isSmallPhone(width, heightUnderKeyboard(height, pageHeight()), s) };
+  const short = isShortWindow(height, s);
+  // Without the keyboard, so the tabs do not move while the player types.
+  const steady = heightUnderKeyboard(height, pageHeight());
+  return { size, width, height, s, rail: showsRail(size), sideTabs: tabsAtSide(size, isShortWindow(steady, s)), large: isLargeWindow(width, height, s), short, small: isSmallPhone(width, steady, s) };
 }
 
 /** Whether the window is a small phone's on its side (size-class.ts, isSmallTable). */

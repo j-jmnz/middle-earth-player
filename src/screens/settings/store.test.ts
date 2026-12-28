@@ -162,6 +162,13 @@ describe("parseSettings table look", () => {
     expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, portraitSize: "small" }))).portraitSize).toBe("small");
   });
 
+  it("defaults Screen orientation to Auto, keeps a stored choice, and goes back to Auto on a reset", () => {
+    expect(parseSettings({}).orientation).toBe("auto");
+    expect(parseSettings({ orientation: "sideways" }).orientation).toBe("auto");
+    expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, orientation: "landscape" }))).orientation).toBe("landscape");
+    expect(restoreDefaults({ ...DEFAULT_SETTINGS, orientation: "landscape" }).orientation).toBe("auto");
+  });
+
   it("defaults Show the full card to a press, and keeps a stored hover", () => {
     expect(parseSettings({}).fullCardWith).toBe("press");
     expect(parseSettings({ fullCardWith: "tap" }).fullCardWith).toBe("press");

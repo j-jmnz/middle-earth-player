@@ -3,7 +3,7 @@
 // pinned Deal bar. One seat's fellowship is seat-picker.tsx.
 import { useRouter } from "expo-router";
 import { createContext, useDeferredValue, useMemo, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
-import { ScrollView, View, useWindowDimensions, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
+import { ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 
 import type { Problem, ScenarioFacts } from "../../campaign/briefing";
@@ -22,7 +22,7 @@ import { useListPreview } from "../pool/list-preview";
 import { fanMadeShown } from "../data/fan-made";
 import { FanMadeNote } from "./fan-made-note";
 import { ActionBar, Chevron, Chip, Column, FloatingBarShade, IconButton, Label, ListRow, NavBar, PrimaryButton, Screen, Section, Segmented, TwoPane, useTitleShadow } from "../kit/chrome";
-import { BRIEFING_SCENE_RANGE } from "./layout";
+import { BRIEFING_SCENE_RANGE, lowScene, sceneHeight } from "./layout";
 import { useDatabases } from "../data/databases";
 import { usePalette } from "../kit/palette-hook";
 import { PAGE_INSET, capWidth } from "../../ui/size-class";
@@ -48,9 +48,6 @@ function difficultyNote(difficulty: Difficulty, w: Words, startingResources?: St
 // The Eye of Sauron marks Nightmare on the switch (the Scenarios list's game line and the table's top bar carry it too).
 const DIFFICULTY_ICONS: Partial<Record<Difficulty, "nightmare">> = { Nightmare: "nightmare" };
 
-// The scene's height, and on a small phone, where the choices would start under the first window.
-const BANNER_HEIGHT = 330;
-const SMALL_BANNER = 210;
 
 /** A saved deck's cards, or its side deck (which the loadout takes a loot deck from, src/catalog/loot.ts), one code per copy. */
 export function expand(cards: readonly { code: string; count: number }[] | undefined): string[] {
@@ -130,18 +127,17 @@ export function BriefingScreen({
       {aside}
     </>
   );
-  const { size, s, small } = useSizeClass();
-  const bannerHeight = small ? SMALL_BANNER : BANNER_HEIGHT;
-  // Two panes: the scene is as tall as the window at most, so a short landscape window shows the name and stages at its foot.
-  const { height: windowHeight } = useWindowDimensions();
+  const { size, s, small, short, height: windowHeight } = useSizeClass();
+  const low = lowScene({ size, small, short });
+  const bannerHeight = sceneHeight({ size, small, short, tall: windowHeight / s });
   const side = { paddingLeft: 24 * s + insets.left, paddingRight: 24 * s + insets.right };
   // Past the scene, a night bar shows behind Back and Booklet so they never sit on the words that scroll under them. The shade
   // belongs to the layout whose scroll set it: a window crossing 840 pt remounts the scroll, so the other layout starts clear.
   const expanded = size === "expanded";
   const [shade, setShade] = useState({ expanded, past: false });
   const past = shade.expanded === expanded && shade.past;
-  // A small phone's scene is low, so its name reaches Back sooner.
-  const threshold = (small ? 60 : bannerHeight - 80) * s;
+  // A low scene's name reaches Back sooner.
+  const threshold = (low ? 60 : bannerHeight - 80) * s;
   const onScroll = (event: NativeSyntheticEvent<NativeScrollEvent>) => {
     const next = event.nativeEvent.contentOffset.y > threshold;
     if (next !== past) setShade({ expanded, past: next });
@@ -175,6 +171,7 @@ export function BriefingScreen({
   // Medium keeps the phone's order in a reading column under the full-width scene.
   const cap = capWidth(size, "readable", s);
   const column = cap == null || expanded ? undefined : ({ width: "100%", maxWidth: cap, alignSelf: "center" } as const);
+  // In two panes the scene is as tall as the window at most, so a short landscape window shows the name and stages at its foot.
   const scene = (
     // Faded out at its foot, and in two panes at its right edge too, so it ends in the fog with no line (GroundedScene).
     <GroundedScene scenarioId={scenarioId} height={expanded ? Math.min(560 * s + top, windowHeight) : bannerHeight * s + top} shade={0.4} fade={0.25} edge={expanded}>
@@ -255,7 +252,7 @@ export function BriefingScreen({
       >
         {scene}
         <View style={side}>
-          {small && banner && scenarioId && fanMadeShown() ? <FanMadeNote scenarioId={scenarioId} /> : null}
+          {low && banner && scenarioId && fanMadeShown() ? <FanMadeNote scenarioId={scenarioId} /> : null}
           {column ? (
             <View style={column}>
               {children}
@@ -287,8 +284,8 @@ export function BriefingScreen({
 function BannerWords({ eyebrow, name, titleTestID }: { eyebrow: string; name: string; titleTestID: string }) {
   const titleShadow = useTitleShadow();
   const light = useTheme() === "light";
-  const { size, s, small } = useSizeClass();
-  const big = small ? 28 : size === "compact" ? 36 : 56;
+  const { size, s, small, short } = useSizeClass();
+  const big = lowScene({ size, small, short }) ? 28 : size === "compact" ? 36 : 56;
   return (
     <>
       {/* Every word over the scene carries the title's shadow: a long name pushes the overline up into the bright sky. */}
@@ -321,14 +318,14 @@ function StageChips({ stages }: { stages: readonly string[] }) {
 
 /** Over the scene: an overline with the scenario's number and its campaign, its name large, and its stages in order as chips. */
 export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: ScenarioFacts; eyebrow: string; scenarioId?: string }) {
-  const { small } = useSizeClass();
+  const low = lowScene(useSizeClass());
   return (
     <>
       <BannerWords eyebrow={eyebrow} name={facts.name} titleTestID="briefing-title" />
-      {/* A small phone's scene has no room for them; a briefing's Quest cards rows open each stage. */}
-      {small ? null : <StageChips stages={facts.stages} />}
-      {/* The frame puts it under a small phone's scene, which is too low for it. */}
-      {scenarioId && fanMadeShown() && !small ? <FanMadeNote scenarioId={scenarioId} /> : null}
+      {/* A low scene has no room for them; a briefing's Quest cards rows open each stage. */}
+      {low ? null : <StageChips stages={facts.stages} />}
+      {/* The frame puts it under a low scene, which has no room for it. */}
+      {scenarioId && fanMadeShown() && !low ? <FanMadeNote scenarioId={scenarioId} /> : null}
     </>
   );
 }
@@ -467,10 +464,11 @@ export function DealBar({
 }) {
   const w = useWords();
   const note = waiting ?? dealSentence(dropsOpen, w);
-  const { size, small } = useSizeClass();
-  // A small phone's bar gives one reason at a time, the first to put right, so the choices keep the window.
+  const { size, small, short } = useSizeClass();
+  // The bar on a small phone, and on a phone on its side, gives one reason at a time, the first to put right, so the choices keep the window.
+  const brief = lowScene({ size, small, short });
   const lines = dealLines(problems, w);
-  const said = small ? lines.slice(0, 1) : lines;
+  const said = brief ? lines.slice(0, 1) : lines;
   // Stacked over a phone's full-width button the lines are centred; elsewhere they start where the button does.
   const noteClass = size === "compact" ? "text-center" : "";
   const notes = (
@@ -480,13 +478,13 @@ export function DealBar({
           {line.text}
         </Label>
       ))}
-      {dealError && (problems.length === 0 || !small) ? (
+      {dealError && (problems.length === 0 || !brief) ? (
         <Label tone="danger" testID="briefing-deal-error" className={small ? "text-center" : ""}>
           {dealError}
         </Label>
       ) : null}
       {children}
-      {note && (problems.length === 0 || !small) ? (
+      {note && (problems.length === 0 || !brief) ? (
         <Label tone="muted" testID="briefing-deal-note" className={noteClass}>
           {note}
         </Label>

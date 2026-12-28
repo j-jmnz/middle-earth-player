@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fieldCap, SEARCH_WIDTH, fillsWidth, gutter, isLargeWindow, heightUnderKeyboard, isShortWindow, isSmallPhone, isSmallTable, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, SETTING_WORDS_MIN } from "./size-class.ts";
+import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fieldCap, SEARCH_WIDTH, fillsWidth, gutter, isLargeWindow, heightUnderKeyboard, isShortWindow, isSmallPhone, isSmallTable, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, tabsAtSide, SETTING_WORDS_MIN } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -74,6 +74,11 @@ describe("size class", () => {
     expect(showsRail("compact")).toBe(false);
     expect(showsRail("medium")).toBe(false);
     expect(showsRail("expanded")).toBe(true);
+    // A phone on its side has its tabs at the left too, where a dock would take a fifth of the height; upright, and in a taller medium window, the dock stays.
+    expect(tabsAtSide("medium", true)).toBe(true);
+    expect(tabsAtSide("expanded", false)).toBe(true);
+    expect(tabsAtSide("medium", false)).toBe(false);
+    expect(tabsAtSide("compact", true)).toBe(false);
   });
 
   it("calls a window large from 1200 logical points, unless it is short", () => {
