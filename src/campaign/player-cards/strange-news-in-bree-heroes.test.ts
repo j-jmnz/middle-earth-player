@@ -81,6 +81,17 @@ describe("Pallando (308002:A:1, A:2)", () => {
     expect(triggers(run.state, tab)).not.toContain("308002:response:1");
   });
 
+  // "ready an Istari hero", with no "you control": the hero of another player is offered too.
+  it("308002:A:2 Pallando: readies an Istari hero of another player", () => {
+    const tab = table(EFFECTS, { seats: 2, heroes: [{ code: PALLANDO, seat: 0 }, { code: ALATAR, seat: 1 }], hand: [{ code: CANNOT_PASS, seat: 0 }], playerDeck: fillers(CARD, 5) });
+    const [pallando, alatar] = [idsOf(tab, PALLANDO), idsOf(tab, ALATAR)];
+    let run = play({ ...begin(tab.state), state: updateCard(tab.state, alatar, { exhausted: true }) }, tab, idsOf(tab, CANNOT_PASS));
+    if (run.state.window?.kind === "choose") run = send(run, { type: "Choose", optionId: "discard" }, tab.ctx);
+    expect(triggers(run.state, tab)).toContain("308002:response:1");
+    run = trigger(run, tab, pallando, "308002:response:1");
+    expect(run.state.cards[alatar]?.exhausted).toBe(false);
+  });
+
   lineSpec("308002:A:1", "Pallando: a Lore icon while the player controls exactly 2 heroes", (effects) => {
     const two = table(effects, { heroes: [{ code: PALLANDO, seat: 0 }, { code: WARRIOR, seat: 0 }] });
     expect(modifiedStat(two.state, two.state.cards[idsOf(two, PALLANDO)]!, "loreIcon", two.ctx.cards)).toBeGreaterThan(0);

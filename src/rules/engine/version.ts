@@ -323,9 +323,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 115, scenarios: ["the-long-arm-of-mordor"], note: "Kahliel, and player cards that name a hero's resource pool, can reach the pool of a hero in the staging area or of a guarded hero." },
   { version: 115, scenarios: ["the-uruk-hai"], note: "Eastemnet adds its resource to the pool of each Captive as well, and player cards that name a hero's resource pool can reach a Captive's pool." },
   { version: 115, scenarios: ["voyage-across-belegaer", "flight-of-the-stormcaller", "the-city-of-corsairs", "a-storm-on-cobas-haven"], note: "The Duskbringer can add its resource to the pool of any player's hero." },
+  { version: 116, scenarios: "all", note: "Merry (Tactics) can ready any other character that took part in the attack, also a ranged character of another player. Pallando can ready an Istari hero of any player." },
 ];
 
-export const ENGINE_VERSION = 115;
+export const ENGINE_VERSION = 116;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

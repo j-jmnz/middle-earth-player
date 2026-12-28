@@ -4,6 +4,8 @@ import type { Effect, Instruction, PickSpec } from "../../../catalog/boundary.ts
 // Rods of the Five, the threat a failed quest raises) are in src/catalog/families/fellsummer.ts; side B of Rods of the Five (308011) is in families/player-objectives.ts.
 const ISTARI_HERO = { type: "hero", control: "you", trait: "Istari" } as const;
 const READY_ISTARI_HERO = { ...ISTARI_HERO, state: "ready" } as const;
+// "ready an Istari hero" does not say "you control": any player's.
+const EXHAUSTED_ISTARI_HERO = { type: "hero", control: "any", trait: "Istari", state: "exhausted" } as const;
 const ISTARI_CHARACTER = { type: "character", control: "you", trait: "Istari" } as const;
 const PLAYER_SIDE_QUEST = { type: "card", control: "any", cardType: "player-side-quest" } as const;
 const EXACTLY_TWO_HEROES = { kind: "count", pick: { type: "hero", control: "you" }, min: 2, max: 2 } as const;
@@ -22,7 +24,7 @@ export const RECORDS: readonly Effect[] = [
   // 308002 Pallando.
   { id: "308002:constant:1", cardCode: "308002", lines: ["308002:A:1"], timing: "constant", condition: EXACTLY_TWO_HEROES, instructions: [{ verb: "ModifyStat", stat: "loreIcon", amount: 1, until: "whileSourceInPlay", target: "self" }] },
   { id: "308002:setup:1", cardCode: "308002", lines: ["308002:A:1"], timing: "setup", condition: EXACTLY_TWO_HEROES, instructions: [BLUE_STAFF] },
-  { id: "308002:response:1", cardCode: "308002", lines: ["308002:A:2"], timing: "response", trigger: "eventResolved", eventSeat: "you", subject: { type: "card", control: "you", cardType: "event", trait: "Spell" }, limit: "oncePerRound", condition: { kind: "canPick", pick: { ...ISTARI_HERO, state: "exhausted" } }, instructions: [{ verb: "Pick", pick: { ...ISTARI_HERO, state: "exhausted" } }, { verb: "Ready", target: "picked" }] },
+  { id: "308002:response:1", cardCode: "308002", lines: ["308002:A:2"], timing: "response", trigger: "eventResolved", eventSeat: "you", subject: { type: "card", control: "you", cardType: "event", trait: "Spell" }, limit: "oncePerRound", condition: { kind: "canPick", pick: EXHAUSTED_ISTARI_HERO }, instructions: [{ verb: "Pick", pick: EXHAUSTED_ISTARI_HERO }, { verb: "Ready", target: "picked" }] },
   // 308003 Luin Cultist.
   { id: "308003:action:1", cardCode: "308003", lines: ["308003:A:1"], timing: "action", cost: { kind: "exhaustSelf" }, instructions: [{ verb: "ReduceNextCost", pick: { type: "card", control: "you", trait: "Spell" }, amount: 1, until: "endOfRound", fromHand: true }] },
   { id: "308003:action:2", cardCode: "308003", lines: ["308003:A:2"], timing: "action", cost: { kind: "exhaustSelf" }, condition: { kind: "canPick", pick: { type: "card", control: "you", from: "discard", trait: "Spell" } }, instructions: [{ verb: "Pick", pick: { type: "card", control: "you", from: "discard", trait: "Spell" } }, { verb: "PutOnDeck", position: "shuffle", target: "picked" }] },

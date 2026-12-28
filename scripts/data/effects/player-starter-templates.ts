@@ -52,6 +52,7 @@ export const PLAYER_STARTER_TEMPLATES: readonly Template[] = [
     pattern: /^Response: After you engage an enemy with an engagement cost higher than your threat, draw (\d+|an?|one) cards?\.$/,
     build: (match) => [{ timing: "response", trigger: "engaged", condition: { kind: "engagedAboveThreat" }, instructions: [{ verb: "Draw", amount: count(match[1]) }] }],
   },
+  // No "you control" on the line: a ranged character of another player that joined the attack (rr.step-6-8-1) may be readied.
   {
     id: "response-attack-destroys-enemy-ready-participant",
     pattern: /^Response: After \{self\} participates in an attack that destroys an enemy, ready another character that participated in that attack\.$/,
@@ -59,7 +60,7 @@ export const PLAYER_STARTER_TEMPLATES: readonly Template[] = [
       {
         timing: "response",
         trigger: "attackDestroyed",
-        instructions: [{ verb: "Pick", pick: { type: "character", control: "you", participating: true, state: "exhausted", other: true } }, { verb: "Ready", target: "picked" }],
+        instructions: [{ verb: "Pick", pick: { type: "character", control: "any", participating: true, state: "exhausted", other: true } }, { verb: "Ready", target: "picked" }],
       },
     ],
   },

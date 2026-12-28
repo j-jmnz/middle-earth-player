@@ -19,6 +19,7 @@ const MERRY = "141003";
 const PIPPIN = "141004";
 const THEODRED = "01002";
 const EOWYN = "01007";
+const LEGOLAS = "01005";
 const GANDALF_HERO = "142002";
 const BOROMIR = "142004";
 const AXEHAND = "01028";
@@ -34,7 +35,7 @@ let base: Awaited<ReturnType<typeof starterBase>>;
 
 beforeAll(async () => {
   base = await starterBase();
-  for (const [code, printed] of await loadPrinted([HALBARAD, AXE])) base.cards.set(code, printed);
+  for (const [code, printed] of await loadPrinted([HALBARAD, AXE, LEGOLAS])) base.cards.set(code, printed);
   base.cards.set(WEAK, definePrinted({ code: WEAK, name: "Weak", type: "enemy", threat: 1, engagementCost: 2, attack: 1, defense: 0, health: 1 }));
 });
 
@@ -161,6 +162,22 @@ describe("Merry (141003:A:2)", () => {
     expect(run.state.cards[merry]?.exhausted).toBe(true);
     // The next attack is asked for again.
     expect(run.state.window).toEqual({ kind: "playerAttack" });
+  });
+
+  // rr.step-6-8-1: a ranged character of another player joins the attack; the line does not say "you control".
+  it("readies a ranged character of another player that took part, and no character that did not", () => {
+    const tab = table({ seats: 2, heroes: [{ code: MERRY, seat: 0 }, { code: SAM, seat: 0 }, { code: LEGOLAS, seat: 1 }, { code: EOWYN, seat: 1 }], allies: [{ code: BOROMIR, seat: 0 }], engaged: [{ code: WEAK, seat: 0 }] });
+    const [merry, legolas, boromir] = [idsOf(tab, MERRY), idsOf(tab, LEGOLAS), idsOf(tab, BOROMIR)];
+    const tired = exhaust(tab, idsOf(tab, SAM), idsOf(tab, EOWYN));
+    const combat = { ...withMode(tired.state, "playerAttacks"), window: { kind: "playerAttack" as const }, activeSeat: 0 };
+    let run = send(begin(combat), { type: "DeclareAttackers", enemyId: idsOf(tab, WEAK), attackerIds: [merry, boromir, legolas] }, tab.ctx);
+    // Legolas's own Response to the attack is asked first.
+    run = send(run, { type: "Pass" }, tab.ctx);
+    run = send(run, { type: "Trigger", cardId: merry, effectId: "141003:response:1" }, tab.ctx);
+    expect(choices(run, tab).sort()).toEqual([boromir, legolas].sort());
+    run = send(run, { type: "Choose", optionId: legolas }, tab.ctx);
+    expect(run.state.cards[legolas]?.exhausted).toBe(false);
+    expect(run.state.cards[boromir]?.exhausted).toBe(true);
   });
 
   it("is not offered when the enemy survives", () => {
