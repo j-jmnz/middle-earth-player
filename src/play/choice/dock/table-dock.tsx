@@ -10,7 +10,7 @@ import { showsReason } from "./fit.ts";
 import { PauseReasonLine } from "./pause-reason-line.tsx";
 import { DockButtons, type DockExtra } from "./buttons.tsx";
 import { lineCount } from "./armed-room.ts";
-import { isDense, labelChars, PILL_PT, planWords, rowsRoom, smallPictures, TITLE_PX, trayRoom, wordsWindow } from "./budget.ts";
+import { isDense, labelChars, PILL_PT, plannedBlock, planWords, rowsRoom, smallPictures, TITLE_PX, trayRoom, wordsWindow } from "./budget.ts";
 import { RowsRoom } from "./rows-room.ts";
 import { dockLines } from "./lines.ts";
 import { useReaderMoment } from "./use-reader-moment.ts";
@@ -99,6 +99,7 @@ export function TableDock({
   onTop,
   onHeight,
   onNumbers,
+  numbersTaken = 0,
   lineCap,
 }: {
   // The step in words ("Combat", "Pauses on, Combat"): not drawn, the rail names the phase; a screen reader hears it before the title.
@@ -158,6 +159,8 @@ export function TableDock({
   onHeight?: (height: number, hasNumbers: boolean) => void;
   // The height of the readout's numbers row while it shows: the head plans against the dock with it, whether or not the quest meter has taken it over (command-head.ts, dockWithNumbers).
   onNumbers?: (height: number) => void;
+  // The height of the numbers row the quest meter has taken from the readout, 0 while the dock draws it: the words and the rows are budgeted as if it stood here (dock/budget.ts, plannedBlock).
+  numbersTaken?: number;
 }) {
   const t = useTableTokens();
   const w = useWords();
@@ -171,6 +174,7 @@ export function TableDock({
   useReaderMoment(titleRef, { momentKey, title: lead + title, note, stay });
   // A reader hears the moment's note after the title, as its hint (use-reader-moment.ts).
   const readerHint = useReaderMode() ? momentHint(note) : undefined;
+  // `block` is the pinned block as it is planned against, the numbers row in it whether or not the quest meter has taken it.
   const [room, setRoom] = useState({ column: 0, block: 0, text: 198 });
   const measure = () => root.current?.measureInWindow((_x, y) => onTop?.(Math.round(y)));
   // The folded line is one line on a short phone (under DENSE_BELOW tall, as the choice rows) and two on a taller one.
@@ -264,7 +268,7 @@ export function TableDock({
         <RowsRoom value={dense && trayOpen && room.column > 0 ? rowsRoom({ column: room.column, block: room.block, titleLines: plan.titleLines, dense, text: fontScale }, s) : 0}>{tray}</RowsRoom>
         <View
           collapsable={false}
-          onLayout={(event) => setRoom((now) => ({ ...now, block: Math.round(event.nativeEvent.layout.height) }))}
+          onLayout={(event) => setRoom((now) => ({ ...now, block: plannedBlock(Math.round(event.nativeEvent.layout.height), numbersTaken) }))}
           className={dense ? "gap-0.5" : "gap-1"}
           style={{ flexShrink: 0, paddingTop: trayOpen ? (dense ? 2 : 4) * s : 0 }}
         >

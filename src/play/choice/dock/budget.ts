@@ -87,6 +87,18 @@ export function moreBelow(viewport: number, content: number, offset: number): bo
   return viewport > 0 && content - viewport - offset > 2;
 }
 
+// Two heights measured apart are rounded apart: their sum can be this much under the height measured whole.
+const MEASURE_ROUND = 1;
+
+/**
+ * The pinned block's height the words and the rows are budgeted against: the `measured` block, with the numbers row the quest meter has taken
+ * (`taken`, 0 while the dock draws it or there is none) counted back, never under the block that draws it. The meter then never gives the
+ * dock more lines than it had without it, so the dock does not grow under the meter, turn it off (column-plan.ts) and shrink again, frame after frame.
+ */
+export function plannedBlock(measured: number, taken: number): number {
+  return taken > 0 ? measured + taken + MEASURE_ROUND : measured;
+}
+
 /** The height of the words' window: the dock's room (the column less its padding) less its measured pinned block. */
 export function wordsWindow(a: { room: number; block: number; dense?: boolean }, scale = 1): number {
   return Math.max(0, (a.room - a.block) / scale - (a.dense ? DOCK_PAD_DENSE_PX : DOCK_PAD_PX)) * scale;

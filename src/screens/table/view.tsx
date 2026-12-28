@@ -392,6 +392,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
                 setDockHasNumbers(hasNumbers);
               }}
               onNumbers={setNumbersRow}
+              numbersTaken={meterShown && questNumbers && !line ? numbersRow : 0}
             />
           </View>
         </View>

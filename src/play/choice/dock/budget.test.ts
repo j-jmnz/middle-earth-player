@@ -2,7 +2,7 @@ import { readdirSync, readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import { armedLines, armedRoom, armedWords } from "./armed-room.ts";
-import { detailLines, moreBelow, DOCK_PAD_DENSE_PX, DOCK_PAD_PX, LABEL_PX, labelChars, linesPlace, LIST_PICTURE, LIST_PICTURE_SMALL, PILL_PT, planWords, rowsRoom, smallPictures, titleLinesOf, TITLE_PX, TRAY_LABEL_LINE_PX, TRAY_ROW_FRAME_PX, trayRoom, wordsWindow } from "./budget.ts";
+import { detailLines, moreBelow, DOCK_PAD_DENSE_PX, DOCK_PAD_PX, LABEL_PX, labelChars, linesPlace, LIST_PICTURE, LIST_PICTURE_SMALL, PILL_PT, plannedBlock, planWords, rowsRoom, smallPictures, titleLinesOf, TITLE_PX, TRAY_LABEL_LINE_PX, TRAY_ROW_FRAME_PX, trayRoom, wordsWindow } from "./budget.ts";
 import { dockColumn } from "./fit.ts";
 import { dockLines } from "./lines.ts";
 
@@ -250,5 +250,14 @@ describe("the cue that more rows lie below", () => {
     expect(moreBelow(120, 300, 180)).toBe(false);
     expect(moreBelow(120, 300, 179)).toBe(false);
     expect(moreBelow(120, 300, 170)).toBe(true);
+  });
+});
+
+describe("plannedBlock", () => {
+  it("counts back the numbers row the meter has taken, never under the block that draws it", () => {
+    expect(plannedBlock(150, 0)).toBe(150);
+    // 149.8 measured whole, or 125.4 and a row of 24.4 measured apart: each is rounded, and the sum may not fall under the whole.
+    expect(plannedBlock(Math.round(125.4), Math.round(24.4))).toBeGreaterThanOrEqual(Math.round(149.8));
+    expect(plannedBlock(126, 24)).toBeGreaterThanOrEqual(150);
   });
 });
