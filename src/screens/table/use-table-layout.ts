@@ -22,8 +22,9 @@ export type TableLayoutInput = {
   canvasX: number;
   columnHeight: number;
   dockHeight: number;
+  /** The dock's height with its numbers row (column-plan.ts). */
+  planDock: number;
   numbersRow: number;
-  dockHasNumbers: boolean;
   feet: RowFeet | null;
   /** A peek is showing its words while the table has split into separate staging areas. */
   peekWords: boolean;
@@ -44,6 +45,7 @@ export type TableLayout = {
   room: number;
   bare: number;
   meterShown: boolean;
+  numbersTaken: number;
   /** What the head draws: the meter's mode in `room` while `meterShown`, else "hidden" (command-head-view.tsx). */
   headMode: HeadMode;
   barTop: number;
@@ -58,7 +60,7 @@ export function useTableLayout(input: TableLayoutInput): TableLayout {
   const commandWidth = commandWidthOf(screen.width, s, screen.small);
   // Once stage 2B has split the table a peek shows the other seat's staging row, which the pill would cover: the canvas leaves the pill its room above the row.
   const peekRoom = input.peekWords && input.separate ? (PEEK_ROOM - PEEK_TOP) * s : 0;
-  const { footPad, reach, room, bare, meterShown, headMode } = columnPlan({ ...input, peekRoom });
+  const { footPad, reach, room, bare, meterShown, numbersTaken, headMode } = columnPlan({ ...input, peekRoom });
   // The screen the combat spotlight fills: its size, where the canvas's corner is on it (under the top bar, after the left inset) and the safe insets (spotlight/stage.ts).
   // The bar's top: under the top inset, and never at the screen's very edge (BAR_TOP).
   const barTop = barTopOf(insets.top + (input.bannerRoom ?? 0), s);
@@ -70,5 +72,5 @@ export function useTableLayout(input: TableLayoutInput): TableLayout {
   const narrow = (screen.width - insets.left - insets.right) / s < 760;
   // A tap on a covered row reaches the canvas, which folds the tray or picks, so the tray's outside layer over the column starts under it.
   const columnClear = reach === 0 || !feet ? 0 : peekRoom + (reach === 2 ? feet.engaged : feet.staging);
-  return { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, headMode, barTop, barBottom, stageArea, narrow, columnClear };
+  return { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, numbersTaken, headMode, barTop, barBottom, stageArea, narrow, columnClear };
 }

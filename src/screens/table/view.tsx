@@ -53,7 +53,8 @@ import { useTableTokens } from "../../ui/use-table-tokens";
 import { dockReadout } from "../../play/readouts/readout";
 import { questScaleOf } from "../../play/readouts/quest-scale";
 import { CommandHead } from "../../play/readouts/command-head-view";
-import { NUMBERS_ROW } from "../../play/readouts/command-head";
+import { dockWithNumbers, NUMBERS_ROW } from "../../play/readouts/command-head";
+import { useSteady } from "../../play/choice/dock/steady";
 import type { RowFeet } from "../../play/layout/column-reach";
 import { useDefenseTokens } from "../../play/readouts/fortress";
 import { useScenarioDials, useSeatMarks } from "../../play/readouts/scenario-dials";
@@ -232,9 +233,11 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   // The sat-down notice (src/screens/online/sat-down) takes a band under the connection banner, so it covers no control of the bar.
   const seatNotice = useSeatNotice();
   const connectionRoom = online?.banner ? (online.bannerRoom ?? 0) * s : 0;
+  // The dock's height as it is planned against, the same whether or not the meter has taken its numbers row (dock/steady.ts).
+  const planDock = useSteady(dockWithNumbers(dockHeight, numbersRow, questNumbers && !dockHasNumbers));
   // The plan of the command column's room, the reach of the top rows and the spotlight's screen (use-table-layout.ts).
-  const { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, headMode, barTop, barBottom, stageArea, narrow, columnClear } = useTableLayout({
-    screen, insets, s, bannerRoom: connectionRoom + (seatNotice ? SEAT_BAND_ROOM * s : 0), canvasX: size?.x ?? 0, columnHeight, dockHeight, numbersRow, dockHasNumbers, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live,
+  const { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, numbersTaken, headMode, barTop, barBottom, stageArea, narrow, columnClear } = useTableLayout({
+    screen, insets, s, bannerRoom: connectionRoom + (seatNotice ? SEAT_BAND_ROOM * s : 0), canvasX: size?.x ?? 0, columnHeight, dockHeight, planDock, numbersRow, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live,
   });
   // The seat threat dials' places (an online table's), published again when the room above the canvas or the scale moves.
   const onDialBoxes = useDialSpots(online?.dials?.publish, peekRoom, s);
@@ -392,7 +395,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
                 setDockHasNumbers(hasNumbers);
               }}
               onNumbers={setNumbersRow}
-              numbersTaken={meterShown && questNumbers && !line ? numbersRow : 0}
+              numbersTaken={line ? 0 : numbersTaken}
             />
           </View>
         </View>
