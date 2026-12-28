@@ -113,6 +113,52 @@ describe("an event an effect plays at no cost", () => {
   }
 });
 
+// Cards with their own rule on the pools that pay, played by an effect that lowers the cost or by one at no cost.
+const thicket = card("01036", "event", "tactics", 3);
+const knight = card("12139", "ally", "leadership", 3);
+const cheaper = card("cheaper", "event", "neutral", 0);
+const CHEAPER: Effect = { id: "cheaper:action:1", cardCode: "cheaper", lines: ["cheaper:A:1"], timing: "action", instructions: [{ verb: "PlayFromHand", pick: { type: "card", control: "you" }, reduce: 1, min: 0 }] };
+const THICKET_ACTION: Effect = { id: "01036:action:1", cardCode: "01036", lines: ["01036:A:2"], timing: "action", instructions: [{ verb: "LowerThreat", amount: 5, who: "actor" }] };
+
+describe("a card with a rule on the pools that pay, played by an effect (PayDistinctHeroes)", () => {
+  const scene = (heroes: readonly string[], held: string, giver: string) => {
+    const { state, ids, ctx } = table([...FREE, CHEAPER, THICKET_ACTION], [...CARDS, freeFromHand, cheaper, thicket, knight, card("tac4", "hero", "tactics", null), card("lead2", "hero", "leadership", null)], [heroes]);
+    const target = put(state, held, "hand");
+    const source = put(target.state, giver, "hand");
+    const play = (from: ScenarioState): ScenarioState => expectOk(reduce(from, { type: "PlayCard", cardId: source.id, payments: [] }, ctx)).state;
+    const pools = (now: ScenarioState): (number | undefined)[] => (ids[0] ?? []).map((id) => now.cards[id]?.resources);
+    return { state: source.state, heroes: ids[0] ?? [], ctx, target: target.id, play, pools };
+  };
+
+  // Ruling 3.115: "you must spend at least 1 resource from 3 different heroes' resource pools".
+  it("takes 1 from each of 3 heroes though the effect lowers the cost, and offers no hero twice", () => {
+    const three = scene(["tac", "tac2", "tac3"], "01036", "cheaper");
+    const played = three.play(three.state);
+    expect(played.cards[three.target]?.zone).toBe("discard");
+    expect(three.pools(played)).toEqual([2, 2, 2]);
+    const four = scene(["tac", "tac2", "tac3", "tac4"], "01036", "cheaper");
+    const asked = four.play(four.state);
+    expect(asked.window).toMatchObject({ kind: "choose", options: four.heroes });
+    const next = expectOk(reduce(asked, { type: "Choose", optionId: four.heroes[0] ?? "" }, four.ctx)).state;
+    expect(next.window).toMatchObject({ kind: "choose", options: four.heroes.slice(1) });
+  });
+
+  // Ruling 3.200: played "at no cost, there is no need to pay for it, and therefore no need to spend resources from 3 different heroes' pools".
+  it("needs no hero's pool when the effect plays it at no cost", () => {
+    const { state, heroes, target, play, pools } = scene(["tac", "lead"], "01036", "free-hand");
+    const played = play(updateCard(state, heroes[0] ?? "", { resources: 0 }));
+    expect(played.cards[target]?.zone).toBe("discard");
+    expect(pools(played)).toEqual([0, 3]);
+  });
+
+  it("is paid from one hero that holds the whole lowered cost when it names a single pool", () => {
+    const { state, heroes, target, play, pools } = scene(["lead", "lead2", "tac"], "12139", "cheaper");
+    const played = play(updateCard(state, heroes[0] ?? "", { resources: 1 }));
+    expect(played.cards[target]?.zone).toBe("play");
+    expect(pools(played)).toEqual([1, 1, 3]);
+  });
+});
+
 // A card played onto a threat dial, not onto a card (Favor of the Valar, 10124:A:1).
 const dialCard = card("dial-card", "attachment", "neutral", 2);
 const DIAL: Effect = { id: "dial-card:constant:1", cardCode: "dial-card", lines: ["dial-card:A:1"], timing: "constant", instructions: [{ verb: "PlayInto", into: "threatDial", limitPerPlayer: true }] };
