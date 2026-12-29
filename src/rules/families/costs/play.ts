@@ -46,18 +46,20 @@ export function exhaustSlack(state: ScenarioState, seat: number, cardId: string,
   return pickCandidates(state, { ...rule.pick, control: "you", state: "ready" }, seat, [], cardId, ctx).length;
 }
 
-// Why the card's additional cost cannot be paid now, or null (rr.cost: a cost must be paid in full).
-export function extraCostReason(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): string | null {
+// Why the card's additional cost cannot be paid now, or null (rr.cost: a cost must be paid in full). `free`: it is played at no cost, so no rule on
+// the pools that pay binds it (ruling 3.200, Thicket of Spears). `price`: its cost under an effect's terms, else its cost from the hand.
+export function extraCostReason(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext, free?: boolean, price?: number): string | null {
   const others = (state.seats[seat]?.hand ?? []).filter((id) => id !== cardId).length;
   for (const rule of cardRules(state, cardId, "PlayCost", ctx)) if (others < rule.discard) return "That card's additional cost cannot be paid";
+  if (free) return null;
   // "You must use resources from 3 different heroes' pools": fewer pools that could pay for it than that.
   const distinct = distinctRule(state, cardId, ctx);
   if (distinct?.min == null && distinct?.max !== 1) return null;
   const sphere = printedOf(ctx.cards, state.cards[cardId]?.code ?? "").sphere;
-  const pools = [...(state.seats[seat]?.heroes ?? []), ...allyPools(state, seat, cardId, ctx)].filter((id) => (state.cards[id]?.resources ?? 0) > 0 && heroPays(state, id, sphere, ctx, cardId));
+  const pools = [...(state.seats[seat]?.heroes ?? []), ...allyPools(state, seat, cardId, ctx)].filter((id) => (state.cards[id]?.resources ?? 0) > 0 && payerOk(state, id, seat, cardId, ctx) && heroPays(state, id, sphere, ctx, cardId));
   if (distinct.min != null && pools.length < distinct.min) return fewestHeroesReason(distinct.min);
   // "Paid from a single hero's resource pool": one pool that holds the whole cost, or no payment is legal (families/costs/pay.ts, distinctRule).
-  const cost = playCost(state, cardId, seat, ctx) ?? 0;
+  const cost = price ?? playCost(state, cardId, seat, ctx) ?? 0;
   const held = pools.map((id) => state.cards[id]?.resources ?? 0);
   if (distinct.max === 1 && cost > 0 && held.reduce((sum, amount) => sum + amount, 0) >= cost && !held.some((amount) => amount >= cost)) return SINGLE_HERO_REASON;
   return null;
@@ -67,13 +69,13 @@ export function extraCostReason(state: ScenarioState, cardId: string, seat: numb
 // 1: "Play only if ..."), no resource match (rr.resource-match: a 0-cost card needs one too), or an additional cost it cannot
 // pay. The ordinary play checks the same in planning.ts's playWindowReason. `free`: an effect plays it at no cost, so it is not
 // paid for and needs no resource match (docs/brief.md, Core round).
-export function eventPlayReason(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext, free?: boolean): string | null {
+export function eventPlayReason(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext, free?: boolean, price?: number): string | null {
   const card = state.cards[cardId];
   if (!card) return "That card is not in hand";
   const scope = { actor: seat, sourceId: cardId, returned: 0 };
   if (cardRules(state, cardId, "PlayOnlyIf", ctx).some((rule) => !holds(state, rule.condition, scope, ctx))) return "That card's play restriction is not met";
   if (!free && !hasResourceMatch(state, seat, printedOf(ctx.cards, card.code).sphere, ctx, cardId)) return "No hero matches that card's sphere";
-  return extraCostReason(state, cardId, seat, ctx);
+  return extraCostReason(state, cardId, seat, ctx, free, price);
 }
 
 // The constant record of the card that holds a verb, for the frame that pays its additional cost.
@@ -145,21 +147,27 @@ export function afterPlay(before: ScenarioState, state: ScenarioState, intent: P
   return next;
 }
 
-// What the card costs under an effect's terms: nothing (`free`), or its cost less `reduce` but not below `min`.
+// What the card costs under an effect's terms: nothing (`free`), or its cost less `reduce` but not below `min`, nor below 1 from each of the
+// different pools that must pay for it (ruling 3.115).
 function termsCost(state: ScenarioState, cardId: string, seat: number, terms: Terms, hostId: string | null, ctx: ReduceContext): number | null {
   if (terms.free) return 0;
   const cost = playCost(state, cardId, seat, ctx, hostId);
   if (cost == null) return null;
   if (!terms.reduce) return cost;
-  return Math.max(0, Math.max(Math.min(cost, terms.min ?? 0), cost - terms.reduce));
+  return Math.max(distinctRule(state, cardId, ctx)?.min ?? 0, Math.min(cost, terms.min ?? 0), cost - terms.reduce);
 }
 
-// The pools that may pay one more resource for the card, given the ones already chosen (`paid`, one entry per resource).
-function openPools(state: ScenarioState, seat: number, cardId: string, terms: Terms, paid: readonly string[], ctx: ReduceContext): string[] {
+// The pools that may pay one more resource for the card of this cost, given the ones already chosen (`paid`, one entry per resource). A card's own rule on
+// the pools (distinctRule) narrows them: while fewer than `min` different pools paid, only one that has not; with `max: 1`, only a pool that holds it all.
+function openPools(state: ScenarioState, seat: number, cardId: string, cost: number, terms: Terms, paid: readonly string[], ctx: ReduceContext): string[] {
+  const rule = distinctRule(state, cardId, ctx);
+  const spread = new Set(paid).size < (rule?.min ?? 0);
   const sphere = printedOf(ctx.cards, state.cards[cardId]?.code ?? "").sphere;
   return [...(state.seats[seat]?.heroes ?? []), ...allyPools(state, seat, cardId, ctx)].filter((id) => {
     const left = (state.cards[id]?.resources ?? 0) - paid.filter((entry) => entry === id).length;
     if (left <= 0 || !payerOk(state, id, seat, cardId, ctx)) return false;
+    if (spread && paid.includes(id)) return false;
+    if (rule?.max === 1 && (paid.length > 0 ? !paid.includes(id) : left < cost)) return false;
     return terms.noMatch ? !cannotPay(state, id, cardId, ctx) : heroPays(state, id, sphere, ctx, cardId);
   });
 }
@@ -177,20 +185,21 @@ function playableNow(state: ScenarioState, seat: number, cardId: string, terms: 
   // An ally, an event, or an attachment (on the source with `onSelf`, otherwise on a host it may be attached to: "search your deck
   // for a card and play it, reducing its cost by 3").
   if (printed.type !== "ally" && printed.type !== "event" && printed.type !== "attachment") return false;
-  if (printed.type === "event" && eventPlayReason(state, cardId, seat, ctx, terms.free)) return false;
+  const hostId = terms.onSelf ? sourceId : null;
+  const cost = termsCost(state, cardId, seat, terms, hostId, ctx);
+  if (cost == null) return false;
+  if (printed.type === "event" && eventPlayReason(state, cardId, seat, ctx, terms.free, cost)) return false;
   // A card played onto no card (a threat dial, a play area, the staging area) has its place in playPlaces.
   if (printed.type === "attachment" && !terms.onSelf && playPlaces(state, seat, card.code, ctx, { cardId }).length === 0) return false;
   if (printed.cost == null || uniqueBlocked(state, printed, ctx.cards) || playBlocked(state, cardId, seat, ctx)) return false;
   const scope = { actor: seat, sourceId: cardId, returned: 0 };
   if (cardRules(state, cardId, "PlayOnlyIf", ctx).some((rule) => !holds(state, rule.condition, scope, ctx))) return false;
-  if (extraCostReason(state, cardId, seat, ctx)) return false;
   // A card played at no cost is not paid for, so it needs no resource match (rr.resource-match covers a card that is paid
   // for, a 0-cost one included; docs/brief.md, Core round). An event's other play checks still hold above.
   if (!terms.noMatch && !terms.free && !hasResourceMatch(state, seat, printed.sphere, ctx, cardId)) return false;
-  const hostId = terms.onSelf ? sourceId : null;
   if (terms.onSelf && (!sourceId || !attachmentHostIds(state, seat, card.code, ctx, { cardId }).includes(sourceId))) return false;
-  const cost = termsCost(state, cardId, seat, terms, hostId, ctx);
-  return cost != null && poolTotal(state, openPools(state, seat, cardId, terms, [], ctx), []) >= cost;
+  if (extraCostReason(state, cardId, seat, ctx, terms.free, cost)) return false;
+  return poolTotal(state, openPools(state, seat, cardId, cost, terms, [], ctx), []) >= cost;
 }
 
 function termsOf(instruction: PlayFromHand | PayToPlay): Terms {
@@ -261,10 +270,12 @@ export function payToPlay(state: ScenarioState, instruction: PayToPlay, seat: nu
   if (cost == null) return state;
   let paid = answer ? [...instruction.paid, answer] : [...instruction.paid];
   while (paid.length < cost) {
-    const pools = openPools(state, owner, cardId, terms, paid, ctx);
+    const pools = openPools(state, owner, cardId, cost, terms, paid, ctx);
     if (pools.length === 0) return state;
-    // Every resource left must pay: nobody chooses.
-    if (poolTotal(state, pools, paid) <= cost - paid.length || pools.length === 1) {
+    // Every resource left, or every pool left of the different ones the card asks for, must pay: nobody chooses.
+    const owedPools = (distinctRule(state, cardId, ctx)?.min ?? 0) - new Set(paid).size;
+    // While different pools are owed, the resources of those that already paid are not in the total, so only the count of pools decides.
+    if ((owedPools <= 0 && poolTotal(state, pools, paid) <= cost - paid.length) || pools.length <= Math.max(1, owedPools)) {
       paid = [...paid, pools[0] ?? ""];
       continue;
     }

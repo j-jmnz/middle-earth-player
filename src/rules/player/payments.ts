@@ -36,7 +36,7 @@ export function hasResourceMatch(state: ScenarioState, seat: number, sphere: Sph
   if (sphere == null || sphere === "neutral") return true;
   if ((state.seats[seat]?.heroes ?? []).some((id) => heroPays(state, id, sphere, ctx, forCard))) return true;
   // A pool that pays for the card by its own text (Treebeard, Radagast) stands in for a hero's icon only when a resource is paid from it: a card that costs
-  // nothing has nothing to pay, so it still needs a hero with its icon (AEP 2.26 and 2.61, docs/brief.md, Player card readings).
+  // nothing has nothing to pay, so it still needs a hero with its icon (AEP 2.26 and 2.61, docs/brief.md, Paying for a card).
   if (forCard == null || (playCost(state, forCard, seat, ctx) ?? 1) <= 0) return false;
   return [...allyPools(state, seat, forCard, ctx), ...openPools(state, seat, forCard, ctx)].some((id) => heroPays(state, id, sphere, ctx, forCard));
 }

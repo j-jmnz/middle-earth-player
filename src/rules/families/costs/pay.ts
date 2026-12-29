@@ -117,7 +117,7 @@ export function playingIcons(state: ScenarioState, heroId: string, cardId: strin
 }
 
 // How many different pools must pay for the card (PayDistinctHeroes: "from 3 different heroes' pools", "from a single hero's
-// resource pool"), for the table's first guess at a payment.
+// resource pool"): the floor of its cost (player/attach.ts, playCost), the pools an effect's play takes, and the table's first guess at a payment.
 export function distinctRule(state: ScenarioState, cardId: string, ctx: ReduceContext): { min?: number; max?: number } | undefined {
   const rule = cardRules(state, cardId, "PayDistinctHeroes", ctx)[0];
   if (!rule && allyOneHero(state, cardId, ctx)) return { max: 1 };
