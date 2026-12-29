@@ -161,7 +161,7 @@ export const tokenCaption = (caption: string): string => caption.replace(/^(P\d+
 
 // ---- The acting seat's mark (dials/acting-mark.tsx). All sizes are logical points at Medium. ----
 
-/** The gold ring round the acting seat's dial: how far its outer edge stands past the disc (the bar's 3 pt above and below the dial) its stroke, so 1 pt of ground stays between it and the threat ring, and the blur of its glow. */
+/** The gold ring round the acting seat's dial: how far its outer edge stands past the disc (the bar has 3 pt above and below the dial), its stroke (1 pt of ground stays between it and the threat ring) and the blur of its glow. */
 export const ACTING_RING = { out: 3, stroke: 2, glow: 10 };
 /**
  * The gold pill behind the acting seat's label beside its dial: its padding, and how far it hangs past the label's place on each side. What it hangs over is what it pads, so the label takes the same room with it and without it and no dial moves as

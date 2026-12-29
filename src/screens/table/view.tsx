@@ -297,7 +297,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
           threats={threats}
           seatNames={seatNames} ally={game.ally}
           mySeat={mySeat}
-          acting={peek.acting}
+          acting={peek.acting} asked={peek.asked}
           viewed={peek.viewed}
           life={widgets.life}
           burdenDeck={widgets.burdenDeck}

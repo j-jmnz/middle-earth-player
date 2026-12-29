@@ -3,7 +3,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { fixtureDefinition } from "../../rules/core/test-fixture.ts";
 import { blankScenario, withSeat } from "../../rules/core/state.ts";
 
-import { dialSpeech, dialTap, handHidden, keptPeek, NO_DRAG, NO_HIGHLIGHT, NO_TARGETS, peekSeat, peekWords, seatDial } from "./peek.ts";
+import { askedSeat, dialSpeech, dialTap, handHidden, keptPeek, NO_DRAG, NO_HIGHLIGHT, NO_TARGETS, peekSeat, peekWords, seatDial } from "./peek.ts";
 import { onScrubCancel, scrubMoved, scrubOpen } from "../canvas/scrub-open.ts";
 import { twoHanded } from "./seat-fixture.ts";
 import { createTableStore } from "./store.ts";
@@ -41,6 +41,38 @@ describe("a tap on a dial", () => {
   it("always opens the panel in a solo game, which has one dial and no peek", () => {
     expect(dialTap(solo, null, 0)).toEqual({ kind: "panel" });
     expect(dialTap(solo, null, 1)).toEqual({ kind: "panel" });
+  });
+});
+
+describe("the seat that wears the acting mark (issue 745)", () => {
+  const role = (game: typeof state, home: number, viewed: number | null, seat: number) => seatDial(game.seatCount, home, viewed, seat, false, game.ally, askedSeat(game)).role;
+
+  it("is the seat asked, in local play and at an online table for the player who waits, the one asked and a spectator", () => {
+    const second = { ...state, activeSeat: 1 };
+    // Local play: the table draws the seat asked.
+    expect([role(second, 1, null, 0), role(second, 1, null, 1)]).toEqual([null, "acting"]);
+    // Online, home is the player's own seat (a spectator's is the first): the mark is on the seat asked all the same.
+    expect([role(second, 0, null, 0), role(second, 0, null, 1)]).toEqual([null, "acting"]);
+    expect([role(state, 0, null, 0), role(state, 0, null, 1)]).toEqual(["acting", null]);
+  });
+
+  it("wears both marks while an online player looks at the seat asked, and says so", () => {
+    const second = { ...state, activeSeat: 1 };
+    expect([role(second, 0, 1, 0), role(second, 0, 1, 1)]).toEqual([null, "both"]);
+    expect([role(state, 0, 1, 0), role(state, 0, 1, 1)]).toEqual(["acting", "viewing"]);
+    expect(dialSpeech("Threat", 33, "Gimli", "both")).toBe("Threat 33, Gimli, acting, viewing");
+  });
+
+  it("keeps the tap hints of the seats that are shown and not shown, whoever is asked", () => {
+    expect(seatDial(2, 0, null, 0, false, undefined, 1).hint).toBeNull();
+    expect(seatDial(2, 0, null, 1, false, undefined, 1).hint).toBe("Shows Player 2's cards");
+  });
+
+  it("is nobody once the game is over, for a seat that is out and in a solo game", () => {
+    expect(askedSeat({ ...state, lost: true })).toBeNull();
+    expect(askedSeat({ ...state, stageCleared: true })).toBeNull();
+    expect(askedSeat(withSeat(state, 0, { ...state.seats[0], eliminated: true }))).toBeNull();
+    expect(role(solo, 0, null, 0)).toBeNull();
   });
 });
 

@@ -7,13 +7,13 @@ import Animated, { FadeIn, FadeOut, useAnimatedStyle, useSharedValue, withSequen
 import { ArcRing } from "../../ui/arc-ring";
 import { useFocusRing } from "../../ui/focus-ring.ts";
 import { GameIcon } from "../../ui/game-icon.tsx";
-import { ActingPill, ActingRing } from "./dials/acting-mark.tsx";
+import { ActingPill, ActingRing, WarnDot } from "./dials/acting-mark.tsx";
 import { DialIcon } from "./dials/dial-icon.tsx";
 import { FirstPlayerToken } from "./dials/first-player-token.tsx";
 import type { IconName } from "../../ui/icon-map.ts";
 import { layoutAnim, springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION, SHAPE } from "../../ui/motion-tokens.ts";
-import { dialSpeech, type DialRole } from "../store/peek.ts";
+import { dialSpeech, isActing, isViewing, type DialRole } from "../store/peek.ts";
 import type { SeatThreat } from "../store/selectors.ts";
 import { threatDelta, threatDeltaWords, threatLevel, threatMeter, threatSound, type ThreatLevel } from "../readouts/threat-level.ts";
 import { playSound } from "../../ui/sound/sound.ts";
@@ -144,8 +144,11 @@ export function ThreatDial({
     voice(before, threat.threat);
     if (speed > 0) scale.set(withSequence(withTiming(SHAPE.dialPop, timing(MOTION.dialPopRise, speed)), withSpring(1, springConfig(MOTION.dialPopSettle, speed))));
   }, [threat.threat, speed, scale]);
-  // The seat that is asked turns active in two-handed play, or takes the first player token: its dial pulses once in an accent ring (1 to 1.12 and back).
-  const active = role === "acting";
+  // The seat that is asked turns active in two-handed play, or takes the first player token: its dial pulses once (1 to 1.12 and back in the accent; from the gold ring out and back while it wears that).
+  const active = isActing(role);
+  const looked = isViewing(role);
+  // The seat that acts wears the gold mark: the ring round its dial, and its label on the gold pill (a caption is a pill already, so it turns gold).
+  const marked = active && !threat.eliminated;
   const wasActive = useRef(active);
   const first = threat.first === true;
   const wasFirst = useRef(first);
@@ -158,7 +161,8 @@ export function ThreatDial({
     if ((!turned && !took) || speed === 0) return;
     pulse.set(withSequence(withTiming(1, timing(MOTION.seatPulseHalf, speed)), withTiming(0, timing(MOTION.seatPulseHalf, speed))));
   }, [active, first, speed, pulse]);
-  const ringStyle = useAnimatedStyle(() => ({ opacity: pulse.get(), transform: [{ scale: 1 + (SHAPE.seatPulse - 1) * pulse.get() }] }));
+  const reach = marked ? SHAPE.seatPulseMarked : SHAPE.seatPulse;
+  const ringStyle = useAnimatedStyle(() => ({ opacity: pulse.get(), transform: [{ scale: 1 + (reach - 1) * pulse.get() }] }));
   useEffect(() => {
     if (!change) return;
     const timer = setTimeout(() => setChange(null), DELTA_MS);
@@ -174,6 +178,8 @@ export function ThreatDial({
   const moved = change != null && word == null && !threat.eliminated;
   const delta = moved ? threatDelta(change.before, change.after) : null;
   const deltaWords = moved ? threatDeltaWords(name, change.before, change.after) : null;
+  const caption = first ? tokenCaption(captionOf(label, short)) : captionOf(label, short);
+  const warned = marked && captionDanger === true;
   const critical = level === "critical" && !threat.eliminated;
   const zero = numeral === "0" && shown == null;
   const valueColor = critical ? t.onThreat : t.depth === "light" ? t.bone : t.onThreat;
@@ -187,8 +193,6 @@ export function ThreatDial({
   const tickWords = ticks.length === 0 ? "" : ticks.length === 1 ? `, the enemy in staging ${engaging === 1 ? "engages" : "does not engage"} at this threat` : `, ${engaging} of the ${ticks.length} enemies in staging engage at this threat`;
   // The dial is one control with one name (the change badge's words included), so Android gives it one focus stop.
   const dialWords = `${spokenWord ? dialSpeech(spokenWord, threat.threat, label, role, first) : `${name} ${word ?? threat.threat}`}${threat.eliminated ? ", eliminated" : levelWords}${note ? `, ${note}` : ""}${limit != null ? `, ${limitWords ?? `the players lose at ${limit}`}` : ""}${tickWords}${ring ? `. ${ring}` : ""}${deltaWords ? `. ${deltaWords}` : ""}`;
-  // The seat that acts wears the gold mark: the ring round its dial, and its label on the gold pill (a caption is a pill already, so it turns gold).
-  const marked = active && !threat.eliminated;
   const allyWords = ring != null && ringMark === "ally";
   const tapHint = onPress ? (hint ?? w.tbEngagementHint) : undefined;
   const value = (
@@ -266,15 +270,15 @@ export function ThreatDial({
                 />
               ) : null}
             </View>
-            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 999, borderWidth: 2 * s, borderColor: t.accent }, ringStyle]} />
+            <Animated.View pointerEvents="none" style={[StyleSheet.absoluteFill, { borderRadius: 999, borderWidth: 2 * s, borderColor: marked ? t.turn : t.accent }, ringStyle]} />
             {/* The current stage of several in play together: an accent ring just outside the dial, as the peeked seat's is bone. */}
             {current === true ? <View testID={`${id}-current`} pointerEvents="none" style={{ position: "absolute", top: -2 * s, left: -3 * s, right: -3 * s, bottom: -2 * s, borderRadius: 999, borderWidth: 1.5 * s, borderColor: t.accent }} /> : null}
             {/* The seat that acts: a gold ring just outside the dial, for as long as it is the one asked. */}
             {marked ? <ActingRing testID={`${id}-acting`} gold={t.turn} s={s} /> : null}
-            {/* Peeking at this seat: a bone ring just outside the dial and an eye on its corner, clear of the label and its Ring mark. */}
-            {role === "viewing" ? (
+            {/* Peeking at this seat: a bone ring just outside the dial and an eye on its corner, clear of the label and its Ring mark. The seat asked keeps its gold ring there and adds the eye alone. */}
+            {looked ? (
               <>
-                <View testID={`${id}-viewing`} pointerEvents="none" style={{ position: "absolute", top: -2 * s, left: -3 * s, right: -3 * s, bottom: -2 * s, borderRadius: 999, borderWidth: 1.5 * s, borderColor: t.bone }} />
+                <View testID={`${id}-viewing`} pointerEvents="none" style={{ position: "absolute", top: -2 * s, left: -3 * s, right: -3 * s, bottom: -2 * s, borderRadius: 999, borderWidth: marked ? 0 : 1.5 * s, borderColor: t.bone }} />
                 <EyeMark testID={`${id}-eye`} s={s} />
               </>
             ) : null}
@@ -288,7 +292,7 @@ export function ThreatDial({
                   <Text className="text-label" style={{ color: t.onTurn }}>{spacedSeatMark(label)}</Text>
                 </ActingPill>
               ) : (
-                <Text className={`text-label ${role === "viewing" ? "text-bone" : "text-muted"}`}>{spacedSeatMark(label)}</Text>
+                <Text className={`text-label ${looked ? "text-bone" : "text-muted"}`}>{spacedSeatMark(label)}</Text>
               )}
               {ring ? (
                 <View testID={`${id}-ring`}>
@@ -309,13 +313,14 @@ export function ThreatDial({
             {allyWords ? <Text numberOfLines={1} className="text-micro text-muted" style={{ maxWidth: 110 * s }}>{ring}</Text> : null}
           </View>
           )}
-          {/* The caption: the name under the ring, over its foot, where the row has no room for it beside the ring. It hangs from the row's foot as the change badge does (inside the bar), takes no room in the row, never takes a tap, and gives way to the change badge, which stands in its place. A seat's caption is its letter ("P1"), on gold while the seat is the one asked; a caption in the danger tone then keeps its "!" and takes the ink of the gold. */}
+          {/* The caption: the name under the ring, over its foot, where the row has no room for it beside the ring. It hangs from the row's foot as the change badge does (inside the bar), takes no room in the row, never takes a tap, and gives way to the change badge, which stands in its place. A seat's caption is its letter ("P1"), on gold while the seat is the one asked; a caption in the danger tone then takes the ink of the gold and its "!" is a filled disc (WarnDot). */}
           {captioned === true && !delta ? (
             <View testID={`${id}-caption`} pointerEvents="none" style={{ position: "absolute", zIndex: 1, bottom: -badgeFoot(s), left: (DIAL_PAD - CAPTION_OVER) * s, width: (DIAL + 2 * CAPTION_OVER) * s, alignItems: "center" }}>
               <View style={{ maxWidth: "100%", flexDirection: "row", alignItems: "center", gap: CAPTION_TOKEN_GAP * s, borderRadius: 999, paddingLeft: (first ? CAPTION_TOKEN_PAD.left : CAPTION_PAD) * s, paddingRight: (first ? CAPTION_TOKEN_PAD.right : CAPTION_PAD) * s, backgroundColor: marked ? t.turn : withAlphaHex(t.night, 0.88) }}>
                 {first ? <FirstPlayerToken testID={`${id}-first`} size={CAPTION_TOKEN * s} coin={marked ? t.onTurn : t.bone} mark={marked ? t.turn : t.night} /> : null}
+                {warned ? <WarnDot testID={`${id}-warned`} size={CAPTION_TOKEN * s} ink={t.onTurn} gold={t.turn} /> : null}
                 <Text numberOfLines={1} adjustsFontSizeToFit minimumFontScale={shrinkFloor(textSize(s, 11), fontScale, 0.8)} className={`text-micro ${captionDanger === true ? "text-danger" : "text-bone"}`} style={{ flexShrink: 1, lineHeight: CAPTION_LINE * s, ...(marked ? { color: t.onTurn } : {}), ...(first ? { letterSpacing: 0 } : {}) }}>
-                  {first ? tokenCaption(captionOf(label, short)) : captionOf(label, short)}
+                  {warned ? caption.replace(/^! /, "") : caption}
                 </Text>
               </View>
             </View>

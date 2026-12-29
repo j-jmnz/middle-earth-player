@@ -4,7 +4,7 @@
 import { useCallback, useEffect, useMemo } from "react";
 import { useStore } from "zustand";
 
-import { dialTap, peekSeat, peekWords, type PeekWords } from "./peek.ts";
+import { askedSeat, dialTap, peekSeat, peekWords, type PeekWords } from "./peek.ts";
 import { cancelScrub, scrubOpen } from "../canvas/scrub-open.ts";
 import { actingSeat, shownSeat } from "./selectors.ts";
 import type { TableStore } from "./store.ts";
@@ -22,9 +22,11 @@ export function peekTo(store: TableStore, seat: number | null): void {
 export type PeekView = {
   // The seat peeked at, or null while the table shows the acting seat.
   viewed: number | null;
-  // The seat the table draws, and the seat the engine is asking.
+  // The seat the table draws, and the seat it goes back to: the acting one, or the player's own at an online table.
   shown: number;
   acting: number;
+  // The seat the engine is asking, at every table; null when the game is over (askedSeat).
+  asked: number | null;
   // The banner over the canvas and its way back, or null.
   words: PeekWords | null;
   // A tap on a seat's dial: peeks (true) when that seat is not the one shown; false leaves it to open the threat panel.
@@ -37,6 +39,7 @@ export function usePeek(store: TableStore): PeekView {
   // At an online table the seat that stands where the acting seat does is the player's own (`mySeat`).
   const viewed = useStore(store, (state) => peekSeat(state.game, state.viewedSeat, state.mySeat));
   const acting = useStore(store, (state) => state.mySeat ?? actingSeat(state.game));
+  const asked = useStore(store, (state) => askedSeat(state.game));
   const text = useStore(store, (state) => peekWords(state.game, state.viewedSeat, state.mySeat, state.seatNames, state.openHands, state.spectating)?.text ?? null);
   const backText = useStore(store, (state) => peekWords(state.game, state.viewedSeat, state.mySeat, state.seatNames, state.openHands, state.spectating)?.back ?? null);
   const words = useMemo((): PeekWords | null => (text != null && backText != null ? { text, back: backText } : null), [text, backText]);
@@ -51,7 +54,7 @@ export function usePeek(store: TableStore): PeekView {
     [store],
   );
   const back = useCallback(() => peekTo(store, null), [store]);
-  return { viewed, shown: viewed ?? acting, acting, words, tap, back };
+  return { viewed, shown: viewed ?? acting, acting, asked, words, tap, back };
 }
 
 /**
