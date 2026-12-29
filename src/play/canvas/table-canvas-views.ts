@@ -6,6 +6,7 @@ import { useStore } from "zustand";
 
 import { SPHERE_TINT, sphereIcon, type IconName } from "../../ui/icon-map.ts";
 import type { CardSlot, LayoutViews, PileViews } from "../layout/layout.ts";
+import { inHandOrder, orderOf } from "../store/hand-order.ts";
 import { handHidden } from "../store/peek.ts";
 import { seenTop } from "../store/seen-top.ts";
 import { PILES, TABLE_ZONES, pileSelector, secondPilesOf, victoryPileSelector, zoneSelector, type BasePileId, type PileView, type ZoneFacts, type ZoneId } from "../store/selectors.ts";
@@ -36,7 +37,13 @@ export function useViews(store: TableCanvasProps["store"], seat: number, facts: 
   const dealtHand = useStore(store, (state) => zones.hand(state.game));
   // At an online table the other player's hand is drawn only while the table's Open hands option is on (`handHidden`); a peek at their dial otherwise shows their area and not their cards.
   const hideHand = useStore(store, (state) => handHidden(state.mySeat, seat, state.openHands, state.spectating));
-  const hand = useMemo(() => (hideHand ? { ...dealtHand, entries: [] } : dealtHand), [hideHand, dealtHand]);
+  // The hand stands in the order the player keeps it in (hand-order.ts), which is only this view's.
+  const order = useStore(store, (state) => orderOf(state.handOrders, seat));
+  const hand = useMemo(() => {
+    if (hideHand) return { ...dealtHand, entries: [] };
+    const entries = inHandOrder(dealtHand.entries, order, (entry) => entry.card.id);
+    return entries === dealtHand.entries ? dealtHand : { ...dealtHand, entries };
+  }, [hideHand, dealtHand, order]);
   const deck = useStore(store, (state) => pileOf.deck(state.game));
   const discard = useStore(store, (state) => pileOf.discard(state.game));
   const encounterBacks = useStore(store, (state) => pileOf.encounterDeck(state.game));

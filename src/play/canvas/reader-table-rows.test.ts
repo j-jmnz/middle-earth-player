@@ -157,6 +157,15 @@ describe("readerRows with a window", () => {
   });
 });
 
+describe("readerRows in the player's own order", () => {
+  it("lists the hand as the canvas draws it", () => {
+    const state = find((game) => game.mode === "planning" && (game.seats[0]?.hand.length ?? 0) > 2);
+    const drawn = cardIds(section(readerRows(state, 0, depsOf()), "hand"));
+    const last = drawn.at(-1) ?? "";
+    expect(cardIds(section(readerRows(state, 0, depsOf({ handOrder: [last] })), "hand"))).toEqual([last, ...drawn.slice(0, -1)]);
+  });
+});
+
 describe("readerRows speech", () => {
   it("separates a pile's words with commas, never a middle dot, which a reader says aloud", () => {
     const state = find((game) => game.mode === "planning" && game.encounterDiscard.length > 0);

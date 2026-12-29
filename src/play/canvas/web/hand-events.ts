@@ -22,6 +22,7 @@ export type HandEvents = {
   // The hand the pointer is tested against (hand-hover.ts).
   hand: Ref<MouseHand>;
   here: { width: number; height: number };
+  // The cards a press can lift: the ones that can be played and the hand's own, which can be ordered.
   draggable: readonly string[];
   rig: Rig;
   // Playing now (a spotlight), the lifted card's index (-1 for none), the hover held down, the wheel's unspent distance.

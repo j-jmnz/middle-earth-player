@@ -14,6 +14,7 @@ import { stampVale } from "../readouts/against-the-shadow/vale-steps.ts";
 import { carryHidden } from "../readouts/against-the-shadow/blood-steps.ts";
 import { keptPeek, peekSeat } from "./peek.ts";
 import { nextSeen, NONE_SEEN, type SeenCards } from "./seen-top.ts";
+import { afterDraw, NO_ORDERS, withOrder, type HandOrders } from "./hand-order.ts";
 import { draggableIds, dropTargets, type DropTarget } from "./selection.ts";
 import { endGate, leaveGate, nextGate, NO_SPOTLIGHT, type SpotlightGate } from "../spotlight/gate.ts";
 import { type RoundNotes } from "./log/round-notes.ts";
@@ -68,6 +69,8 @@ export type TableState = {
   // The seat the player is peeking at in two-handed play (peek.ts), or null: UI-only, never the engine's and never in the save. It is
   // null when the table opens and returns to null with every new state (a new moment, so also a new sheet key or acting seat).
   viewedSeat: number | null;
+  // The order the player keeps each seat's hand in (hand-order.ts): only how the hand is drawn, never the engine's. Kept on this device beside the save (screens/data/hand-orders.ts), not in it.
+  handOrders: HandOrders;
   // The cards the staging row and the engagement row folded away, written by the canvas when it lays the table out (UI-only, never in the save).
   rowFolds: RowFolds;
   // Whether the canvas laid the table out crowded in the Full cards look (layout.ts, `crowded`), and where the notice that suggests Portraits stands in this game: idle (not shown yet), open (shown, not answered) or done (answered, or never again in this game). UI-only, never in the save.
@@ -94,6 +97,8 @@ export type TableActions = {
   // The canvas says which cards its rows folded; the same lists leave the state as it was.
   setRowFolds: (folds: RowFolds) => void;
   setCrowded: (on: boolean) => void;
+  // The player ordered a seat's hand: its ids in their order, or an empty list for the hand as drawn.
+  setHandOrder: (seat: number, order: readonly string[]) => void;
   setPortraitsHint: (phase: TableState["portraitsHint"]) => void;
   // `accepted` is called the moment the reducer accepts the intent, before the table's next state is built and the save is written, so a
   // haptic tick for an accepted intent does not wait for them. It is not called for a refused one.
@@ -226,6 +231,7 @@ export function createTableStore(input: TableInput): TableStore {
     spotlight: NO_SPOTLIGHT,
     revealing: false,
     viewedSeat: null,
+    handOrders: NO_ORDERS,
     rowFolds: NO_ROW_FOLDS,
     crowded: false,
     portraitsHint: "idle",
@@ -242,6 +248,7 @@ export function createTableStore(input: TableInput): TableStore {
     setCrowded: (on) => {
       if (get().crowded !== on) set({ crowded: on });
     },
+    setHandOrder: (seat, order) => set({ handOrders: withOrder(get().handOrders, seat, order) }),
     setPortraitsHint: (phase) => {
       if (get().portraitsHint !== phase) set({ portraitsHint: phase });
     },
@@ -276,6 +283,7 @@ export function createTableStore(input: TableInput): TableStore {
         viewedSeat: keptPeek({ online: online != null, spectating: held.spectating, viewed: held.viewedSeat, waited: held.watching, waits: watching, back: online?.peekReturn?.() === true }),
         watching,
         seatNames: now.names,
+        handOrders: wasUndo ? held.handOrders : afterDraw(held.handOrders, before, game),
         ...roundsOf(rounds),
         seen: nextSeen(held.seen, before, game),
         history: now.undoable ? [{ before, ...roundsOf(held), intent: now.undoable, steps }] : [],
@@ -332,6 +340,7 @@ export function createTableStore(input: TableInput): TableStore {
       set({
         ...showing(result.state),
         ...kept,
+        handOrders: afterDraw(get().handOrders, before, result.state),
         moment,
         shown: shows ? moment : get().shown,
         // The attacks this moment resolved play on the canvas before its banner; a pass that shows nothing, or a moment with no attacks

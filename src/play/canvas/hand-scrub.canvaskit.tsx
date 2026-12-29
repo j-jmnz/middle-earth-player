@@ -13,6 +13,7 @@ import { useDerivedValue } from "react-native-reanimated";
 import { cardFrame } from "./frame.ts";
 import type { Scrub as PhoneScrub } from "./hand-gestures.native.ts";
 import type { CardSlot } from "../layout/layout.ts";
+import { gapPose, REST } from "./hand-row.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
 import { scrubUnder, subscribeScrub } from "./scrub-open.ts";
 import { scrubPose } from "./scrub-pose.ts";
@@ -27,6 +28,7 @@ function Posed({ slot, at, scrub, top, hidden, children }: { slot: CardSlot; at:
   const room = scrub.spread.room;
   const mouse = scrub.mouse;
   const place = mouse?.places[at];
+  const gap = scrub.gap;
   const { cx, cy } = cardFrame(slot);
   const transform = useDerivedValue(() => {
     if (!target) return [];
@@ -36,11 +38,13 @@ function Posed({ slot, at, scrub, top, hidden, children }: { slot: CardSlot; at:
     const lifted = top || at === under;
     const drop = !top && at !== under && at === scrub.left.get() ? scrub.drop.get() : 0;
     const pose = scrubPose(slot, target, { rise: scrub.rise.get(), apart: scrub.apart.get(), lift: scrub.lift.get() }, lifted, room, drop);
+    // While a card is dragged along the hand the others move aside for it, over the row the gap was opened on and no other.
+    const aside = gap.key.get() === gap.row.key ? gapPose(gap.row, at, gap.from.get(), gap.at.get()) : REST;
     // The mouse's card stands straight up from its resting place; the one it left, in its own place, falls back.
     const up = !mouse ? 0 : at === mouse.index.get() ? mouse.lift.get() : !top && at === mouse.left.get() ? mouse.drop.get() : 0;
     const own = place && up > 0 ? mousePose(slot, place, up) : { dx: 0, dy: 0, rot: 0 };
-    return [{ translateX: pose.dx + own.dx }, { translateY: pose.dy + own.dy }, { scale: pose.scale }, { rotate: pose.rot + own.rot }];
-  }, [slot, target, top, at, room, mouse, place]);
+    return [{ translateX: pose.dx + aside.dx + own.dx }, { translateY: pose.dy + aside.dy + own.dy }, { scale: pose.scale }, { rotate: pose.rot + aside.rot + own.rot }];
+  }, [slot, target, top, at, room, gap, mouse, place]);
   return (
     <Group transform={transform} origin={vec(cx, cy)} opacity={hidden ? 0 : 1}>
       {children}

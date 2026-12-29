@@ -11,7 +11,7 @@
 //   - a right click opens the preview the hold opens (a pile opens its list, as the hold does) and lowers the lift; the browser's own menu is off for it, and a finger's
 //     long press, which Chromium also sends as a `contextmenu`, does nothing more than the hold did (web/touch-press.ts);
 //   - the keys (web/hand-keys.ts): Left and Right lift a card as the hover does and move the lift along, Enter does what a click on the lifted card does, Up
-//     shows it large (a pointer's lift takes Up too), and Down or Escape lowers it.
+//     shows it large (a pointer's lift takes Up too), and Down or Escape lowers it. Shift with Left or Right moves the lifted card itself along the hand.
 // They read the page's own pointer events, not a gesture: a gesture composed beside the phone's race would make its drag, scrub, hold and tap run together, and a hover
 // that stayed active would cancel a drag. The table's canvas is the event's target only where nothing covers it, so the command column and a sheet shut the mouse out as
 // they do a touch; the spotlight's canvas takes no pointer, so while a spotlight plays, or revealed cards wait for taps, each handler checks `live` and does nothing. A press while a card is lifted is a press
@@ -58,7 +58,7 @@ function unlook() {
 const commandLeft = () => document.querySelector('[data-testid="command"]')?.getBoundingClientRect().left ?? null;
 
 // The hover's state and its page events. Returns the lift the canvas draws (hand-scrub.canvaskit.tsx), on values of its own: the phone's scrub values stay the finger's.
-function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHoldAt }: Args): MouseLift {
+function useMouse({ layout, canvas, k, live, draggable, row, onOrder, onTap, onPreview, onHoldAt }: Args): MouseLift {
   const riseTiming = useMemo(() => timing(MOTION.scrubRise, k), [k]);
   const fallTiming = useMemo(() => timing(MOTION.scrubFall, k), [k]);
   // The lifted card (-1 for none) and its clock, the card the lift left and its way back down.
@@ -73,6 +73,8 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHold
   useLayoutEffect(() => {
     handNow.current = hand;
   }, [hand]);
+  // What a press can lift: the cards that can be played, and those the player may order (the cursor shows it).
+  const grabbable = useMemo(() => [...draggable, ...row.ids], [draggable, row]);
   // The wheel's unspent distance, what a wheel or key step left behind, and where the pointer last was.
   const rest = useSharedValue(0);
   const stepped = useRef<Stepped | null>(null);
@@ -145,6 +147,17 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHold
         arrowStep({ hand: handNow, index, held, stepped, pointer, rig, lifting }, act);
         return;
       }
+      // The lifted card goes one place along the hand, and stays lifted there.
+      if (act === "moveLeft" || act === "moveRight") {
+        const at = index.get();
+        const to = at + (act === "moveRight" ? 1 : -1);
+        const moved = row.ids[at];
+        if (at < 0 || moved === undefined || to < 0 || to >= row.ids.length) return;
+        keyed.set(true);
+        grace.cancel();
+        onOrder?.(moved, to);
+        return;
+      }
       // A card the pointer lifted takes Up only (shown large); a key's takes them all.
       if (!keyed.get() && !(act === "look" && index.get() >= 0)) return;
       const id = handNow.current.ids[index.get()];
@@ -153,7 +166,7 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHold
       if (act === "play") onTap(id);
       else onPreview(id);
     },
-    [live, index, keyed, held, rig, lifting, close, onTap, onPreview],
+    [live, index, keyed, held, rig, grace, row, lifting, close, onOrder, onTap, onPreview],
   );
   useEffect(() => registerHand({ ready: () => !live.get() && handNow.current.ids.length > 0, keyed: () => keyed.get() && index.get() >= 0, open: () => index.get() >= 0, run: onKey }), [live, keyed, index, onKey]);
 
@@ -226,7 +239,7 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHold
   useEffect(() => {
     if (typeof window === "undefined") return;
     const here = { width: canvasWidth, height: canvasHeight };
-    const unbindHand = bindHandEvents({ layout, hand: handNow, here, draggable, rig, live, index, held, rest, stepped, pointer, pressed, grab, tapped, lastPress, touch, close, lifting, onTap, onPreview, onHoldAt });
+    const unbindHand = bindHandEvents({ layout, hand: handNow, here, draggable: grabbable, rig, live, index, held, rest, stepped, pointer, pressed, grab, tapped, lastPress, touch, close, lifting, onTap, onPreview, onHoldAt });
     // After the hand's events, so the hand has answered a move when the look reads where it stands.
     const unbindLook = bindAltLookEvents({
       layout,
@@ -248,7 +261,7 @@ function useMouse({ layout, canvas, k, live, draggable, onTap, onPreview, onHold
       unbindLook();
       unbindHand();
     };
-  }, [layout, canvasWidth, canvasHeight, live, draggable, onTap, onPreview, onHoldAt, held, pressed, touch, rest, index, rig, lifting, close]);
+  }, [layout, canvasWidth, canvasHeight, live, grabbable, onTap, onPreview, onHoldAt, held, pressed, touch, rest, index, rig, lifting, close]);
   return useMemo(() => ({ places: hand.places, index, lift, left, drop }), [hand, index, lift, left, drop]);
 }
 

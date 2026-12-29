@@ -15,6 +15,7 @@ import { standInText } from "../../play/cards/dungeon-preview";
 import { dockPills, dockTextWidth, foldAids, titleRead } from "../../play/choice/dock/extras";
 import { ChoiceTray } from "../../play/choice/tray";
 import { isDense } from "../../play/choice/dock/budget";
+import { HandSortPopover, useHandSort } from "../../play/choice/dock/hand-sort";
 import { MorePopoverView, useMorePopover } from "../../play/choice/dock/more";
 import { railFor } from "../../play/phases/rail";
 import { dialTicksSelector, threatSelector } from "../../play/store/selectors";
@@ -180,8 +181,12 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   // A card shown large reads its picture from the cache, so it is described again when a file lands (pictureAt) while it is up.
   const revision = useImageRevision(preview != null || advance.shown != null);
   // The quiet pills: Undo and up to two others, or Undo and More, or every one behind More at a larger text size when the room is short (dock/extras.ts); More opens a popover (dock/more.tsx).
-  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockTextWidth(commandWidthOf(screen.width, s, screen.small), s), trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras: choice.extras, w });
-  const pills = dockPills(choice.extras, aidsFolded);
+  // Sort hand is the last of them (dock/hand-sort.tsx); a sheet opened from the table leaves it out.
+  const handSort = useHandSort(store, choice.overlayOpen || choice.sheet.kind === "outcome", choice.resetKey);
+  const extras = handSort.pill ? [...choice.extras, handSort.pill] : choice.extras;
+  const dockRow = { width: dockTextWidth(commandWidthOf(screen.width, s, screen.small), s), s, text: screen.fontScale };
+  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockRow.width, trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras, w });
+  const pills = dockPills(extras, aidsFolded, dockRow);
   const request = online?.request ?? null;
   const line = request?.title ?? online?.line ?? null;
   const scale = useMemo(() => questScaleOf(game, ctx, choice.readout), [game, ctx, choice.readout]);
@@ -192,10 +197,10 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const onKeyDown = useTableBack({
     store,
     advance,
-    open: { menu: menuOpen, more: moreOpen, lines: linesOpen, preview: preview != null || setupShown, reading: reading != null, overlay: choice.overlayOpen, panel: choice.panelOpen },
+    open: { menu: menuOpen, more: moreOpen, lines: linesOpen || handSort.open, preview: preview != null || setupShown, reading: reading != null, overlay: choice.overlayOpen, panel: choice.panelOpen },
     close: {
       menu: () => setMenuOpen(false),
-      more: closeMore,
+      more: handSort.open ? handSort.close : closeMore,
       preview: () => (previewClose.current ?? (() => (setupShown ? setListed(null) : setPreview(null))))(),
       reading: () => setReading(readingBack),
       overlay: choice.closeOverlay,
@@ -290,7 +295,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
     <TableFrame onKeyDown={onKeyDown}>
       {/* Never flattened: with "auto" alone this view is layout-only and the renderer drops it, so the menu or a popover turning
           it to "no-hide-descendants" would add a native view and move the canvas into it, and the canvas would flash. */}
-      <View className="flex-1" collapsable={false} importantForAccessibility={menuOpen || more.open || more.lines ? "no-hide-descendants" : "auto"} style={{ paddingTop: barTop, paddingLeft: insets.left, paddingRight: insets.right }}>
+      <View className="flex-1" collapsable={false} importantForAccessibility={menuOpen || more.open || more.lines || handSort.open ? "no-hide-descendants" : "auto"} style={{ paddingTop: barTop, paddingLeft: insets.left, paddingRight: insets.right }}>
         {online?.banner?.(insets.top) ?? null}
         {seatNotice ? <SeatNoticeBand notice={seatNotice} compact top={insets.top + connectionRoom} left={0} right={0} /> : null}
         <TableTopBar
@@ -482,6 +487,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
       {online ? <ResignAsk open={resigning} words={online.resign} onClose={() => setResigning(false)} onConfirm={() => { setResigning(false); store.getState().dispatch({ type: "Resign" }); }} /> : null}
       <UpdateTableMenu open={menuOpen} nav={nav} without={menuWithout} ctx={ctx} state={{ store, nameOf, intents }} top={barBottom} right={insets.right + 8 * s} bottom={insets.bottom + 8 * s} onClose={() => setMenuOpen(false)} onSelect={onMenuRow} />
       <MorePopoverView more={more} items={pills.more} words={{ title: choice.header.lead + choice.header.title, guide: choice.guide, note: choice.header.note, unavailable: choice.unavailable, result: choice.readout?.result, refusal }} commandWidth={commandWidth} insetRight={insets.right} onClose={more.close} />
+      <HandSortPopover open={handSort.open} footPad={footPad} store={store} ctx={ctx} commandWidth={commandWidth} insetRight={insets.right} onClose={handSort.close} />
       {/* Since your last move comes after the quest advance screen: that layer makes every other layer of the page inert while it is open (src/ui/web/modal-layers.ts), so a sheet opened over it could not be pressed. */}
       {advance.shown ? null : (online?.since?.(line ?? choice.header.title) ?? null)}
     </TableFrame>

@@ -14,7 +14,7 @@
 // the first-game question (stops-ask.tsx) closes on Escape, keeps Tab, and lets Enter and Space through only on one of its own controls; no other key reaches the table
 // (so no arrow reaches the hand or a preview under the question). Escape, Undo and the arrows Up and Down, which close a card preview as Escape does, are not taken outside those layers:
 // the root runs them, and `relays` sends one pressed outside the root to it as the same key. A bare Alt is taken too, for the desktop's menu bar (`altTaken`).
-import { bareAlt, tableKey, type TableKey } from "../../ui/web/table-shortcuts.ts";
+import { bareAlt, tableKey, type HandAct, type TableKey } from "../../ui/web/table-shortcuts.ts";
 import type { KeyInput } from "../../ui/key-shortcuts.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store.ts";
@@ -62,6 +62,9 @@ export function keyboardControl(target: unknown, keyboardMoved: boolean): boolea
   return typeof matches === "function" && matches.call(target, CONTROL);
 }
 
+// What the hand does with Left and Right, with or without Shift.
+const MOVES: ReadonlySet<HandAct> = new Set(["prev", "next", "moveLeft", "moveRight"]);
+
 /** Whether the key's target is a slider, which the arrows move. */
 export function isSlider(target: unknown): boolean {
   if (typeof target !== "object" || target === null) return false;
@@ -83,7 +86,7 @@ export function takes(event: Pressed, root: Root | null, shortcuts = true, keybo
   if (root === null || key == null || event.defaultPrevented === true || !taken(key) || typingIn(event.target)) return false;
   if (key.kind === "hand" && !hand.ready) return false;
   // A slider (a volume row) moves on the arrows itself.
-  if (key.kind === "hand" && (key.act === "prev" || key.act === "next") && isSlider(event.target)) return false;
+  if (key.kind === "hand" && MOVES.has(key.act) && isSlider(event.target)) return false;
   const pressKey = key.kind === "primary" || key.kind === "confirm" || (key.kind === "hand" && key.act === "play");
   return !(pressKey && keyboardControl(event.target, keyboardMoved));
 }

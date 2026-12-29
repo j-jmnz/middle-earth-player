@@ -48,6 +48,12 @@ const GAP_HALF = 1.75;
 const GAP_ONE = 3.5;
 const GAP_TWO = 7;
 
+/** Whether the quiet row holds these pills in one line of `width` (dockTextWidth), at the UI scale `s` and the font scale `text`. */
+export function quietRowHolds(labels: readonly string[], a: { width: number; s: number; text: number }): boolean {
+  const used = labels.reduce((sum, label) => sum + Math.max(44, label.length * LABEL_CHAR_PT * a.text + TEXT_BUTTON_PAD), GAP_ONE * Math.max(0, labels.length - 1));
+  return used * a.s <= a.width;
+}
+
 /** What the pinned block holds: the moment's dock, its readout and refusal, and the labels of the quiet row. */
 export type DockContent = { dock: Dock; readout: Readout | null; refusal: string | null; aids: readonly string[]; hasExtras: boolean };
 

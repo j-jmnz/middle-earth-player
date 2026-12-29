@@ -15,6 +15,7 @@ import { cardSpeech } from "../words/card-speech.ts";
 import { lookIdsOf, lookWordOf } from "../words/look-strip.ts";
 import { beatIds } from "../store/beat-store.ts";
 import { handHidden, NO_HIGHLIGHT } from "../store/peek.ts";
+import { orderOf, withMoved } from "../store/hand-order.ts";
 import { readerActionsOf, runReaderAction, subscribeReaderActions, type ReaderActions } from "../store/reader-actions.ts";
 import { seenTop } from "../store/seen-top.ts";
 import { useReaderGateEnd } from "../spotlight/reader-gate.ts";
@@ -32,8 +33,14 @@ import { Text } from "../../ui/text.tsx";
 type ReaderProps = Pick<TableCanvasProps, "store" | "width" | "height" | "bottomInset" | "nameOf" | "inactive" | "facts" | "info" | "beats" | "onTap" | "onPreview" | "onShow" | "highlight"> & { readerSeed: ReaderSeed };
 
 const SHOW_CARD: readonly { name: string; label: string }[] = [{ name: "show", label: "Show card" }];
+const NO_HAND: readonly string[] = [];
 // The hint of a card the open pick does not ask about.
 const NOT_PART = "Not part of this choice. Double tap to show the card.";
+// A card of the player's own hand moves one place along it: what a drag does on the canvas (store/hand-order.ts).
+const HAND_MOVES: readonly { name: string; label: string; by: number }[] = [
+  { name: "handLeft", label: "Move left in the hand", by: -1 },
+  { name: "handRight", label: "Move right in the hand", by: 1 },
+];
 const OPEN_LIST = [{ name: "open", label: "Open the list" }];
 
 type ButtonProps = {
@@ -87,7 +94,7 @@ function ReaderButton({ id, testID, label, hint, picked, glows, dimmed, muted, f
   );
 }
 
-function Item({ item, place, game, seat, deps, onTap, onPreview, onShow, extra }: { item: ReaderItem; place: number; game: ScenarioState; seat: number; deps: CardSpeechDeps; extra: ReaderActions } & Pick<ReaderProps, "onTap" | "onPreview" | "onShow">) {
+function Item({ item, place, game, seat, deps, onTap, onPreview, onShow, extra, hand, onOrder }: { item: ReaderItem; place: number; game: ScenarioState; seat: number; deps: CardSpeechDeps; extra: ReaderActions; hand: readonly string[]; onOrder: (cardId: string, to: number) => void } & Pick<ReaderProps, "onTap" | "onPreview" | "onShow">) {
   const highlight = deps.highlight;
   if (item.kind === "text") return <Text className="text-label text-bone">{item.text}</Text>;
   if (item.kind === "pile") {
@@ -116,7 +123,9 @@ function Item({ item, place, game, seat, deps, onTap, onPreview, onShow, extra }
   const faceDown = hidesFace(card) && !isDead(card);
   const said = cardSpeech(game, seat, item.id, deps);
   // An online table adds Point at this card and the prepared answers (store/reader-actions.ts), so no card menu is needed.
-  const more = extra.of(item.id);
+  const at = hand.indexOf(item.id);
+  const moves = at < 0 ? [] : HAND_MOVES.filter((move) => hand[at + move.by] !== undefined);
+  const more = [...moves, ...extra.of(item.id)];
   const dimmed = highlight.dimOthers && !highlight.tappable.has(item.id);
   return (
     <ReaderButton
@@ -130,7 +139,11 @@ function Item({ item, place, game, seat, deps, onTap, onPreview, onShow, extra }
       muted={highlight.muted.has(item.id)}
       faint={faceDown}
       actions={faceDown && more.length === 0 ? null : [...(faceDown ? [] : SHOW_CARD), ...more]}
-      onAction={(name) => runReaderAction(name, item.id, onShow ?? onPreview, extra)}
+      onAction={(name) => {
+        const move = moves.find((one) => one.name === name);
+        if (move) onOrder(item.id, at + move.by);
+        else runReaderAction(name, item.id, onShow ?? onPreview, extra);
+      }}
       onTap={onTap}
     />
   );
@@ -172,7 +185,12 @@ export function ReaderTable({ store, width, height, bottomInset, nameOf, inactiv
   const deckFaceUp = useStore(store, (state) => state.faceUpDecks.includes(seat));
   const knownTop = useStore(store, (state) => seenTop(state)?.id ?? null);
   const hideHand = useStore(store, (state) => handHidden(state.mySeat, seat, state.openHands, state.spectating));
-  const rows = readerRows(game, seat, { facts, cards: readerSeed.cards, nameOf, playable: highlight.tappable, discover, lookWord, deckFaceUp, knownTop, hideHand });
+  const handOrder = useStore(store, (state) => orderOf(state.handOrders, seat));
+  const rows = readerRows(game, seat, { facts, cards: readerSeed.cards, nameOf, playable: highlight.tappable, discover, lookWord, deckFaceUp, knownTop, hideHand, handOrder });
+  // The cards the player may move along the hand: their own, never a hand they peek at or watch.
+  const ordering = useStore(store, (state) => state.viewedSeat == null && !state.spectating);
+  const hand = ordering ? (rows.find((section) => section.key === "hand")?.items ?? []).flatMap((item) => (item.kind === "card" ? [item.id] : [])) : NO_HAND;
+  const onOrder = (cardId: string, to: number) => store.getState().setHandOrder(seat, withMoved(hand, cardId, to));
   const deps: CardSpeechDeps = { nameOf, inactive, facts, info, highlight, cards: readerSeed.cards, sheet: readerSeed.sheet, peeking };
   return (
     <ScrollView testID="reader-table" importantForAccessibility={tableVisibility(Platform.OS, panelOpen)} style={{ width, height }} contentContainerStyle={{ padding: 12 * s, paddingBottom: 12 * s + bottomInset }}>
@@ -182,7 +200,7 @@ export function ReaderTable({ store, width, height, bottomInset, nameOf, inactiv
             <ZoneHeading id={section.key} heading={section.heading} spot={readerSpot(section.key, seat)} extra={extra} />
           ) : null}
           {section.items.map((item, index) => (
-            <Item key={item.kind === "text" ? `text:${index}` : item.id} item={item} place={section.items.slice(0, index).filter((before) => before.kind === "card").length} game={game} seat={seat} deps={deps} onTap={onTap} onPreview={onPreview} onShow={onShow} extra={extra} />
+            <Item key={item.kind === "text" ? `text:${index}` : item.id} item={item} place={section.items.slice(0, index).filter((before) => before.kind === "card").length} game={game} seat={seat} deps={deps} onTap={onTap} onPreview={onPreview} onShow={onShow} extra={extra} hand={hand} onOrder={onOrder} />
           ))}
         </View>
       ))}

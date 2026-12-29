@@ -58,6 +58,14 @@ describe("the hand's keys", () => {
     expect(tableKey(key("ArrowRight", { repeat: true }), true)).toEqual({ kind: "hand", act: "next" });
   });
 
+  it("moves the lifted card itself with Shift, and leaves the key to the page with none lifted", () => {
+    expect(tableKey(key("ArrowLeft", { shiftKey: true }), true, false, false, true)).toEqual({ kind: "hand", act: "moveLeft" });
+    expect(tableKey(key("ArrowRight", { shiftKey: true, repeat: true }), true, true, false, true)).toEqual({ kind: "hand", act: "moveRight" });
+    expect(tableKey(key("ArrowRight", { shiftKey: true }), true)).toBeNull();
+    expect(tableKey(key("ArrowRight", { shiftKey: true, ctrlKey: true }), true, true, false, true)).toBeNull();
+    expect(tableKey(key("ArrowRight", { shiftKey: true }), false, true, false, true)).toBeNull();
+  });
+
   it("plays, shows and lowers only while a key holds the hand open", () => {
     expect(tableKey(key("Enter"), true, true)).toEqual({ kind: "hand", act: "play" });
     expect(tableKey(key("ArrowUp"), true, true)).toEqual({ kind: "hand", act: "look" });

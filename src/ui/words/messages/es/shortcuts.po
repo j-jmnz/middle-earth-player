@@ -19,6 +19,10 @@ msgid "shortcutKeys.arrows"
 msgstr "Izquierda / Derecha"
 
 #. js-lingui-explicit-id
+msgid "shortcutKeys.moveCard"
+msgstr "Mayús + Izquierda / Derecha"
+
+#. js-lingui-explicit-id
 msgid "shortcutKeys.enter"
 msgstr "Intro"
 
@@ -69,6 +73,10 @@ msgstr "Pulsa los demás botones de la barra, contando desde la izquierda, como 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
 msgstr "Levanta la mano y recorre sus cartas."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.moveCard"
+msgstr "Mueve la carta levantada por la mano."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.enter"

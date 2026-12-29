@@ -66,10 +66,10 @@ const DISCONNECTED = "Disconnected";
 export function OnlineTable({ store, code }: { store: OnlineStore; code: string }) {
   const w = useWords();
   const router = useRouter();
-  const { catalog } = useDatabases();
+  const { catalog, user } = useDatabases();
   const shown = useStoreValue(store, shownOf);
   const opened = openedOf(store, catalog, shown);
-  const table = opened ? onlineTableStore(store, opened.ctx) : null;
+  const table = opened ? onlineTableStore(store, opened.ctx, user, code) : null;
   if (!opened || !table) return <TableLoading onBack={() => goBack(router, "/scenarios")} backLabel={w.onTableBack} />;
   return <DealtTable store={store} table={table} opened={opened} code={code} />;
 }

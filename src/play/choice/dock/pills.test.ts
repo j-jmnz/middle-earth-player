@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import type { DockExtra } from "./buttons.tsx";
-import { dockPills, MORE_ID, titleRead, UNDO_ID } from "./extras.ts";
+import { dockPills, MORE_ID, SORT_ID, titleRead, UNDO_ID } from "./extras.ts";
 
 // The dock's quiet pills (docs/design-system-table.md, Command column; phase 22): Undo always shows, the others fold into More
 // when more than two would show.
@@ -53,6 +53,29 @@ describe("dockPills", () => {
     expect(ids(folded.more)).toEqual([UNDO_ID, "sheet-inspect"]);
     expect(dockPills([], true)).toEqual({ pills: [], more: [] });
     expect(ids(dockPills([undo, read], false).pills)).toEqual([UNDO_ID, "sheet-inspect"]);
+  });
+});
+
+describe("Sort hand on the quiet row", () => {
+  const sort = { ...pill(SORT_ID), label: "Sort" };
+  const said = (id: string, label: string): DockExtra => ({ ...pill(id), label });
+  const [undoWord, listWord, actionsWord] = [said(UNDO_ID, "Undo"), said("sheet-list", "List"), said("table-actions", "Actions (3)")];
+  const phone = { width: 198, s: 1, text: 1 };
+
+  it("is out, last, where the row holds it, and is not counted with the pills that fold", () => {
+    expect(ids(dockPills([undoWord, listWord, sort], false, phone).pills)).toEqual([UNDO_ID, "sheet-list", SORT_ID]);
+    expect(ids(dockPills([undoWord, listWord, actionsWord, sort], false, { ...phone, width: 320 }).pills)).toEqual([UNDO_ID, "sheet-list", "table-actions", SORT_ID]);
+  });
+
+  it("folds the pills into More, itself last, rather than give the row a second line", () => {
+    const folded = dockPills([undoWord, listWord, actionsWord, sort], false, phone);
+    expect(ids(folded.pills)).toEqual([UNDO_ID]);
+    expect(ids(folded.more)).toEqual(["sheet-list", "table-actions", SORT_ID]);
+    expect(ids(dockPills([undoWord, listWord, actionsWord], false, phone).pills)).toEqual([UNDO_ID, "sheet-list", "table-actions"]);
+  });
+
+  it("is never alone behind More", () => {
+    expect(ids(dockPills([undoWord, sort], false, { ...phone, width: 60 }).pills)).toEqual([UNDO_ID, SORT_ID]);
   });
 });
 

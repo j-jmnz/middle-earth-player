@@ -135,3 +135,35 @@ msgstr "Su texto no se aplica: no tiene efecto"
 #. js-lingui-explicit-id
 msgid "notAppliedNoEffectArmed"
 msgstr "Toca de nuevo: jugarla sin efecto"
+
+#. js-lingui-explicit-id
+msgid "dockSort"
+msgstr "Ordenar"
+
+#. js-lingui-explicit-id
+msgid "sortHand"
+msgstr "Ordenar la mano"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.type"
+msgstr "Por tipo"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.cost"
+msgstr "Por coste"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.sphere"
+msgstr "Por esfera"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.drawn"
+msgstr "Como se robaron"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseSortHand"
+msgstr "Cerrar la lista de órdenes"
+
+#. js-lingui-explicit-id
+msgid "a11yHandSorted"
+msgstr "Mano ordenada: {order}"

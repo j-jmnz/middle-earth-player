@@ -66,6 +66,8 @@ import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
 import { drawBody, TablePiece } from "./table-piece.native.tsx";
 import { bodyProps, pieceProps, type PieceContext } from "./table-piece.ts";
+import { handRow, NO_ROW } from "./hand-row.ts";
+import { withMoved } from "../store/hand-order.ts";
 import { attentionOf } from "../store/attention.ts";
 import { publishSlots } from "../store/slot-reads.ts";
 import { publishPlaces } from "../store/spot-reads.ts";
@@ -222,6 +224,20 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
     },
     [layout],
   );
+  // The hand the player may order by dragging (hand-row.ts): their own, while no card of it is raised to be played.
+  const ordering = useStore(store, (state) => state.viewedSeat == null && !state.spectating) && raised == null;
+  const row = useMemo(() => (ordering ? handRow(layout) : NO_ROW), [ordering, layout]);
+  // The order is the view's own (store/hand-order.ts). A card let go over another place in the hand moves there from where it was let go.
+  const onOrder = useCallback((cardId: string, to: number) => store.getState().setHandOrder(seat, withMoved(row.ids, cardId, to)), [store, seat, row]);
+  const onPlaced = useCallback(
+    (cardId: string, to: number, dx: number, dy: number, scale: number) => {
+      const from = layout.slots.find((slot) => slot.id === cardId && slot.zone === "hand");
+      setLetGo(from ? { cardId, from, dx, dy, scale, placed: true } : null);
+      store.getState().select(null);
+      onOrder(cardId, to);
+    },
+    [store, layout, onOrder],
+  );
   const onHomed = useCallback((cardId: string) => setLetGo((now) => (now?.cardId === cardId ? null : now)), []);
   // The revealed card that waits for a tap, as drawn large (set below, once its place is known).
   const revealed = useSharedValue<RevealHit | null>(null);
@@ -235,7 +251,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   }, [online, store, reachable]);
   // The places a Point can name (zones and piles of the seat shown), made again only when the layout changes.
   const spots = online ? spotRects(reachable, seat) : null;
-  const { gesture, liftTransform, scrub } = useTableGestures({ layout: reachable, canvas: { width, height, bottom: bottomInset }, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed, ...(attention ? { onRest: attention.rest, onDragAt: attention.drag, onHoldAt: attention.hold } : {}) });
+  const { gesture, liftTransform, scrub } = useTableGestures({ layout: reachable, canvas: { width, height, bottom: bottomInset }, draggable, targets, row, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed, onPlaced, onOrder, ...(attention ? { onRest: attention.rest, onDragAt: attention.drag, onHoldAt: attention.hold } : {}) });
   // The lifted copy: the selected card's, or the copy of one let go on a target on its way home, while the card still stands where it was let go from.
   const homing = letGo ? (layout.slots.find((slot) => slot.id === letGo.cardId && slot.kind === "card" && slot.x === letGo.from.x && slot.y === letGo.from.y) ?? null) : null;
   const lifted = (selected ? (layout.slots.find((slot) => slot.id === selected && slot.kind === "card") ?? null) : null) ?? homing;

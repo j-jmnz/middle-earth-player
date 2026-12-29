@@ -20,6 +20,10 @@ msgid "shortcutKeys.arrows"
 msgstr "Left / Right"
 
 #. js-lingui-explicit-id
+msgid "shortcutKeys.moveCard"
+msgstr "Shift + Left / Right"
+
+#. js-lingui-explicit-id
 msgid "shortcutKeys.enter"
 msgstr "Enter"
 
@@ -70,6 +74,10 @@ msgstr "Presses the dock's other buttons, counting from the left, such as Skip t
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
 msgstr "Raises the hand and moves along its cards."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.moveCard"
+msgstr "Moves the lifted card along the hand."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.enter"

@@ -11,6 +11,7 @@ import { useDerivedValue } from "react-native-reanimated";
 import { cardFrame } from "./frame.ts";
 import type { Scrub } from "./hand-gestures.native.ts";
 import type { CardSlot } from "../layout/layout.ts";
+import { gapPose, REST } from "./hand-row.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
 import { scrubUnder, subscribeScrub } from "./scrub-open.ts";
 import { scrubPose } from "./scrub-pose.ts";
@@ -20,6 +21,7 @@ import type { TableTokens } from "../../ui/tokens.ts";
 function Posed({ slot, at, scrub, top, hidden, children }: { slot: CardSlot; at: number; scrub: Scrub; top: boolean; hidden: boolean; children: ReactNode }) {
   const target = scrub.spread.slots[at];
   const room = scrub.spread.room;
+  const gap = scrub.gap;
   const { cx, cy } = cardFrame(slot);
   const transform = useDerivedValue(() => {
     if (!target) return [];
@@ -29,8 +31,10 @@ function Posed({ slot, at, scrub, top, hidden, children }: { slot: CardSlot; at:
     const lifted = top || at === under;
     const drop = !top && at !== under && at === scrub.left.get() ? scrub.drop.get() : 0;
     const pose = scrubPose(slot, target, { rise: scrub.rise.get(), apart: scrub.apart.get(), lift: scrub.lift.get() }, lifted, room, drop);
-    return [{ translateX: pose.dx }, { translateY: pose.dy }, { scale: pose.scale }, { rotate: pose.rot }];
-  }, [slot, target, top, at, room]);
+    // While a card is dragged along the hand the others move aside for it, over the row the gap was opened on and no other.
+    const aside = gap.key.get() === gap.row.key ? gapPose(gap.row, at, gap.from.get(), gap.at.get()) : REST;
+    return [{ translateX: pose.dx + aside.dx }, { translateY: pose.dy + aside.dy }, { scale: pose.scale }, { rotate: pose.rot + aside.rot }];
+  }, [slot, target, top, at, room, gap]);
   return (
     <Group transform={transform} origin={vec(cx, cy)} opacity={hidden ? 0 : 1}>
       {children}
