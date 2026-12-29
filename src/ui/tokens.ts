@@ -67,6 +67,9 @@ export const tableTokens = {
   phaseMid: "#C9A961",
   phaseDeep: "#8A6F35",
   onPhase: "#17120A",
+  // Not palette keys: the gold ring and pill of the seat that acts, and the ink on the pill (docs/design-system-table.md, Top bar, Two seats). Light's is the dark bronze that reads on its pale ground.
+  turn: "#EDBE45",
+  onTurn: "#17120A",
   // Not a palette key: the victory pile's gold coin, under dark numbers (onCoin) (canvas/pieces.native.tsx). Light's is paler than its bronze
   // fellowship, so the ink number keeps 4.5:1 (5.9:1 here, 7.4:1 on Dark).
   coin: "#C9A961",
@@ -157,6 +160,8 @@ const lightTableTokens: TableTokens = {
   phaseMid: "#6B4E1C",
   phaseDeep: "#4A3A14",
   onPhase: "#FBF5E6",
+  turn: "#6B4E1C",
+  onTurn: "#FBF5E6",
   coin: "#B8964E",
   onCoin: "#221E17",
   onResource: "#EEF2EC",
@@ -224,6 +229,8 @@ const mordorTableTokens: TableTokens = {
   phaseMid: "#EBD3A6",
   phaseDeep: "#A88B5C",
   onPhase: "#1A120A",
+  turn: "#FFD23F",
+  onTurn: "#1A120A",
   coin: "#EBD3A6",
   onCoin: "#1F140F",
   onResource: "#EEF2EC",

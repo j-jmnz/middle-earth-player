@@ -35,7 +35,7 @@ export function dialTap(game: ScenarioState, viewed: number | null, tapped: numb
 export type DialRole = "acting" | "viewing" | null;
 
 /**
- * How a dial reads in two-handed play: the acting seat's is "acting" (its label stays accent), the seat peeked at is "viewing" (a bone
+ * How a dial reads in two-handed play: the acting seat's is "acting" (it keeps the gold ring and pill), the seat peeked at is "viewing" (a bone
  * ring and an eye mark), any other none. A dial that is not shown says what a tap does ("Shows Player 2's cards", "Shows Player 2's area" once stage 2B
  * has split the table); the shown one, and a solo dial, keep their own hint (null).
  */

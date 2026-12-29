@@ -159,6 +159,18 @@ export const CAPTION_TOKEN_PAD = { left: 1.5, right: 3 };
 /** A seat's caption beside the token: "P2 · Used" gives up its dot ("P2 Used"). A number keeps it, so "P1 · 1" never reads as "P11". */
 export const tokenCaption = (caption: string): string => caption.replace(/^(P\d+) \u00b7 (?=\p{L})/u, "$1 ");
 
+// ---- The acting seat's mark (dials/acting-mark.tsx). All sizes are logical points at Medium. ----
+
+/** The gold ring round the acting seat's dial: how far its outer edge stands past the disc (the bar's 3 pt above and below the dial) its stroke, so 1 pt of ground stays between it and the threat ring, and the blur of its glow. */
+export const ACTING_RING = { out: 3, stroke: 2, glow: 10 };
+/**
+ * The gold pill behind the acting seat's label beside its dial: its padding, and how far it hangs past the label's place on each side. What it hangs over is what it pads, so the label takes the same room with it and without it and no dial moves as
+ * the turn passes. On the left it stays clear of the gold ring, on the right of the next dial; `beside` is the tighter pill for a label with a mark after it (the One Ring, a hero), which keeps clear of the mark.
+ */
+export function actingPill(beside: boolean): { padLeft: number; padRight: number; overLeft: number; overRight: number } {
+  return beside ? { padLeft: 3, padRight: 2, overLeft: 2, overRight: 3 } : { padLeft: 4, padRight: 4, overLeft: 1, overRight: 7 };
+}
+
 // ---- The caption: a scenario dial's name under its ring when the row has no room for it beside the ring (dialZones). All sizes are logical points at Medium. ----
 
 /**
