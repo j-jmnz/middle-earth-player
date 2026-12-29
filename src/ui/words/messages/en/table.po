@@ -274,3 +274,29 @@ msgstr "Every card of the deck, in no order. The list does not show where each c
 #. js-lingui-explicit-id
 msgid "deckListEmpty"
 msgstr "This deck has no cards."
+
+#. js-lingui-explicit-id
+msgid "deckTopPlayer"
+msgstr "Top of the player deck"
+
+#. js-lingui-explicit-id
+msgid "deckTopEncounter"
+msgstr "Top of the encounter deck"
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "deckTopHead"
+msgstr "{count} known {count, plural, one {card} other {cards}}"
+
+#. js-lingui-explicit-id
+msgid "deckTopNote"
+msgstr "The next card is first."
+
+#. values: count: number
+#. js-lingui-explicit-id
+msgid "deckTopBelow"
+msgstr "{count} more {count, plural, one {card} other {cards}} below"
+
+#. js-lingui-explicit-id
+msgid "deckTopList"
+msgstr "Deck list"

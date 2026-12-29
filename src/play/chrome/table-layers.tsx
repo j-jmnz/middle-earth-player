@@ -23,6 +23,7 @@ import { PhaseSweep } from "../phases/phase-sweep.tsx";
 import type { Reading } from "./reading.ts";
 import { copiesLabel, copiesSaid, keptWords, kindWords, setAsideWords, threatSourceSaid, threatSourceWords, victorySaid, victoryWords } from "../words/list.ts";
 import { setAsideFromKey, setAsideKey } from "../store/set-aside.ts";
+import { knownCards } from "../store/seen-top.ts";
 import { deckContentsFromKey, deckContentsKey, type ListedDeck } from "../store/deck-contents.ts";
 import { adjustWords, threatSourcesOf } from "../readouts/threat-sources.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
@@ -30,7 +31,7 @@ import { seatDialLimit } from "../readouts/threat-level.ts";
 import { gridDialIds, scenarioDials, seatMarks } from "../readouts/scenario-dials.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { useGridPick } from "./grid-pick.ts";
-import { DeckList, DialPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
+import { DeckList, DeckTop, DialPanel, PileList, RowList, SetAsideList, ThreatPanel, ThreatSourceList, type ListCard } from "./reading-panels.tsx";
 import { LogReading, type LogSource } from "./log/log-reading.tsx";
 import { logWidth } from "./log/log-width.ts";
 import { PAUSES_COLUMN_MIN, PAUSES_COLUMN_WIDTH, PAUSES_FLOW_MAX, PausesPanel } from "./pauses-panel.tsx";
@@ -155,6 +156,21 @@ function DeckListReading({ store, ctx, deck, seat, nameOf, picture, onRead, onCl
     return { id: row.code, label: copiesLabel(name, row.count), spoken: copiesSaid(name, row.count), detail: kindWords(ctx.cards.get(row.code)), picture: picture(row.picture), pictureKey: row.picture, ...(list.grouped ? { group: row.group === "" ? w.setAsideOther : row.group } : {}) };
   });
   return <DeckList title={deck === "deck" ? w.deckListPlayer : w.deckListEncounter} cards={cards} total={list.total} onRead={onRead} onClose={onClose} />;
+}
+
+// The cards the player knows on top of a deck (store/seen-top.ts), numbered from the top. The panel subscribes to their ids as one string and to the deck's size, so a state that changes neither does not
+// render it. Once none is known (the last one was drawn, or the deck was shuffled) it is the deck's list, which a tap on the deck then opens.
+function DeckTopReading({ store, ctx, deck, seat, names, nameOf, picture, onRead, onList, onClose }: { store: TableStore; ctx: ReduceContext; deck: ListedDeck; seat: number; names: SheetNames; nameOf: (code: string) => string; picture: Pictures; onRead: (id: string) => void; onList: () => void; onClose: () => void }) {
+  const w = useWords();
+  const key = useStore(store, (state) => knownCards(state, deck, seat).map((id) => [id, state.game.cards[id]?.code ?? ""].join("\t")).join("\n"));
+  const size = useStore(store, (state) => (deck === "deck" ? state.game.seats[seat]?.deck : state.game.encounterDeck)?.length ?? 0);
+  if (key === "") return <DeckListReading store={store} ctx={ctx} deck={deck} seat={seat} nameOf={nameOf} picture={picture} onRead={onRead} onClose={onClose} />;
+  const cards = key.split("\n").map((row, at) => {
+    const [id = "", code = ""] = row.split("\t");
+    const made = listCard(id, code, pictureKey({ code, face: "A" }), names, picture, ctx.cards, null, w);
+    return { ...made, label: `${at + 1}. ${made.label}` };
+  });
+  return <DeckTop title={deck === "deck" ? w.deckTopPlayer : w.deckTopEncounter} cards={cards} below={size - cards.length} onRead={onRead} onList={onList} onClose={onClose} />;
 }
 
 // The cards that make up the staging threat the quest meter draws (threat-sources.ts), each with the Threat it adds. A card the table hides
@@ -295,10 +311,10 @@ export function TableLayers({
   const online = useStore(store, (state) => state.mySeat != null || state.spectating);
   const pausesOpen = held?.kind === "pauses";
 
-  // A pile's list (a discard pile, the victory display), a deck's list and the set-aside cards' list stand on the banner's plain fill (user request, 2026-11-08); the settings panel and the
+  // A pile's list (a discard pile, the victory display), a deck's list, a deck's known cards and the set-aside cards' list stand on the banner's plain fill (user request, 2026-11-08); the settings panel and the
   // other card lists (a row's, the staging threat's) on night; the log, the threat panel and the Island Map on paper.
   const night = settingsOpen || pausesOpen || held?.kind === "row" || held?.kind === "stagingThreat";
-  const surface = held?.kind === "pile" || held?.kind === "setAside" || held?.kind === "deckList" ? "notice" : night ? "night" : "paper";
+  const surface = held?.kind === "pile" || held?.kind === "setAside" || held?.kind === "deckList" || held?.kind === "deckTop" ? "notice" : night ? "night" : "paper";
   // The settings panel is wider than the other panels, so its three-word switches fit (settings-panel-width.ts); the Pauses panel is as wide, or wider on a short screen.
   const widest = screen.width - insets.left - insets.right - 2 * EDGE * s;
   // Where the frame is too short for the Pauses panel's seven rows one under the other, the panel is wide and its phases flow in lines, so none scrolls away (pauses-panel.tsx).
@@ -349,6 +365,7 @@ export function TableLayers({
         ) : null}
         {held?.kind === "row" ? <RowReading store={store} ctx={ctx} row={held.row} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "deckList" ? <DeckListReading store={store} ctx={ctx} deck={held.deck} seat={seat} nameOf={nameOf} picture={picture} onRead={onPreview} onClose={close} /> : null}
+        {held?.kind === "deckTop" ? <DeckTopReading store={store} ctx={ctx} deck={held.deck} seat={seat} names={names} nameOf={nameOf} picture={picture} onRead={onPreview} onList={() => onReading({ kind: "deckList", deck: held.deck })} onClose={close} /> : null}
         {held?.kind === "setAside" ? <SetAsideReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "log" ? <LogReading store={store} log={log} latest={held.latest === true} wide={logFrame.wide} onClose={close} /> : null}

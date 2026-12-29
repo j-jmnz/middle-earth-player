@@ -36,7 +36,7 @@ export type TableState = {
   draggable: readonly string[];
   // The seats that play with the top card of their deck faceup (Gandalf, 142002:A:1): the table shows that card on the deck, playable now or not.
   faceUpDecks: readonly number[];
-  // The cards of the encounter deck a look showed, still in it and not shuffled since: the pile shows its top one face up (seen-top.ts).
+  // The cards of the encounter deck and the player decks that players know, still there and not shuffled since: a pile shows its top one face up (seen-top.ts).
   seen: SeenCards;
   // The engine steps of the round on the table, oldest first, for the log sheet.
   roundSteps: readonly EngineStep[];

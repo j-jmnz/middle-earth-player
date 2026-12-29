@@ -259,3 +259,27 @@ msgstr "Tutte le carte del mazzo, senza ordine. L'elenco non mostra dove si trov
 #. js-lingui-explicit-id
 msgid "deckListEmpty"
 msgstr "Questo mazzo non ha carte."
+
+#. js-lingui-explicit-id
+msgid "deckTopPlayer"
+msgstr "Cima del mazzo del giocatore"
+
+#. js-lingui-explicit-id
+msgid "deckTopEncounter"
+msgstr "Cima del mazzo incontri"
+
+#. js-lingui-explicit-id
+msgid "deckTopHead"
+msgstr "{count} {count, plural, one {carta nota} other {carte note}}"
+
+#. js-lingui-explicit-id
+msgid "deckTopNote"
+msgstr "La prossima carta è la prima."
+
+#. js-lingui-explicit-id
+msgid "deckTopBelow"
+msgstr "{count} {count, plural, one {altra carta} other {altre carte}} sotto"
+
+#. js-lingui-explicit-id
+msgid "deckTopList"
+msgstr "Elenco del mazzo"

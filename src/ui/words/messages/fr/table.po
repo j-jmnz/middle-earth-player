@@ -259,3 +259,27 @@ msgstr "Toutes les cartes du deck, sans ordre. La liste n’indique pas où se t
 #. js-lingui-explicit-id
 msgid "deckListEmpty"
 msgstr "Ce deck n’a pas de cartes."
+
+#. js-lingui-explicit-id
+msgid "deckTopPlayer"
+msgstr "Dessus du deck de joueur"
+
+#. js-lingui-explicit-id
+msgid "deckTopEncounter"
+msgstr "Dessus du deck de rencontre"
+
+#. js-lingui-explicit-id
+msgid "deckTopHead"
+msgstr "{count} {count, plural, one {carte connue} other {cartes connues}}"
+
+#. js-lingui-explicit-id
+msgid "deckTopNote"
+msgstr "La prochaine carte est en premier."
+
+#. js-lingui-explicit-id
+msgid "deckTopBelow"
+msgstr "{count} {count, plural, one {autre carte} other {autres cartes}} en dessous"
+
+#. js-lingui-explicit-id
+msgid "deckTopList"
+msgstr "Liste du deck"

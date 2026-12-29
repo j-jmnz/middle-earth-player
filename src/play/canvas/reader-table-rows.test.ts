@@ -102,12 +102,12 @@ describe("readerRows order", () => {
 });
 
 describe("readerRows piles", () => {
-  it("names the encounter deck's top card while the player knows it from a look", () => {
+  it("names a deck's top card while the player knows it, and says the tap opens the known cards", () => {
     const state = find((game) => game.encounterDeck.length > 1);
     const top = state.encounterDeck[0] ?? "";
-    const label = (knownTop: string | null) => section(readerRows(state, 0, depsOf({ knownTop })), "piles").items.find((item) => item.kind === "pile" && item.id === "pile:encounterDeck");
-    expect(label(top)).toMatchObject({ label: `Encounter deck, ${state.encounterDeck.length} cards, ${printedOf(ctx.cards, state.cards[top]?.code ?? "").name} on top`, hint: "Opens the top card" });
-    expect(label(null)).toMatchObject({ label: `Encounter deck, ${state.encounterDeck.length} cards`, hint: "Opens the deck list" });
+    const label = (encounterDeck: "list" | "top") => section(readerRows(state, 0, depsOf({ opens: { deck: "top", encounterDeck } })), "piles").items.find((item) => item.kind === "pile" && item.id === "pile:encounterDeck");
+    expect(label("top")).toMatchObject({ label: `Encounter deck, ${state.encounterDeck.length} cards, ${printedOf(ctx.cards, state.cards[top]?.code ?? "").name} on top`, hint: "Opens the known cards on top" });
+    expect(label("list")).toMatchObject({ label: `Encounter deck, ${state.encounterDeck.length} cards`, hint: "Opens the deck list" });
   });
 
   it("lists the deck, the discard pile and the encounter piles last, each with a tap id the canvas uses", () => {
@@ -134,7 +134,7 @@ describe("readerRows piles", () => {
     const top = state.seats[0]?.deck[0] ?? "";
     const deck = (deps: ReaderRowsDeps) => section(readerRows(state, 0, deps), "piles").items.find((item) => item.kind === "pile" && item.id === "pile:deck");
     const name = depsOf().nameOf(state.cards[top]?.code ?? "");
-    expect(deck(depsOf({ deckFaceUp: true }))).toMatchObject({ label: `Deck, ${state.seats[0]?.deck.length} cards, ${name} on top` });
+    expect(deck(depsOf({ opens: { deck: "card", encounterDeck: "list" } }))).toMatchObject({ label: `Deck, ${state.seats[0]?.deck.length} cards, ${name} on top`, hint: "Opens the top card" });
     expect(deck(depsOf())).toMatchObject({ label: `Deck, ${state.seats[0]?.deck.length} cards` });
   });
 

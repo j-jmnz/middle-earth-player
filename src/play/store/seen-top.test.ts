@@ -22,7 +22,7 @@ beforeAll(async () => {
 
 const scene = (): Table => buildTable(base, { ring: "none", start: "planning", heroes: [{ code: SAM, seat: 0 }], allies: [{ code: HENAMARTH, seat: 0 }], deck: [RIDER, "f0", "f0"] });
 const look = (tab: Table): PlayerIntent => ({ type: "Trigger", cardId: idsOf(tab, HENAMARTH), effectId: "01060:action:1" });
-const local = (game: ScenarioState, seen: SeenCards) => seenTop({ game, seen, mySeat: null, spectating: false })?.id ?? null;
+const local = (game: ScenarioState, seen: SeenCards) => seenTop({ game, seen, mySeat: null, spectating: false, faceUpDecks: [] }, "encounterDeck", 0)?.id ?? null;
 // The state with a look window open on these cards, as a look leaves it.
 const looking = (state: ScenarioState, cardIds: readonly string[], seat = 0): ScenarioState => ({ ...state, window: { kind: "look", seat, cardIds } });
 
@@ -31,21 +31,21 @@ describe("the encounter deck's top card after a look", () => {
     const tab = scene();
     const store = createTableStore({ ctx: tab.ctx, game: tab.state });
     const top = idsOf(tab, RIDER);
-    expect(seenTop(store.getState())).toBeNull();
+    expect(seenTop(store.getState(), "encounterDeck", 0)).toBeNull();
     expect(store.getState().dispatch(look(tab))).toBe(true);
     expect(store.getState().dispatch({ type: "Pass" })).toBe(true);
     expect(store.getState().game.window?.kind).not.toBe("look");
-    expect(seenTop(store.getState())?.id).toBe(top);
+    expect(seenTop(store.getState(), "encounterDeck", 0)?.id).toBe(top);
     // On to the staging step: passes, with no character committed.
     for (let turn = 0; turn < 30 && store.getState().game.encounterDeck[0] === top; turn += 1) {
-      expect(seenTop(store.getState())?.id).toBe(top);
+      expect(seenTop(store.getState(), "encounterDeck", 0)?.id).toBe(top);
       const legal = legalIntents(store.getState().game, tab.ctx);
       const intent: PlayerIntent = legal.some((one) => one.type === "Pass") ? { type: "Pass" } : { type: "Commit", cardIds: [] };
       expect(store.getState().dispatch(intent), store.getState().refusal ?? "").toBe(true);
     }
     expect(store.getState().game.encounterDeck[0]).not.toBe(top);
     expect(store.getState().game.encounterDeck.length).toBeGreaterThan(0);
-    expect(seenTop(store.getState())).toBeNull();
+    expect(seenTop(store.getState(), "encounterDeck", 0)).toBeNull();
   });
 
   it("is known again in a game opened from its intents", () => {
@@ -58,11 +58,11 @@ describe("the encounter deck's top card after a look", () => {
       state = result.state;
     }
     const store = createTableStore({ ctx: tab.ctx, game: state, ...kept });
-    expect(seenTop(store.getState())?.id).toBe(idsOf(tab, RIDER));
+    expect(seenTop(store.getState(), "encounterDeck", 0)?.id).toBe(idsOf(tab, RIDER));
     // Undo takes back the pass that closed the look, not the look.
     expect(store.getState().undo()).toBe(true);
     expect(store.getState().game.window?.kind).toBe("look");
-    expect(seenTop(store.getState())?.id).toBe(idsOf(tab, RIDER));
+    expect(seenTop(store.getState(), "encounterDeck", 0)?.id).toBe(idsOf(tab, RIDER));
   });
 
   it("is forgotten when the encounter deck is shuffled, and kept through a random result that leaves the deck alone", () => {
@@ -103,8 +103,8 @@ describe("the encounter deck's top card after a look", () => {
     const { state } = scene();
     const open = looking(state, [state.encounterDeck[0] ?? ""], 1);
     const seen = nextSeen(NONE_SEEN, state, open);
-    expect(seenTop({ game: open, seen, mySeat: 1, spectating: false })?.id).toBe(state.encounterDeck[0]);
-    expect(seenTop({ game: open, seen, mySeat: 0, spectating: false })).toBeNull();
-    expect(seenTop({ game: open, seen, mySeat: 1, spectating: true })).toBeNull();
+    expect(seenTop({ game: open, seen, mySeat: 1, spectating: false, faceUpDecks: [] }, "encounterDeck", 0)?.id).toBe(state.encounterDeck[0]);
+    expect(seenTop({ game: open, seen, mySeat: 0, spectating: false, faceUpDecks: [] }, "encounterDeck", 0)).toBeNull();
+    expect(seenTop({ game: open, seen, mySeat: 1, spectating: true, faceUpDecks: [] }, "encounterDeck", 0)).toBeNull();
   });
 });

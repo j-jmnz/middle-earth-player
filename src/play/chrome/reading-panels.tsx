@@ -237,6 +237,32 @@ export function DeckList({ title, cards, total, onRead, onClose }: { title: stri
   );
 }
 
+/**
+ * The cards the player knows on top of a deck, from a tap on it (store/seen-top.ts), on the frame of a discard pile's list: the count over the title, a muted line that says the next card is
+ * first, then the cards from the top down, numbered. How many cards lie under them stands last, over the button that opens the deck's list. A row shows the card large and sends nothing.
+ */
+export function DeckTop({ title, cards, below, onRead, onList, onClose }: { title: string; cards: readonly ListCard[]; below: number; onRead: (cardId: string) => void; onList: () => void; onClose: () => void }) {
+  const w = useWords();
+  return (
+    <View testID="deck-top" collapsable={false} style={{ flexShrink: 1 }}>
+      <ListHead count={w.deckTopHead({ count: cards.length })} title={title} />
+      <PanelClose testID="deck-top-close" onPress={onClose} paper={false} />
+      <Text className="mt-1 text-center text-label text-muted">{w.deckTopNote}</Text>
+      <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
+        {cards.map((card) => (
+          <CardRow key={card.id} card={card} playable={false} testID={`deck-top-card-${card.id}`} onPress={() => onRead(card.id)} />
+        ))}
+        {below > 0 ? (
+          <Text testID="deck-top-below" className="mt-1 text-center text-label text-muted">
+            {w.deckTopBelow({ count: below })}
+          </Text>
+        ) : null}
+      </ScrollView>
+      <TextButton testID="deck-top-list" label={w.deckTopList} onPress={onList} />
+    </View>
+  );
+}
+
 // The facedown cards of the Set aside list: a card back's plate where a row has its picture, and the count as a sentence in the body face, muted, so it does not read as a card's
 // name or as a row to tap. Text, not a button: there is nothing to open.
 function FacedownRow({ words }: { words: string }) {
