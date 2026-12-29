@@ -6,6 +6,7 @@ import type { Condition } from "../../catalog/boundary.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { holds, type Scope } from "../../rules/interpret/conditions.ts";
 import { effectsOf } from "../../rules/windows/listen.ts";
+import { article } from "../words/list.ts";
 
 const CHARACTERS: Readonly<Record<string, readonly [one: string, many: string]>> = { hero: ["hero", "heroes"], ally: ["ally", "allies"], character: ["character", "characters"] };
 // A pick with another key (an engaged enemy, a title, a stat) asks for more than the sentence would say.
@@ -26,7 +27,7 @@ function needWords(part: Condition): string | null {
   const min = part.kind === "canPick" ? 1 : part.min;
   if (min == null || min < 1 || (part.kind === "count" && part.max != null)) return null;
   const kind = [pick.state === "ready" ? "ready" : null, typeof pick.trait === "string" ? pick.trait : null, min === 1 ? words[0] : words[1]].filter((word) => word != null).join(" ");
-  return `You need ${min === 1 ? (/^[aeiou]/i.test(kind) ? "an" : "a") : min} ${kind}.`;
+  return `You need ${min === 1 ? article(kind) : `${min} ${kind}`}.`;
 }
 
 /** Why the event's own condition refuses it now, or null when no short sentence says it. */

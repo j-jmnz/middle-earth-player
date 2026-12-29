@@ -8,8 +8,11 @@ import { RECORDS as TDR } from "../../effects/authored/pool/TDR.ts";
 import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
 import { card, put, table } from "../../rules/families/costs/fixture.ts";
 import { legalIntents, type ReduceContext } from "../../rules/engine/reduce.ts";
-import { highlightKeys } from "../canvas/highlight-of.ts";
+import { highlightKeys, highlightOf } from "../canvas/highlight-of.ts";
 import { usableIds } from "../phases/stops.ts";
+import { zoneFactsOf } from "../store/zone-facts.ts";
+import { cardSpeech } from "../words/card-speech.ts";
+import { slotNumbers } from "../cards/card-effects.ts";
 
 import { windowSheet } from "./bar-sheets.ts";
 import { discardPlays, tap, tappable } from "./table-choice.ts";
@@ -79,9 +82,32 @@ describe("a hand card glows only when it can be played and paid for", () => {
     expect(sheet.readerNote).toBe("Nothing in your hand can be played now. Cards that say 'can use' can be used now.");
   });
 
+  it("is heard as not playable outside planning too, where no card is veiled", () => {
+    const { state, ctx } = table([action("dearevent", undefined)], [card("dearevent", "event", "tactics", 3)], [["tac"]], 1);
+    const event = put({ ...state, phase: "Combat", mode: "combatActions" }, "dearevent", "hand");
+    const sheet = sheetOf(event.state, ctx);
+    expect(sheet.unpaid).toEqual([event.id]);
+    expect(keysOf(event.state, ctx).muted).toBe("");
+    const said = cardSpeech(event.state, 0, event.id, { nameOf: names.card, inactive: () => false, facts: zoneFactsOf(ctx.cards), info: (at, seat, id) => slotNumbers(at, ctx, id, seat), highlight: highlightOf(keysOf(event.state, ctx)), cards: ctx.cards, sheet, peeking: false });
+    expect(said.hint).toBe("Cannot be played now, double tap to hear why");
+  });
+
   it("still counts for the pauses, since an Action may bring the resource first", () => {
     const { state, ctx, cheap, dear } = hand(2);
     expect(usableIds(sheetOf(state, ctx)).sort()).toEqual([cheap, dear].sort());
+  });
+});
+
+describe("an attachment no card can take", () => {
+  it("does not glow, and its preview says so", () => {
+    const attaches = { id: "ringmail:constant:1", cardCode: "ringmail", timing: "constant", lines: [], instructions: [{ verb: "AttachesTo", host: { kind: "ally" }, hosts: [{ type: "ally", control: "any" }] }] } as unknown as Effect;
+    const { state, ctx } = table([attaches], [card("ringmail", "attachment", "tactics", 1), card("squire", "ally", "tactics", 1)], [["tac"]]);
+    const mail = put(state, "ringmail", "hand");
+    expect(sheetOf(mail.state, ctx).unpaid).toEqual([mail.id]);
+    expect(keysOf(mail.state, ctx).glow).toBe("");
+    expect(whyNotPlayable(mail.state, ctx, mail.id, names.card)).toBe("No card can take it now.");
+    // An ally in play can take it.
+    expect(sheetOf(put(mail.state, "squire", "play").state, ctx).plays).toEqual([mail.id]);
   });
 });
 
