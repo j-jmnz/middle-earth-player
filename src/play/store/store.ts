@@ -69,7 +69,7 @@ export type TableState = {
   // The seat the player is peeking at in two-handed play (peek.ts), or null: UI-only, never the engine's and never in the save. It is
   // null when the table opens and returns to null with every new state (a new moment, so also a new sheet key or acting seat).
   viewedSeat: number | null;
-  // The order the player keeps each seat's hand in (hand-order.ts): only how the hand is drawn, never the engine's. Kept on this device beside the save (screens/data/hand-orders.ts), not in it.
+  // The order the player keeps each seat's hand in (hand-order.ts): only how the hand is drawn, never the engine's. Kept on this device beside the save (screens/session/hand-orders.ts), not in it.
   handOrders: HandOrders;
   // The cards the staging row and the engagement row folded away, written by the canvas when it lays the table out (UI-only, never in the save).
   rowFolds: RowFolds;

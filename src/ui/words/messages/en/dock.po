@@ -172,3 +172,19 @@ msgstr "Close the list of sorts"
 #. js-lingui-explicit-id
 msgid "a11yHandSorted"
 msgstr "Hand sorted: {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "Or drag a card along the hand."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "Move left in the hand"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "Move right in the hand"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} of {count} in the hand"

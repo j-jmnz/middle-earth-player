@@ -167,3 +167,19 @@ msgstr "Fermer la liste des tris"
 #. js-lingui-explicit-id
 msgid "a11yHandSorted"
 msgstr "Main triée : {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "Ou faites glisser une carte le long de la main."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "Déplacer à gauche dans la main"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "Déplacer à droite dans la main"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} sur {count} dans la main"

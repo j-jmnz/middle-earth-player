@@ -162,8 +162,24 @@ msgstr "Como foram compradas"
 
 #. js-lingui-explicit-id
 msgid "a11yCloseSortHand"
-msgstr "Fechar a lista de ordens"
+msgstr "Fechar as opções de ordenação"
 
 #. js-lingui-explicit-id
 msgid "a11yHandSorted"
 msgstr "Mão ordenada: {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "Ou arraste uma carta ao longo da mão."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "Mover para a esquerda na mão"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "Mover para a direita na mão"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} de {count} na mão"

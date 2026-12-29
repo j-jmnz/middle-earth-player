@@ -1,8 +1,8 @@
 // The table's keyboard shortcuts on the web and the desktop (docs/design-system-table.md, Pointer and keys). The phone's map (src/ui/key-shortcuts.ts) has Escape and
 // Undo; a computer adds Space for the dock's primary, 1 to 9 for its other answers in order, ? for the list of shortcuts, S for the Pauses panel, L for the Log panel, and the arrows for the hand: Left and Right
 // raise it and move along its cards, and while a key holds it open Enter does what a click on the raised card does (it opens the card's Play sheet, its payment
-// guessed), Up shows it large, and Down or Escape lowers the hand. The Enter after the one that opened a Play sheet is its confirm: it presses the dock's primary, so
-// Enter, Enter plays the card (Shift with Left or Right moves the raised card along the hand, which orders it and sends nothing), a pick and a confirm as docs/brief.md (Screens, Table) asks, never one key that sends. Keyboard shortcuts off (key-prefs.ts) turns every one of them off but Escape and Ctrl+Z or Cmd+Z: WCAG 2.1.4 (Character Key Shortcuts) asks it of the single
+// guessed), Up shows it large, and Down or Escape lowers the hand. Shift with Left or Right moves the raised card itself along the hand, which orders it and sends nothing. The Enter after the one that opened a Play sheet is its confirm: it presses the dock's primary, so
+// Enter, Enter plays the card, a pick and a confirm as docs/brief.md (Screens, Table) asks, never one key that sends. Keyboard shortcuts off (key-prefs.ts) turns every one of them off but Escape and Ctrl+Z or Cmd+Z: WCAG 2.1.4 (Character Key Shortcuts) asks it of the single
 // character keys, and the arrows go with them so the setting means one thing.
 import { groupWord, wordsNow, type Words } from "../words/index.ts";
 import { keyAction, type KeyInput } from "../key-shortcuts.ts";

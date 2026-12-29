@@ -171,7 +171,6 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   // A menu row closes the menu and then acts (use-menu-row.ts).
   const [resigning, setResigning] = useState(false);
   const leaveTable = nav.leave ?? (() => goBack(router, nav.back));
-  const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup") }, online?.resign ?? localResign(w), online ? () => setResigning(true) : undefined, online?.hands);
   const onOutcome = useCallback(() => router.replace(nav.outcome), [router, nav]);
   // The printed facts, the preview opener, the pile taps, the Heading dial and the Island Map chip (use-table-wiring.ts).
   const { facts, success, onPreview, onPile, detailsOf, headingDial, island } = useTableWiring({ store, ctx, game, setReading, setPreview });
@@ -183,6 +182,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   // The quiet pills: Undo and up to two others, or Undo and More, or every one behind More at a larger text size when the room is short (dock/extras.ts); More opens a popover (dock/more.tsx).
   // Sort hand is the last of them (dock/hand-sort.tsx); a sheet opened from the table leaves it out.
   const handSort = useHandSort(store, choice.overlayOpen || choice.sheet.kind === "outcome", choice.resetKey);
+  const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup"), sortHand: handSort.show }, online?.resign ?? localResign(w), online ? () => setResigning(true) : undefined, online?.hands);
   const extras = handSort.pill ? [...choice.extras, handSort.pill] : choice.extras;
   const dockRow = { width: dockTextWidth(commandWidthOf(screen.width, s, screen.small), s), s, text: screen.fontScale };
   const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockRow.width, trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras, w });
@@ -274,7 +274,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const shown = previewed?.cards[previewed.start];
   // The setup card: the scenario's campaign card on its Setup side (rr.campaign-cards), then the Nightmare setup card on Nightmare.
   // The menu's rows a game has nothing behind: no booklet (a cycle's scenario), no setup card (no campaign card, no Nightmare deck).
-  const menuWithout: readonly MenuItemId[] = [...(nav.booklet ? [] : (["booklet"] as const)), ...(session.world.scenario.campaignCard !== undefined || setupCodes(game).length > 0 ? [] : (["setup"] as const))];
+  const menuWithout: readonly MenuItemId[] = [...(nav.booklet ? [] : (["booklet"] as const)), ...(session.world.scenario.campaignCard !== undefined || setupCodes(game).length > 0 ? [] : (["setup"] as const)), ...(handSort.pill ? [] : (["sortHand"] as const))];
   const earlier = advance.shown ? earlierStageSides(game, ctx, advance.shown.stageId, describe, sideText, w) : [];
   const setupCards = listed === "earlier" ? earlier : listed === "setup" ? [...(session.world.scenario.campaignCard === undefined ? [] : [session.world.scenario.campaignCard]), ...setupCodes(game)].map((code) => ({ code, ...describe(code) })) : [];
 

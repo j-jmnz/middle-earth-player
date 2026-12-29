@@ -11,7 +11,7 @@ import { useDerivedValue } from "react-native-reanimated";
 import { cardFrame } from "./frame.ts";
 import type { Scrub } from "./hand-gestures.native.ts";
 import type { CardSlot } from "../layout/layout.ts";
-import { gapPose, REST } from "./hand-row.ts";
+import { gapPose, REST } from "./hand/hand-row.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
 import { scrubUnder, subscribeScrub } from "./scrub-open.ts";
 import { scrubPose } from "./scrub-pose.ts";

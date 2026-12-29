@@ -167,3 +167,19 @@ msgstr "Liste der Sortierungen schließen"
 #. js-lingui-explicit-id
 msgid "a11yHandSorted"
 msgstr "Hand sortiert: {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "Oder ziehe eine Karte an einen anderen Platz in der Hand."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "In der Hand nach links"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "In der Hand nach rechts"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} von {count} in der Hand"

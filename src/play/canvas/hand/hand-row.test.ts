@@ -2,8 +2,8 @@
 import { describe, expect, it } from "vitest";
 
 import { gapPose, handRow, NO_ROW, placeOver, placeWithGap, type HandRow } from "./hand-row.ts";
-import { withMoved } from "../store/hand-order.ts";
-import type { TableLayout } from "../layout/layout.ts";
+import { withMoved } from "../../store/hand-order.ts";
+import type { TableLayout } from "../../layout/layout.ts";
 
 const ids = ["a", "b", "c", "d", "e"];
 const row: HandRow = { key: ids.join(), ids, places: ids.map((_, at) => ({ x: 100 + at * 40, y: 300 + Math.abs(at - 2) * 2, tilt: (at - 2) * 0.03 })), top: 260 };

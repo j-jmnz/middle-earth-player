@@ -162,8 +162,24 @@ msgstr "Como se robaron"
 
 #. js-lingui-explicit-id
 msgid "a11yCloseSortHand"
-msgstr "Cerrar la lista de órdenes"
+msgstr "Cerrar las opciones de orden"
 
 #. js-lingui-explicit-id
 msgid "a11yHandSorted"
 msgstr "Mano ordenada: {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "O arrastra una carta a lo largo de la mano."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "Mover a la izquierda en la mano"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "Mover a la derecha en la mano"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} de {count} en la mano"

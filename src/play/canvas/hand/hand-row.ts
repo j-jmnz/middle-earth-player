@@ -1,8 +1,8 @@
 // The hand as a row of places, for a card dragged along it (docs/design-system-table.md, Order the hand): where each place's centre is, which place a dragged card is over, and
 // how far a card of the hand moves aside while the gap is open. Pure geometry over the layout's own hand slots, run on the UI thread by the gesture (hand-gestures.native.ts) and
 // the canvas (hand-scrub.native.tsx). A card dropped in a gap stands where the next layout puts it, so the row does not move when the order changes.
-import type { TableLayout } from "../layout/layout.ts";
-import { handSlots } from "./hand-scrub.ts";
+import type { TableLayout } from "../../layout/layout.ts";
+import { handSlots } from "../hand-scrub.ts";
 
 // How far above the hand's top the dragged card still counts as over it, in points at Medium.
 const ABOVE = 12;

@@ -5,7 +5,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import type { ScenarioState, TableStore } from "../../play/store/store";
 import type { HandOrders } from "../../play/store/hand-order";
-import { readRow, writeRow } from "./settings-row";
+import { readRow, writeRow } from "../data/settings-row";
 
 type Db<TRun> = BaseSQLiteDatabase<"sync", TRun>;
 

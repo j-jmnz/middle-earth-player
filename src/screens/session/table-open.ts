@@ -28,7 +28,7 @@ import { openRunId, recordCampaignRun } from "../data/run-writers";
 import { deleteRun } from "../data/run-store";
 import type { PlayClock } from "./play-clock";
 import { fingerprintOf, sessionCacheOf } from "./cache";
-import { keepHandOrders } from "../data/hand-orders";
+import { keepHandOrders } from "./hand-orders";
 import { gameStore } from "./game-store";
 import { continueChoice, gameWorld, restartChoice, staleFields } from "./stale-game";
 import type { StaleChoice } from "./stale-words";

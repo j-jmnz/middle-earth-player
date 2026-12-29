@@ -12,10 +12,13 @@ import { shownSeat } from "../../store/selectors.ts";
 import type { ReduceContext, TableStore } from "../../store/store.ts";
 import { announce } from "../../../ui/announce.ts";
 import { PopoverFrame, PopoverRow, type PressableRef } from "../../../ui/popover-frame.tsx";
+import { useReaderMode } from "../../../ui/screen-reader.ts";
+import { Text } from "../../../ui/text.tsx";
 import { useUiScale } from "../../../ui/ui-scale.ts";
+import { useTableTokens } from "../../../ui/use-table-tokens.ts";
 import { groupWord, useWords } from "../../../ui/words/index.ts";
 
-export type HandSortState = { pill: DockExtra | null; open: boolean; close: () => void };
+export type HandSortState = { pill: DockExtra | null; open: boolean; show: () => void; close: () => void };
 
 /**
  * The pill, and whether its popover is open. The pill is null when there is nothing to sort: fewer than two cards, a peek at the other seat, a spectator, a game that is over
@@ -28,7 +31,8 @@ export function useHandSort(store: TableStore, busy: boolean, key: string): Hand
   const shown = sorts && !busy;
   if (at !== null && (at !== key || !shown)) setAt(null);
   const close = useCallback(() => setAt(null), []);
-  return { pill: shown ? { label: w.dockSort, row: w.sortHand, accessibilityLabel: w.sortHand, testID: SORT_ID, onPress: () => setAt(key) } : null, open: at !== null && at === key && shown, close };
+  const show = useCallback(() => setAt(key), [key]);
+  return { pill: shown ? { label: w.dockSort, row: w.sortHand, accessibilityLabel: w.sortHand, testID: SORT_ID, onPress: show } : null, open: at !== null && at === key && shown, show, close };
 }
 
 // Orders the hand the player sees as theirs, as it stands when the row is tapped.
@@ -44,6 +48,8 @@ function sort(store: TableStore, ctx: ReduceContext, by: HandSort): void {
 export function HandSortPopover({ open, footPad, store, ctx, commandWidth, insetRight, onClose }: { open: boolean; footPad: number; store: TableStore; ctx: ReduceContext; commandWidth: number; insetRight: number; onClose: () => void }) {
   const w = useWords();
   const s = useUiScale();
+  const t = useTableTokens();
+  const reader = useReaderMode();
   const first = useRef<PressableRef>(null);
   return (
     <PopoverFrame
@@ -61,7 +67,7 @@ export function HandSortPopover({ open, footPad, store, ctx, commandWidth, inset
         return (
           <PopoverRow
             key={by}
-            item={{ testID: `hand-sort-${by}`, label }}
+            item={{ testID: `hand-sort-${by}`, label, accessibilityLabel: `${w.sortHand}: ${label}` }}
             rowRef={index === 0 ? first : undefined}
             onPress={() => {
               onClose();
@@ -71,6 +77,12 @@ export function HandSortPopover({ open, footPad, store, ctx, commandWidth, inset
           />
         );
       })}
+      {/* The other way to order the hand, said where the player looks for one. The list table has no drag. */}
+      {reader ? null : (
+        <Text testID="hand-sort-hint" className="text-label" style={{ color: t.muted, paddingHorizontal: 10 * s, paddingBottom: 8 * s }}>
+          {w.sortHandHint}
+        </Text>
+      )}
     </PopoverFrame>
   );
 }

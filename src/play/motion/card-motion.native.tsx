@@ -63,7 +63,7 @@ export function finishMotions(progress: SharedValue<number>, stepping: SharedVal
 /**
  * A card let go on a drop target, and where (hand-gestures.native.ts): its slot then, the copy's offset from that slot's centre and its
  * scale. Until its copy is home, a state that moves the card starts its motion from that point, not from its slot. `placed`: it was let go
- * over another place in the hand, whose other cards had already moved aside for it (canvas/hand-gap.native.ts), so they do not move again.
+ * over another place in the hand, whose other cards had already moved aside for it (canvas/hand/hand-gap.native.ts), so they do not move again.
  */
 export type LetGo = { cardId: string; from: CardSlot; dx: number; dy: number; scale: number; placed?: boolean };
 
@@ -72,7 +72,7 @@ function fromLetGo(motions: ReadonlyMap<string, Motion>, letGo: LetGo | null, be
   const motion = letGo ? motions.get(letGo.cardId) : undefined;
   if (!letGo || !motion || still(motion)) return motions;
   // The order was drawn already: this is a later layout, which moves the card from its new place.
-  if (letGo.placed && !before.slots.includes(letGo.from)) return motions;
+  if (letGo.placed && !before.slots.some((slot) => slot.id === letGo.cardId && slot.x === letGo.from.x && slot.y === letGo.from.y)) return motions;
   const out = new Map(motions);
   if (letGo.placed) {
     for (const slot of before.slots) {

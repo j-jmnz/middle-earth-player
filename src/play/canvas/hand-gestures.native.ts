@@ -19,8 +19,8 @@ import { scheduleOnRN } from "react-native-worklets";
 import { finishMotions, type Hurry } from "../motion/card-motion.native.tsx";
 import { onRevealed, type RevealHit } from "../motion/reveal.ts";
 import { NO_SPREAD, pick, pushed, pushing, pushMove, SCRUB_HOLD_MS, SCRUB_SLOP, spreadLayout, startCard, startsScrub, type Push, type Spread } from "./hand-scrub.ts";
-import { useHandGap, type HandGap } from "./hand-gap.native.ts";
-import type { HandRow } from "./hand-row.ts";
+import { useHandGap, type HandGap } from "./hand/hand-gap.native.ts";
+import type { HandRow } from "./hand/hand-row.ts";
 import { tickArmed } from "../../ui/haptics.ts";
 import { refusedFeedback } from "../../ui/sound/feedback.ts";
 import { playSound } from "../../ui/sound/sound.ts";
@@ -99,7 +99,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
   const playable = useSharedValue<readonly boolean[]>([]);
   const drops = useSharedValue<readonly DropRect[]>([]);
   const spreadNow = useSharedValue<Spread>(NO_SPREAD);
-  const { gap, lifted, over, landing, onHand } = useHandGap(row, k);
+  const { gap, lifted, over, landing, shut, onHand } = useHandGap(row, k);
   // Where the finger's current forward run started during the scrub.
   const push = useSharedValue<Push>({ x: 0, y: 0 });
   const dragging = useSharedValue(-1);
@@ -187,17 +187,17 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
   // The dragged card is let go at a point: on one of its drop targets the drop picks (the dock asks to confirm it) and the card is
   // drawn where the next state puts it; over another place in the hand it takes that place; anywhere else it goes back and nothing is
   // asked. A card that cannot be played, let go off the hand, plays the reject haptic and first shakes there (not under reduced motion),
-  // saying the move is not legal. The drag pan and a carried scrub card end here.
+  // saying the move is not legal. A touch cut short (`ended` false: a call, a system gesture) asks and moves nothing. The drag pan and a carried scrub card end here.
   const release = useCallback(
-    (x: number, y: number) => {
+    (x: number, y: number, ended: boolean) => {
       "worklet";
       const at = dragging.get();
       const slot = slots.get()[at];
       if (at < 0 || !slot) return;
-      const target = hitDrop(drops.get(), x, y);
+      const target = ended ? hitDrop(drops.get(), x, y) : "";
       const scale = lift.get();
       lift.set(1);
-      const placed = target === "" ? landing() : null;
+      const placed = ended && target === "" ? landing() : null;
       if (placed) {
         // The copy starts for its new place until the new order is drawn, which moves the card on from the point it was let go.
         dragging.set(-1);
@@ -218,7 +218,8 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
         );
         return;
       }
-      const refused = target === "" && !playable.get()[at] && !onHand(y);
+      shut();
+      const refused = ended && target === "" && !playable.get()[at] && !onHand(y);
       if (refused) scheduleOnRN(refusedFeedback);
       if (refused && k !== 0) {
         const from = dx.get();
@@ -269,7 +270,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
         }),
       );
     },
-    [slots, playable, dragging, drops, lift, dx, dy, k, returnTiming, refuseTiming, swing, landing, onHand, onDrop, onLetGo, onHomed, onPlaced, select],
+    [slots, playable, dragging, drops, lift, dx, dy, k, returnTiming, refuseTiming, swing, landing, shut, onHand, onDrop, onLetGo, onHomed, onPlaced, select],
   );
 
   // The dragged card's point goes to the online table's sender a few times a second; the end of the drag clears it.
@@ -339,7 +340,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
         over(event.translationX, event.y, hitDrop(drops.get(), event.x, event.y) !== "");
         reportDrag(event.x, event.y);
       })
-      .onEnd((event) => release(event.x, event.y))
+      .onEnd((event, success) => release(event.x, event.y, success))
       .onFinalize(endReport);
 
     // While revealed cards wait for taps, a tap opens the card that waits and nothing else.
@@ -444,7 +445,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
         // A carried card is dropped like a dragged one; a touch cut short (success false) puts it back.
         if (carrying.get()) {
           carrying.set(false);
-          release(success ? event.x : -1, success ? event.y : -1);
+          release(event.x, event.y, success);
           return;
         }
         if (!scrubbing.get()) return;

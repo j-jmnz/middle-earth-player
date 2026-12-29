@@ -15,7 +15,7 @@ export const UNDO_ID = "table-undo";
 export const PILLS_BEFORE_MORE = 2;
 export const MORE_ID = "dock-more-actions";
 export const READ_ID = "sheet-inspect";
-// Sort hand (dock/hand-sort.tsx), the last pill. It never costs the row a second line: where the row has no room for it, the pills fold into More with it.
+// Sort hand (dock/hand-sort.tsx), the last pill. It gives way to the others: where the row has no room for it, it is left out, and the table menu's Sort hand row is the way to it.
 export const SORT_ID = "hand-sort";
 
 export type DockPills = {
@@ -27,17 +27,19 @@ export type DockPills = {
 
 
 /**
- * Undo first and always out; the others as they are, or all of them behind More when more than PILLS_BEFORE_MORE would show besides
- * Sort hand, or when Sort hand would wrap the row (`row`, its width and scales; with none given it is taken to fit). With
- * `fold` (foldAids: a larger text size and a short room) every one, Undo too, is behind More; Undo keeps its id, label and hint there.
+ * Undo first and always out; the others as they are, or all of them behind More when more than PILLS_BEFORE_MORE would show. Sort hand is
+ * not counted: it is behind More when there is a More, last on the row when the row holds it in one line (`row`, its width and scales; with none given it is taken
+ * to fit), and left out when it does not. With `fold` (foldAids: a larger text size and a short room) every one, Undo too, is behind More; Undo keeps its id, label and hint there.
  */
 export function dockPills(extras: readonly DockExtra[], fold = false, row?: { width: number; s: number; text: number }): DockPills {
-  if (fold && extras.length > 0) return { pills: [], more: extras };
+  if (fold) return { pills: [], more: extras.some((item) => item.testID !== SORT_ID) ? extras : [] };
   const undo = extras.filter((item) => item.testID === UNDO_ID);
   const others = extras.filter((item) => item.testID !== UNDO_ID);
   const aids = others.filter((item) => item.testID !== SORT_ID);
-  const wraps = aids.length > 0 && aids.length < others.length && row !== undefined && !quietRowHolds([...undo, ...others].map((item) => item.label), row);
-  return aids.length > PILLS_BEFORE_MORE || wraps ? { pills: undo, more: others } : { pills: [...undo, ...others], more: [] };
+  if (aids.length > PILLS_BEFORE_MORE) return { pills: undo, more: others };
+  const all = [...undo, ...others];
+  const holds = row === undefined || quietRowHolds(all.map((item) => item.label), row);
+  return { pills: holds ? all : [...undo, ...aids], more: [] };
 }
 
 /**

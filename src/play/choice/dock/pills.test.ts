@@ -67,15 +67,28 @@ describe("Sort hand on the quiet row", () => {
     expect(ids(dockPills([undoWord, listWord, actionsWord, sort], false, { ...phone, width: 320 }).pills)).toEqual([UNDO_ID, "sheet-list", "table-actions", SORT_ID]);
   });
 
-  it("folds the pills into More, itself last, rather than give the row a second line", () => {
-    const folded = dockPills([undoWord, listWord, actionsWord, sort], false, phone);
-    expect(ids(folded.pills)).toEqual([UNDO_ID]);
-    expect(ids(folded.more)).toEqual(["sheet-list", "table-actions", SORT_ID]);
-    expect(ids(dockPills([undoWord, listWord, actionsWord], false, phone).pills)).toEqual([UNDO_ID, "sheet-list", "table-actions"]);
+  it("gives way where the row cannot hold it: the others stay as they were without it", () => {
+    for (const others of [[undoWord, listWord, actionsWord], [undoWord, actionsWord], [undoWord]]) {
+      const tight = { ...phone, width: 90 };
+      expect(dockPills([...others, sort], false, tight)).toEqual(dockPills(others, false, tight));
+    }
+    expect(ids(dockPills([undoWord, listWord, actionsWord, sort], false, phone).pills)).toEqual([UNDO_ID, "sheet-list", "table-actions"]);
   });
 
-  it("is never alone behind More", () => {
-    expect(ids(dockPills([undoWord, sort], false, { ...phone, width: 60 }).pills)).toEqual([UNDO_ID, SORT_ID]);
+  it("gives way beside a long Undo on a small phone (German and Italian at 140 and 145 pt)", () => {
+    for (const [undoLabel, sortLabel] of [["Rückgängig", "Sortieren"], ["Annulla mossa", "Ordina"]] as const) {
+      for (const width of [140, 145]) expect(ids(dockPills([said(UNDO_ID, undoLabel), said(SORT_ID, sortLabel)], false, { ...phone, width }).pills)).toEqual([UNDO_ID]);
+    }
+  });
+
+  it("is last behind More when there is a More", () => {
+    const folded = dockPills([undoWord, pill("sheet-inspect"), listWord, actionsWord, sort], false, phone);
+    expect(ids(folded.pills)).toEqual([UNDO_ID]);
+    expect(ids(folded.more)).toEqual(["sheet-inspect", "sheet-list", "table-actions", SORT_ID]);
+  });
+
+  it("makes no More of its own", () => {
+    expect(dockPills([sort], true)).toEqual({ pills: [], more: [] });
   });
 });
 

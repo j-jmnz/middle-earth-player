@@ -167,3 +167,19 @@ msgstr "Chiudi l’elenco degli ordinamenti"
 #. js-lingui-explicit-id
 msgid "a11yHandSorted"
 msgstr "Mano ordinata: {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "Oppure trascina una carta lungo la mano."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "Sposta a sinistra nella mano"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "Sposta a destra nella mano"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} di {count} nella mano"

@@ -25,7 +25,7 @@ import { useCallback, useEffect, useLayoutEffect, useMemo, useRef } from "react"
 import { cancelAnimation, useAnimatedReaction, useDerivedValue, useSharedValue, withTiming } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
-import { mouseHand, type Stepped } from "./web/hand-hover.ts";
+import { mouseHand, movedStep, type Stepped } from "./web/hand-hover.ts";
 import { useTableGestures as usePhoneGestures, type Scrub } from "./hand-gestures.native";
 import type { Press } from "./web/hand-drag.ts";
 import { registerHand, type HandAct } from "./web/hand-keys.ts";
@@ -92,6 +92,8 @@ function useMouse({ layout, canvas, k, live, draggable, row, onOrder, onTap, onP
   const tapped = useRef<{ id: string; before: readonly CardSlot[] } | null>(null);
   const placed = useRef<readonly string[]>(hand.ids);
   // The type of the last press on the page, for a `contextmenu` that does not say its own (web/touch-press.ts).
+  // The place a key moved the lifted card from, until the hand is laid out in its new order.
+  const movedFrom = useRef<number | null>(null);
   const lastPress = useRef("");
   // Where the last finger was, so the hover leaves alone the mouse move Windows sends at a finger's point (web/touch-press.ts).
   const touch = useRef<TouchMark>(null);
@@ -155,6 +157,7 @@ function useMouse({ layout, canvas, k, live, draggable, row, onOrder, onTap, onP
         if (at < 0 || moved === undefined || to < 0 || to >= row.ids.length) return;
         keyed.set(true);
         grace.cancel();
+        movedFrom.current = at;
         onOrder?.(moved, to);
         return;
       }
@@ -177,7 +180,8 @@ function useMouse({ layout, canvas, k, live, draggable, row, onOrder, onTap, onP
     placed.current = hand.ids;
     // A new layout of the same hand keeps what a step left behind; other cards end it.
     if (before.join() === hand.ids.join()) return;
-    stepped.current = null;
+    stepped.current = movedFrom.current === null ? null : movedStep(stepped.current, hand, pointer.current, movedFrom.current);
+    movedFrom.current = null;
     cancelAnimation(drop);
     drop.set(0);
     left.set(-1);

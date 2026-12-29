@@ -66,7 +66,7 @@ import { withAlphaHex, type TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
 import { drawBody, TablePiece } from "./table-piece.native.tsx";
 import { bodyProps, pieceProps, type PieceContext } from "./table-piece.ts";
-import { handRow, NO_ROW } from "./hand-row.ts";
+import { handRow, NO_ROW } from "./hand/hand-row.ts";
 import { withMoved } from "../store/hand-order.ts";
 import { attentionOf } from "../store/attention.ts";
 import { publishSlots } from "../store/slot-reads.ts";
@@ -232,11 +232,12 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const onPlaced = useCallback(
     (cardId: string, to: number, dx: number, dy: number, scale: number) => {
       const from = layout.slots.find((slot) => slot.id === cardId && slot.zone === "hand");
-      setLetGo(from ? { cardId, from, dx, dy, scale, placed: true } : null);
+      // Under reduced motion the card stands in its new place at once, with no copy on its way.
+      setLetGo(from && k !== 0 ? { cardId, from, dx, dy, scale, placed: true } : null);
       store.getState().select(null);
       onOrder(cardId, to);
     },
-    [store, layout, onOrder],
+    [store, layout, k, onOrder],
   );
   const onHomed = useCallback((cardId: string) => setLetGo((now) => (now?.cardId === cardId ? null : now)), []);
   // The revealed card that waits for a tap, as drawn large (set below, once its place is known).

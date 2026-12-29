@@ -822,6 +822,10 @@ export function makeWords(i18n: I18n) {
     sortHandBy: group("sortHandBy", GROUP_sortHandBy),
     a11yCloseSortHand: text("a11yCloseSortHand"),
     a11yHandSorted: (values: { order: string }): string => i18n._("a11yHandSorted", values),
+    sortHandHint: text("sortHandHint"),
+    a11yHandLeft: text("a11yHandLeft"),
+    a11yHandRight: text("a11yHandRight"),
+    a11yHandPlace: (values: { name: string; at: string; count: string }): string => i18n._("a11yHandPlace", values),
     // feats-screens
     ftTitle: text("ftTitle"),
     ftPartFeats: text("ftPartFeats"),

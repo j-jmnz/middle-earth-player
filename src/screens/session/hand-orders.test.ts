@@ -7,7 +7,7 @@ import migrations from "../../../drizzle/migrations";
 import { twoHanded } from "../../play/store/seat-fixture";
 import { createTableStore } from "../../play/store/store";
 import { HAND_ORDERS_KEY, keepHandOrders, parseHandOrders, withGameOrders, type KeptOrder } from "./hand-orders";
-import { readRow } from "./settings-row";
+import { readRow } from "../data/settings-row";
 
 function openUser() {
   const sqlite = new Database(":memory:");

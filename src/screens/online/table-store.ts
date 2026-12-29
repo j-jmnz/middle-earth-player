@@ -3,7 +3,7 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { roundsShown, type OnlineSessionConfig, type OnlineSnapshot, type OnlineStore, type Presence } from "../../campaign/online";
-import { keepHandOrders } from "../data/hand-orders";
+import { keepHandOrders } from "../session/hand-orders";
 import { factsOf } from "../session/open-game";
 import type { OpenedTable } from "../table/view";
 import { createTableStore, type PlayerIntent, type ReduceContext, type TableStore } from "../../play/store/store";

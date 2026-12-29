@@ -74,7 +74,7 @@ msgstr "Levanta a mão e percorre as cartas dela."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.moveCard"
-msgstr "Move a carta levantada pela mão."
+msgstr "Move a carta levantada ao longo da mão."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.enter"
