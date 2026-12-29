@@ -7,7 +7,7 @@ import { describe, expect, it } from "vitest";
 import { createLog } from "../../log.ts";
 import { sha256 } from "./fetch.ts";
 import { JPEG, PNG, WEBP_EXTENDED, WEBP_LOSSLESS, WEBP_LOSSY } from "./test-images.ts";
-import { keepOriginals, languageCacheDir, languagePinPath, languageRow, NotAnImageError, politeGet, renderLanguageRaw, sniffImage } from "./language-pictures.ts";
+import { keepOriginals, keyOf, languageCacheDir, languagePinPath, languageRow, NotAnImageError, politeGet, renderLanguageRaw, sniffImage } from "./language-pictures.ts";
 
 describe("the real type of a file", () => {
   it("reads a PNG, a JPEG and the three kinds of WebP from the bytes, whatever the file is named", () => {
@@ -28,6 +28,8 @@ describe("the real type of a file", () => {
     expect(languagePinPath("german", row)).toBe("pictures-german/01001.webp");
     expect(languagePinPath("spanish", languageRow({ code: "02001", url: "u" }, PNG))).toBe("pictures-spanish/02001.png");
     expect(languagePinPath("german", languageRow({ code: "02001", url: "u" }, JPEG))).toBe("pictures-german/02001.jpg");
+    const sideB = languageRow({ code: "02001", side: "B", url: "u" }, PNG);
+    expect([keyOf(sideB), languagePinPath("spanish", sideB)]).toEqual(["02001.B", "pictures-spanish/02001.B.png"]);
   });
 });
 

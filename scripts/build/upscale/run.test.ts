@@ -10,7 +10,7 @@ import { sha256 } from "../../data/sources/fetch.ts";
 import type { LanguageFile } from "../../data/sources/language-pictures.ts";
 import type { TitleReader } from "./ocr.ts";
 import { aiEntryFor, readReport, renderReport, writeReport, type UpscaledReport } from "./report.ts";
-import { entryOf, mergeReport, plainPicture, upscaleCards, upscalePicture, type CardWork } from "./run.ts";
+import { LARGE_SIDE, entryOf, mergeReport, plainPicture, upscaleCards, upscalePicture, type CardWork } from "./run.ts";
 import { SCALE, TILE, type TileSession } from "./tiling.ts";
 
 const quiet = { info: () => {}, warn: () => {}, debug: () => {} };
@@ -90,6 +90,14 @@ describe("the cards of a run", () => {
     expect(again.every((item) => item.seconds === 0)).toBe(true);
   });
 
+  it("keeps a large scan as it is, with no upscale", async () => {
+    const { cache, types, session, reader } = await setup();
+    const row: LanguageFile = { ...rowOf("01001", new Uint8Array([1]), "Aragorn"), side: "B", width: 700, height: LARGE_SIDE };
+    const [result] = await upscaleCards({ rows: [row], types, language: "spanish", cacheDir: cache, log: quiet, loadOriginal: () => Promise.reject(new Error("not read")), session: async () => session, reader });
+    expect(result?.entry).toMatchObject({ code: "01001", side: "B", chosen: "plain", reason: "the scan is large already", file: { sha256: row.sha256 } });
+    expect(session.calls).toBe(0);
+  });
+
   it("decides again from the cached readings when a name changes", () => {
     const row = rowOf("01001", new Uint8Array([1]), "Aragorn");
     const work: CardWork = { version: 1, original: row.sha256, ai: { sha256: "a".repeat(64), size: 9, width: 3, height: 4 }, band: { x0: 0, y0: 0, x1: 1, y1: 1 }, aiReads: ["ARAGORN"], plainReads: ["ARAGORN"] };
@@ -108,12 +116,22 @@ describe("the report", () => {
     expect(JSON.parse(renderReport(merged)).files.map((file: { code: string }) => file.code)).toEqual(["01", "02", "03"]);
   });
 
+  const picked = (code: string, side: "A" | "B" = "A", original = "o".repeat(64)) => ({ code, side, sha256: original });
+
+  it("keeps a card's two sides apart, side A first", () => {
+    const report = mergeReport({ version: 1, model: "m", ocrData: "d", files: [entry("01", "plain")] }, [{ ...entry("01", "ai"), side: "B" }, entry("02", "ai")]);
+    expect(JSON.parse(renderReport(report)).files.map((file: { code: string; side?: string }) => `${file.code}${file.side ?? ""}`)).toEqual(["01", "01B", "02"]);
+    expect(aiEntryFor(report, picked("01"))).toBeUndefined();
+    expect(aiEntryFor(report, picked("01", "B"))?.side).toBe("B");
+    expect(aiEntryFor(report, picked("02", "B"))).toBeUndefined();
+  });
+
   it("answers an upscaled entry only for the original it was made from", () => {
     const report: UpscaledReport = { version: 1, model: "m", ocrData: "d", files: [entry("01", "ai"), entry("02", "plain")] };
-    expect(aiEntryFor(report, "01", "o".repeat(64))?.code).toBe("01");
-    expect(aiEntryFor(report, "01", "x".repeat(64))).toBeUndefined();
-    expect(aiEntryFor(report, "02", "o".repeat(64))).toBeUndefined();
-    expect(aiEntryFor(null, "01", "o")).toBeUndefined();
+    expect(aiEntryFor(report, picked("01"))?.code).toBe("01");
+    expect(aiEntryFor(report, picked("01", "A", "x".repeat(64)))).toBeUndefined();
+    expect(aiEntryFor(report, picked("02"))).toBeUndefined();
+    expect(aiEntryFor(null, picked("01"))).toBeUndefined();
   });
 
   it("is written and read back from data/raw/<language>", () => {
