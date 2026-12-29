@@ -6,11 +6,11 @@ import type { Allowed } from "./run.ts";
 export const ALLOWED: readonly Allowed[] = [
   {
     when: (_state, what, reach) => what.startsWith("PlayCard ") && reach.refused.some((one) => one.kind === "pay" && one.cardId === what.slice("PlayCard ".length)),
-    why: "legalIntents offers PlayCard for a card the pools cannot pay for now (rr.cost); the card's button opens its payment, the table refuses it and announces why (cannotPay), a sighted player gets the same refusal",
+    why: "legalIntents offers PlayCard for a card the pools cannot pay for now (rr.cost); the card does not glow, and its button opens its preview, which says why (whyNotPlayable), a sighted player gets the same",
   },
   {
     when: (_state, what, reach) => what.startsWith("PlayCard ") && reach.refused.some((one) => one.kind === "host" && one.cardId === what.slice("PlayCard ".length)),
-    why: "legalIntents offers PlayCard for an attachment no card can take now (the reducer answers 'Choose a host'); the card's button opens its sheet, which says 'No card can take it now.', a sighted player gets the same",
+    why: "legalIntents offers PlayCard for an attachment no card can take now (the reducer answers 'Choose a host'); the card does not glow, and its button opens its preview, which says 'No card can take it now.', a sighted player gets the same",
   },
   {
     when: (state, what, reach) => what.startsWith("ChooseResolution ") && state.window?.kind === "resolution" && reach.outcome,
