@@ -186,7 +186,7 @@ export type WindowSheet = {
   commit: MultiSheet | null;
   // Cards the player can play and pay for now, from the hand, the top of the deck or the discard pile: they glow.
   plays: readonly string[];
-  // Cards the engine offers that the pools cannot pay for, or that no card can take (playable.ts): they do not glow, and their preview says why.
+  // Cards the engine offers that the pools cannot pay for, or that no card can take (play-stop.ts): they do not glow, and their preview says why.
   unpaid: readonly string[];
   // The Actions the rules allow now.
   triggers: readonly TriggerOption[];

@@ -13,7 +13,7 @@ import { legalTargets, mustCommitMissing } from "../../rules/engine/reduce.ts";
 import { checkFor, playCaution } from "../cards/not-applied.ts";
 import { hostName, playWords } from "../cards/host-words.ts";
 import { playIntoRule } from "../../rules/families/attachments/play.ts";
-import { playStop } from "./playable.ts";
+import { playStop } from "./playable/play-stop.ts";
 import { lonePreselect, playRequest, type PayRequest, type Share } from "./pay.ts";
 import { travelActionsNote } from "../words/scenarios/glittering-caves/arrival.ts";
 import { brandywineRoundEnd } from "../readouts/fell-summer/brandywine.ts";

@@ -13,8 +13,8 @@ import { sheetFor } from "../choice/sheets.ts";
 import type { Sheet, SheetNames } from "../choice/sheet-types.ts";
 import { choiceFor, discardPlays, dockFor, onlyAnswer, onTheTable, primaryReady, tappable, type Choice, type Dock, type DockButton, type TapContext } from "../choice/table-choice.ts";
 import { listsResponses, trayTiles } from "../choice/tray-logic.ts";
-import { playStop } from "../choice/playable.ts";
-import { cannotPay, whyNotPlayable } from "../choice/why.ts";
+import { playStop } from "../choice/playable/play-stop.ts";
+import { cannotPay, whyNotPlayable } from "../choice/playable/why.ts";
 import { highlightKeys, highlightOf } from "../canvas/highlight-of.ts";
 import { readerRows, type ReaderRowsDeps } from "../canvas/reader-table-rows.ts";
 import { slotNumbers } from "../cards/card-effects.ts";
@@ -135,7 +135,7 @@ class Walk {
     const reader = true;
     // An attachment no card can take: the sheet opens with nothing to pick and says so.
     if (sheet.kind === "pick" && sheet.options.length === 0 && !sheet.primary && !sheet.alternative && sheet.about?.[0]) this.out.refused.push({ cardId: sheet.about[0], kind: "host", text: `${where.via}: ${sheet.note ?? sheet.title}` });
-    // A card the engine offers that its cost or its host stops: the tap opens its preview, which says why (playable.ts, why.ts).
+    // A card the engine offers that its cost or its host stops: the tap opens its preview, which says why (play-stop.ts, why.ts).
     if (sheet.kind === "window") {
       for (const id of sheet.unpaid) {
         const why = whyNotPlayable(game, ctx, id, names.card);

@@ -5,7 +5,7 @@ import { describe, expect, it } from "vitest";
 
 import { updateCard } from "../../rules/core/state.ts";
 import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
-import { whyNotPlayable } from "./why.ts";
+import { whyNotPlayable } from "./playable/why.ts";
 
 const INTUITION = "141012";
 const FELLOWSHIP_FRODO = "141001";

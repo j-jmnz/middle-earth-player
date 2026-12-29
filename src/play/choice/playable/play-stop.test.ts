@@ -2,20 +2,20 @@
 // a card the engine offers that its cost or its host stops stays dark, is no answer to a tap, and its preview says why (issue #748).
 import { describe, expect, it } from "vitest";
 
-import type { Effect } from "../../catalog/boundary.ts";
-import { RECORDS as DECK } from "../../effects/authored/families/deck.ts";
-import { RECORDS as TDR } from "../../effects/authored/pool/TDR.ts";
-import { updateCard, type ScenarioState } from "../../rules/core/state.ts";
-import { card, put, table } from "../../rules/families/costs/fixture.ts";
-import { legalIntents, type ReduceContext } from "../../rules/engine/reduce.ts";
-import { highlightKeys, highlightOf } from "../canvas/highlight-of.ts";
-import { usableIds } from "../phases/stops.ts";
-import { zoneFactsOf } from "../store/zone-facts.ts";
-import { cardSpeech } from "../words/card-speech.ts";
-import { slotNumbers } from "../cards/card-effects.ts";
+import type { Effect } from "../../../catalog/boundary.ts";
+import { RECORDS as DECK } from "../../../effects/authored/families/deck.ts";
+import { RECORDS as TDR } from "../../../effects/authored/pool/TDR.ts";
+import { updateCard, type ScenarioState } from "../../../rules/core/state.ts";
+import { card, put, table } from "../../../rules/families/costs/fixture.ts";
+import { legalIntents, type ReduceContext } from "../../../rules/engine/reduce.ts";
+import { highlightKeys, highlightOf } from "../../canvas/highlight-of.ts";
+import { usableIds } from "../../phases/stops.ts";
+import { zoneFactsOf } from "../../store/zone-facts.ts";
+import { cardSpeech } from "../../words/card-speech.ts";
+import { slotNumbers } from "../../cards/card-effects.ts";
 
-import { windowSheet } from "./bar-sheets.ts";
-import { discardPlays, tap, tappable } from "./table-choice.ts";
+import { windowSheet } from "../bar-sheets.ts";
+import { discardPlays, tap, tappable } from "../table-choice.ts";
 import { whyNotPlayable } from "./why.ts";
 
 const names = { card: (id: string) => id, line: () => null };

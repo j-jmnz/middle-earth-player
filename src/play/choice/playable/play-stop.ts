@@ -3,13 +3,13 @@
 // What still stops a card the engine offers to play (legalIntents looks at the window, the sphere and the play restrictions, not at the
 // cost or the host): no card can take the attachment, or the pools hold less than the cost. The table lights only a card that nothing
 // stops, and the card's preview gives the reason (why.ts).
-import { exhaustSlack } from "../../rules/families/costs/play.ts";
-import { payingSlack } from "../../rules/families/deck/play.ts";
-import { playsOntoHost, printedOf } from "../../rules/core/printed.ts";
-import { attachmentTargets } from "../../rules/player/planning.ts";
-import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
+import { exhaustSlack } from "../../../rules/families/costs/play.ts";
+import { payingSlack } from "../../../rules/families/deck/play.ts";
+import { playsOntoHost, printedOf } from "../../../rules/core/printed.ts";
+import { attachmentTargets } from "../../../rules/player/planning.ts";
+import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
 
-import { playRequest } from "./pay.ts";
+import { playRequest } from "../pay.ts";
 
 /** What stops an offered card: no host can take it, or its cost (`total`) against what the pools that can pay hold (`have`). */
 export type PlayStop = { kind: "host" } | { kind: "cost"; total: number; have: number };

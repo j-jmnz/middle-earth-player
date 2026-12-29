@@ -3,17 +3,17 @@
 // Why a card in the hand does not glow, in one line for its preview: the engine's own refusal in the player's words, or that
 // its heroes cannot pay for it yet. Read only when the player taps a card a moment does not ask about; nothing here decides
 // what is legal (the reducer does).
-import { playWindowReason } from "../../rules/player/planning.ts";
-import { fewestHeroesIn } from "../../rules/player/cost-rules.ts";
-import { playsOntoHost, printedOf } from "../../rules/core/printed.ts";
-import { reduce, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
+import { playWindowReason } from "../../../rules/player/planning.ts";
+import { fewestHeroesIn } from "../../../rules/player/cost-rules.ts";
+import { playsOntoHost, printedOf } from "../../../rules/core/printed.ts";
+import { reduce, type ReduceContext, type ScenarioState } from "../../../rules/engine/reduce.ts";
 
-import { valeRefusal } from "../readouts/against-the-shadow/vale.ts";
+import { valeRefusal } from "../../readouts/against-the-shadow/vale.ts";
 
 import { eventWhy } from "./event-why.ts";
-import { playRequest } from "./pay.ts";
-import { playSlack, playStop } from "./playable.ts";
-import type { Sheet } from "./sheet-types.ts";
+import { playRequest } from "../pay.ts";
+import { playSlack, playStop } from "./play-stop.ts";
+import type { Sheet } from "../sheet-types.ts";
 
 const SPHERE_WORD: Readonly<Record<string, string>> = { leadership: "Leadership", tactics: "Tactics", spirit: "Spirit", lore: "Lore", fellowship: "Fellowship", baggins: "Baggins", neutral: "Neutral" };
 // The plural a card type is named by in the planning-phase refusals.

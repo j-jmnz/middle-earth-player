@@ -2,11 +2,11 @@
 //
 // Which part of an event's own condition does not hold now, in the player's words: the phase it is played in, or the characters it
 // needs. The condition is the effect record's; one with no short sentence gives null, and why.ts keeps its general words.
-import type { Condition } from "../../catalog/boundary.ts";
-import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
-import { holds, type Scope } from "../../rules/interpret/conditions.ts";
-import { effectsOf } from "../../rules/windows/listen.ts";
-import { article } from "../words/list.ts";
+import type { Condition } from "../../../catalog/boundary.ts";
+import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
+import { holds, type Scope } from "../../../rules/interpret/conditions.ts";
+import { effectsOf } from "../../../rules/windows/listen.ts";
+import { article } from "../../words/list.ts";
 
 const CHARACTERS: Readonly<Record<string, readonly [one: string, many: string]>> = { hero: ["hero", "heroes"], ally: ["ally", "allies"], character: ["character", "characters"] };
 // A pick with another key (an engaged enemy, a title, a stat) asks for more than the sentence would say.

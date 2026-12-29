@@ -16,7 +16,7 @@ import type { Sheet, SheetNames } from "../choice/sheet-types.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import { playSheet, windowSheet } from "../choice/bar-sheets.ts";
 import { createTableStore } from "../store/store.ts";
-import { cannotPay, whyNotPlayable } from "../choice/why.ts";
+import { cannotPay, whyNotPlayable } from "../choice/playable/why.ts";
 
 const names: SheetNames = { card: (id) => id, line: () => null };
 let base: Awaited<ReturnType<typeof sceneCards>>;
