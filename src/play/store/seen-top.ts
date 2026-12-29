@@ -47,14 +47,33 @@ function witnesses(before: ScenarioState, id: string): readonly number[] {
   return open ? before.seats.map((_, at) => at) : [];
 }
 
+// The cards the running effects looked at: a player may put them back in an order no one else sees.
+const lookedAt = (game: ScenarioState): readonly string[] => game.stack.flatMap((frame) => (frame.data?.kind === "effect" ? (frame.data.looked ?? NO_IDS) : NO_IDS));
+
+/**
+ * How the table came to its new state: a move at this device, or an update of an online table that brought one move or several at once (a reconnection). At this device every seat is the one
+ * player's, who sees each order made; at an online table a seat keeps nothing of an order another seat made, and the states of several moves do not say which seat made it.
+ */
+export type SeenUpdate = "local" | "one" | "several";
+
+const NONE_HIDDEN: ReadonlySet<string> = new Set();
+
+// The cards of a changed deck whose order only the seat that made it knows.
+function hiddenOrder(before: ScenarioState, was: readonly string[], deck: readonly string[], update: SeenUpdate): ReadonlySet<string> {
+  if (update === "local") return NONE_HIDDEN;
+  const looked = lookedAt(before);
+  return update === "one" ? new Set(looked) : new Set([...looked, ...rearranged(was, deck)]);
+}
+
 /** What the players know of the decks after one more change of the table. The same object while nothing changed. */
-export function nextSeen(seen: SeenCards, before: ScenarioState, after: ScenarioState): SeenCards {
+export function nextSeen(seen: SeenCards, before: ScenarioState, after: ScenarioState, update: SeenUpdate = "local"): SeenCards {
   const was = decksOf(before);
   const decks = decksOf(after);
   const window = after.window !== before.window ? after.window : null;
   const looks = window?.kind === "look" || window?.kind === "choose";
   if (seen.size === 0 && !looks && decks.every((deck, at) => deck === was[at])) return seen;
   const next = new Map<string, readonly number[]>();
+  const arranger = update === "one" && before.window && "seat" in before.window ? before.window.seat : null;
   const learn = (id: string, seats: readonly number[]) => {
     const known = next.get(id) ?? [];
     const more = seats.filter((seat) => !known.includes(seat));
@@ -66,12 +85,11 @@ export function nextSeen(seen: SeenCards, before: ScenarioState, after: Scenario
     // random result in the same move as a draw, so that forgets the deck too: the table never shows a card it is not sure of.
     if (moved && after.seedCursor !== before.seedCursor) return;
     const held = moved ? new Set(was[at]) : null;
-    // Only the player who put the cards in an order knows it: every other seat forgets the cards that changed places.
-    const hidden = moved ? rearranged(was[at] ?? NO_IDS, deck) : null;
-    const arranger = before.window && "seat" in before.window ? before.window.seat : null;
+    // Only the seat that answered the open choice saw where the looked cards went: every other seat forgets them, moved or not.
+    const hidden = moved ? hiddenOrder(before, was[at] ?? NO_IDS, deck, update) : NONE_HIDDEN;
     for (const id of deck) {
       const seats = seen.get(id);
-      const still = seats && hidden?.has(id) ? seats.filter((seat) => seat === arranger) : seats;
+      const still = seats && hidden.has(id) ? seats.filter((seat) => seat === arranger) : seats;
       if (still && still.length > 0) next.set(id, still.length === seats?.length ? seats : still);
       if (held && !held.has(id)) learn(id, witnesses(before, id));
     }

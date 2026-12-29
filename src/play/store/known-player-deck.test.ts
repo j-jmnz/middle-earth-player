@@ -157,20 +157,52 @@ describe("the known cards on top of a player deck", () => {
     expect([...of(0), ...of(1)]).toEqual([]);
   });
 
-  it("01067:A:1 Gandalf's Search: only the player who put the cards back knows their order", () => {
+  // Player 2 knows the top 5 cards of their own deck; player 1 then looks at the top 3 with Gandalf's Search, takes the third and puts the other two back. Each seat's online table follows the room, a move at
+  // a time, or all of them at once.
+  const search = (order: readonly [number, number], update: "one" | "several") => {
     const tab = scene({ seats: 2, heroes: [{ code: "01012", seat: 0 }, { code: PAL, seat: 1 }], hand: [{ code: SEARCH, seat: 0 }], playerDeck: DECK.map((code) => ({ code, seat: 1 })) });
     const ids = tab.state.seats[1]?.deck ?? [];
-    const store = createTableStore({ ctx: tab.ctx, game: tab.state, history: [], ...NO_ROUNDS, seen: new Map(ids.slice(0, 5).map((id) => [id, [1]])) });
-    const of = (mySeat: number) => knownCards({ ...store.getState(), mySeat, spectating: false }, "deck", 1);
-    expect(of(1)).toEqual(ids.slice(0, 5));
-    sendTo(store, { ...pays(tab, SEARCH, 3) });
-    for (let n = 0; n < 9 && store.getState().game.window?.kind !== "look"; n += 1) choose(store, options(store).at(-1) ?? "");
-    sendTo(store, { type: "Pass" });
-    choose(store, ids[2] ?? "");
-    choose(store, ids[1] ?? "");
-    expect(deckOf(store, 1).slice(0, 4)).toEqual([ids[1], ids[0], ids[3], ids[4]]);
-    expect(of(0)).toEqual([ids[1], ids[0]]);
+    const seen: SeenCards = new Map(ids.slice(0, 5).map((id) => [id, [1]]));
+    const room = createTableStore({ ctx: tab.ctx, game: tab.state, history: [], ...NO_ROUNDS, seen });
+    const states = [tab.state];
+    const move = (intent: PlayerIntent) => {
+      sendTo(room, intent);
+      states.push(room.getState().game);
+    };
+    move(pays(tab, SEARCH, 3));
+    for (let n = 0; n < 9 && room.getState().game.window?.kind !== "look"; n += 1) move({ type: "Choose", optionId: options(room).at(-1) ?? "" });
+    move({ type: "Pass" });
+    move({ type: "Choose", optionId: ids[2] ?? "" });
+    move({ type: "Choose", optionId: ids[order[0]] ?? "" });
+    const last = room.getState().game;
+    expect(last.seats[1]?.deck.slice(0, 4)).toEqual([ids[order[0]], ids[order[1]], ids[3], ids[4]]);
+    const online = update === "several" ? nextSeen(seen, tab.state, last, "several") : states.slice(1).reduce((known, state, at) => nextSeen(known, states[at] ?? state, state, "one"), seen);
+    const of = (mySeat: number | null, known = online) => knownCards({ game: last, seen: known, mySeat, spectating: false, faceUpDecks: [] }, "deck", 1);
+    return { ids, of, local: of(null, room.getState().seen) };
+  };
+
+  it("01067:A:1 Gandalf's Search: at an online table only the player who put the cards back knows where they are", () => {
+    for (const order of [[1, 0], [0, 1]] as const) {
+      const { ids, of, local } = search(order, "one");
+      expect(of(0)).toEqual([ids[order[0]], ids[order[1]]]);
+      expect(of(1)).toEqual([]);
+      // At one device the player sees both seats' cards: the order just made, and the cards under it that player 2 had looked at.
+      expect(local).toEqual([ids[order[0]], ids[order[1]], ids[3], ids[4]]);
+    }
+  });
+
+  it("gives no seat a new order that came with several moves at once", () => {
+    const { of } = search([1, 0], "several");
+    expect(of(0)).toEqual([]);
     expect(of(1)).toEqual([]);
+  });
+
+  it("keeps the cards under one that another player put on the bottom of the encounter deck", () => {
+    const { state } = scene({ seats: 2, heroes: [{ code: PAL, seat: 0 }, { code: PAL, seat: 1 }], deck: ["f0", "f1", "f2", "f3"] });
+    const [a = "", ...rest] = state.encounterDeck;
+    const after = { ...state, encounterDeck: [...rest, a] };
+    const seen = nextSeen(new Map([a, ...rest.slice(0, 2)].map((id) => [id, [1]])), state, after);
+    expect(knownCards({ game: after, seen, mySeat: null, spectating: false, faceUpDecks: [] }, "encounterDeck", 0)).toEqual(rest.slice(0, 2));
   });
 
   it("is learned by an online table from the room's states, and forgotten when the player opens the table again", () => {

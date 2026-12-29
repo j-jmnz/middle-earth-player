@@ -261,6 +261,8 @@ export function createTableStore(input: TableInput): TableStore {
       const intent = own?.intent ?? now.moves.at(-1)?.intent ?? null;
       const wasUndo = undoing;
       const state = own?.before;
+      // Whether the update holds exactly one move: only then does the window before it say which seat made it (seen-top.ts, SeenUpdate).
+      const alone = own ? now.moves.length === 0 || (now.moves.length === 1 && JSON.stringify(now.moves[0]?.intent) === JSON.stringify(own.intent)) : now.moves.length === 1;
       own = null;
       undoing = false;
       const seq = (held.moment?.seq ?? 0) + 1;
@@ -277,7 +279,7 @@ export function createTableStore(input: TableInput): TableStore {
         watching,
         seatNames: now.names,
         ...roundsOf(rounds),
-        seen: nextSeen(held.seen, before, game),
+        seen: nextSeen(held.seen, before, game, alone ? "one" : "several"),
         history: now.undoable ? [{ before, ...roundsOf(held), intent: now.undoable, steps }] : [],
         moment: shown ?? held.moment,
         shown: shows && shown ? shown : held.shown,
