@@ -232,6 +232,8 @@ describe("the reading layer", () => {
     expect(readingBack(log)).toBeNull();
     expect(readingBack({ kind: "settings" })).toBeNull();
     expect(readingBack({ kind: "settings", music: true })).toEqual({ kind: "settings" });
+    expect(readingBack({ kind: "deckList", deck: "deck" })).toBeNull();
+    expect(readingBack({ kind: "deckList", deck: "deck", known: true })).toEqual({ kind: "deckTop", deck: "deck" });
     expect(openReading(null, { kind: "settings" })).toEqual({ kind: "settings" });
   });
 

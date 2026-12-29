@@ -288,10 +288,6 @@ msgstr "Top of the encounter deck"
 msgid "deckTopHead"
 msgstr "{count} known {count, plural, one {card} other {cards}}"
 
-#. js-lingui-explicit-id
-msgid "deckTopNote"
-msgstr "The next card is first."
-
 #. values: count: number
 #. js-lingui-explicit-id
 msgid "deckTopBelow"

@@ -2930,7 +2930,6 @@ export function makeWords(i18n: I18n) {
     deckTopPlayer: text("deckTopPlayer"),
     deckTopEncounter: text("deckTopEncounter"),
     deckTopHead: (values: { count: number }): string => i18n._("deckTopHead", values),
-    deckTopNote: text("deckTopNote"),
     deckTopBelow: (values: { count: number }): string => i18n._("deckTopBelow", values),
     deckTopList: text("deckTopList"),
     // table-more

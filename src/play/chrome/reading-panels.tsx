@@ -238,8 +238,8 @@ export function DeckList({ title, cards, total, onRead, onClose }: { title: stri
 }
 
 /**
- * The cards the player knows on top of a deck, from a tap on it (store/seen-top.ts), on the frame of a discard pile's list: the count over the title, a muted line that says the next card is
- * first, then the cards from the top down, numbered. How many cards lie under them stands last, over the button that opens the deck's list. A row shows the card large and sends nothing.
+ * The cards the player knows on top of a deck, from a tap on it (store/seen-top.ts), on the frame of a discard pile's list: the count over the title, a muted line that counts the cards under
+ * them, then the cards from the top down, numbered, over the button that opens the deck's list. A row shows the card large and sends nothing.
  */
 export function DeckTop({ title, cards, below, onRead, onList, onClose }: { title: string; cards: readonly ListCard[]; below: number; onRead: (cardId: string) => void; onList: () => void; onClose: () => void }) {
   const w = useWords();
@@ -247,18 +247,17 @@ export function DeckTop({ title, cards, below, onRead, onList, onClose }: { titl
     <View testID="deck-top" collapsable={false} style={{ flexShrink: 1 }}>
       <ListHead count={w.deckTopHead({ count: cards.length })} title={title} />
       <PanelClose testID="deck-top-close" onPress={onClose} paper={false} />
-      <Text className="mt-1 text-center text-label text-muted">{w.deckTopNote}</Text>
+      {below > 0 ? (
+        <Text testID="deck-top-below" className="mt-1 text-center text-label text-muted">
+          {w.deckTopBelow({ count: below })}
+        </Text>
+      ) : null}
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
         {cards.map((card) => (
           <CardRow key={card.id} card={card} playable={false} testID={`deck-top-card-${card.id}`} onPress={() => onRead(card.id)} />
         ))}
-        {below > 0 ? (
-          <Text testID="deck-top-below" className="mt-1 text-center text-label text-muted">
-            {w.deckTopBelow({ count: below })}
-          </Text>
-        ) : null}
       </ScrollView>
-      <TextButton testID="deck-top-list" label={w.deckTopList} onPress={onList} />
+      <TextButton testID="deck-top-list" tone="accent" label={w.deckTopList} onPress={onList} />
     </View>
   );
 }

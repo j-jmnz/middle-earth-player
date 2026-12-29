@@ -273,10 +273,6 @@ msgid "deckTopHead"
 msgstr "{count} {count, plural, one {carta conocida} other {cartas conocidas}}"
 
 #. js-lingui-explicit-id
-msgid "deckTopNote"
-msgstr "La próxima carta es la primera."
-
-#. js-lingui-explicit-id
 msgid "deckTopBelow"
 msgstr "{count} {count, plural, one {carta} other {cartas}} más debajo"
 

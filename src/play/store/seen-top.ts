@@ -19,10 +19,24 @@ const NO_IDS: readonly string[] = [];
 // The decks a card is known in: the encounter deck, then each seat's.
 const decksOf = (game: ScenarioState): readonly (readonly string[])[] => [game.encounterDeck, ...game.seats.map((seat) => seat.deck)];
 
-// The cards the running effect looked at (frame-types.ts, `looked`).
-function lookedBy(game: ScenarioState): readonly string[] {
+// The cards of a player's deck an open choice shows: the top cards a search picks from (Pick with `top`; Galadriel, 142003:A:2), or the looked cards the player puts back (ArrangeTop). Read from the
+// instruction that waits (windows/choices.ts, askTarget), so a list the effect still holds after its shuffle teaches nothing (Heed the Dream, 12009:A:1).
+function shownByChoice(game: ScenarioState): readonly string[] {
   const data = topFrame(game)?.data;
-  return data?.kind === "effect" ? (data.looked ?? NO_IDS) : NO_IDS;
+  if (game.window?.kind !== "choose" || data?.kind !== "effect" || data.wait?.kind !== "target") return NO_IDS;
+  const { instruction, seat } = data.wait.item;
+  if (instruction.verb === "Pick" && instruction.pick.from === "deck" && instruction.pick.top != null) return game.seats[seat]?.deck.slice(0, instruction.pick.top) ?? NO_IDS;
+  return instruction.verb === "ArrangeTop" ? (data.looked ?? NO_IDS) : NO_IDS;
+}
+
+// The cards of a deck whose place among the cards that stayed in it changed, between the first and the last such place: a player put them in an order. A card drawn or added moves none.
+function rearranged(was: readonly string[], deck: readonly string[]): ReadonlySet<string> {
+  const now = new Set(deck);
+  const then = new Set(was);
+  const before = was.filter((id) => now.has(id));
+  const after = deck.filter((id) => then.has(id));
+  const first = before.findIndex((id, at) => id !== after[at]);
+  return new Set(first < 0 ? NO_IDS : before.slice(first, before.findLastIndex((id, at) => id !== after[at]) + 1));
 }
 
 // The seats that saw a card go onto a deck: the player whose hand held it, every seat for one that lay faceup in play or in a discard pile, and no one for any other.
@@ -48,25 +62,24 @@ export function nextSeen(seen: SeenCards, before: ScenarioState, after: Scenario
   };
   decks.forEach((deck, at) => {
     const moved = deck !== was[at];
-    // Every shuffle moves the seed cursor and writes the deck anew (rules/interpret/verbs.ts, shuffleEncounterDeck; rules/families/deck/moves.ts, shuffleSeatDeck). A random discard from a hand moves
-    // the cursor alone, and hides nothing.
+    // Every shuffle moves the seed cursor and writes the deck anew (rules/interpret/verbs.ts, shuffleEncounterDeck; rules/families/deck/moves.ts, shuffleSeatDeck). The states do not tell it from another
+    // random result in the same move as a draw, so that forgets the deck too: the table never shows a card it is not sure of.
     if (moved && after.seedCursor !== before.seedCursor) return;
     const held = moved ? new Set(was[at]) : null;
+    // Only the player who put the cards in an order knows it: every other seat forgets the cards that changed places.
+    const hidden = moved ? rearranged(was[at] ?? NO_IDS, deck) : null;
+    const arranger = before.window && "seat" in before.window ? before.window.seat : null;
     for (const id of deck) {
       const seats = seen.get(id);
-      if (seats) next.set(id, seats);
+      const still = seats && hidden?.has(id) ? seats.filter((seat) => seat === arranger) : seats;
+      if (still && still.length > 0) next.set(id, still.length === seats?.length ? seats : still);
       if (held && !held.has(id)) learn(id, witnesses(before, id));
     }
   });
   // A look also shows a shadow card or a card of a second deck: only the cards of these decks count.
-  if (window?.kind === "look") {
+  if (looks) {
     const inDeck = new Set(decks.flat());
-    for (const id of window.cardIds) if (inDeck.has(id)) learn(id, [window.seat]);
-  }
-  // A search of the top of a player's deck opens no look: its choice shows the cards, and the player then puts back the ones not taken (Galadriel, 142003:A:2).
-  if (window?.kind === "choose") {
-    const earlier = lookedBy(before);
-    for (const id of lookedBy(after)) if (!earlier.includes(id) && after.cards[id]?.zone === "deck") learn(id, [window.seat]);
+    for (const id of window.kind === "look" ? window.cardIds : shownByChoice(after)) if (inDeck.has(id)) learn(id, [window.seat]);
   }
   const same = next.size === seen.size && [...next].every(([id, seats]) => seen.get(id) === seats);
   return same ? seen : next.size === 0 ? NONE_SEEN : next;

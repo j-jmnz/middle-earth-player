@@ -5,11 +5,12 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 import { moveCard } from "../../rules/core/zones.ts";
 import { legalIntents, type PlayerIntent } from "../../rules/engine/reduce.ts";
 import { shuffleSeatDeck } from "../../rules/families/deck/moves.ts";
-import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
+import { payFor, starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
 import { playerTableFor } from "../../../test/harness/player-table.ts";
 import { idsOf, type Scene, type Table } from "../../../test/harness/scene.ts";
 import { deckOpens, knownCards, nextSeen, NONE_SEEN, type SeenCards } from "./seen-top.ts";
+import { NO_ROUNDS } from "./log/rounds.ts";
 import { createTableStore, type TableStore } from "./store.ts";
 
 // Rules: rr.search; ledger lines 02079:A:1 (Gildor Inglorion), 04106:A:1 (Imladris Stargazer), 142003:A:2 (Galadriel), 142009:A:2 (Wizard Pipe) and 142002:A:1 (Gandalf) (docs/design-system-table.md, Piles)
@@ -19,6 +20,8 @@ const GALADRIEL = "142003";
 const PIPE = "142009";
 const ISTAR = "01073";
 const DECK = ["01026", "01057", "01050", "01034", "01046", "01062"];
+const HEED = "12009";
+const SEARCH = "01067";
 const HELD = "01070";
 const PAL = "pal";
 let base: Awaited<ReturnType<typeof starterBase>>;
@@ -26,7 +29,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  base = { ...starter, cards: new Map([...starter.cards, ...(await loadPrinted([GILDOR, STARGAZER, GALADRIEL, PIPE, ISTAR, HELD, ...DECK]))]) };
+  base = { ...starter, cards: new Map([...starter.cards, ...(await loadPrinted([GILDOR, STARGAZER, GALADRIEL, PIPE, ISTAR, HEED, SEARCH, "01001", "01012", HELD, ...DECK]))]) };
 });
 
 const scene = (more: Scene): Table => table(EFFECTS, { start: "planning", heroes: [{ code: PAL, seat: 0 }], playerDeck: DECK.map((code) => ({ code, seat: 0 })), ...more });
@@ -126,6 +129,63 @@ describe("the known cards on top of a player deck", () => {
     expect(store.getState().game.cards[taken]?.zone).toBe("play");
     expect([...known(store)].sort()).toEqual(top.slice(1).sort());
     expect(known(store)).toEqual(deckOf(store).slice(0, 4));
+  });
+
+  // Player 1 plays an event from the hand.
+  const pays = (tab: Table, code: string, amount: number) => ({ type: "PlayCard", cardId: idsOf(tab, code), payments: [{ heroId: tab.state.seats[0]?.heroes[0] ?? "", amount }] }) as const;
+  const options = (store: TableStore) => {
+    const window = store.getState().game.window;
+    return window?.kind === "choose" ? window.options : [];
+  };
+
+  it("12009:A:1 Heed the Dream: a search shows its cards while it is open, and nothing is known after its shuffle", () => {
+    const tab = scene({ seats: 2, heroes: [{ code: "01001", seat: 0 }, { code: "01012", seat: 0 }, { code: PAL, seat: 1 }], hand: [{ code: HEED, seat: 0 }], playerDeck: DECK.map((code) => ({ code, seat: 1 })) });
+    const store = opened(tab);
+    const of = (mySeat: number) => knownCards({ ...store.getState(), mySeat, spectating: false }, "deck", 1);
+    sendTo(store, { type: "PlayCard", cardId: idsOf(tab, HEED), payments: payFor(tab.state, tab.ctx, idsOf(tab, HEED)) });
+    if (options(store).includes("seat:1")) choose(store, "seat:1");
+    expect(options(store)).toEqual(expect.arrayContaining([deckOf(store, 1)[0]]));
+    expect(of(1)).toEqual(deckOf(store, 1).slice(0, 5));
+    expect(of(0)).toEqual([]);
+    const cursor = store.getState().game.seedCursor;
+    choose(store, options(store)[0] ?? "");
+    expect(store.getState().game.seedCursor).toBeGreaterThan(cursor);
+    // The effect waits for the players to spend resources or not, and still holds the list of the cards it showed.
+    expect(store.getState().game.window?.kind).toBe("choose");
+    expect(store.getState().seen.size).toBe(0);
+    choose(store, options(store).at(-1) ?? "");
+    expect([...of(0), ...of(1)]).toEqual([]);
+  });
+
+  it("01067:A:1 Gandalf's Search: only the player who put the cards back knows their order", () => {
+    const tab = scene({ seats: 2, heroes: [{ code: "01012", seat: 0 }, { code: PAL, seat: 1 }], hand: [{ code: SEARCH, seat: 0 }], playerDeck: DECK.map((code) => ({ code, seat: 1 })) });
+    const ids = tab.state.seats[1]?.deck ?? [];
+    const store = createTableStore({ ctx: tab.ctx, game: tab.state, history: [], ...NO_ROUNDS, seen: new Map(ids.slice(0, 5).map((id) => [id, [1]])) });
+    const of = (mySeat: number) => knownCards({ ...store.getState(), mySeat, spectating: false }, "deck", 1);
+    expect(of(1)).toEqual(ids.slice(0, 5));
+    sendTo(store, { ...pays(tab, SEARCH, 3) });
+    for (let n = 0; n < 9 && store.getState().game.window?.kind !== "look"; n += 1) choose(store, options(store).at(-1) ?? "");
+    sendTo(store, { type: "Pass" });
+    choose(store, ids[2] ?? "");
+    choose(store, ids[1] ?? "");
+    expect(deckOf(store, 1).slice(0, 4)).toEqual([ids[1], ids[0], ids[3], ids[4]]);
+    expect(of(0)).toEqual([ids[1], ids[0]]);
+    expect(of(1)).toEqual([]);
+  });
+
+  it("is learned by an online table from the room's states, and forgotten when the player opens the table again", () => {
+    const tab = scene({ allies: [{ code: STARGAZER, seat: 0 }] });
+    const online = { seat: 0, names: ["Frodo"], send: () => null, resign: () => null, undo: () => null, peekReturn: () => false };
+    const room = opened(tab);
+    const mine = createTableStore({ ctx: tab.ctx, game: tab.state, online });
+    const now = { moves: [], names: ["Frodo"], undoable: null };
+    sendTo(room, { type: "Trigger", cardId: idsOf(tab, STARGAZER), effectId: "04106:action:1" });
+    mine.getState().adopt(room.getState().game, now);
+    sendTo(room, { type: "Pass" });
+    mine.getState().adopt(room.getState().game, now);
+    expect(known(mine)).toEqual(deckOf(room).slice(0, 5));
+    arrange(room);
+    expect(known(createTableStore({ ctx: tab.ctx, game: room.getState().game, online }))).toEqual([]);
   });
 
   it("142009:A:2 Wizard Pipe: the card exchanged from the hand is known to its player alone, and the card under it is not", () => {
