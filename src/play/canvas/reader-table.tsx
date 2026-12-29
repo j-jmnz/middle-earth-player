@@ -60,7 +60,7 @@ type ButtonProps = {
   actions: readonly { name: string; label: string }[] | null;
   onAction: (name: string) => void;
   onTap: (id: string) => void;
-  // A hardware keyboard's key on the focused button (Android, the web and the desktop).
+  // A hardware keyboard's key on the focused button. Only Android sends one: the web and the desktop have no list table (ui/screen-reader.ts).
   onKeyDown?: ComponentProps<typeof View>["onKeyDown"];
 };
 

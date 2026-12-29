@@ -63,7 +63,7 @@ export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?
     ...(nav.spectators === undefined ? [] : [{ id: "spectators" as const, testID: "spectators-open", label: nav.spectators, accessibilityLabel: nav.spectators.replace(" \u00B7 ", ": "), accessibilityHint: w.a11ySpectatorsHint, icon: null }]),
     // The set-aside cards the players may read, and how many lie facedown (reading-panels.tsx, SetAsideList). The count is the list's, so a hidden card adds one and no name.
     { id: "setAside", testID: "set-aside-open", label: w.menuSetAside({ count: setAside }), accessibilityLabel: w.a11ySetAside({ count: setAside }), accessibilityHint: w.a11ySetAsideHint, icon: null },
-    // Sort hand (choice/dock/hand-sort.tsx): the popover of the dock's Sort pill, for a dock with no room for the pill. The table leaves the row out while there is no hand to sort.
+    // Sort hand (choice/dock/hand-sort.tsx): the popover of the dock's Sort pill, for a dock with no room for the pill. The table leaves the row out while the pill is there, or while there is no hand to sort.
     { id: "sortHand", testID: "sort-hand-open", label: w.sortHand, accessibilityLabel: w.sortHand, icon: null },
     { id: "rules", testID: "rules-open", label: w.menuRules, accessibilityLabel: w.a11yLookUpRule, icon: null },
     { id: "booklet", testID: "booklet-open", label: w.menuBooklet, accessibilityLabel: w.a11yOpenBooklet, icon: null },
