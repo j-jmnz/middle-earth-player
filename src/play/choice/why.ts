@@ -72,9 +72,8 @@ export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: 
       case "The top card of the deck was already played from this phase":
         return "You already played a card from the top of your deck this phase. You can play another next phase.";
       case "That card cannot be played now":
-        return eventWhy(game, ctx, cardId) ?? "Its condition isn't met right now.";
       case "That card's play restriction is not met":
-        return eventWhy(game, ctx, cardId) ?? `${refused}.`;
+        return eventWhy(game, ctx, cardId) ?? "Its condition isn't met right now.";
       case "That card has no legal target":
         return `It has no legal target now.${valeRefusal(game, ctx, cardId, printed.type === "attachment")}`;
       default:

@@ -181,12 +181,15 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   }
   if (game.mode === "planning" && isAllySeat(game, game.activeSeat)) return { ...base, ...allyPlanning(w) };
   if (game.mode === "planning") {
+    // With no card to play and an Action to use, what glows is used, not played: the note says so instead of naming a play or a drag.
+    const planHowTo = plays.length > 0 ? w.chPlanTapGlow : tapToUse;
+    const nothing = plays.length > 0 ? null : w.chPlanNothing;
     return {
       ...base,
       title: w.chPlanTitle,
-      note: [usable ? w.chPlanTapGlow : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
-      howTo: usable ? w.chPlanTapGlow : null,
-      readerNote: [usable ? (readerUsable ?? "") : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
+      note: [nothing, planHowTo, pileNote].filter((part) => part != null).join(" "),
+      howTo: planHowTo,
+      readerNote: [nothing, readerUsable, pileNote].filter((part) => part != null).join(" "),
       // Its word says it ends the phase, and the dock draws it in gold: a Pass from the window before must not end planning by habit.
       pass: w.chEndPlanning,
       passNote: w.chEndPlanningNote({ end: w.chEndPlanning }),

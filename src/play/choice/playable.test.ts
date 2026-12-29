@@ -16,7 +16,7 @@ import { discardPlays, tap, tappable } from "./table-choice.ts";
 import { whyNotPlayable } from "./why.ts";
 
 const names = { card: (id: string) => id, line: () => null };
-const action = (code: string, condition: unknown, more: object = {}) => ({ id: `${code}:action:1`, cardCode: code, timing: "action", condition, instructions: [{ verb: "DrawCards", player: "you", amount: 1 }], ...more }) as unknown as Effect;
+const action = (code: string, condition: unknown, more: object = {}) => ({ id: `${code}:action:1`, cardCode: code, timing: "action", lines: [], condition, instructions: [{ verb: "DrawCards", player: "you", amount: 1 }], ...more }) as unknown as Effect;
 const only = (code: string, condition: unknown) => ({ id: `${code}:constant:1`, cardCode: code, timing: "constant", instructions: [{ verb: "PlayOnlyIf", condition }] }) as unknown as Effect;
 
 const sheetOf = (state: ScenarioState, ctx: ReduceContext) => windowSheet(state, ctx, legalIntents(state, ctx), names);
@@ -66,6 +66,17 @@ describe("a hand card glows only when it can be played and paid for", () => {
     expect(sheet.plays).toEqual([]);
     expect(sheet.note).toBe("Nothing in your hand can be played now.");
     expect(sheet.howTo).toBeNull();
+  });
+
+  it("says what glows is used, not played, when only an Action is left", () => {
+    const { state, ctx } = table([action("lead", undefined)], CARDS, [["lead"]], 0);
+    const dear = put(state, "cheap", "hand");
+    const sheet = sheetOf(dear.state, ctx);
+    expect(sheet.plays).toEqual([]);
+    expect(sheet.triggers).toHaveLength(1);
+    expect(sheet.note).toBe("Nothing in your hand can be played now. Tap a glowing card to use it.");
+    expect(sheet.howTo).toBe("Tap a glowing card to use it.");
+    expect(sheet.readerNote).toBe("Nothing in your hand can be played now. Cards that say 'can use' can be used now.");
   });
 
   it("still counts for the pauses, since an Action may bring the resource first", () => {
@@ -120,7 +131,7 @@ describe("why an event's condition refuses it", () => {
     expect(why([action("event", { kind: "canPick", pick: { type: "character", control: "you", keyword: "ranged", state: "ready" } })])).toBe("Its condition isn't met right now.");
     // Two Actions of different phases have no one phase to name.
     expect(why([action("event", { kind: "phase", is: "Combat" }), action("event", { kind: "phase", is: "Quest" }, { id: "event:action:2" })])).toBe("Its condition isn't met right now.");
-    expect(why([only("event", { kind: "hasEngaged" }), action("event", undefined)])).toBe("That card's play restriction is not met.");
+    expect(why([only("event", { kind: "hasEngaged" }), action("event", undefined)])).toBe("Its condition isn't met right now.");
   });
 
   it("says when a side quest is played", () => {
