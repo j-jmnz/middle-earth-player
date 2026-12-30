@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { PICTURE_CACHE_DIR, RAW_DIR } from "../paths.ts";
@@ -110,4 +110,10 @@ export function languageRecord(language: LanguageSource, site: string, rows: rea
   return { id: language, site, pin: { kind: "sha256", value: combinedPin(files) }, fetchedAt: new Date().toISOString(), files };
 }
 
-export const languageRawPath = (language: LanguageSource): string => path.join(RAW_DIR, language, "files.json");
+export const languageRawPath = (language: LanguageSource | "alep-spanish"): string => path.join(RAW_DIR, language, "files.json");
+
+/** The rows a sync wrote for a source, or none before its first. */
+export function readLanguageRows(language: LanguageSource | "alep-spanish"): LanguageFile[] {
+  const raw = languageRawPath(language);
+  return existsSync(raw) ? (JSON.parse(readFileSync(raw, "utf8")) as { files: LanguageFile[] }).files : [];
+}

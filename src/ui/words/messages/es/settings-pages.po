@@ -358,7 +358,7 @@ msgstr "Imágenes de cartas en italiano: de Nickfilth (Discord), servidas desde 
 
 #. js-lingui-explicit-id
 msgid "spanishCredits"
-msgstr "Imágenes de cartas en español: escaneos de Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), servidos desde ringsplayer.app."
+msgstr "Imágenes de cartas en español: escaneos de Susurros del Bosque Viejo (susurrosdelbosqueviejo.com) e imágenes propias de A Long-extended Party (alongextendedparty.com), servidos desde ringsplayer.app."
 
 #. js-lingui-explicit-id
 msgid "germanCredits"
