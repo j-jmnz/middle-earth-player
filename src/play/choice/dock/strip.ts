@@ -25,3 +25,11 @@ export function stripGround(strip: DockStrip, dock: number, trayOpen: boolean, s
   if (!trayOpen && dock + strip.move - EMPTY_FOOT * s <= strip.row) return null;
   return { ...floatingSurface(t), borderBottomLeftRadius: CONTAINER_RADIUS * s, borderBottomRightRadius: CONTAINER_RADIUS * s };
 }
+
+// The body type's line (Medium's points).
+const BODY_LINE = 20;
+
+/** How a title that would be cut is drawn: two lines of body type where the words' window (`space`, dock/budget.ts) holds them, else one line of label type. The dock never grows over the half under it for a title. */
+export function stripTitle(space: number, s: number, text: number): { size: "text-body" | "text-label"; lines: 1 | 2 } {
+  return space + EMPTY_FOOT * s >= 2 * BODY_LINE * text * s ? { size: "text-body", lines: 2 } : { size: "text-label", lines: 1 };
+}

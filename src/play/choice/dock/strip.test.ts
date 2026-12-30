@@ -1,7 +1,7 @@
 // The dock of the table that shows both players (docs/design-system-table.md, Both players).
 import { describe, expect, it } from "vitest";
 
-import { dockStrip, stripGround, stripRoom } from "./strip.ts";
+import { dockStrip, stripGround, stripRoom, stripTitle } from "./strip.ts";
 import { tableTokens as t } from "../../../ui/tokens.ts";
 
 describe("the dock at the end of the shared row", () => {
@@ -24,5 +24,11 @@ describe("the dock at the end of the shared row", () => {
     expect(stripGround(strip, 206 - strip.move, false, 1, t)).toBeNull();
     expect(stripGround(strip, 200, false, 1, t)).not.toBeNull();
     expect(stripGround(strip, 120, true, 1, t)).not.toBeNull();
+  });
+
+  it("gives a cut title two smaller lines where they fit, and one small line where they do not", () => {
+    expect(stripTitle(30, 1, 1)).toEqual({ size: "text-body", lines: 2 });
+    expect(stripTitle(20, 1, 1)).toEqual({ size: "text-label", lines: 1 });
+    expect(stripTitle(30, 1, 1.4)).toEqual({ size: "text-label", lines: 1 });
   });
 });

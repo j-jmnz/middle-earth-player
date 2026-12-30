@@ -13,7 +13,7 @@ import { lineCount } from "./armed-room.ts";
 import { isDense, labelChars, PILL_PT, planWords, rowsRoom, smallPictures, TITLE_PX, trayRoom, wordsWindow } from "./budget.ts";
 import { RowsRoom } from "./rows-room.ts";
 import { dockLines } from "./lines.ts";
-import { stripGround, stripRoom, type DockStrip } from "./strip.ts";
+import { type DockStrip, stripGround, stripRoom, stripTitle } from "./strip.ts";
 import { useSteady } from "./steady.ts";
 import { useReaderMoment } from "./use-reader-moment.ts";
 import { momentHint } from "../reader-moment.ts";
@@ -202,8 +202,8 @@ export function TableDock({
   // The lines the folded line takes: its words at the width of a label line, at most the cap.
   const lineRows = lines.first ? Math.min(cap, lineCount(lines.first.text, labelChars(room.text - PILL_PT * s, s, fontScale))) : 1;
   const plan = planWords({ space, dense, clamp: trayOpen, title: lead + title, textWidth: room.text, hasLine: !trayOpen && lines.first != null, foldable: lines.foldable || (trayOpen && lines.first != null) || cutWords, text: fontScale, lineRows }, s);
-  // At the end of the shared row a title that would be cut is one size smaller and takes two lines: the row has the height for it.
-  const smaller = strip != null && plan.cut;
+  // At the end of the shared row a title that would be cut takes a smaller size (dock/strip.ts).
+  const titleFit = strip && plan.cut ? stripTitle(space, s, fontScale) : { size: "text-heading", lines: plan.titleLines };
   // On a small phone the round is as tall as the title's line, so it does not push the numbers down or lose its foot under them.
   const pillSize = (smallTable ? TITLE_PX : PILL) * s;
   const pill = plan.pill ? (
@@ -266,7 +266,7 @@ export function TableDock({
           <View onLayout={(event) => setRoom((now) => ({ ...now, text: Math.round(event.nativeEvent.layout.width) }))} style={{ paddingBottom: (dense ? 2 : 8) * s }}>
             <View className="flex-row items-start gap-1.5">
               {/* A budgeted slot (planWords): the title keeps the lines the room holds at the phone's text size; a cut title is whole behind the "i". */}
-              <Text ref={titleRef} testID="sheet-title" accessibilityRole="header" accessibilityLabel={[step, title, trayOpen ? count.replaceAll(" · ", ", ") : ""].filter(Boolean).join(". ")} accessibilityHint={readerHint} numberOfLines={smaller ? 2 : plan.titleLines} className={`flex-1 font-display text-bone ${smaller ? "text-body" : "text-heading"}`} style={titleStyle} onPress={onTitle} suppressHighlighting>
+              <Text ref={titleRef} testID="sheet-title" accessibilityRole="header" accessibilityLabel={[step, title, trayOpen ? count.replaceAll(" · ", ", ") : ""].filter(Boolean).join(". ")} accessibilityHint={readerHint} numberOfLines={titleFit.lines} className={`flex-1 font-display text-bone ${titleFit.size}`} style={titleStyle} onPress={onTitle} suppressHighlighting>
                 {lead + title}
               </Text>
               {plan.pillOnTitle ? pill : null}
