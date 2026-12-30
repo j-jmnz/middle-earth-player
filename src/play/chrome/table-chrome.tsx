@@ -78,9 +78,9 @@ export function ThreatRing({
   // A seat's threat dial speaks its number first, as it is drawn ("Threat 20, P1, acting"; peek.ts, dialSpeech): the word before the number.
   // Other dials say their name and the number.
   spokenWord?: string;
-  // How the dial reads in two-handed play (peek.ts, `seatDial`). "acting", the seat the engine is asking: an accent label, and the dial pulses
-  // when the engine turns to it. "viewing", the seat the player is peeking at, which is not the acting one: a bone ring round the dial
-  // and a small eye mark. Both are in the screen reader's name. null: neither, and every dial of a solo game.
+  // How the dial reads in two-handed play (peek.ts, `seatDial`). "acting", the seat the engine is asking: a gold ring and its label on a gold pill, and the dial pulses
+  // when the engine turns to it. "viewing", the seat the player is peeking at, which is not the one the table goes back to: a bone ring round the dial
+  // and a small eye mark. "both", the seat asked while an online player looks at it. All are in the screen reader's name. null: neither, and every dial of a solo game.
   role?: DialRole;
   // What a tap does when it is not the threat panel ("Shows Player 2's cards"); null keeps the panel's hint.
   hint?: string | null;
