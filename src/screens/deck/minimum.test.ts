@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { prebuiltDecks } from "./import.ts";
+import { onlineDeckOf, parseOnlineDeck } from "../../campaign/online/deck.ts";
 import type { DeckSaveCard } from "../../catalog/deck-save.ts";
 import { casualWouldHelp, deckMinimum, isPrintedList, seatMinimum } from "./minimum.ts";
 
@@ -69,5 +70,13 @@ describe("seatMinimum", () => {
     expect(seatMinimum(undefined, true)).toEqual({});
     expect(seatMinimum(own, true)).toEqual({ minimum: 30 });
     expect(seatMinimum(core, false)).toEqual({ minimum: 0 });
+  });
+
+  it("goes to an online table with every pre-built deck", () => {
+    for (const deck of prebuiltDecks()) {
+      const cards = deck.cards.flatMap(({ code, count }) => Array.from({ length: count }, () => code));
+      const sent = onlineDeckOf({ deckId: deck.id, heroes: [...deck.heroes], deck: cards, ...seatMinimum(deck, false) }, null);
+      expect(parseOnlineDeck(sent), deck.id).toEqual(sent);
+    }
   });
 });

@@ -26,6 +26,11 @@ describe("two faces together", () => {
     expect(crossProblem(face(["a"], ["u"]), face(["b"], ["u"]), nameOf)).toBe("Unique Ally can be in the deck of one player only.");
     expect(crossProblem(face(["a"], ["u"]), face(["b"]), nameOf)).toBeNull();
   });
+  it("names a listed card with the title of the other seat's hero, on both devices", () => {
+    const told = "Aragorn is a starting hero, so no deck can hold another Aragorn.";
+    expect(crossProblem(face(["b"], ["c"]), face(["a"]), nameOf)).toBe(told);
+    expect(crossProblem(face(["a"]), face(["b"], ["c"]), nameOf)).toBe(told);
+  });
 });
 
 describe("the waiting room", () => {
