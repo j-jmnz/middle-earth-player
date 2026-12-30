@@ -24,7 +24,7 @@ export type CollectionUse = "hero" | "card" | "treasure" | "event" | "ally" | "a
 export type SetupRole = "dealt" | "afterSetup" | "beforeReveal";
 
 export interface VerbFlags {
-  // A Shadow effect with this verb at its top level runs in a frame (src/rules/combat/shadow.ts runsInFrame): only a frame asks a player, expands a Repeat or an Each, or waits for the effects the verb pushes.
+  // A Shadow effect with this verb at its top level runs in a frame (src/rules/combat/shadow.ts runsInFrame): only a frame asks a player, expands a Repeat or an Each, waits for the effects the verb pushes, or keeps the card the verb picked for the instructions after it.
   runsInFrame?: true;
   setupRuns?: SetupRuns;
   setupRole?: SetupRole;
