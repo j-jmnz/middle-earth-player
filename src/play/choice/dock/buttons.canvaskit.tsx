@@ -44,8 +44,8 @@ import { KeyHint, useDockKeys } from "./web/dock-keys.tsx";
 const skipMark = (color: string) => <SkipMark color={color} />;
 
 // The More pill (`dock-more-actions`) folds the quiet pills behind a popover; it is not the "i" pill (`dock-more`) that opens the
-// dock's folded note lines (table-dock.tsx).
-export type DockExtra = { label: string; testID: string; onPress: () => void; accessibilityLabel?: string; accessibilityHint?: string };
+// dock's folded note lines (table-dock.tsx). `row`: its words as a row of that popover, where there is room for more of them.
+export type DockExtra = { label: string; row?: string; testID: string; onPress: () => void; accessibilityLabel?: string; accessibilityHint?: string };
 
 export function DockButtons({
   dock,

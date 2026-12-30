@@ -19,6 +19,10 @@ msgid "shortcutKeys.arrows"
 msgstr "Sinistra / Destra"
 
 #. js-lingui-explicit-id
+msgid "shortcutKeys.moveCard"
+msgstr "Maiusc + Sinistra / Destra"
+
+#. js-lingui-explicit-id
 msgid "shortcutKeys.enter"
 msgstr "Invio"
 
@@ -69,6 +73,10 @@ msgstr "Preme gli altri pulsanti della barra, contando da sinistra, come Salta a
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
 msgstr "Alza la mano e scorre le sue carte."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.moveCard"
+msgstr "Sposta la carta alzata lungo la mano."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.enter"

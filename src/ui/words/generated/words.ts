@@ -5,13 +5,14 @@ import type { I18n } from "@lingui/core";
 /** The words a group holds, by the id after the first dot of their keys. */
 export type WordGroup = Readonly<Record<string, string | undefined>>;
 
+const GROUP_sortHandBy: readonly string[] = ["type","cost","sphere","drawn"];
 const GROUP_ftName: readonly string[] = ["the-road-goes-ever-on","a-light-in-dark-places","gathering-of-the-company","lone-wanderer","the-tale-begins","onward","together-we-strike","swift-arrows","shield-wall","not-all-who-wander","the-blade-reforged","banner-of-leadership","edge-of-tactics","flame-of-spirit","leaf-of-lore","the-three-hunters","kin-and-company","unseen-by-the-eye","edge-of-a-knife","none-shall-fall","last-one-standing","swift-as-the-wind","stand-together","mighty-blow","a-better-road","back-again","many-paths","journeys-end","a-cycle-complete","a-hundred-victories","a-victory-in-every-land","the-free-peoples","no-one-left-behind","faithful-company","the-saga-entire","keeper-of-the-lists","keeper-of-the-red-book","captain-of-the-west","into-the-dark","alone-in-the-night","not-one-lost","before-the-dawn","under-the-eye","one-banner-in-the-night","the-same-company","a-cycle-of-nights","through-shadow","unbroken-by-shadow","orc-slayer","goblin-slayer","spider-slayer","warg-slayer","troll-slayer","barrow-bane","scourge-of-the-corsairs","ringwraith-slayer","dragon-slayer","flame-of-udun","foe-hammer","durins-folk","riders-of-the-mark","men-of-gondor","the-firstborn","under-leaf-and-bough","stout-hearts","rangers-of-the-north","men-of-dale","shepherds-of-the-trees","the-last-alliance","first-milestone","ten-stones-laid","second-attempt","side-path","old-tools","darker-return","box-by-box","halfway-marker","end-of-the-line","the-full-shelf","two-at-the-table","different-strengths","common-cause","even-load","quick-accord","held-by-a-thread","shared-night","ten-shared-roads","many-hats","good-neighbours","true-silver"];
 const GROUP_ftText: readonly string[] = ["the-road-goes-ever-on","a-light-in-dark-places","gathering-of-the-company","lone-wanderer","the-tale-begins","onward","together-we-strike","swift-arrows","shield-wall","not-all-who-wander","the-blade-reforged","banner-of-leadership","edge-of-tactics","flame-of-spirit","leaf-of-lore","the-three-hunters","kin-and-company","unseen-by-the-eye","edge-of-a-knife","none-shall-fall","last-one-standing","swift-as-the-wind","stand-together","mighty-blow","a-better-road","back-again","many-paths","journeys-end","a-cycle-complete","a-hundred-victories","a-victory-in-every-land","the-free-peoples","no-one-left-behind","faithful-company","the-saga-entire","keeper-of-the-lists","keeper-of-the-red-book","captain-of-the-west","into-the-dark","alone-in-the-night","not-one-lost","before-the-dawn","under-the-eye","one-banner-in-the-night","the-same-company","a-cycle-of-nights","through-shadow","unbroken-by-shadow","orc-slayer","goblin-slayer","spider-slayer","warg-slayer","troll-slayer","barrow-bane","scourge-of-the-corsairs","ringwraith-slayer","dragon-slayer","flame-of-udun","foe-hammer","durins-folk","riders-of-the-mark","men-of-gondor","the-firstborn","under-leaf-and-bough","stout-hearts","rangers-of-the-north","men-of-dale","shepherds-of-the-trees","the-last-alliance","first-milestone","ten-stones-laid","second-attempt","side-path","old-tools","darker-return","box-by-box","halfway-marker","end-of-the-line","the-full-shelf","two-at-the-table","different-strengths","common-cause","even-load","quick-accord","held-by-a-thread","shared-night","ten-shared-roads","many-hats","good-neighbours","true-silver"];
 const GROUP_phaseName: readonly string[] = ["Resource","Planning","Quest","Travel","Encounter","Combat","Refresh"];
 const GROUP_pauseShort: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
 const GROUP_pauseWord: readonly string[] = ["resourceActions","plan","commit","3.3","3.4","4.2","5.2","5.3","6.2","defense","shadow","damage","end","strike","7.4"];
-const GROUP_shortcutKeys: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
-const GROUP_shortcutDoes: readonly string[] = ["space","digits","arrows","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
+const GROUP_shortcutKeys: readonly string[] = ["space","digits","arrows","moveCard","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
+const GROUP_shortcutDoes: readonly string[] = ["space","digits","arrows","moveCard","enter","up","down","alt","z","ctrlZ","escape","pauses","log","help"];
 const GROUP_padKeys: readonly string[] = ["move","a","b","x","y","shoulders","scroll","view","menu"];
 const GROUP_padDoes: readonly string[] = ["move","a","b","x","y","shoulders","scroll","view","menu"];
 const GROUP_updateMonth: readonly string[] = ["0","1","2","3","4","5","6","7","8","9","10","11"];
@@ -816,6 +817,15 @@ export function makeWords(i18n: I18n) {
     notAppliedPayArmed: (values: { cost: number }): string => i18n._("notAppliedPayArmed", values),
     notAppliedNoEffectWords: text("notAppliedNoEffectWords"),
     notAppliedNoEffectArmed: text("notAppliedNoEffectArmed"),
+    dockSort: text("dockSort"),
+    sortHand: text("sortHand"),
+    sortHandBy: group("sortHandBy", GROUP_sortHandBy),
+    a11yCloseSortHand: text("a11yCloseSortHand"),
+    a11yHandSorted: (values: { order: string }): string => i18n._("a11yHandSorted", values),
+    sortHandHint: text("sortHandHint"),
+    a11yHandLeft: text("a11yHandLeft"),
+    a11yHandRight: text("a11yHandRight"),
+    a11yHandPlace: (values: { name: string; at: string; count: string }): string => i18n._("a11yHandPlace", values),
     // feats-screens
     ftTitle: text("ftTitle"),
     ftPartFeats: text("ftPartFeats"),

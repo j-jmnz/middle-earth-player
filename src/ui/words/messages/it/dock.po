@@ -135,3 +135,51 @@ msgstr "Il suo testo non è applicato: non ha effetto"
 #. js-lingui-explicit-id
 msgid "notAppliedNoEffectArmed"
 msgstr "Tocca di nuovo: giocala senza effetto"
+
+#. js-lingui-explicit-id
+msgid "dockSort"
+msgstr "Ordina"
+
+#. js-lingui-explicit-id
+msgid "sortHand"
+msgstr "Ordina la mano"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.type"
+msgstr "Per tipo"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.cost"
+msgstr "Per costo"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.sphere"
+msgstr "Per sfera"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.drawn"
+msgstr "Come pescate"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseSortHand"
+msgstr "Chiudi l’elenco degli ordinamenti"
+
+#. js-lingui-explicit-id
+msgid "a11yHandSorted"
+msgstr "Mano ordinata: {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "Oppure trascina una carta lungo la mano."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "Sposta a sinistra nella mano"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "Sposta a destra nella mano"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} di {count} nella mano"

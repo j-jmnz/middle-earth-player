@@ -55,7 +55,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
   const dealt = shown ? dealtOf(store) : null;
   const result = useMemo(() => (shown && dealt ? standaloneResultOf(dealt.world, shown) : null), [shown, dealt]);
   const opened = openedOf(store, catalog, shown);
-  const table = opened ? onlineTableStore(store, opened.ctx) : null;
+  const table = opened ? onlineTableStore(store, opened.ctx, user, code) : null;
   const report = useMemo(() => (shown && dealt && result ? gameReport(shown, dealt.world.cards, table?.getState().destroyedHeroes) : null), [shown, dealt, result, table]);
   const over = shown !== null && dealt !== null && result !== null;
   const other = room?.seats.find((one) => one.seat !== seat);

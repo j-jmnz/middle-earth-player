@@ -140,3 +140,51 @@ msgstr "Its text is not applied: it has no effect"
 #. js-lingui-explicit-id
 msgid "notAppliedNoEffectArmed"
 msgstr "Tap again: play it for no effect"
+
+#. js-lingui-explicit-id
+msgid "dockSort"
+msgstr "Sort"
+
+#. js-lingui-explicit-id
+msgid "sortHand"
+msgstr "Sort hand"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.type"
+msgstr "By type"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.cost"
+msgstr "By cost"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.sphere"
+msgstr "By sphere"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.drawn"
+msgstr "As drawn"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseSortHand"
+msgstr "Close the list of sorts"
+
+#. js-lingui-explicit-id
+msgid "a11yHandSorted"
+msgstr "Hand sorted: {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "Or drag a card along the hand."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "Move left in the hand"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "Move right in the hand"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} of {count} in the hand"

@@ -112,6 +112,15 @@ export function stepHolds(step: Stepped, hand: MouseHand, x: number, y: number):
   return step.area !== null && contains(step.area, x, y);
 }
 
+/**
+ * The step a still pointer keeps when a key moves the lifted card itself along the hand, over the hand in its new order: the one it had while that holds, else one from the
+ * place the card was lifted at (`was`). So the card moved stays the one lifted, as the card stepped to does.
+ */
+export function movedStep(step: Stepped | null, hand: MouseHand, at: { x: number; y: number } | null, was: number): Stepped | null {
+  if (!at) return null;
+  return step !== null && stepHolds(step, hand, at.x, at.y) ? step : steppedFrom(hand, at.x, at.y, was);
+}
+
 /** The card a pointer acts on: the stepped-to card while the step holds, else `hoverCard`. The hover, a click, a right click, the cursor and the Alt look read it. */
 export function pointedCard(hand: MouseHand, step: Stepped | null, x: number, y: number, lifted: number): number {
   return lifted >= 0 && step !== null && stepHolds(step, hand, x, y) ? lifted : hoverCard(hand, x, y, lifted);

@@ -135,3 +135,51 @@ msgstr "Son texte n’est pas appliqué : la carte n’a aucun effet"
 #. js-lingui-explicit-id
 msgid "notAppliedNoEffectArmed"
 msgstr "Touchez à nouveau : jouer la carte sans effet"
+
+#. js-lingui-explicit-id
+msgid "dockSort"
+msgstr "Trier"
+
+#. js-lingui-explicit-id
+msgid "sortHand"
+msgstr "Trier la main"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.type"
+msgstr "Par type"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.cost"
+msgstr "Par coût"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.sphere"
+msgstr "Par sphère"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.drawn"
+msgstr "Dans l’ordre de pioche"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseSortHand"
+msgstr "Fermer la liste des tris"
+
+#. js-lingui-explicit-id
+msgid "a11yHandSorted"
+msgstr "Main triée : {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "Ou faites glisser une carte le long de la main."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "Déplacer à gauche dans la main"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "Déplacer à droite dans la main"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} sur {count} dans la main"

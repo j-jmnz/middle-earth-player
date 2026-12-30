@@ -12,9 +12,9 @@ import { PopoverFrame, PopoverRow, type PressableRef } from "../../../ui/popover
 import { useUiScale } from "../../../ui/ui-scale.ts";
 import { useWords } from "../../../ui/words/index.ts";
 
-const WIDTH = 220;
+export const MORE_WIDTH = 220;
 // The gap between the popover and the command column.
-const GAP = 6;
+export const MORE_GAP = 6;
 
 export type MorePopover = {
   // The More popover (the folded quiet pills) is open.
@@ -61,8 +61,8 @@ export function MorePopoverView({ more, items, words, commandWidth, insetRight, 
     <>
       <PopoverFrame
         open={more.open}
-        place={{ right: insetRight + commandWidth + GAP * s, bottom: Math.max(0, Math.round(screen.height - foot)) }}
-        width={WIDTH * s}
+        place={{ right: insetRight + commandWidth + MORE_GAP * s, bottom: Math.max(0, Math.round(screen.height - foot)) }}
+        width={MORE_WIDTH * s}
         origin="100% 100%"
         ids={{ layer: "dock-more-layer", scrim: "dock-more-scrim", popover: "dock-more-popover" }}
         closeLabel={w.a11yCloseMoreList}
@@ -72,7 +72,7 @@ export function MorePopoverView({ more, items, words, commandWidth, insetRight, 
         {items.map((item, index) => (
           <PopoverRow
             key={item.testID}
-            item={{ testID: item.testID, label: item.label, accessibilityLabel: item.accessibilityLabel, accessibilityHint: item.accessibilityHint }}
+            item={{ testID: item.testID, label: item.row ?? item.label, accessibilityLabel: item.accessibilityLabel, accessibilityHint: item.accessibilityHint }}
             rowRef={index === 0 ? first : undefined}
             onPress={() => {
               onClose();

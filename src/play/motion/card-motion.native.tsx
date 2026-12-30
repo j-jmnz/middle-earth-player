@@ -62,15 +62,24 @@ export function finishMotions(progress: SharedValue<number>, stepping: SharedVal
 
 /**
  * A card let go on a drop target, and where (hand-gestures.native.ts): its slot then, the copy's offset from that slot's centre and its
- * scale. Until its copy is home, a state that moves the card starts its motion from that point, not from its slot.
+ * scale. Until its copy is home, a state that moves the card starts its motion from that point, not from its slot. `placed`: it was let go
+ * over another place in the hand, whose other cards had already moved aside for it (canvas/hand/hand-gap.native.ts), so they do not move again.
  */
-export type LetGo = { cardId: string; from: CardSlot; dx: number; dy: number; scale: number };
+export type LetGo = { cardId: string; from: CardSlot; dx: number; dy: number; scale: number; placed?: boolean };
 
 // The motion of a card a drop played at once starts where it was let go: the copy's point and size, upright.
-function fromLetGo(motions: ReadonlyMap<string, Motion>, letGo: LetGo | null): ReadonlyMap<string, Motion> {
+function fromLetGo(motions: ReadonlyMap<string, Motion>, letGo: LetGo | null, before: TableLayout): ReadonlyMap<string, Motion> {
   const motion = letGo ? motions.get(letGo.cardId) : undefined;
   if (!letGo || !motion || still(motion)) return motions;
+  // The order was drawn already: this is a later layout, which moves the card from its new place.
+  if (letGo.placed && !before.slots.some((slot) => slot.id === letGo.cardId && slot.x === letGo.from.x && slot.y === letGo.from.y)) return motions;
   const out = new Map(motions);
+  if (letGo.placed) {
+    for (const slot of before.slots) {
+      const own = slot.zone === "hand" ? motions.get(slot.id) : undefined;
+      if (own) out.set(slot.id, { ...own, dx: 0, dy: 0, fromRot: own.toRot });
+    }
+  }
   out.set(letGo.cardId, { ...motion, dx: motion.dx + letGo.dx, dy: motion.dy + letGo.dy, scale: motion.scale * letGo.scale, fromRot: 0 });
   return out;
 }
@@ -103,7 +112,7 @@ function nextTrack(track: Track, layout: TableLayout, seat: number, acting: numb
   // handoff, drawn at rest, still shows them: the staging area and the encounter deck are every seat's. Under reduced motion (`k` 0) they are
   // shown still (`pace.still`) and every other card snaps.
   const reveals = sameSize && (kindMoves(kind) || kind === "handoff") ? log.reveals() : [];
-  const between = revealPlan({ ...diffed, motions: fromLetGo(diffed.motions, animate ? letGo : null) }, from, layout, reveals, pace);
+  const between = revealPlan({ ...diffed, motions: fromLetGo(diffed.motions, animate ? letGo : null, from) }, from, layout, reveals, pace);
   // A token pops once its card has arrived; a card off the table shows none. The damage a spotlight's attacks placed pops in the
   // spotlight, at the end of its burst, so the state's own pop leaves out that much of the change (archery or an effect's damage on
   // the same card keeps its pop and its number).

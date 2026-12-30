@@ -17,6 +17,10 @@ msgid "shortcutKeys.arrows"
 msgstr "Gauche / Droite"
 
 #. js-lingui-explicit-id
+msgid "shortcutKeys.moveCard"
+msgstr "Maj + Gauche / Droite"
+
+#. js-lingui-explicit-id
 msgid "shortcutKeys.enter"
 msgstr "Entrée"
 
@@ -67,6 +71,10 @@ msgstr "Active les autres boutons de la barre d’actions, comptés depuis la ga
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
 msgstr "Lève la main et parcourt ses cartes."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.moveCard"
+msgstr "Déplace la carte levée dans la main."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.enter"

@@ -12,9 +12,10 @@ import { createBeats } from "../../play/store/beat-store";
 import { useCanvasReads } from "./use-canvas-reads";
 import { CardPreview } from "../../play/cards/card-preview";
 import { standInText } from "../../play/cards/dungeon-preview";
-import { dockPills, dockTextWidth, foldAids, titleRead } from "../../play/choice/dock/extras";
+import { dockPills, dockTextWidth, foldAids, SORT_ID, titleRead } from "../../play/choice/dock/extras";
 import { ChoiceTray } from "../../play/choice/tray";
 import { isDense } from "../../play/choice/dock/budget";
+import { HandSortPopover, useHandSort } from "../../play/choice/dock/hand-sort";
 import { MorePopoverView, useMorePopover } from "../../play/choice/dock/more";
 import { railFor } from "../../play/phases/rail";
 import { dialTicksSelector, threatSelector } from "../../play/store/selectors";
@@ -170,7 +171,6 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   // A menu row closes the menu and then acts (use-menu-row.ts).
   const [resigning, setResigning] = useState(false);
   const leaveTable = nav.leave ?? (() => goBack(router, nav.back));
-  const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup") }, online?.resign ?? localResign(w), online ? () => setResigning(true) : undefined, online?.hands);
   const onOutcome = useCallback(() => router.replace(nav.outcome), [router, nav]);
   // The printed facts, the preview opener, the pile taps, the Heading dial and the Island Map chip (use-table-wiring.ts).
   const { facts, success, onPreview, onPile, detailsOf, headingDial, island } = useTableWiring({ store, ctx, game, setReading, setPreview });
@@ -180,8 +180,14 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   // A card shown large reads its picture from the cache, so it is described again when a file lands (pictureAt) while it is up.
   const revision = useImageRevision(preview != null || advance.shown != null);
   // The quiet pills: Undo and up to two others, or Undo and More, or every one behind More at a larger text size when the room is short (dock/extras.ts); More opens a popover (dock/more.tsx).
-  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockTextWidth(commandWidthOf(screen.width, s, screen.small), s), trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras: choice.extras, w });
-  const pills = dockPills(choice.extras, aidsFolded);
+  // Sort hand is the last of them (dock/hand-sort.tsx); a sheet opened from the table leaves it out.
+  const handSort = useHandSort(store, choice.overlayOpen || choice.sheet.kind === "outcome", choice.resetKey);
+  const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup"), sortHand: handSort.show }, online?.resign ?? localResign(w), online ? () => setResigning(true) : undefined, online?.hands);
+  const extras = handSort.pill ? [...choice.extras, handSort.pill] : choice.extras;
+  const dockRow = { width: dockTextWidth(commandWidthOf(screen.width, s, screen.small), s), s, text: screen.fontScale };
+  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockRow.width, trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras, w });
+  const pills = dockPills(extras, aidsFolded, dockRow);
+  const sortOnDock = [...pills.pills, ...pills.more].some((item) => item.testID === SORT_ID);
   const request = online?.request ?? null;
   const line = request?.title ?? online?.line ?? null;
   const scale = useMemo(() => questScaleOf(game, ctx, choice.readout), [game, ctx, choice.readout]);
@@ -192,10 +198,10 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const onKeyDown = useTableBack({
     store,
     advance,
-    open: { menu: menuOpen, more: moreOpen, lines: linesOpen, preview: preview != null || setupShown, reading: reading != null, overlay: choice.overlayOpen, panel: choice.panelOpen },
+    open: { menu: menuOpen, more: moreOpen, lines: linesOpen || handSort.open, preview: preview != null || setupShown, reading: reading != null, overlay: choice.overlayOpen, panel: choice.panelOpen },
     close: {
       menu: () => setMenuOpen(false),
-      more: closeMore,
+      more: handSort.open ? handSort.close : closeMore,
       preview: () => (previewClose.current ?? (() => (setupShown ? setListed(null) : setPreview(null))))(),
       reading: () => setReading(readingBack),
       overlay: choice.closeOverlay,
@@ -269,7 +275,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const shown = previewed?.cards[previewed.start];
   // The setup card: the scenario's campaign card on its Setup side (rr.campaign-cards), then the Nightmare setup card on Nightmare.
   // The menu's rows a game has nothing behind: no booklet (a cycle's scenario), no setup card (no campaign card, no Nightmare deck).
-  const menuWithout: readonly MenuItemId[] = [...(nav.booklet ? [] : (["booklet"] as const)), ...(session.world.scenario.campaignCard !== undefined || setupCodes(game).length > 0 ? [] : (["setup"] as const))];
+  const menuWithout: readonly MenuItemId[] = [...(nav.booklet ? [] : (["booklet"] as const)), ...(session.world.scenario.campaignCard !== undefined || setupCodes(game).length > 0 ? [] : (["setup"] as const)), ...(handSort.pill && !sortOnDock ? [] : (["sortHand"] as const))];
   const earlier = advance.shown ? earlierStageSides(game, ctx, advance.shown.stageId, describe, sideText, w) : [];
   const setupCards = listed === "earlier" ? earlier : listed === "setup" ? [...(session.world.scenario.campaignCard === undefined ? [] : [session.world.scenario.campaignCard]), ...setupCodes(game)].map((code) => ({ code, ...describe(code) })) : [];
 
@@ -290,7 +296,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
     <TableFrame onKeyDown={onKeyDown}>
       {/* Never flattened: with "auto" alone this view is layout-only and the renderer drops it, so the menu or a popover turning
           it to "no-hide-descendants" would add a native view and move the canvas into it, and the canvas would flash. */}
-      <View className="flex-1" collapsable={false} importantForAccessibility={menuOpen || more.open || more.lines ? "no-hide-descendants" : "auto"} style={{ paddingTop: barTop, paddingLeft: insets.left, paddingRight: insets.right }}>
+      <View className="flex-1" collapsable={false} importantForAccessibility={menuOpen || more.open || more.lines || handSort.open ? "no-hide-descendants" : "auto"} style={{ paddingTop: barTop, paddingLeft: insets.left, paddingRight: insets.right }}>
         {online?.banner?.(insets.top) ?? null}
         {seatNotice ? <SeatNoticeBand notice={seatNotice} compact top={insets.top + connectionRoom} left={0} right={0} /> : null}
         <TableTopBar
@@ -482,6 +488,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
       {online ? <ResignAsk open={resigning} words={online.resign} onClose={() => setResigning(false)} onConfirm={() => { setResigning(false); store.getState().dispatch({ type: "Resign" }); }} /> : null}
       <UpdateTableMenu open={menuOpen} nav={nav} without={menuWithout} ctx={ctx} state={{ store, nameOf, intents }} top={barBottom} right={insets.right + 8 * s} bottom={insets.bottom + 8 * s} onClose={() => setMenuOpen(false)} onSelect={onMenuRow} />
       <MorePopoverView more={more} items={pills.more} words={{ title: choice.header.lead + choice.header.title, guide: choice.guide, note: choice.header.note, unavailable: choice.unavailable, result: choice.readout?.result, refusal }} commandWidth={commandWidth} insetRight={insets.right} onClose={more.close} />
+      <HandSortPopover open={handSort.open} footPad={footPad} store={store} ctx={ctx} commandWidth={commandWidth} insetRight={insets.right} onClose={handSort.close} />
       {/* Since your last move comes after the quest advance screen: that layer makes every other layer of the page inert while it is open (src/ui/web/modal-layers.ts), so a sheet opened over it could not be pressed. */}
       {advance.shown ? null : (online?.since?.(line ?? choice.header.title) ?? null)}
     </TableFrame>

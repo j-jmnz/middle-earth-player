@@ -15,12 +15,12 @@ export type ResignWords = { title: string; body: string; keep: string; confirm: 
 
 export const localResign = (w: Words): ResignWords => ({ title: w.tblResignTitle, body: w.tblResignBody, keep: w.onResignKeep, confirm: w.menuResign });
 
-type Setters = { closeMenu: () => void; setReading: (reading: Reading) => void; clearPreview: () => void; showSetup: () => void };
+type Setters = { closeMenu: () => void; setReading: (reading: Reading) => void; clearPreview: () => void; showSetup: () => void; sortHand: () => void };
 
 /** `ask` opens the app's own question for Resign (an online table's); without it the platform's alert asks. `hands` asks to change the table's Open hands option or opens the Spectators sheet (an online table's). */
 export function useMenuRow(store: TableStore, nav: TableNav, set: Setters, resign: ResignWords, ask?: () => void, hands?: (row: "hands" | "spectators") => void) {
   const router = useRouter();
-  const { closeMenu, setReading, clearPreview, showSetup } = set;
+  const { closeMenu, setReading, clearPreview, showSetup, sortHand } = set;
   return useCallback(
     (id: TableMenuRow) => {
       closeMenu();
@@ -45,6 +45,9 @@ export function useMenuRow(store: TableStore, nav: TableNav, set: Setters, resig
           clearPreview();
           showSetup();
           return;
+        case "sortHand":
+          sortHand();
+          return;
         case "hands":
         case "spectators":
           hands?.(id);
@@ -66,6 +69,6 @@ export function useMenuRow(store: TableStore, nav: TableNav, set: Setters, resig
         }
       }
     },
-    [router, nav, store, closeMenu, setReading, clearPreview, showSetup, resign, ask, hands],
+    [router, nav, store, closeMenu, setReading, clearPreview, showSetup, sortHand, resign, ask, hands],
   );
 }

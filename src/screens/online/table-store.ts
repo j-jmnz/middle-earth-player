@@ -1,8 +1,9 @@
 // The table store of an online game (docs/architecture.md, Online session, The screens): the table's own store (`src/play/store/store.ts`) given the room's side. Its intents go to the online store, and the states the online store shows
-// come back through `adopt`, with the moves the room sent and the names of the seats. Made once for an online store (a screen shown again finds it). Nothing here is drawn, and nothing is written: the copy is the online store's.
+// come back through `adopt`, with the moves the room sent and the names of the seats. Made once for an online store (a screen shown again finds it). Nothing here is drawn, and nothing of the game is written: the copy is the online store's.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { roundsShown, type OnlineSessionConfig, type OnlineSnapshot, type OnlineStore, type Presence } from "../../campaign/online";
+import { keepHandOrders } from "../session/hand-orders";
 import { factsOf } from "../session/open-game";
 import type { OpenedTable } from "../table/view";
 import { createTableStore, type PlayerIntent, type ReduceContext, type TableStore } from "../../play/store/store";
@@ -34,7 +35,7 @@ function answer(online: OnlineStore, input: Parameters<OnlineStore["dispatch"]>[
 const lastIntent = (online: OnlineStore): PlayerIntent | null => online.session.active?.intents.at(-1) ?? null;
 
 /** The table store of an online game. The online store must hold a dealt game (`snapshot.shown`). */
-export function onlineTableStore(online: OnlineStore, ctx: ReduceContext): TableStore | null {
+export function onlineTableStore<TRun>(online: OnlineStore, ctx: ReduceContext, user: BaseSQLiteDatabase<"sync", TRun>, code: string): TableStore | null {
   const known = held.get(online);
   if (known) return known;
   const snapshot = online.getSnapshot();
@@ -67,6 +68,8 @@ export function onlineTableStore(online: OnlineStore, ctx: ReduceContext): Table
     moves = [];
     table.getState().adopt(now.shown, { moves: brought, names: namesOf(now.presence), undoable: now.canUndo ? lastIntent(online) : null, rounds: roundsShown(online.session) });
   });
+  // The order of the player's own hand is this device's: the room never hears of it.
+  if (snapshot.seat !== null) keepHandOrders(table, user, `room:${code}`);
   held.set(online, table);
   return table;
 }

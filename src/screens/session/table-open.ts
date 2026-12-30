@@ -28,6 +28,7 @@ import { openRunId, recordCampaignRun } from "../data/run-writers";
 import { deleteRun } from "../data/run-store";
 import type { PlayClock } from "./play-clock";
 import { fingerprintOf, sessionCacheOf } from "./cache";
+import { keepHandOrders } from "./hand-orders";
 import { gameStore } from "./game-store";
 import { continueChoice, gameWorld, restartChoice, staleFields } from "./stale-game";
 import type { StaleChoice } from "./stale-words";
@@ -150,6 +151,7 @@ export function sessionStore<TRun>(session: Opened, user: Db<TRun>, landed?: boo
       if (id != null) deleteRun(user, id);
     },
   });
+  keepHandOrders(store, user, `save:${session.save.id}`);
   return { store, save: saved, clock };
 }
 

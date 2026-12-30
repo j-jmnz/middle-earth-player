@@ -9,7 +9,8 @@
 // does nothing else, and its hold never starts a scrub. While a run of revealed cards waits for taps (motion/reveal-steps.ts) the table
 // under the veil takes no touch: a tap or a press on the card that waits opens its preview, and only the Continue moves the run on. A scrub sends no intent and picks nothing: a forward push picks the lifted
 // card up into the drag, which follows the finger and, as any drag, picks only when dropped on a target. A card that cannot be
-// played is carried too, and let go it shakes and goes home.
+// played is carried too, and let go it shakes and goes home. Any card of the player's own hand can be dragged along it to another place (hand-gap.native.ts): that orders the
+// hand, sends no intent, and gives way to a drop target under the finger.
 import { useCallback, useEffect, useLayoutEffect, useMemo } from "react";
 import { Gesture } from "react-native-gesture-handler";
 import { cancelAnimation, useDerivedValue, useSharedValue, withDelay, withSequence, withTiming, type SharedValue } from "react-native-reanimated";
@@ -18,6 +19,8 @@ import { scheduleOnRN } from "react-native-worklets";
 import { finishMotions, type Hurry } from "../motion/card-motion.native.tsx";
 import { onRevealed, type RevealHit } from "../motion/reveal.ts";
 import { NO_SPREAD, pick, pushed, pushing, pushMove, SCRUB_HOLD_MS, SCRUB_SLOP, spreadLayout, startCard, startsScrub, type Push, type Spread } from "./hand-scrub.ts";
+import { useHandGap, type HandGap } from "./hand/hand-gap.native.ts";
+import type { HandRow } from "./hand/hand-row.ts";
 import { tickArmed } from "../../ui/haptics.ts";
 import { refusedFeedback } from "../../ui/sound/feedback.ts";
 import { playSound } from "../../ui/sound/sound.ts";
@@ -30,15 +33,17 @@ import { dropRects, type DropTarget } from "../store/selection.ts";
 
 /**
  * What the canvas draws the scrub from: the clocks (0 to 1), the card under the finger (-1 for none), the card the finger left and
- * its settling clock (1 to 0), and the spread it reads.
+ * its settling clock (1 to 0), the spread it reads, and the gap a card dragged along the hand opens.
  */
-export type Scrub = { rise: SharedValue<number>; apart: SharedValue<number>; lift: SharedValue<number>; index: SharedValue<number>; left: SharedValue<number>; drop: SharedValue<number>; spread: Spread };
+export type Scrub = { rise: SharedValue<number>; apart: SharedValue<number>; lift: SharedValue<number>; index: SharedValue<number>; left: SharedValue<number>; drop: SharedValue<number>; spread: Spread; gap: HandGap };
 
 type Args = {
   layout: TableLayout;
   canvas: { width: number; height: number; bottom: number };
   draggable: readonly string[];
   targets: readonly DropTarget[];
+  // The hand the player may order by dragging, as a row of places (hand-row.ts): NO_ROW while they may not. Its cards are lifted even when they cannot be played.
+  row: HandRow;
   // The motion scale (0 under reduced motion).
   k: number;
   hurry: Hurry;
@@ -59,6 +64,10 @@ type Args = {
   // (`onHomed` once there), and a state that plays it at once starts its motion from that point (card-motion.native.tsx, LetGo).
   onLetGo?: (cardId: string, dx: number, dy: number, scale: number) => void;
   onHomed?: (cardId: string) => void;
+  // A hand card let go over another place in the hand, and where it was let go, as `onLetGo` has it.
+  onPlaced: (cardId: string, to: number, dx: number, dy: number, scale: number) => void;
+  // A hand card moved to another place by a key (hand-gestures.canvaskit.ts); a finger only drags one.
+  onOrder?: (cardId: string, to: number) => void;
   // An online table only (docs/design-system-table.md, Live signals): the card under a finger that rests (null when it lifts), and the point a dragged card is at, as a share of the canvas, about ten times a second ("" for the card when the drag ended). Absent in local play: nothing crosses to JavaScript for them.
   onRest?: (cardId: string | null) => void;
   onDragAt?: (cardId: string, x: number, y: number) => void;
@@ -72,7 +81,7 @@ function pickedFeedback(): void {
   playSound("card.pick");
 }
 
-export function useTableGestures({ layout, canvas, draggable, targets, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onHoldAt, onDrop, onLetGo, onHomed, onRest, onDragAt }: Args) {
+export function useTableGestures({ layout, canvas, draggable, targets, row, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onHoldAt, onDrop, onLetGo, onHomed, onPlaced, onRest, onDragAt }: Args) {
   const { progress: hurryProgress, stepping: hurryStepping, clear: hurryClear } = hurry;
   const liftTiming = useMemo(() => timing(MOTION.dragLift, k), [k]);
   const returnTiming = useMemo(() => timing(MOTION.dragReturn, k), [k]);
@@ -87,8 +96,10 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
   // What the worklets read: the slots, which of them can be picked up, the selected card's drop rectangles and the spread hand.
   const slots = useSharedValue<readonly CardSlot[]>(layout.slots);
   const lifts = useSharedValue<readonly boolean[]>([]);
+  const playable = useSharedValue<readonly boolean[]>([]);
   const drops = useSharedValue<readonly DropRect[]>([]);
   const spreadNow = useSharedValue<Spread>(NO_SPREAD);
+  const { gap, lifted, over, landing, shut, onHand } = useHandGap(row, k);
   // Where the finger's current forward run started during the scrub.
   const push = useSharedValue<Push>({ x: 0, y: 0 });
   const dragging = useSharedValue(-1);
@@ -119,8 +130,10 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
   // render already finds its slots, lifts and drop targets (a passive effect could run a frame later).
   useLayoutEffect(() => {
     slots.set(layout.slots);
-    lifts.set(layout.slots.map((slot) => slot.kind === "card" && draggableSet.has(slot.id)));
-  }, [layout, draggableSet, slots, lifts]);
+    const plays = layout.slots.map((slot) => slot.kind === "card" && draggableSet.has(slot.id));
+    playable.set(plays);
+    lifts.set(layout.slots.map((slot, at) => plays[at] === true || (slot.kind === "card" && slot.zone === "hand" && row.ids.includes(slot.id))));
+  }, [layout, draggableSet, row, slots, lifts, playable]);
   useLayoutEffect(() => {
     drops.set(dropRects(layout, targets));
   }, [layout, targets, drops]);
@@ -172,19 +185,41 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
   }, [settle]);
 
   // The dragged card is let go at a point: on one of its drop targets the drop picks (the dock asks to confirm it) and the card is
-  // drawn where the next state puts it; anywhere else it goes back and nothing is asked. A card that cannot be played (only a scrub
-  // carries one) plays the reject haptic as it is let go and first shakes there (not under reduced motion), saying the move is not
-  // legal. The drag pan and a carried scrub card end here.
+  // drawn where the next state puts it; over another place in the hand it takes that place; anywhere else it goes back and nothing is
+  // asked. A card that cannot be played, let go off the hand, plays the reject haptic and first shakes there (not under reduced motion),
+  // saying the move is not legal. A touch cut short (`ended` false: a call, a system gesture) asks and moves nothing. The drag pan and a carried scrub card end here.
   const release = useCallback(
-    (x: number, y: number) => {
+    (x: number, y: number, ended: boolean) => {
       "worklet";
       const at = dragging.get();
       const slot = slots.get()[at];
       if (at < 0 || !slot) return;
-      const target = hitDrop(drops.get(), x, y);
+      const target = ended ? hitDrop(drops.get(), x, y) : "";
       const scale = lift.get();
       lift.set(1);
-      const refused = target === "" && !lifts.get()[at];
+      const placed = ended && target === "" ? landing() : null;
+      if (placed) {
+        // The copy starts for its new place until the new order is drawn, which moves the card on from the point it was let go.
+        dragging.set(-1);
+        scheduleOnRN(onPlaced, slot.id, placed.to, dx.get(), dy.get(), scale);
+        if (k === 0) {
+          dx.set(0);
+          dy.set(0);
+          return;
+        }
+        lift.set(scale);
+        lift.set(withTiming(1, returnTiming));
+        dx.set(withTiming(placed.dx, returnTiming, () => dx.set(0)));
+        dy.set(
+          withTiming(placed.dy, returnTiming, () => {
+            dy.set(0);
+            if (onHomed) scheduleOnRN(onHomed, slot.id);
+          }),
+        );
+        return;
+      }
+      shut();
+      const refused = ended && target === "" && !playable.get()[at] && !onHand(y);
       if (refused) scheduleOnRN(refusedFeedback);
       if (refused && k !== 0) {
         const from = dx.get();
@@ -235,7 +270,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
         }),
       );
     },
-    [slots, lifts, dragging, drops, lift, dx, dy, k, returnTiming, refuseTiming, swing, onDrop, onLetGo, onHomed, select],
+    [slots, playable, dragging, drops, lift, dx, dy, k, returnTiming, refuseTiming, swing, landing, shut, onHand, onDrop, onLetGo, onHomed, onPlaced, select],
   );
 
   // The dragged card's point goes to the online table's sender a few times a second; the end of the drag clears it.
@@ -291,6 +326,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
           return;
         }
         dragging.set(at);
+        lifted(slot.id);
         dx.set(event.translationX);
         dy.set(event.translationY);
         lift.set(k === 0 ? 1.08 : withTiming(1.08, liftTiming));
@@ -301,9 +337,10 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
         if (dragging.get() < 0) return;
         dx.set(event.translationX);
         dy.set(event.translationY);
+        over(event.translationX, event.y, hitDrop(drops.get(), event.x, event.y) !== "");
         reportDrag(event.x, event.y);
       })
-      .onEnd((event) => release(event.x, event.y))
+      .onEnd((event, success) => release(event.x, event.y, success))
       .onFinalize(endReport);
 
     // While revealed cards wait for taps, a tap opens the card that waits and nothing else.
@@ -366,6 +403,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
         if (carrying.get()) {
           dx.set(event.x - grabX.get());
           dy.set(event.y - grabY.get());
+          over(event.x - grabX.get(), event.y, hitDrop(drops.get(), event.x, event.y) !== "");
           reportDrag(event.x, event.y);
           return;
         }
@@ -388,6 +426,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
           cancelAnimation(dx);
           cancelAnimation(dy);
           dragging.set(at);
+          lifted(pickedUp);
           dx.set(event.x - grabX.get());
           dy.set(event.y - grabY.get());
           lift.set(k === 0 ? 1.08 : withTiming(1.08, liftTiming));
@@ -406,7 +445,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
         // A carried card is dropped like a dragged one; a touch cut short (success false) puts it back.
         if (carrying.get()) {
           carrying.set(false);
-          release(success ? event.x : -1, success ? event.y : -1);
+          release(event.x, event.y, success);
           return;
         }
         if (!scrubbing.get()) return;
@@ -424,8 +463,8 @@ export function useTableGestures({ layout, canvas, draggable, targets, k, hurry,
       });
 
     return Gesture.Race(pan, scrub, hold, tap);
-  }, [slots, lifts, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, revealed, swallow, live, settle, lifting, release, reportDrag, endReport, select, onTap, onEmptyTap, onPreview, onHoldAt, onScrub, onRest]);
+  }, [slots, lifts, drops, lifted, over, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, revealed, swallow, live, settle, lifting, release, reportDrag, endReport, select, onTap, onEmptyTap, onPreview, onHoldAt, onScrub, onRest]);
 
-  const scrub: Scrub = useMemo(() => ({ rise, apart, lift: scrubLift, index, left, drop, spread }), [rise, apart, scrubLift, index, left, drop, spread]);
+  const scrub: Scrub = useMemo(() => ({ rise, apart, lift: scrubLift, index, left, drop, spread, gap }), [rise, apart, scrubLift, index, left, drop, spread, gap]);
   return { gesture, liftTransform, scrub };
 }

@@ -1,14 +1,14 @@
 // The table's keyboard shortcuts on the web and the desktop (docs/design-system-table.md, Pointer and keys). The phone's map (src/ui/key-shortcuts.ts) has Escape and
 // Undo; a computer adds Space for the dock's primary, 1 to 9 for its other answers in order, ? for the list of shortcuts, S for the Pauses panel, L for the Log panel, and the arrows for the hand: Left and Right
 // raise it and move along its cards, and while a key holds it open Enter does what a click on the raised card does (it opens the card's Play sheet, its payment
-// guessed), Up shows it large, and Down or Escape lowers the hand. The Enter after the one that opened a Play sheet is its confirm: it presses the dock's primary, so
+// guessed), Up shows it large, and Down or Escape lowers the hand. Shift with Left or Right moves the raised card itself along the hand, which orders it and sends nothing. The Enter after the one that opened a Play sheet is its confirm: it presses the dock's primary, so
 // Enter, Enter plays the card, a pick and a confirm as docs/brief.md (Screens, Table) asks, never one key that sends. Keyboard shortcuts off (key-prefs.ts) turns every one of them off but Escape and Ctrl+Z or Cmd+Z: WCAG 2.1.4 (Character Key Shortcuts) asks it of the single
 // character keys, and the arrows go with them so the setting means one thing.
 import { groupWord, wordsNow, type Words } from "../words/index.ts";
 import { keyAction, type KeyInput } from "../key-shortcuts.ts";
 
 // What a key does to the drawn hand (play/canvas/web/hand-keys.ts runs it).
-export type HandAct = "prev" | "next" | "play" | "look" | "close";
+export type HandAct = "prev" | "next" | "moveLeft" | "moveRight" | "play" | "look" | "close";
 export type TableKey = { kind: "escape" } | { kind: "undo" } | { kind: "unlook" } | { kind: "primary" } | { kind: "button"; index: number } | { kind: "help" } | { kind: "stops" } | { kind: "log" } | { kind: "hand"; act: HandAct } | { kind: "confirm" };
 
 // While a key holds the hand open: the keys that act on its raised card or lower it.
@@ -34,6 +34,8 @@ export function tableKey(event: KeyInput, shortcuts: boolean, handKeyed = false,
     // Under a card preview an arrow up or down closes it as Escape does (the route decides whether a preview is open).
     if ((event.key === "ArrowUp" || event.key === "ArrowDown") && event.repeat !== true) return { kind: "unlook" };
   }
+  // Shift with an arrow moves the hand's lifted card, whichever lifted it; with none lifted the key is the page's.
+  if (shortcuts && handOpen && event.shiftKey === true && altFree(event) && (event.key === "ArrowLeft" || event.key === "ArrowRight")) return { kind: "hand", act: event.key === "ArrowLeft" ? "moveLeft" : "moveRight" };
   const phone = keyAction(event);
   if (phone === "escape") return { kind: "escape" };
   const chord = event.ctrlKey === true || event.metaKey === true;
@@ -48,6 +50,8 @@ export function tableKey(event: KeyInput, shortcuts: boolean, handKeyed = false,
   const digit = /^[1-9]$/.test(event.key) ? Number(event.key) : 0;
   return digit > 0 ? { kind: "button", index: digit - 1 } : null;
 }
+
+const altFree = (event: KeyInput): boolean => event.ctrlKey !== true && event.metaKey !== true && event.altKey !== true;
 
 /** Whether Ctrl, Cmd and Shift are all up: the modifiers that turn an Alt into a chord, so the Alt look has nothing to do (`bareAlt` for a key; the pointer's move reads it too). */
 export function altAlone(event: Pick<KeyInput, "ctrlKey" | "metaKey" | "shiftKey">): boolean {
@@ -74,6 +78,7 @@ export const SHORTCUTS: readonly Shortcut[] = [
   { id: "space", switchable: true },
   { id: "digits", switchable: true },
   { id: "arrows", switchable: true },
+  { id: "moveCard", switchable: true },
   { id: "enter", switchable: true },
   { id: "up", switchable: true },
   { id: "down", switchable: true },

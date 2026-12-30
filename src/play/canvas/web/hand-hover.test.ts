@@ -2,7 +2,7 @@
 // it. The layout is the one layout.ts makes for a hand (test/harness/web/hand-layout.ts).
 import { describe, expect, it } from "vitest";
 
-import { GRAB_STEP, grabPoint, hoverCard, mouseHand, raisedCard, RISE, onHandCard, pointedCard, restingCardAt, stepCard, steppedFrom, stepHolds, WHEEL_STEP, wheelAdvance, wheelPixels, wheelSteps } from "./hand-hover.ts";
+import { GRAB_STEP, grabPoint, hoverCard, mouseHand, movedStep, raisedCard, RISE, onHandCard, pointedCard, restingCardAt, stepCard, steppedFrom, stepHolds, WHEEL_STEP, wheelAdvance, wheelPixels, wheelSteps } from "./hand-hover.ts";
 import { restingHand, restingPoints } from "../../../../test/harness/web/hand-layout.ts";
 import { followHand } from "./hand-pointer.ts";
 import { hitSlot } from "../../layout/hits.ts";
@@ -177,6 +177,16 @@ describe("a wheel or key step", () => {
     expect(stepHolds(step, hand, other.x, other.y)).toBe(false);
     expect(stepHolds(step, hand, x, 10)).toBe(false);
     expect(pointedCard(hand, step, other.x, other.y, 2)).toBe(3);
+  });
+
+  it("keeps the card a key moves along the hand lifted under a still pointer, move after move", () => {
+    const first = movedStep(null, hand, { x, y }, 1);
+    expect(first).not.toBeNull();
+    expect(pointedCard(hand, first, x + 1, y, 2)).toBe(2);
+    const second = movedStep(first, hand, { x, y }, 2);
+    expect(second).toBe(first);
+    expect(pointedCard(hand, second, x + 1, y, 3)).toBe(3);
+    expect(movedStep(null, hand, null, 1)).toBeNull();
   });
 
   it("leaves nothing for a pointer on neither a card nor the lifted one", () => {

@@ -135,3 +135,51 @@ msgstr "Der Kartentext ist nicht umgesetzt: Die Karte hat keine Wirkung"
 #. js-lingui-explicit-id
 msgid "notAppliedNoEffectArmed"
 msgstr "Noch einmal tippen: ohne Wirkung spielen"
+
+#. js-lingui-explicit-id
+msgid "dockSort"
+msgstr "Sortieren"
+
+#. js-lingui-explicit-id
+msgid "sortHand"
+msgstr "Hand sortieren"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.type"
+msgstr "Nach Typ"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.cost"
+msgstr "Nach Kosten"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.sphere"
+msgstr "Nach Sphäre"
+
+#. js-lingui-explicit-id
+msgid "sortHandBy.drawn"
+msgstr "Wie gezogen"
+
+#. js-lingui-explicit-id
+msgid "a11yCloseSortHand"
+msgstr "Liste der Sortierungen schließen"
+
+#. js-lingui-explicit-id
+msgid "a11yHandSorted"
+msgstr "Hand sortiert: {order}"
+
+#. js-lingui-explicit-id
+msgid "sortHandHint"
+msgstr "Oder ziehe eine Karte an einen anderen Platz in der Hand."
+
+#. js-lingui-explicit-id
+msgid "a11yHandLeft"
+msgstr "In der Hand nach links"
+
+#. js-lingui-explicit-id
+msgid "a11yHandRight"
+msgstr "In der Hand nach rechts"
+
+#. js-lingui-explicit-id
+msgid "a11yHandPlace"
+msgstr "{name}, {at} von {count} in der Hand"

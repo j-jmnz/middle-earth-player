@@ -19,6 +19,10 @@ msgid "shortcutKeys.arrows"
 msgstr "Links / Rechts"
 
 #. js-lingui-explicit-id
+msgid "shortcutKeys.moveCard"
+msgstr "Umschalt + Links / Rechts"
+
+#. js-lingui-explicit-id
 msgid "shortcutKeys.enter"
 msgstr "Eingabetaste"
 
@@ -69,6 +73,10 @@ msgstr "Drückt die anderen Buttons des Docks, von links gezählt, zum Beispiel 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
 msgstr "Hebt die Hand an und bewegt sich an ihren Karten entlang."
+
+#. js-lingui-explicit-id
+msgid "shortcutDoes.moveCard"
+msgstr "Verschiebt die angehobene Karte in der Hand."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.enter"

@@ -10,6 +10,7 @@ import { stagingThreatOf, zoneSpeech } from "../words/card-speech.ts";
 import { headingLine, shipsLine } from "../words/scenarios/sea.ts";
 import { lookStripWords } from "../words/look-strip.ts";
 import type { ListedDeck } from "../store/deck-contents.ts";
+import { inHandOrder } from "../store/hand-order.ts";
 import type { DeckOpens } from "../store/seen-top.ts";
 import { PILES, secondPilesOf, pileSelector, victoryPileSelector, zoneSelector, type PileId, type PileView, type ZoneFacts, type ZoneId } from "../store/selectors.ts";
 import { nameOfCard } from "./picture-key.ts";
@@ -45,6 +46,8 @@ export type ReaderRowsDeps = {
   opens?: Readonly<Record<ListedDeck, DeckOpens>>;
   // The seat shown is the other player's at an online table: its hand is not listed.
   hideHand?: boolean;
+  // The order the player keeps the hand in (store/hand-order.ts); empty or absent is the hand as drawn.
+  handOrder?: readonly string[];
 };
 
 // The sea family's lines the reader table prints above the zones: the Heading, the seat's ships with their damage, and the Sailing test's look.
@@ -89,7 +92,9 @@ export function readerRows(game: ScenarioState, seat: number, deps: ReaderRowsDe
   const threat = stagingThreatOf(game, seat, deps.cards);
   for (const zone of READER_ZONES) {
     if (zone === "hand" && deps.hideHand) continue;
-    const { entries } = zoneSelector(zone, seat, deps.facts)(game);
+    const dealt = zoneSelector(zone, seat, deps.facts)(game).entries;
+    // The hand in the player's own order, as the canvas has it.
+    const entries = zone === "hand" ? inHandOrder(dealt, deps.handOrder ?? [], (entry) => entry.card.id) : dealt;
     if (entries.length === 0 && !SHOWN_EMPTY.has(zone)) continue;
     const cards = entries.flatMap(({ card, attached, paired }) => [card, ...attached, ...paired]);
     sections.push({

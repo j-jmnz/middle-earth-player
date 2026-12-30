@@ -20,6 +20,7 @@ import { forgetFacts } from "../data/run-facts";
 import { recordStandaloneRun, standaloneRunOf } from "../data/run-writers";
 import { standaloneRunId, type RunRecord } from "../../campaign/runs";
 import { dealSeed } from "../nav/e2e";
+import { keepHandOrders } from "./hand-orders";
 import { gameStore } from "./game-store";
 import { continueChoice, gameWorld, restartChoice, staleFields } from "./stale-game";
 import type { StaleChoice } from "./stale-words";
@@ -107,6 +108,7 @@ export function standaloneStore<TRun>(session: Opened, user: Db<TRun>): Standalo
     reopened: (stored, now) => ({ ...session, stamp: null, stored, ...now }),
     writers: { active: (game) => writeStandaloneActive(user, game), undone: (game) => takenBack(user, game), checkpoint: (id, checkpoint) => writeStandaloneCheckpoint(user, id, checkpoint) },
   });
+  keepHandOrders(store, user, `standalone:${session.stored.id}`);
   return { store, game: saved, clock };
 }
 
