@@ -10,6 +10,8 @@ export type DockStrip = { row: number; most: number; move: number };
 
 // The part of the canvas an open choice may cover: the hands stay in sight under it.
 const MOST = 0.66;
+// The dock's empty padding under its last row of pills (Medium's points): it may reach over the half's edge and cover nothing.
+const EMPTY_FOOT = 12;
 
 export function dockStrip(a: { row: number; canvas: number; hasMove: boolean }, s: number, text = 1): DockStrip {
   return { row: a.row, most: Math.max(a.row, Math.round(a.canvas * MOST)), move: a.hasMove ? Math.round((MOVE_STRIP * text + MOVE_STRIP_GAP + HEAD_GAP) * s) : 0 };
@@ -20,6 +22,6 @@ export const stripRoom = (strip: DockStrip, trayOpen: boolean): number => (trayO
 
 /** The dock's ground once it is taller than the row, so no card of the half under it shows through its words; nothing while it stands in the row. */
 export function stripGround(strip: DockStrip, dock: number, trayOpen: boolean, s: number, t: TableTokens) {
-  if (!trayOpen && dock + strip.move <= strip.row) return null;
+  if (!trayOpen && dock + strip.move - EMPTY_FOOT * s <= strip.row) return null;
   return { ...floatingSurface(t), borderBottomLeftRadius: CONTAINER_RADIUS * s, borderBottomRightRadius: CONTAINER_RADIUS * s };
 }

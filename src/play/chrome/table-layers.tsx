@@ -85,7 +85,8 @@ function listCard(id: string, code: string, key: string, names: SheetNames, pict
 
 // The discard pile list, the log and the threat panel read the game themselves, so the layers above them do not render on every state.
 // A discard pile's line is each card's type and sphere; the victory display's adds the Victory points each card scores (words/list.ts).
-function PileReading({ store, ctx, pile, seat, names, picture, sheet, peeking, onRead, onPlay, onClose }: { store: TableStore; ctx: ReduceContext; pile: PileId; seat: number; names: SheetNames; picture: Pictures; sheet: Sheet; peeking: boolean; onRead: (cardId: string) => void; onPlay: (cardId: string) => void; onClose: () => void }) {
+// `owner`: "Player 2 · " for a pile or a deck opened on the table that shows both players, so its title says whose it is; "" on one player's table.
+function PileReading({ store, ctx, pile, seat, owner, names, picture, sheet, peeking, onRead, onPlay, onClose }: { store: TableStore; ctx: ReduceContext; pile: PileId; seat: number; owner: string; names: SheetNames; picture: Pictures; sheet: Sheet; peeking: boolean; onRead: (cardId: string) => void; onPlay: (cardId: string) => void; onClose: () => void }) {
   const w = useWords();
   const game = useStore(store, (state) => state.game);
   const cards = [...pileIds(game, pile, seat)].reverse().map((id) => {
@@ -97,7 +98,7 @@ function PileReading({ store, ctx, pile, seat, names, picture, sheet, peeking, o
   });
   return (
     <PileList
-      title={pile === "discard" ? w.pileDiscard : pile === "encounterDiscard" ? w.pileEncounterDiscard : pile === "victory" ? w.pileVictory : PILE_WORDS[pile]}
+      title={pile === "discard" ? owner + w.pileDiscard : pile === "encounterDiscard" ? w.pileEncounterDiscard : pile === "victory" ? w.pileVictory : PILE_WORDS[pile]}
       cards={cards}
       playable={pile === "discard" && !peeking ? discardPlays(game, seat, sheet) : []}
       onRead={onRead}
@@ -153,7 +154,7 @@ function SetAsideReading({ store, ctx, names, picture, onRead, onClose }: { stor
 // A deck's list (store/deck-contents.ts): every card of the shown seat's deck or of the encounter deck in the game, by printed card, never by the copy on the table, so nothing says
 // where a copy lies. The panel subscribes to the list as one string, so a state that changes nothing it draws (a draw, a shuffle, a card played) does not render it. A row's tap
 // shows the printed card by its code (table-preview.ts, previewCards).
-function DeckListReading({ store, ctx, deck, seat, nameOf, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; deck: ListedDeck; seat: number; nameOf: (code: string) => string; picture: Pictures; onRead: (code: string) => void; onClose: () => void }) {
+function DeckListReading({ store, ctx, deck, seat, owner, nameOf, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; deck: ListedDeck; seat: number; owner: string; nameOf: (code: string) => string; picture: Pictures; onRead: (code: string) => void; onClose: () => void }) {
   const w = useWords();
   const key = useStore(store, (state) => deckContentsKey(state.game, ctx, deck, seat));
   const list = deckContentsFromKey(key);
@@ -161,22 +162,22 @@ function DeckListReading({ store, ctx, deck, seat, nameOf, picture, onRead, onCl
     const name = nameOf(row.code);
     return { id: row.code, label: copiesLabel(name, row.count), spoken: copiesSaid(name, row.count), detail: kindWords(ctx.cards.get(row.code)), picture: picture(row.picture), pictureKey: row.picture, ...(list.grouped ? { group: row.group === "" ? w.setAsideOther : row.group } : {}) };
   });
-  return <DeckList title={deck === "deck" ? w.deckListPlayer : w.deckListEncounter} cards={cards} total={list.total} onRead={onRead} onClose={onClose} />;
+  return <DeckList title={deck === "deck" ? owner + w.deckListPlayer : w.deckListEncounter} cards={cards} total={list.total} onRead={onRead} onClose={onClose} />;
 }
 
 // The cards the player knows on top of a deck (store/seen-top.ts), numbered from the top. The panel subscribes to their ids as one string and to the deck's size, so a state that changes neither does not
 // render it. Once none is known (the last one was drawn, or the deck was shuffled) it is the deck's list, which a tap on the deck then opens.
-function DeckTopReading({ store, ctx, deck, seat, names, nameOf, picture, onRead, onList, onClose }: { store: TableStore; ctx: ReduceContext; deck: ListedDeck; seat: number; names: SheetNames; nameOf: (code: string) => string; picture: Pictures; onRead: (id: string) => void; onList: () => void; onClose: () => void }) {
+function DeckTopReading({ store, ctx, deck, seat, owner, names, nameOf, picture, onRead, onList, onClose }: { store: TableStore; ctx: ReduceContext; deck: ListedDeck; seat: number; owner: string; names: SheetNames; nameOf: (code: string) => string; picture: Pictures; onRead: (id: string) => void; onList: () => void; onClose: () => void }) {
   const w = useWords();
   const key = useStore(store, (state) => knownCards(state, deck, seat).map((id) => [id, state.game.cards[id]?.code ?? ""].join("\t")).join("\n"));
   const size = useStore(store, (state) => (deck === "deck" ? state.game.seats[seat]?.deck : state.game.encounterDeck)?.length ?? 0);
-  if (key === "") return <DeckListReading store={store} ctx={ctx} deck={deck} seat={seat} nameOf={nameOf} picture={picture} onRead={onRead} onClose={onClose} />;
+  if (key === "") return <DeckListReading store={store} ctx={ctx} deck={deck} seat={seat} owner={owner} nameOf={nameOf} picture={picture} onRead={onRead} onClose={onClose} />;
   const cards = key.split("\n").map((row, at) => {
     const [id = "", code = ""] = row.split("\t");
     const made = listCard(id, code, pictureKey({ code, face: "A" }), names, picture, ctx.cards, null, w);
     return { ...made, label: `${at + 1}. ${made.label}` };
   });
-  return <DeckTop title={deck === "deck" ? w.deckTopPlayer : w.deckTopEncounter} cards={cards} below={size - cards.length} onRead={onRead} onList={onList} onClose={onClose} />;
+  return <DeckTop title={deck === "deck" ? owner + w.deckTopPlayer : w.deckTopEncounter} cards={cards} below={size - cards.length} onRead={onRead} onList={onList} onClose={onClose} />;
 }
 
 // The cards that make up the staging threat the quest meter draws (threat-sources.ts), each with the Threat it adds. A card the table hides
@@ -303,6 +304,7 @@ export function TableLayers({
   // A pile, a deck or a row of the table that shows both players says whose it is.
   const readSeat = held && "seat" in held ? held.seat : undefined;
   const seat = readSeat ?? peek.shown;
+  const owner = readSeat == null ? "" : `${w.seatLabel({ player: readSeat + 1 })} · `;
   const close = () => onReading(null);
   // A spotlight plays over the table, so a reading layer closes as one begins instead of hiding it.
   const spotlit = useSpotlightHold(store);
@@ -378,6 +380,7 @@ export function TableLayers({
             picture={picture}
             pile={held.pile}
             seat={seat}
+            owner={owner}
             names={names}
             sheet={choice.sheet}
             peeking={peek.words != null || seat !== peek.shown}
@@ -390,8 +393,8 @@ export function TableLayers({
           />
         ) : null}
         {held?.kind === "row" ? <RowReading store={store} ctx={ctx} row={held.row} seat={held.seat} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
-        {held?.kind === "deckList" ? <DeckListReading store={store} ctx={ctx} deck={held.deck} seat={seat} nameOf={nameOf} picture={picture} onRead={onPreview} onClose={close} /> : null}
-        {held?.kind === "deckTop" ? <DeckTopReading store={store} ctx={ctx} deck={held.deck} seat={seat} names={names} nameOf={nameOf} picture={picture} onRead={onPreview} onList={() => onReading({ kind: "deckList", deck: held.deck, known: true, seat: held.seat })} onClose={close} /> : null}
+        {held?.kind === "deckList" ? <DeckListReading store={store} ctx={ctx} deck={held.deck} seat={seat} owner={owner} nameOf={nameOf} picture={picture} onRead={onPreview} onClose={close} /> : null}
+        {held?.kind === "deckTop" ? <DeckTopReading store={store} ctx={ctx} deck={held.deck} seat={seat} owner={owner} names={names} nameOf={nameOf} picture={picture} onRead={onPreview} onList={() => onReading({ kind: "deckList", deck: held.deck, known: true, seat: held.seat })} onClose={close} /> : null}
         {held?.kind === "setAside" ? <SetAsideReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "log" ? <LogReading store={store} log={log} latest={held.latest === true} wide={logFrame.wide} onClose={close} /> : null}

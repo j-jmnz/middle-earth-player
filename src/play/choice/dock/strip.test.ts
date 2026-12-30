@@ -22,7 +22,7 @@ describe("the dock at the end of the shared row", () => {
 
   it("has a ground of its own only where it covers a half", () => {
     const strip = dockStrip({ row: 200, canvas: 700, hasMove: true }, 1);
-    expect(stripGround(strip, 200 - strip.move, false, 1, t)).toBeNull();
+    expect(stripGround(strip, 206 - strip.move, false, 1, t)).toBeNull();
     expect(stripGround(strip, 200, false, 1, t)).not.toBeNull();
     expect(stripGround(strip, 120, true, 1, t)).not.toBeNull();
   });
