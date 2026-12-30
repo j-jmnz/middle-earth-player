@@ -4,7 +4,7 @@ import { DEAD_SUFFIX } from "../../../rules/core/derived-card.ts";
 import { modifiedStat } from "../../../rules/core/keywords.ts";
 import { spawn } from "../../../rules/core/zones.ts";
 import { updateCard, withSeat } from "../../../rules/core/state.ts";
-import { castOf, otherSeat, playerSeats, windowStat } from "./seats.ts";
+import { bothSeats, castOf, otherSeat, playerSeats, windowStat } from "./seats.ts";
 import { twoHanded } from "../../store/seat-fixture.ts";
 
 const { state, ctx, seats } = twoHanded();
@@ -35,6 +35,22 @@ describe("the other player (issue 758)", () => {
     const out = withSeat(state, 1, { ...state.seats[1], eliminated: true });
     expect(otherSeat(out, local)).toBeNull();
     expect(playerSeats(out, local)).toEqual([0, 1]);
+  });
+});
+
+describe("the two players the table shows side by side (issue 758)", () => {
+  it("are both seats of a local two-handed game, whoever is asked, and a player who is out keeps their half", () => {
+    expect(bothSeats(state, local)).toEqual([0, 1]);
+    expect(bothSeats({ ...state, activeSeat: 1 }, local)).toEqual([0, 1]);
+    expect(bothSeats(withSeat(state, 1, { ...state.seats[1], eliminated: true }), local)).toEqual([0, 1]);
+  });
+
+  it("are nobody online, for a spectator, in a solo game, with a third seat at the table and once each player has a staging area", () => {
+    expect(bothSeats(state, { mySeat: 0, spectating: false })).toBeNull();
+    expect(bothSeats(state, { mySeat: null, spectating: true })).toBeNull();
+    expect(bothSeats({ ...state, seatCount: 1 }, local)).toBeNull();
+    expect(bothSeats({ ...state, seatCount: 3, ally: 2 }, local)).toBeNull();
+    expect(bothSeats({ ...state, separate: true }, local)).toBeNull();
   });
 });
 

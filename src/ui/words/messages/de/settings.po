@@ -553,6 +553,10 @@ msgid "setTitleSphereTally"
 msgstr "Summen der Sphären"
 
 #. js-lingui-explicit-id
+msgid "setTitleBothPlayers"
+msgstr "Beide Spieler zeigen"
+
+#. js-lingui-explicit-id
 msgid "setTitleTableLook"
 msgstr "Karten im Spiel"
 
@@ -599,6 +603,10 @@ msgstr "Benachrichtigen, wenn das Fenster verborgen ist"
 #. js-lingui-explicit-id
 msgid "setLineSphereTally"
 msgstr "Zeigt das Symbol jeder Sphäre und ihre Ressourcen insgesamt über deinem Deck."
+
+#. js-lingui-explicit-id
+msgid "setLineBothPlayers"
+msgstr "Im Spiel zu zweit zeigt ein großes Fenster Spieler 1 links und Spieler 2 rechts."
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
@@ -691,6 +699,10 @@ msgstr "Beim Darüberfahren"
 #. js-lingui-explicit-id
 msgid "wordsSphereTally"
 msgstr "sphäre sphären ressourcen ressource marker summe summen farbe farbenblind farbenblindheit symbol icon führung taktik geist wissen"
+
+#. js-lingui-explicit-id
+msgid "wordsBothPlayers"
+msgstr "beide spieler zu zweit zwei hände hälfte hälften geteilt nebeneinander anderer spieler links rechts"
 
 #. js-lingui-explicit-id
 msgid "wordsTableLook"

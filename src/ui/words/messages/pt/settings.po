@@ -553,6 +553,10 @@ msgid "setTitleSphereTally"
 msgstr "Totais por esfera"
 
 #. js-lingui-explicit-id
+msgid "setTitleBothPlayers"
+msgstr "Mostrar os dois jogadores"
+
+#. js-lingui-explicit-id
 msgid "setTitleTableLook"
 msgstr "Cartas em jogo"
 
@@ -599,6 +603,10 @@ msgstr "Avisar quando a janela estiver oculta"
 #. js-lingui-explicit-id
 msgid "setLineSphereTally"
 msgstr "Mostra o símbolo de cada esfera e o total de recursos dela acima do seu baralho."
+
+#. js-lingui-explicit-id
+msgid "setLineBothPlayers"
+msgstr "A duas mãos, uma janela grande mostra o jogador 1 à esquerda e o jogador 2 à direita."
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
@@ -691,6 +699,10 @@ msgstr "Ao passar o mouse"
 #. js-lingui-explicit-id
 msgid "wordsSphereTally"
 msgstr "esfera esferas recursos recurso fichas total totais cor cores daltonismo daltônico símbolo ícone liderança tática espírito conhecimento sphere spheres resources resource tokens totals colour color blind colorblind colourblind symbol icon leadership tactics spirit lore"
+
+#. js-lingui-explicit-id
+msgid "wordsBothPlayers"
+msgstr "dois jogadores ambos duas mãos metade metades dividido lado a lado outro jogador esquerda direita"
 
 #. js-lingui-explicit-id
 msgid "wordsTableLook"

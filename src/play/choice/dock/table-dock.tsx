@@ -13,6 +13,7 @@ import { lineCount } from "./armed-room.ts";
 import { isDense, labelChars, PILL_PT, planWords, rowsRoom, smallPictures, TITLE_PX, trayRoom, wordsWindow } from "./budget.ts";
 import { RowsRoom } from "./rows-room.ts";
 import { dockLines } from "./lines.ts";
+import { stripGround, stripRoom, type DockStrip } from "./strip.ts";
 import { useSteady } from "./steady.ts";
 import { useReaderMoment } from "./use-reader-moment.ts";
 import { momentHint } from "../reader-moment.ts";
@@ -102,6 +103,7 @@ export function TableDock({
   onNumbers,
   numbersTaken,
   lineCap,
+  strip = null,
 }: {
   // The step in words ("Combat", "Pauses on, Combat"): not drawn, the rail names the phase; a screen reader hears it before the title.
   step: string;
@@ -155,6 +157,8 @@ export function TableDock({
   onTop?: (top: number) => void;
   // The quest advance screen holds a question over the table (quest-advance-view.tsx): it asks the same choice, so the dock stays laid out but is not drawn, heard or touched.
   hidden?: boolean;
+  // The dock at the right end of the shared row of the table that shows both players (dock/strip.ts), and not in the command column: it hangs from the top, with the last move's line (`head`) under it.
+  strip?: DockStrip | null;
   // The dock's own height (the content stack, padding included): the column's head fills the room above it.
   // `hasNumbers`: whether the readout's numbers row is in it.
   onHeight?: (height: number, hasNumbers: boolean) => void;
@@ -177,19 +181,21 @@ export function TableDock({
   const readerHint = useReaderMode() ? momentHint(note) : undefined;
   // `block` is the pinned block with its numbers row, counted back while the quest meter has it: the words and the rows get the same lines either way, so the dock
   // never grows into the room the row left, where it would turn the meter off, take the row back and shrink again on every frame.
-  const [room, setRoom] = useState({ column: 0, block: 0, text: 198 });
+  const [room, setRoom] = useState({ column: 0, block: 0, text: 198, own: 0 });
   const block = useSteady(room.block);
   const measure = () => root.current?.measureInWindow((_x, y) => onTop?.(Math.round(y)));
   // The folded line is one line on a short phone (under DENSE_BELOW tall, as the choice rows) and two on a taller one.
   const { height: screenHeight, fontScale } = useWindowDimensions();
-  const dense = isDense(screenHeight, s);
+  const dense = strip != null || isDense(screenHeight, s);
+  // The height the words, the rows and the buttons share.
+  const columnRoom = strip ? stripRoom(strip, trayOpen) : room.column;
   const cap = lineCap ?? (dense ? 1 : 2);
   const smallTable = useSmallTable();
   const lines = dockLines({ guide, note, unavailable, chars: cap * labelChars(room.text - PILL_PT * s, s, fontScale) }, w);
   // The words' window (budget in dock/budget.ts): the title keeps the lines that fit above the folded line and the buttons (and, with the
   // choice open, above one row), and the rest of it waits behind the "i", which sits on the title row when the room cannot hold a
   // folded line. With the choice open the folded line waits behind the "i" too.
-  const space = room.column > 0 ? wordsWindow({ room: room.column, block: block + (trayOpen ? trayRoom(smallPictures(screenHeight, s), fontScale) * s : 0), dense }, s) : Infinity;
+  const space = columnRoom > 0 ? wordsWindow({ room: columnRoom, block: block + (trayOpen ? trayRoom(smallPictures(screenHeight, s), fontScale) * s : 0), dense }, s) : Infinity;
   // The readout's result (one line while the rows are open) and the refusal (three lines) are fixed slots on a dense dock; a cut one is whole behind the "i".
   const chars = labelChars(room.text, s, fontScale);
   const cutWords = (dense && trayOpen && readout?.result != null && lineCount(readout.result, chars) > 1) || (dense && refusal != null && lineCount(refusal, chars) > 3);
@@ -222,8 +228,12 @@ export function TableDock({
   // A title that opens its card is underlined faintly, so the name reads as a link to the card.
   const titleStyle = onTitle ? { flexShrink: 0, textDecorationLine: "underline" as const, textDecorationColor: withAlphaHex(t.bone, 0.35) } : { flexShrink: 0 };
   return (
-    <View pointerEvents="box-none" style={{ flex: 1, minHeight: 0, justifyContent: "flex-end" }} onLayout={(event) => setRoom((now) => ({ ...now, column: Math.round(event.nativeEvent.layout.height) }))}>
-      {head}
+    <View
+      pointerEvents="box-none"
+      style={strip ? { maxHeight: strip.most, ...stripGround(strip, room.own, trayOpen, s, t) } : { flex: 1, minHeight: 0, justifyContent: "flex-end" }}
+      onLayout={(event) => setRoom((now) => ({ ...now, column: Math.round(event.nativeEvent.layout.height) }))}
+    >
+      {strip ? null : head}
       {/* No panel: the dock stands on the command column's fade (table/view.tsx). The words, the choice's rows (when it is open) and the
           numbers and buttons are stacked from the foot of the column up. The column's empty top above them passes taps to the canvas. */}
       <View
@@ -236,7 +246,9 @@ export function TableDock({
         className="px-3"
         onLayout={(event) => {
           measure();
-          onHeight?.(Math.round(event.nativeEvent.layout.height), (readout?.stats.length ?? 0) > 0);
+          const own = Math.round(event.nativeEvent.layout.height);
+          setRoom((now) => (now.own === own ? now : { ...now, own }));
+          onHeight?.(own, (readout?.stats.length ?? 0) > 0);
         }}
         style={{
           paddingTop: (dense ? DENSE_PAD : TOP_PAD) * s,
@@ -268,7 +280,7 @@ export function TableDock({
             ) : null}
           </View>
         </ScrollView>
-        <RowsRoom value={dense && trayOpen && room.column > 0 ? rowsRoom({ column: room.column, block, titleLines: plan.titleLines, dense, text: fontScale }, s) : 0}>{tray}</RowsRoom>
+        <RowsRoom value={dense && trayOpen && columnRoom > 0 ? rowsRoom({ column: columnRoom, block, titleLines: plan.titleLines, dense, text: fontScale }, s) : 0}>{tray}</RowsRoom>
         <View
           collapsable={false}
           onLayout={(event) => setRoom((now) => ({ ...now, block: Math.round(event.nativeEvent.layout.height) + numbersTaken }))}
@@ -285,6 +297,7 @@ export function TableDock({
           <DockButtons key={resetKey} dock={dock} extras={extras} more={more} aidsFolded={aidsFolded} onMore={onMore} picked={picked} dense={dense} chars={chars} onButton={onButton} onArm={onArm} />
         </View>
       </View>
+      {strip && strip.move > 0 && !trayOpen ? <View pointerEvents="box-none" style={{ height: strip.move }}>{head}</View> : null}
     </View>
   );
 }

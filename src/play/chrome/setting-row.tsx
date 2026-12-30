@@ -132,6 +132,8 @@ export function SettingRow({ id, settings, onChange, always, testPrefix, onOpen,
       return <ChoiceRow title={title} detail={line(contrastLine(w))} id={tid("contrast")} options={STRONG_OUTLINES_OPTIONS} words={strongOutlinesWords(w)} value={settings.highContrast} onChange={(highContrast) => onChange({ highContrast })} />;
     case "sphereTally":
       return <SettingSwitch roomy label={title} detail={line(w.setLineSphereTally)} hint={w.setLineSphereTally} value={settings.sphereTally} onChange={(sphereTally) => onChange({ sphereTally })} testID={tid("sphere-tally")} />;
+    case "bothPlayers":
+      return <SettingSwitch roomy label={title} detail={line(w.setLineBothPlayers)} hint={w.setLineBothPlayers} value={settings.bothPlayers} onChange={(bothPlayers) => onChange({ bothPlayers })} testID={tid("both-players")} />;
     case "titleFace":
       return <ChoiceRow title={title} detail={line(w.setLineTitleFace)} id={tid("title-face")} options={TITLE_FACE_OPTIONS} words={titleFaceWords(w)} value={settings.titleFace} onChange={(titleFace) => onChange({ titleFace })} />;
     case "quality":

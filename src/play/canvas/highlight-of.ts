@@ -7,15 +7,17 @@ import type { LayoutOptions } from "../layout/layout.ts";
 import type { OptionMark, Sheet } from "../choice/sheet-types.ts";
 import type { TableHighlight } from "./table-canvas-types.ts";
 import { handCopies } from "./hand-copies.ts";
+import { seatPile } from "../store/pile-ids.ts";
 
 export type HighlightKeys = { glow: string; picked: string; share: TableHighlight["share"]; dim: boolean; marks: string; muted: string; keep: string };
 
 // `elsewhere`: every card the sheet asks about is with the other player (other/other-choice.ts, allElsewhere), so the table has no lit card to dim the rest for.
 // `shown`: the hand copy the player tapped for the offered copy it stands for (hand-copies.ts), which wears the picked mark.
-export function highlightKeys({ game, seat, sheet, choice, panel, elsewhere, shown, refused }: { game: ScenarioState; seat: number; sheet: Sheet; choice: Choice; panel: boolean; elsewhere?: boolean; shown?: { offered: string; copy: string } | null; refused?: readonly string[] }): HighlightKeys {
+export function highlightKeys({ game, seat, sheet, choice, panel, elsewhere, both, shown, refused }: { game: ScenarioState; seat: number; sheet: Sheet; choice: Choice; panel: boolean; elsewhere?: boolean; both?: boolean; shown?: { offered: string; copy: string } | null; refused?: readonly string[] }): HighlightKeys {
   // A card the seat may play from its discard pile is not drawn on the table: the pile glows, and its list plays it. While the
   // table peeks at the other seat's pile nothing glows (the canvas draws NO_HIGHLIGHT, peek.ts).
-  const pile = discardPlays(game, seat, sheet).length > 0 ? ["pile:discard"] : [];
+  // At the table that shows both players each pile's id names its seat (store/pile-ids.ts).
+  const pile = discardPlays(game, seat, sheet).length > 0 ? [both === true ? seatPile("pile:discard", seat) : "pile:discard"] : [];
   // Every hand copy of an offered card glows with it: the engine offers one copy of a card in a hand (hand-copies.ts).
   const offered = tappable(sheet);
   const copies = [...handCopies(game, offered).keys()];

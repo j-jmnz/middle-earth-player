@@ -553,6 +553,10 @@ msgid "setTitleSphereTally"
 msgstr "Totali delle sfere"
 
 #. js-lingui-explicit-id
+msgid "setTitleBothPlayers"
+msgstr "Mostra entrambi i giocatori"
+
+#. js-lingui-explicit-id
 msgid "setTitleTableLook"
 msgstr "Carte in gioco"
 
@@ -599,6 +603,10 @@ msgstr "Avvisami quando la finestra è nascosta"
 #. js-lingui-explicit-id
 msgid "setLineSphereTally"
 msgstr "Mostra il simbolo di ogni sfera e le sue risorse totali sopra il tuo mazzo."
+
+#. js-lingui-explicit-id
+msgid "setLineBothPlayers"
+msgstr "A due mani, una finestra grande mostra il giocatore 1 a sinistra e il giocatore 2 a destra."
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
@@ -691,6 +699,10 @@ msgstr "Al passaggio"
 #. js-lingui-explicit-id
 msgid "wordsSphereTally"
 msgstr "sfera sfere risorse segnalini totale totali colore daltonismo simbolo icona comando tattica spirito sapienza"
+
+#. js-lingui-explicit-id
+msgid "wordsBothPlayers"
+msgstr "entrambi giocatori due mani metà diviso affiancati altro giocatore sinistra destra"
 
 #. js-lingui-explicit-id
 msgid "wordsTableLook"

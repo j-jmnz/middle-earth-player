@@ -6,7 +6,6 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 
 import type { CardInstance } from "../../rules/core/state.ts";
-
 import { handCardSize } from "./hand-fan.ts";
 import { cardSize, MIN_TARGET, PLAY_FLOOR, tableLayout, type CardSlot, type LayoutViews, type PileViews, type Rect } from "./layout.ts";
 import { hitBounds, shownBounds, slotBounds } from "./hits.ts";

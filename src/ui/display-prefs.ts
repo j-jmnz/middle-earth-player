@@ -10,6 +10,7 @@ export const subscribeSettings = (onChange: () => void) => tableSettings.subscri
 const strongOn = () => strongOutlines(tableSettings.getState().settings.highContrast, accessibility().increaseContrast);
 const plainTitlesOn = () => tableSettings.getState().settings.titleFace === "plain";
 const sphereTallyOn = () => tableSettings.getState().settings.sphereTally;
+const bothPlayersOn = () => tableSettings.getState().settings.bothPlayers;
 const reduceTransparencyOn = () => accessibility().reduceTransparency;
 /** The server snapshot of a boolean hook. */
 export const off = () => false;
@@ -37,6 +38,11 @@ export function useReduceTransparency(): boolean {
 /** The Title font setting is Plain: titles and the canvas's numbers are Barlow semibold, not Marcellus SC. */
 export function usePlainTitles(): boolean {
   return useSyncExternalStore(subscribeSettings, plainTitlesOn, off);
+}
+
+/** The Show both players setting. Whether the table shows them depends on the window and the game too (src/play/both-players/use-both-players.ts). */
+export function useBothPlayersSetting(): boolean {
+  return useSyncExternalStore(subscribeSettings, bothPlayersOn, off);
 }
 
 /** The table's look (Strong outlines in effect, the phone's Increase Contrast under Auto; Sphere totals), one object until it changes. */

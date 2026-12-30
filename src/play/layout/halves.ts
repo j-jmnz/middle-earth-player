@@ -13,7 +13,7 @@ import { CARD_MAX, CARD_MIN, heldRoom, LEFT, VICTORY_FAN, type CardSlot, type Co
 import { lookStrip } from "./look-strip.ts";
 import { pileSlot } from "./pile-slot.ts";
 import { placeLocations, placeStage } from "./place-quest.ts";
-import { placePlay, playPlan } from "./play-area.ts";
+import { PLAY_FLOOR, placePlay, playPlan } from "./play-area.ts";
 import { placeEngaged, placeRow, type RowFolding } from "./row-place.ts";
 import { ASPECT, deepestUnder, MIN_TARGET, slotOf, stackedDepth, type Metrics } from "./slots.ts";
 import { HAND_SHOW, metricsOf } from "./table-metrics.ts";
@@ -26,8 +26,6 @@ export type HalfViews = { seat: number; views: LayoutViews; piles: PileViews; de
 /** `dock`: the width of the dock at the right end of the shared row. */
 export type HalvesOptions = Omit<LayoutOptions, "column" | "reach" | "small" | "deckTop" | "deckShown"> & { dock: number };
 
-// The smallest window that holds two halves with cards of about 60 pt, in Medium's points.
-const LEAST = { width: 1000, height: 640 };
 // The shared row's height, in Medium's points: a card at its cap with two peeks under it.
 const ROW = 200;
 // The dock's width: wider where the window has the room, since its words stand in a band and not in a column.
@@ -37,14 +35,11 @@ const ACROSS_HALF = 5;
 const ACROSS_STAGING = 3;
 // The width a seat's threat dial takes at the left of its half.
 export const DIAL_COLUMN = 60;
+// The dial with its name under it.
+const DIAL_HEIGHT = 84;
 // The word under a pile, and the room above the deck for Sphere totals (sphere-tally.ts).
 const WORD = 14;
 const TALLY = 18;
-
-/** Whether a window holds the two halves at a UI scale. */
-export function halvesFit(width: number, height: number, scale: number): boolean {
-  return width >= LEAST.width * scale && height >= LEAST.height * scale;
-}
 
 /** How wide the dock is at the right end of the shared row, for a table `width` points wide. */
 export function halvesDock(width: number, scale: number): number {
@@ -62,6 +57,14 @@ export function halvesFrame(width: number, height: number, scale: number): Halve
   return { row, halves: [half(gutter), half(width - gutter - w)] };
 }
 
+/** Where each half's threat dial stands: in the top left corner of its ground. It follows from the window alone, so a dial never moves. */
+export function halfDials(width: number, height: number, scale: number): readonly [Rect, Rect] {
+  const { row, halves } = halvesFrame(width, height, scale);
+  const gutter = metricsOf(scale).gutter;
+  const dial = (half: Rect): Rect => ({ x: half.x + gutter, y: row + gutter, w: Math.round(DIAL_COLUMN * scale), h: DIAL_HEIGHT * scale });
+  return [dial(halves[0]), dial(halves[1])];
+}
+
 /** The column at the left of a half, for the dial and the piles, beside cards `card` wide. */
 function sideColumn(cardW: number, m: Metrics): { w: number; pile: { w: number; h: number } } {
   const pileW = Math.floor((cardW * LEFT - m.gap) / 2);
@@ -73,11 +76,12 @@ const sized = (w: number, scale: number): { w: number; h: number } => {
   return { w: capped, h: Math.round(capped * ASPECT) };
 };
 
-/** The card both halves use: two rows and the hand's strip down, the side column and five cards across. `extra` is the height a held character's strip takes (layout.ts, heldRoom). */
+/** The card both halves use: the engaged row, two rows of the play area at its smallest card (PLAY_FLOOR) and the hand's strip down, the side column and five cards across. `extra` is the height a held character's strip takes (layout.ts, heldRoom). */
 export function halfCard(half: { w: number; h: number }, scale: number, bottom = 0, extra = 0): { w: number; h: number } {
   const m = metricsOf(scale);
-  const room = half.h - bottom - m.gutter - 2 * m.gap - 3 * m.peek - extra;
-  const byHeight = Math.min(room / (2 + HAND_SHOW), (room - m.handMin) / 2) / ASPECT;
+  const room = half.h - bottom - m.gutter - 3 * m.gap - 4 * m.peek - extra;
+  const rows = 1 + 2 * PLAY_FLOOR;
+  const byHeight = Math.min(room / (rows + HAND_SHOW), (room - m.handMin) / rows) / ASPECT;
   const across = half.w - 3 * m.gutter - (ACROSS_HALF - 1) * m.gap;
   const byWidth = Math.min((across + m.gap / 2) / (LEFT / 2 + ACROSS_HALF), (across - DIAL_COLUMN * scale) / ACROSS_HALF);
   return sized(Math.min(byHeight, byWidth), scale);
@@ -174,11 +178,11 @@ function halvesAt(width: number, height: number, given: readonly [HalfViews, Hal
     const avatars = playSpec ? avatarPlayPlan(entries, innerW, playSpec, oneRow, oneRow + spare, m) : null;
     return { avatars, cards: avatars ? null : playPlan(entries, innerW, card, oneRow, oneRow + spare, m) };
   });
-  // The deck and the discard pile stand one over the other beside the play area, which is at least as deep as they are.
+  // The deck and the discard pile stand one over the other beside the play area, under the room for Sphere totals; the area is at least as deep as they are.
   // Where that band is short they are smaller.
-  const stackH = Math.min(side.pile.h, Math.floor((oneRow + spare - 2 * WORD * scale - gap) / 2));
+  const stackH = Math.min(side.pile.h, Math.floor((oneRow + spare - (2 * WORD + TALLY) * scale - gap) / 2));
   const stack = stackH === side.pile.h ? side.pile : { w: Math.round(stackH / ASPECT), h: stackH };
-  const pilesH = 2 * stack.h + 2 * WORD * scale + gap;
+  const pilesH = 2 * stack.h + (2 * WORD + TALLY) * scale + gap;
   const playH = Math.max(...plans.map((plan) => (plan.avatars ?? plan.cards)?.h ?? oneRow), Math.min(oneRow + spare, pilesH));
   const grow = downGaps(spare, card.h, scale, playH - oneRow);
   const engagedY = frame.row + gutter + grow.top;
@@ -190,8 +194,7 @@ function halvesAt(width: number, height: number, given: readonly [HalfViews, Hal
     const box = frame.halves[at] as Rect;
     const x = box.x + gutter;
     const inner = x + side.w + gutter;
-    const tally = Math.min(TALLY * scale, Math.max(0, handY - playY - pilesH));
-    const deck: Rect = { x: x + Math.round((side.w - stack.w) / 2), y: playY + tally, ...stack };
+    const deck: Rect = { x: x + Math.round((side.w - stack.w) / 2), y: playY + TALLY * scale, ...stack };
     return {
       seat: half.seat,
       acting: half.seat === acting,

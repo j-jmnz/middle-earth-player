@@ -8,6 +8,7 @@
 // motionScale, as the dock's ARM_MS does.
 import { MIN_TARGET, type CardSlot, type Rect, type TableLayout } from "../layout/layout.ts";
 import { contains, hitSlot } from "../layout/hits.ts";
+import { inHand } from "../layout/slots.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
 import type { ScrubRoom } from "./scrub-pose.ts";
 import { touch } from "../../ui/ui-scale.ts";
@@ -44,7 +45,7 @@ export const NO_SPREAD: Spread = { ids: [], slots: [], centers: [], scale: 1, to
 
 /** The hand's slots in order. */
 export function handSlots(layout: TableLayout): CardSlot[] {
-  return layout.slots.filter((slot) => slot.zone === "hand" && slot.kind === "card");
+  return layout.slots.filter(inHand);
 }
 
 /**
@@ -152,7 +153,7 @@ export function startsScrub(spread: Spread, slots: readonly CardSlot[], x: numbe
   "worklet";
   if (spread.ids.length === 0) return false;
   const slot = hit >= 0 ? slots[hit] : undefined;
-  if (slot) return slot.zone === "hand";
+  if (slot) return slot.zone === "hand" && slot.other !== true;
   return contains(spread.strip, x, y);
 }
 
@@ -160,7 +161,7 @@ export function startsScrub(spread: Spread, slots: readonly CardSlot[], x: numbe
 export function startCard(spread: Spread, slots: readonly CardSlot[], x: number, y: number): number {
   "worklet";
   const slot = slots[hitSlot(slots, x, y)];
-  const pressed = slot && slot.zone === "hand" ? spread.ids.indexOf(slot.id) : -1;
+  const pressed = slot && slot.zone === "hand" && slot.other !== true ? spread.ids.indexOf(slot.id) : -1;
   return pressed >= 0 ? pressed : cardAt(spread, x);
 }
 

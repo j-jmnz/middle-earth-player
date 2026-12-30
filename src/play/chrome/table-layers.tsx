@@ -15,6 +15,7 @@ import { useStore } from "zustand";
 
 import { grappleDetail } from "../words/scenarios/grapple.ts";
 import { threatRows, threatVerdict } from "../store/foresight.ts";
+import { playerSeats } from "../choice/other/seats.ts";
 import { tokenSeat } from "../store/first-player.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
@@ -110,11 +111,14 @@ function PileReading({ store, ctx, pile, seat, names, picture, sheet, peeking, o
 // draws of them, as one key each: the card's code and picture key ("" for a card the table hides the face of, which is not named: selectors.ts,
 // hidesFace) and what a folded location says of the enemies grappled under it (the count and the Threat they add), so a state that changes
 // none of that does not render it.
-function RowReading({ store, ctx, row, names, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; row: "staging" | "engaged"; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
+function RowReading({ store, ctx, row, seat, names, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; row: "staging" | "engaged"; seat?: number; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
   const w = useWords();
-  const ids = useStore(store, (state) => state.rowFolds[row]);
+  const folds = useStore(store, (state) => state.rowFolds[row]);
+  // Both players' engagement rows fold into one list of ids: this row's are the ones engaged with its player.
+  const engaged = useStore(store, (state) => (seat == null ? null : (state.game.seats[seat]?.engaged ?? null)));
+  const ids = useMemo(() => (row === "engaged" && engaged ? folds.filter((id) => engaged.includes(id)) : folds), [row, engaged, folds]);
   const rowsKey = useStore(store, (state) =>
-    state.rowFolds[row]
+    ids
       .map((id) => {
         const card = state.game.cards[id];
         const key = card && !hidesFace(card) ? pictureKey(card) : "";
@@ -295,7 +299,10 @@ export function TableLayers({
   const peek = usePeek(store);
   const dialsEdge = useDialsEdge();
   const windowOpen = useStore(otherWindow, (state) => state.open);
-  const seat = peek.shown;
+  const held = useHeld(reading);
+  // A pile, a deck or a row of the table that shows both players says whose it is.
+  const readSeat = held && "seat" in held ? held.seat : undefined;
+  const seat = readSeat ?? peek.shown;
   const close = () => onReading(null);
   // A spotlight plays over the table, so a reading layer closes as one begins instead of hiding it.
   const spotlit = useSpotlightHold(store);
@@ -307,7 +314,6 @@ export function TableLayers({
   const canvas = screen.width - insets.left - insets.right - commandWidth;
   const box = trayBox({ commandWidth, insetRight: insets.right, screenHeight: screen.height, barBottom, anchorTop: anchor }, s);
   const trayShown = choice.panelOpen;
-  const held = useHeld(reading);
   // A dial panel that draws a grid (the Caves Map) is wider than the reading frame, so its tiles hold a cave's name on a line or two (dial-grid.tsx).
   const heldDial = held?.kind === "dial" ? held.id : null;
   const gridDial = useStore(store, (state) => heldDial != null && gridDialIds(state.game, ctx, nameOf).has(heldDial));
@@ -315,6 +321,7 @@ export function TableLayers({
   const scenarioId = useStore(store, (state) => state.game.scenarioId);
   // An online table's settings panel leads with the Online table group (chat, the other player's marks, the view of their area).
   const online = useStore(store, (state) => state.mySeat != null || state.spectating);
+  const twoHanded = useStore(store, (state) => playerSeats(state.game, state) != null);
   const pausesOpen = held?.kind === "pauses";
 
   // A pile's list (a discard pile, the victory display), a deck's list, a deck's known cards and the set-aside cards' list stand on the banner's plain fill (user request, 2026-11-08); the settings panel and the
@@ -373,7 +380,7 @@ export function TableLayers({
             seat={seat}
             names={names}
             sheet={choice.sheet}
-            peeking={peek.words != null}
+            peeking={peek.words != null || seat !== peek.shown}
             onRead={onPreview}
             onPlay={(cardId) => {
               close();
@@ -382,9 +389,9 @@ export function TableLayers({
             onClose={close}
           />
         ) : null}
-        {held?.kind === "row" ? <RowReading store={store} ctx={ctx} row={held.row} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
+        {held?.kind === "row" ? <RowReading store={store} ctx={ctx} row={held.row} seat={held.seat} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "deckList" ? <DeckListReading store={store} ctx={ctx} deck={held.deck} seat={seat} nameOf={nameOf} picture={picture} onRead={onPreview} onClose={close} /> : null}
-        {held?.kind === "deckTop" ? <DeckTopReading store={store} ctx={ctx} deck={held.deck} seat={seat} names={names} nameOf={nameOf} picture={picture} onRead={onPreview} onList={() => onReading({ kind: "deckList", deck: held.deck, known: true })} onClose={close} /> : null}
+        {held?.kind === "deckTop" ? <DeckTopReading store={store} ctx={ctx} deck={held.deck} seat={seat} names={names} nameOf={nameOf} picture={picture} onRead={onPreview} onList={() => onReading({ kind: "deckList", deck: held.deck, known: true, seat: held.seat })} onClose={close} /> : null}
         {held?.kind === "setAside" ? <SetAsideReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "log" ? <LogReading store={store} log={log} latest={held.latest === true} wide={logFrame.wide} onClose={close} /> : null}
@@ -399,6 +406,7 @@ export function TableLayers({
             onAllSettings={onAllSettings}
             onClose={close}
             online={online}
+            twoHanded={twoHanded}
             scenario={{ id: scenarioId, name: scenarioName }}
             music={held.music === true}
             onMusic={(open) => onReading(open ? { kind: "settings", music: true } : { kind: "settings" })}

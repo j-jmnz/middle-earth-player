@@ -570,6 +570,10 @@ msgid "setTitleSphereTally"
 msgstr "Sphere totals"
 
 #. js-lingui-explicit-id
+msgid "setTitleBothPlayers"
+msgstr "Show both players"
+
+#. js-lingui-explicit-id
 msgid "setTitleTableLook"
 msgstr "Cards in play"
 
@@ -616,6 +620,10 @@ msgstr "Notify me when the window is hidden"
 #. js-lingui-explicit-id
 msgid "setLineSphereTally"
 msgstr "Shows each sphere's symbol and its total resources above your deck."
+
+#. js-lingui-explicit-id
+msgid "setLineBothPlayers"
+msgstr "In two-handed play, a large window shows Player 1 at the left and Player 2 at the right."
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"
@@ -710,6 +718,10 @@ msgstr "On hover"
 #. js-lingui-explicit-id
 msgid "wordsSphereTally"
 msgstr "sphere spheres resources resource tokens total totals colour color blind colorblind colourblind symbol icon leadership tactics spirit lore"
+
+#. js-lingui-explicit-id
+msgid "wordsBothPlayers"
+msgstr "both players two-handed two handed hands halves half split side by side other player partner left right"
 
 #. js-lingui-explicit-id
 msgid "wordsTableLook"

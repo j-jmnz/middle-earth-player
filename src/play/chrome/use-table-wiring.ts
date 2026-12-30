@@ -4,6 +4,7 @@ import { useCallback, useMemo } from "react";
 
 import type { Reading } from "./reading.ts";
 import { cardCopies } from "../store/deck-contents.ts";
+import { pileOfSeat } from "../store/pile-ids.ts";
 import { opensList, shownSeat, type PileId } from "../store/selectors.ts";
 import { deckOpens } from "../store/seen-top.ts";
 import { successOf } from "../choice/sea-sheets.ts";
@@ -33,21 +34,24 @@ export function useTableWiring({ store, ctx, game, setReading, setPreview }: { s
   // 01105:A:1) opens that card, whose preview says what it does; a player or encounter deck whose top cards the player knows (store/seen-top.ts) opens the panel that lists them, and one the seat plays with its top card
   // faceup (Gandalf, 142002:A:1), with nothing known under it, that card. Any other player or encounter deck opens its deck list: the cards it holds in the game, not where they are or in what order (store/deck-contents.ts; docs/brief.md, Deck lists).
   const onPile = useCallback(
-    (id: string) => {
-      if (id === "staging" || id === "engaged") return setReading({ kind: "row", row: id });
-      if (opensList(id as PileId)) return setReading({ kind: "pile", pile: id as PileId });
+    (tapped: string) => {
+      // At the table that shows both players a seat's own pile names its seat, and its list is that seat's (store/pile-ids.ts).
+      const { pile: id, seat: owner } = pileOfSeat(tapped);
+      const whose = owner == null ? {} : { seat: owner };
+      if (id === "staging" || id === "engaged") return setReading({ kind: "row", row: id, ...whose });
+      if (opensList(id as PileId)) return setReading({ kind: "pile", pile: id as PileId, ...whose });
       const { game: now, viewedSeat, mySeat } = store.getState();
       // The Grotto deck's top card is free to read: a tap or a long press opens its preview, which shows the Grotto side it lies on and never the Underwater side behind it (dcce.grotto-deck).
       const grotto = id === "grottoDeck" ? grottoTop(now) : undefined;
       if (grotto) return setPreview({ id: grotto, extra: [] });
-      const seat = shownSeat(now, viewedSeat, mySeat);
+      const seat = owner ?? shownSeat(now, viewedSeat, mySeat);
       const shackles = id === "deck" ? now.seats[seat]?.deckAttached?.[0] : undefined;
       if (shackles) return setPreview({ id: shackles, extra: [] });
       if (id !== "deck" && id !== "encounterDeck") return;
       const opens = deckOpens(store.getState(), id, seat);
       const top = opens === "card" ? now.seats[seat]?.deck[0] : undefined;
       if (top) return setPreview({ id: top, extra: [] });
-      setReading({ kind: opens === "top" ? "deckTop" : "deckList", deck: id });
+      setReading({ kind: opens === "top" ? "deckTop" : "deckList", deck: id, ...whose });
     },
     [store, setReading, setPreview],
   );

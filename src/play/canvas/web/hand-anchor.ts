@@ -11,7 +11,8 @@ import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
 type Anchored = { slots: readonly SpreadSlot[]; centers: readonly number[]; left: number; right: number; room: { left: number }; strip: Rect };
 type Laid = Pick<TableLayout, "width" | "slots" | "zones">;
 
-const resting = (slots: readonly CardSlot[]): CardSlot[] => slots.filter((slot) => slot.zone === "hand" && slot.kind === "card");
+// The hand cards of the player asked now (slots.ts, inHand; written out here, since this module imports no value).
+const resting = (slots: readonly CardSlot[]): CardSlot[] => slots.filter((slot) => slot.zone === "hand" && slot.kind === "card" && slot.other !== true);
 
 // The sideways moves that keep the spread inside the hand's zone and the canvas margin: the edge, or the reach of the most turned card's corner.
 function limits(spread: Anchored, layout: Laid): { lo: number; hi: number } {

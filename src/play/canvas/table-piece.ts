@@ -166,7 +166,7 @@ export function bodyProps(slot: CardSlot, ctx: PieceContext): BodyProps {
 /** A hand card draws no numbers but the pill of a card that cannot leave it (Ill Tidings, 07023:A:1): its numbers hold that pill alone, and a card without one has none. */
 function handInfo(slot: CardSlot, ctx: PieceContext): SlotNumbers | null {
   if (slot.kind !== "card" || slot.faceDown || slot.zone !== "hand") return null;
-  const under = ctx.info(ctx.game, ctx.seat, slot.id).under;
+  const under = ctx.info(ctx.game, slot.seat ?? ctx.seat, slot.id).under;
   if (under == null) return null;
   return { effects: { stats: [], flags: [] }, willpower: null, commitStat: "willpower", questPoints: null, stageLoses: false, engagement: null, delayed: false, under, fire: null, loss: null, place: null, side: null, determined: null, dead: null, combat: null };
 }
@@ -183,7 +183,7 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
   // A staging card with more than one card under it shows one peek and how many: "×2" (layout.ts, placeStaging).
   const numbered = card && !slot.faceDown && slot.zone !== "hand" && slot.zone !== "deck";
   const stats = slot.statBand != null ? ctx.stats(ctx.game, slot.id) : null;
-  const known = numbered ? ctx.info(ctx.game, ctx.seat, slot.id) : handInfo(slot, ctx);
+  const known = numbered ? ctx.info(ctx.game, slot.seat ?? ctx.seat, slot.id) : handInfo(slot, ctx);
   const info = known && stats ? besideBand(known, stats) : known;
   const pills = info ? info.effects.stats.length + info.effects.flags.length : 0;
   const body = bodyProps(slot, ctx);
@@ -216,7 +216,7 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
     optionMark: ctx.highlight.marks.get(slot.id),
     inactive: card && !slot.faceDown && ctx.inactive(slot.picture ?? slot.code),
     owner: slot.zone === "questStage" ? ctx.owner : null,
-    stripChip: slot.strip != null || slot.loot === true ? (ctx.info(ctx.game, ctx.seat, slot.id).seat?.chip ?? null) : null,
+    stripChip: slot.strip != null || slot.loot === true ? (ctx.info(ctx.game, slot.seat ?? ctx.seat, slot.id).seat?.chip ?? null) : null,
     share: ctx.highlight.share,
     contrast: ctx.contrast,
     tokens: ctx.tokens,

@@ -5,7 +5,8 @@ import { describe, expect, it } from "vitest";
 import type { CardInstance } from "../../rules/core/state.ts";
 import { UI_SCALES } from "../../ui/ui-scale.ts";
 import { PILES, TABLE_ZONES, type PileView, type ZoneEntry, type ZoneId, type ZoneView } from "../store/selectors.ts";
-import { halfCard, halvesDock, halvesFit, halvesFrame, halvesLayout, type HalfViews } from "./halves.ts";
+import { halfCard, halfDials, halvesDock, halvesFrame, halvesLayout, type HalfViews } from "./halves.ts";
+import { holdsHalves } from "../../ui/size-class.ts";
 import { shownBounds, slotBounds } from "./hits.ts";
 import type { CardSlot, LayoutViews, PileViews, Rect } from "./layout.ts";
 import { MIN_TARGET } from "./slots.ts";
@@ -49,12 +50,12 @@ const place = ({ seat: _seat, other: _other, ...slot }: CardSlot) => slot;
 
 describe("the table that shows both players", () => {
   it("needs a window of 1000 by 640 points at Medium, and more at a larger UI scale", () => {
-    expect(halvesFit(1000, 640, 1)).toBe(true);
-    expect(halvesFit(999, 640, 1)).toBe(false);
-    expect(halvesFit(1000, 639, 1)).toBe(false);
-    expect(halvesFit(1280, 720, UI_SCALES.xlarge)).toBe(false);
+    expect(holdsHalves(1000, 640, 1)).toBe(true);
+    expect(holdsHalves(999, 640, 1)).toBe(false);
+    expect(holdsHalves(1000, 639, 1)).toBe(false);
+    expect(holdsHalves(1280, 720, UI_SCALES.xlarge)).toBe(false);
     // A phone on its side never holds them.
-    expect(halvesFit(932, 430, UI_SCALES.small)).toBe(false);
+    expect(holdsHalves(932, 430, UI_SCALES.small)).toBe(false);
   });
 
   it.each(WINDOWS)("draws cards of about 60 pt or wider in the halves at $name", ({ w, h, s }) => {
@@ -105,6 +106,27 @@ describe("the table that shows both players", () => {
     expect(left.piles.discard.y + left.piles.discard.h).toBeLessThanOrEqual(hand.y);
     // The hand's strip is a target.
     expect(height - hand.y).toBeGreaterThanOrEqual(MIN_TARGET);
+  });
+
+  it.each(WINDOWS)("lays a play area of eight characters, half of them exhausted, in rows that do not cover one another, at $name", (window) => {
+    const { width, height, options } = canvasOf(window);
+    const full = half(1, { play: 8 });
+    const entries = full.views.play.entries.map((one, at) => ({ ...one, attached: [], card: { ...one.card, exhausted: at % 2 === 0 } }));
+    const layout = halvesLayout(width, height, [half(0), { ...full, views: { ...full.views, play: { ...full.views.play, entries } } }], 0, options);
+    const rows = layout.slots.filter((slot) => slot.seat === 1 && slot.zone === "play" && slot.kind === "card");
+    expect(rows).toHaveLength(8);
+    expect(rows.filter((slot) => slot.coveredFrom != null)).toEqual([]);
+  });
+
+  it.each(WINDOWS)("stands each dial in the top left corner of its half, beside the cards and over the piles, at $name", (window) => {
+    const { width, height, options } = canvasOf(window);
+    const layout = halvesLayout(width, height, [half(0, { engaged: 5, play: 9 }), half(1)], 0, options);
+    halfDials(width, height, options.scale).forEach((dial, at) => {
+      const place = layout.halves?.[at] as NonNullable<typeof layout.halves>[number];
+      expect(dial.x).toBeGreaterThanOrEqual(place.box.x);
+      expect(dial.x + dial.w).toBeLessThanOrEqual(place.zones.engaged.x);
+      expect(dial.y + dial.h).toBeLessThanOrEqual(place.piles.deck.y);
+    });
   });
 
   it("gives the shared row to the shared cards: the second active location, the second decks and the victory display fit beside staging", () => {
