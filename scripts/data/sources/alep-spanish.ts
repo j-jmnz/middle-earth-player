@@ -6,9 +6,9 @@ import { bytes, createLog, type Log } from "../../log.ts";
 import { loadCards } from "../load-cards.ts";
 import { pinsByCode } from "../printed/fan-made-pins.ts";
 import { alepKey, ALEP_PICTURES_FOLDER, ALEP_SITE, languagePictures } from "./alep.ts";
-import { combinedPin, fetchBytesRetrying, sha256, writeRaw, type SourceFile, type SourceRecord } from "./fetch.ts";
+import { fetchBytesRetrying, sha256, type SourceFile, type SourceRecord } from "./fetch.ts";
 import { driveFileUrl, listDriveTree, type DriveFile } from "./jvzijp.ts";
-import { eachAtOnce, keepOriginals, keyOf, languageCacheDir, languagePinPath, languageRow, readLanguageRows, renderLanguageRaw, type LanguageFile } from "./language-pictures.ts";
+import { eachAtOnce, keepOriginals, keyOf, languageCacheDir, languagePinPath, languageRecord, languageRow, readLanguageRows, type LanguageFile } from "./language-pictures.ts";
 
 // A Long-extended Party's own Spanish card pictures (docs/architecture.md, Language pictures on every platform): the `.Spanish` folders of the Drive folder the `alep` source reads its English ones from. A file's uuid is the
 // card's id in every language, so a picture is its card's with no title or number to compare. The originals are kept beside the official Spanish ones (`.cache/pictures-spanish`), under the card's code, and the rows of
@@ -30,7 +30,7 @@ export function alepSpanishFiles(listing: readonly DriveFile[], cards: readonly 
     .sort((a, b) => a.code.localeCompare(b.code) || a.side.localeCompare(b.side));
 }
 
-/** The earlier row of a file whose original is still in the cache at its hash, so a rerun does not fetch it again. */
+/** The earlier row of a file whose original is still in the cache at its hash, so a rerun does not fetch it again. A file replaced on the Drive under the same id is not seen while the cache holds the old one. */
 export function keptRow(wanted: AlepSpanishFile, earlier: ReadonlyMap<string, LanguageFile>, dir: string): LanguageFile | null {
   const row = earlier.get(keyOf(wanted));
   if (!row || row.url !== wanted.url) return null;
@@ -69,6 +69,5 @@ export async function syncAlepSpanish(log: Log = createLog(ALEP_SPANISH)): Promi
     rows.push(row);
     tick(`${keyOf(file)} ${bytes(row.size)}`);
   });
-  const files = [writeRaw(`${ALEP_SPANISH}/files.json`, ALEP_SITE, renderLanguageRaw(rows)), ...originals.sort((a, b) => a.path.localeCompare(b.path))];
-  return { id: ALEP_SPANISH, site: ALEP_SITE, pin: { kind: "sha256", value: combinedPin(files) }, fetchedAt: new Date().toISOString(), files };
+  return languageRecord(ALEP_SPANISH, ALEP_SITE, rows, originals);
 }

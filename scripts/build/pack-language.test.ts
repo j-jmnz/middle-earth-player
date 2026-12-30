@@ -8,8 +8,8 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { sha256 } from "../data/sources/fetch.ts";
-import type { LanguageFile } from "../data/sources/language-pictures.ts";
-import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, listSource, loadOriginal, manifestRows, noRows, prepareAll, prepareLanguage, prepareOriginal, upscaledReader, writeLists, type PrepareOptions } from "./pack-language.ts";
+import { readLanguageRows, type LanguageFile } from "../data/sources/language-pictures.ts";
+import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, listSource, loadOriginal, manifestRows, noRows, prepareAll, prepareLanguage, prepareOriginal, rowsOf, upscaledReader, writeLists, type PrepareOptions } from "./pack-language.ts";
 import { upscaledFile, type UpscaledReport } from "./upscale/report.ts";
 import { MAX_SIDE } from "./pack-scans.ts";
 
@@ -128,6 +128,13 @@ describe("the rows a pack writes", () => {
     expect(sha256(readFileSync(path.join(root, "prepared/spanish", first.sha256)))).toBe(first.sha256);
     expect(readFileSync(path.join(root, "src/screens/images/language/es.ts"), "utf8")).toContain(`{ key: "01001", sha256: "${first.sha256}", size: ${first.size}, width: 336, height: 480 },`);
     expect(readFileSync(path.join(root, "src/screens/images/language/de.ts"), "utf8")).toContain("GERMAN_FILES: readonly PreparedFile[] = [];");
+  });
+
+  it("takes A Long-extended Party's Spanish originals with the official ones, and German has no fan-made one", () => {
+    const alep = readLanguageRows("alep-spanish");
+    expect(alep.length).toBeGreaterThan(0);
+    expect(rowsOf("spanish")).toEqual([...readLanguageRows("spanish"), ...alep]);
+    expect(rowsOf("german")).toEqual(readLanguageRows("german"));
   });
 
   it("fails on an original that is not at its pin, never a shorter list", async () => {
