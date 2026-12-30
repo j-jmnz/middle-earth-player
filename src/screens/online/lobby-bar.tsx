@@ -8,6 +8,7 @@ import type { Lobby, OnlineStore } from "../../campaign/online";
 import { useDatabases } from "../data/databases";
 import { Label, NoticeSheet, PrimaryButton, SecondaryButton, TextButton } from "../kit/chrome";
 import { lobbyLine } from "./waiting/words";
+import { endPlace } from "./close-table";
 import { finishTable } from "./table";
 import { roomOf, useStoreValue } from "./use-store-value";
 import { leaveAsk, removeAsk, removeLabel } from "./words";
@@ -15,17 +16,6 @@ import { useWords } from "../../ui/words";
 import { useSizeClass } from "../../ui/use-size-class";
 import { DealLayout } from "../briefing/deal-layout";
 import { leaveToTab } from "../nav/to-tab";
-
-/** Sends the intent that ends this player's place and, once the room's answer closes the socket, deletes the copy and stops the store. The screen leaves at once. */
-function endPlace(store: OnlineStore, user: Parameters<typeof finishTable>[0], code: string | null, intent: "leave" | "closeTable"): void {
-  store.dispatch({ type: intent });
-  if (code === null) return;
-  const off = store.subscribe(() => {
-    if (store.getSnapshot().status.kind !== "ended") return;
-    off();
-    finishTable(user, code);
-  });
-}
 
 const noticeOf = (snapshot: { notice: string | null }) => snapshot.notice;
 

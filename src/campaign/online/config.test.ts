@@ -11,7 +11,7 @@ import { resumeStandalone } from "../standalone.ts";
 import { handOverGame } from "./hand-over.ts";
 import { freshActive } from "./session/base.ts";
 
-import { codesOfFace, countedCards, faceOf, onlineDeckOf, parseOnlineDeck } from "./deck.ts";
+import { codesOfFace, countedCards, crossProblem, faceOf, onlineDeckOf, parseOnlineDeck } from "./deck.ts";
 import { ENGINE_VERSION } from "../../rules/engine/version.ts";
 import { DIFFICULTIES, isHouseRule, startingResourceChoices } from "../../catalog/scenario-data.ts";
 import { carriedResources, ONLINE_DECK_ID, onlineConfig, onlineLoadout, openSpecOf, resourcesOfRoom } from "./config.ts";
@@ -82,6 +82,31 @@ describe("the configuration of an online table", () => {
     const world = loadWorld(catalog, campaign, loadScenario("a-shadow-of-the-past"), EFFECTS, dealtCodes(game.loadout));
     expect(resumeStandalone(game, world).ok).toBe(true);
   });
+  it("deals a pre-built deck, whose minimum is 0, and sends it as 1 so an older app reads it too", () => {
+    const campaign = loadCampaign();
+    const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
+    const cards = ["01013", "01014", "01015"].flatMap((code) => [code, code, code]);
+    const host = onlineDeckOf({ deckId: "a", heroes: ["01001"], deck: cards, minimum: 0 }, "141001");
+    const guest = onlineDeckOf({ deckId: "b", heroes: ["01004"], deck: cards, minimum: 0 }, null);
+    expect([host.minimum, guest.minimum]).toEqual([1, 1]);
+    const config = onlineConfig({ worldFor: (id, codes) => loadWorld(catalog, campaign, loadScenario(id), EFFECTS, codes), nonce: "n" });
+    const room = { scenarioId: "a-shadow-of-the-past", difficulty: "Normal" } as RoomView;
+    expect(config.open({ decks: [host, guest], seed: 7 }, room).seatCount).toBe(2);
+    // A table dealt before the change holds the 0: it opens too.
+    expect(config.open({ decks: [{ ...host, minimum: 0 }, { ...guest, minimum: 0 }], seed: 7 }, room).seatCount).toBe(2);
+  });
+
+  it("lists in a saga face the cards with a Ring-bearer's title, so the waiting room refuses them before the deal does", () => {
+    const campaign = loadCampaign();
+    const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
+    const frodo = "307014";
+    const guest = { ...deck, heroes: ["01004"], deck: [frodo, "01013"] };
+    const world = loadWorld(catalog, campaign, loadScenario("a-shadow-of-the-past"), EFFECTS, ["01001", "01004", "01013", frodo, "141001"]);
+    const faces = [faceOf(world, 0, { ...deck, ringBearer: "141001" }), faceOf(world, 1, guest)] as const;
+    expect(faces[1].shared).toEqual([frodo]);
+    expect(crossProblem(faces[0], faces[1], (code) => world.cards.get(code)?.name ?? code)).toContain("Frodo Baggins");
+  });
+
   it("lists the deck's cards with their copies in a face only at a table with Open hands on", () => {
     const campaign = loadCampaign();
     const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));

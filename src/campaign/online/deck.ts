@@ -4,7 +4,7 @@ import { z } from "zod";
 
 import { onePlayerCodes } from "../../catalog/deck-rules.ts";
 import type { Face, Json } from "./protocol/index.ts";
-import { loadoutOf, type BriefingSeat } from "../briefing.ts";
+import { isRingBearerCard, loadoutOf, sagaRole, type BriefingSeat } from "../briefing.ts";
 import type { World } from "../world.ts";
 import { storedMirrorLog } from "../alep-standalone/mirror-log.ts";
 
@@ -15,7 +15,8 @@ export const OnlineDeckSchema = z.strictObject({
   heroes: z.array(Code).min(1).max(4),
   deck: z.array(Code).max(300),
   side: z.array(Code).max(300),
-  minimum: z.int().min(1).max(60).optional(),
+  // 0 is a printed list's "no minimum" (src/screens/deck/minimum.ts): `onlineDeckOf` sends 1 for it, and a room dealt before that holds the 0.
+  minimum: z.int().min(0).max(60).optional(),
   ringBearer: Code.nullable(),
   // The starting hero the seat attaches Master Burglar to (503071:A:2); absent for none. The room reads none of the deck, so it needs no room field.
   masterBurglar: Code.optional(),
@@ -24,12 +25,12 @@ export const OnlineDeckSchema = z.strictObject({
 });
 export type OnlineDeck = z.infer<typeof OnlineDeckSchema>;
 
-/** The deck of a briefing seat. */
+/** The deck of a briefing seat. A minimum of 0 goes as 1: every deck has a card, so it says the same, and the app of the other player, which may be older, reads no number under 1. */
 export const onlineDeckOf = (seat: BriefingSeat, ringBearer: string | null): OnlineDeck => ({
   heroes: [...seat.heroes],
   deck: [...seat.deck],
   side: [...(seat.side ?? [])],
-  ...(seat.minimum != null ? { minimum: seat.minimum } : {}),
+  ...(seat.minimum != null ? { minimum: Math.max(1, seat.minimum) } : {}),
   ringBearer,
   ...(seat.masterBurglar ? { masterBurglar: seat.masterBurglar } : {}),
   ...storedMirrorLog(seat.mirrorLog),
@@ -45,7 +46,7 @@ export function parseOnlineDeck(value: unknown): OnlineDeck | null {
 }
 
 /**
- * What the seat shows before the deal: the heroes it starts with (the first seat's Ring-bearer slot included), their printed starting threat added up, and the cards of its deck that only one player may hold.
+ * What the seat shows before the deal: the heroes it starts with (the first seat's Ring-bearer slot included), their printed starting threat added up, and the cards of its deck that the other player's deck can rule out (`shared`: the cards only one player may hold, and in a saga the cards with a Ring-bearer's title).
  * `index` is the seat's number: only the first seat has the saga's slot. At a table with Open hands on (`openHands`) it also lists the deck's cards with their copies, in code order, so the other player can read the deck.
  */
 export function faceOf(world: World, index: 0 | 1, deck: OnlineDeck, openHands = false): Face {
@@ -53,8 +54,15 @@ export function faceOf(world: World, index: 0 | 1, deck: OnlineDeck, openHands =
   const heroes = [...(loadoutOf({ world, seatCount: index === 0 ? 1 : 2, seats, ringBearer: index === 0 ? deck.ringBearer : null })[index]?.heroes ?? deck.heroes)];
   const threat = heroes.reduce((sum, code) => sum + (world.cards.get(code)?.threat ?? 0), 0);
   const only = onePlayerCodes(world.effects);
-  const face: Face = { heroes, threat, shared: [...new Set(deck.deck.filter((code) => only.has(code)))] };
+  const bearers = ringBearerTitles(world);
+  const face: Face = { heroes, threat, shared: [...new Set(deck.deck.filter((code) => only.has(code) || bearers.has(world.cards.get(code)?.name ?? "")))] };
   return openHands ? { ...face, cards: countedCards(deck.deck) } : face;
+}
+
+/** The titles of the Ring-bearers where the first seat brings one: no other card of that title is in a deck (loadout.ts, secondFrodo). None where the scenario asks for no Ring-bearer. */
+function ringBearerTitles(world: World): ReadonlySet<string> {
+  if (sagaRole(world).kind !== "ringBearer") return new Set();
+  return new Set([...world.cards.values()].filter((card) => isRingBearerCard(world, card.code)).map((card) => card.name));
 }
 
 /** The codes of a deck with their copies, in code order: one order, so the same deck is the same face and does not clear Ready. */
@@ -68,13 +76,18 @@ export function countedCards(codes: readonly string[]): [string, number][] {
 export const codesOfFace = (face: Face): string[] => [...face.heroes, ...face.shared, ...(face.cards ?? []).map(([code]) => code)];
 
 /**
- * The refusal when two seats' faces cannot be dealt together, naming the card, or null (rr.deckbuilding, loadout.ts): no two players use the same hero (one title in play), and a card only one player may hold is in one deck only.
+ * The refusal when two seats' faces cannot be dealt together, naming the card, or null (rr.deckbuilding, loadout.ts): no two players use the same hero (one title in play), a card only one player may hold is in one deck only, and no deck holds a card with the title of the other seat's Ring-bearer.
  * Words are the briefing's. The deal's own check (`open`) still runs on the whole decks.
  */
 export function crossProblem(mine: Face, other: Face, nameOf: (code: string) => string): string | null {
   const titles = new Map(other.heroes.map((code) => [nameOf(code), code]));
   for (const code of mine.heroes) {
     if (titles.has(nameOf(code))) return `Both of you play ${nameOf(code)}. No two players use the same hero.`;
+  }
+  for (const [face, heroes] of [[mine, other.heroes], [other, mine.heroes]] as const) {
+    const names = new Set(heroes.map(nameOf));
+    const second = face.shared.find((code) => names.has(nameOf(code)));
+    if (second !== undefined) return `${nameOf(second)} is a starting hero, so no deck can hold another ${nameOf(second)}.`;
   }
   const held = new Set(other.shared);
   for (const code of mine.shared) {

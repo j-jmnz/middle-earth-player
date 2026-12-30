@@ -46,10 +46,13 @@ class FakeWebSocket implements SocketLike {
 
 let kit: Kit;
 let copy: StoredCopy;
+/** The copy of the same table at its deal, with no move. */
+let dealt: StoredCopy;
 beforeAll(async () => {
   kit = await onlineKit();
   const net = kit.net();
   const [a, b] = net.peers;
+  dealt = b.copy!;
   for (const [at, intent] of [{ type: "Keep" as const }, { type: "Keep" as const }].entries()) net.act(at % 2 === 0 ? a : b, { type: "intent", intent });
   copy = b.copy!;
 }, 60_000);
@@ -144,6 +147,19 @@ describe("openTable", () => {
     socket.onmessage?.({ data: JSON.stringify({ type: "refused", reason }) });
     expect(store.getSnapshot().status.kind).toBe("ended");
     expect(readOnlinePrepared(r.user, copy.room)).toBeNull();
+  });
+
+  it.each([["closed", 0], ["no_room", 0], ["closed", 2], ["no_room", 2]] as const)("keeps the row of a table that is gone (%s) only when it holds a move (%i)", async (reason, moves) => {
+    const r = await rig();
+    writeOnlineGame(r.user, moves === 0 ? dealt : copy, { scenarioId: "a-shadow-of-the-past", other: null, state: "playing" });
+    const store = openTable(args(r, copy.room))!;
+    store.start();
+    await settle();
+    const socket = FakeWebSocket.made[0]!;
+    socket.onopen?.();
+    socket.onmessage?.({ data: JSON.stringify({ type: "refused", reason }) });
+    expect(store.getSnapshot().status.kind).toBe("ended");
+    expect(listOnlineGames(r.user)).toHaveLength(moves === 0 ? 0 : 1);
   });
 
   it("finishTable stops the store, forgets it and deletes the row", async () => {

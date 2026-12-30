@@ -79,9 +79,9 @@ export function onRemove(ctx: Ctx): Result {
   return freeGuestSeat(ctx, "removed");
 }
 
-/** The host closes the waiting room: every socket closes and the room and its row are deleted. */
+/** The host closes the waiting room, or a dealt table on which no move was made (its deal may not open on a device): every socket closes and the room and its row are deleted. */
 export function onCloseTable({ room, head, socket, conn, now }: Ctx): Result {
   if (conn.seat !== 0) return refuse(room, socket, conn.seat === null ? "spectator" : "not_host");
-  if (head.phase !== "lobby") return refuse(room, socket, "started");
+  if (head.phase !== "lobby" && !(head.phase === "playing" && room.log.length === 0)) return refuse(room, socket, "started");
   return destroy(room, "closed", now);
 }

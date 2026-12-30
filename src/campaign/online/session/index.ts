@@ -5,6 +5,7 @@ export { canAct, canUndo, continued, gameOver, roundsShown, seatOf, setFrom, sta
 export { decisionCue, type DecisionCue } from "./cue.ts";
 export { lastOtherMove, missedMoves, type OtherMove } from "./since.ts";
 export { whyNot } from "./moves.ts";
+export { canCloseDealt, closedUnplayed } from "./lobby.ts";
 export { canHandOver, canSendSeat, seatOffer, type SeatOffer } from "./seats.ts";
 export { faultReport, reportTooLarge, type FaultReport } from "./report.ts";
 export { copyOf, type StoredCopy } from "./copy.ts";

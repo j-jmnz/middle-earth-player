@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { MAX_MESSAGE_BYTES, WAITING_ROOM_MS } from "../src/campaign/online/protocol/index.ts";
 import type { OpenSpec } from "../src/campaign/online/protocol/index.ts";
-import { DECK_A, DECK_B, Harness, SPEC } from "./test-kit.ts";
+import { DECK_A, DECK_B, Harness, SPEC, startedGame } from "./test-kit.ts";
 
 const FACE = { heroes: ["01001", "01002"], threat: 29, shared: [] };
 
@@ -161,7 +161,25 @@ describe("Leave, Remove and Close table", () => {
     expect(h.room.head).toBeNull();
   });
 
-  it("refuses all three once the game is dealt", () => {
+  it("lets the host close a dealt table while no move was made on it, and nobody after a move", () => {
+    const fresh = startedGame();
+    fresh.h.say(fresh.bob, { type: "closeTable" });
+    expect(fresh.h.refusals(fresh.bob)).toEqual(["not_host"]);
+    fresh.h.say(fresh.alice, { type: "closeTable" });
+    expect([fresh.alice.closed, fresh.bob.closed]).toEqual(["closed", "closed"]);
+    expect(fresh.h.deletedRows).toHaveLength(1);
+    expect(fresh.h.room.head).toBeNull();
+    // No move, no game: the stats server is told nothing.
+    expect(fresh.h.effects.filter((effect) => effect.type === "end")).toEqual([]);
+
+    const moved = startedGame();
+    moved.h.say(moved.alice, { type: "intent", id: "a-1", base: 0, intent: { type: "Keep" } });
+    moved.h.say(moved.alice, { type: "closeTable" });
+    expect(moved.h.refusals(moved.alice)).toEqual(["started"]);
+    expect(moved.h.room.head?.phase).toBe("playing");
+  });
+
+  it("refuses to leave or remove once the game is dealt", () => {
     const h = new Harness();
     const alice = h.client("alice");
     const bob = h.client("bob");
@@ -174,9 +192,8 @@ describe("Leave, Remove and Close table", () => {
     h.deal();
     h.say(bob, { type: "leave" });
     h.say(alice, { type: "remove" });
-    h.say(alice, { type: "closeTable" });
     expect(h.refusals(bob)).toEqual(["started"]);
-    expect(h.refusals(alice)).toEqual(["started", "started"]);
+    expect(h.refusals(alice)).toEqual(["started"]);
   });
 });
 

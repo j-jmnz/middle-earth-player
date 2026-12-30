@@ -2,6 +2,7 @@
 // while the socket is joined to a room that has not dealt; the room checks who may send it and answers a refusal. Pure.
 import type { ClientMessage, NextPick } from "../protocol/index.ts";
 
+import { heldOf } from "./table.ts";
 import type { Draft, Input, Session } from "./types.ts";
 
 type LobbyInput = Extract<Input, { type: "deck" | "ready" | "deal" | "leave" | "remove" | "closeTable" }>;
@@ -23,8 +24,15 @@ const messageOf = (input: LobbyInput): ClientMessage => {
   }
 };
 
+/** Whether the host can close this dealt table now: no move was made on it, so no game is lost (rooms/lobby.ts, `onCloseTable`). It is the way out of a table whose deal does not open on this device. */
+export const canCloseDealt = (s: Session): boolean => s.up && s.joined && s.seat === 0 && s.deal !== null && s.ended === null && s.room?.phase === "playing" && s.room.last === 0 && heldOf(s) === 0 && s.pending === null;
+
+/** The room is gone and this device holds no move of its game (the host closed the dealt table, now or while this device was away): its copy has nothing to go on from. */
+export const closedUnplayed = (s: Session): boolean => (s.ended === "closed" || s.ended === "no_room") && heldOf(s) === 0;
+
 export function onLobby(s: Session, input: LobbyInput): Draft {
-  if (!s.up || !s.joined || s.seat === null || s.deal !== null || s.ended !== null) return { session: s, effects: [], moves: [] };
+  const dealt = s.deal !== null && !(input.type === "closeTable" && canCloseDealt(s));
+  if (!s.up || !s.joined || s.seat === null || dealt || s.ended !== null) return { session: s, effects: [], moves: [] };
   return { session: s, effects: [{ type: "send", message: messageOf(input) }], moves: [] };
 }
 

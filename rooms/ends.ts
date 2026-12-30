@@ -32,7 +32,7 @@ export function endOfStep(before: Head | null, after: Head | null, now: number):
   return null;
 }
 
-/** The end of a room that closes for good with a game in play (rooms/lifetime.ts, `destroy`), or null. Both seats going on alone follow a stop, which was told. */
+/** The end of a room that closes for good with a game in play (rooms/lifetime.ts, `destroy`), or null. A room closes with `closed` after both seats went on alone, which follows a stop that was told, or when the host closes a dealt table with no move, which is no game played: neither is told. */
 export function endOfClose(head: Head | null, reason: CloseReason, now: number): OnlineEnd | null {
   if (!open(head)) return null;
   if (reason === "taken" || reason === "ended") return endRecord(head, reason, now);

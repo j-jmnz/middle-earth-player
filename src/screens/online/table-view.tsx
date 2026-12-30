@@ -205,7 +205,7 @@ function DealtTable({ store, table, opened, code }: { store: OnlineStore; table:
           onClose={() => setListOpen(false)}
         />
       )}
-      <LeaveSheet open={flow.sheet.open} name={flow.sheet.name} canGive={flow.sheet.canGive} onBack={flow.sheet.back} onGive={flow.sheet.give} onStay={flow.sheet.stay} />
+      <LeaveSheet open={flow.sheet.open} name={flow.sheet.name} canGive={flow.sheet.canGive} canClose={flow.sheet.canClose} onBack={flow.sheet.back} onGive={flow.sheet.give} onClose={flow.sheet.close} onStay={flow.sheet.stay} />
     </>
   );
 }

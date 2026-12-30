@@ -5,7 +5,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ABSENT_SEAT_MS } from "../protocol/index.ts";
 import { differing, onlineKit, type Kit } from "../../../../test/harness/online/kit.ts";
 
+import { canCloseDealt, closedUnplayed } from "./lobby.ts";
 import { canHandOver, seatOffer } from "./seats.ts";
+import { onlineStep } from "./step.ts";
 import { statusOf } from "./view.ts";
 
 let kit: Kit;
@@ -137,5 +139,38 @@ describe("a stopped table", () => {
     expect(statusOf(b.session)).toEqual({ kind: "stopped", reason: "check" });
     expect(canHandOver(b.session)).toBe(true);
     expect(b.session.active?.intents).toHaveLength(1);
+  });
+});
+
+describe("closing a dealt table with no move", () => {
+  const broken = { open: () => { throw new Error("A deck of this table is not one this app can deal."); } };
+
+  it("lets the host close a table whose deal opened on neither device, and ends the other player's place", () => {
+    const net = kit.net({ patches: [broken, broken] });
+    const [a, b] = net.peers;
+    expect(statusOf(a.session)).toEqual({ kind: "stopped", reason: "check" });
+    expect([a.session, b.session].map(canCloseDealt)).toEqual([true, false]);
+    net.act(a, { type: "closeTable" });
+    expect([a.session.ended, b.session.ended]).toEqual(["closed", "closed"]);
+    expect(net.h.room.head).toBeNull();
+    expect(closedUnplayed(b.session)).toBe(true);
+  });
+
+  it("is not offered while the host's own first move is on its way, since the room would refuse it", () => {
+    const [a] = kit.net().peers;
+    const sent = onlineStep(a.session, { type: "intent", intent: keep }, 0).session;
+    expect([sent.pending !== null, sent.room?.last, canCloseDealt(sent)]).toEqual([true, 0, false]);
+  });
+
+  it("sends nothing once a move was made: the game is the two players' to end", () => {
+    const net = kit.net();
+    const [a] = net.peers;
+    expect(canCloseDealt(a.session)).toBe(true);
+    net.act(a, { type: "intent", intent: keep });
+    expect(canCloseDealt(a.session)).toBe(false);
+    const before = a.sent.length;
+    net.act(a, { type: "closeTable" });
+    expect(a.sent).toHaveLength(before);
+    expect(net.h.room.head?.phase).toBe("playing");
   });
 });
