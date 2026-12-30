@@ -12,10 +12,11 @@ import { useDatabases } from "../../data/databases";
 import { goBack } from "../../nav/go-back";
 import type { OnlineRequest } from "../../table/view";
 import { askSeat, handOver, retractSeat } from "../hand-over";
+import { endPlace } from "../close-table";
 import { finishTable } from "../table";
 import { remindRequest, remindSecondary, REMIND_TEST_ID, type RemindState } from "../remind/view";
 import { REQUEST_IDS, givenRequest, stoppedRequest, takeConfirmRequest, takeRequest } from "../table-request";
-import { canHandOverOf, canSendSeatOf, noticeOf, presenceOfSnapshot, reportableOf, roomOf, seatOfSnapshot, statusOfSnapshot, useStoreValue } from "../use-store-value";
+import { canCloseOf, canHandOverOf, canSendSeatOf, noticeOf, presenceOfSnapshot, reportableOf, roomOf, seatOfSnapshot, statusOfSnapshot, useStoreValue } from "../use-store-value";
 import { useWords } from "../../../ui/words";
 import { leaveToTab } from "../../nav/to-tab";
 
@@ -54,7 +55,7 @@ export type SeatFlow = {
   request: OnlineRequest | null;
   /** What Back and the menu's Leave do: the Leave sheet while the game is in play and the player holds a seat, the way back otherwise. */
   leave: () => void;
-  sheet: { open: boolean; name: string; canGive: boolean; back: () => void; give: () => void; stay: () => void };
+  sheet: { open: boolean; name: string; canGive: boolean; canClose: boolean; back: () => void; give: () => void; close: () => void; stay: () => void };
 };
 
 /**
@@ -72,6 +73,7 @@ export function useSeatFlow(store: OnlineStore, line: string | null, other: stri
   const reportable = useStoreValue(store, reportableOf);
   const canHandOver = useStoreValue(store, canHandOverOf);
   const canSend = useStoreValue(store, canSendSeatOf);
+  const canClose = useStoreValue(store, canCloseOf);
   const notice = useStoreValue(store, noticeOf);
   const now = useMinute();
   const [sheetOpen, setSheetOpen] = useState(false);
@@ -146,6 +148,7 @@ export function useSeatFlow(store: OnlineStore, line: string | null, other: stri
       open: sheetOpen && holds,
       name: other,
       canGive: status.kind !== "disconnected",
+      canClose,
       back: () => {
         setSheetOpen(false);
         goBack(router, "/scenarios");
@@ -153,6 +156,11 @@ export function useSeatFlow(store: OnlineStore, line: string | null, other: stri
       give: () => {
         setSheetOpen(false);
         store.dispatch({ type: "giveSeat" });
+      },
+      close: () => {
+        setSheetOpen(false);
+        endPlace(store, user, store.session.room?.code ?? null, "closeTable");
+        leaveToTab(router, "/scenarios");
       },
       stay: () => setSheetOpen(false),
     },

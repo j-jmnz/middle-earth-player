@@ -20,6 +20,7 @@ export const whyNotOf = (snapshot: OnlineSnapshot) => snapshot.whyNot;
 export const shownOf = (snapshot: OnlineSnapshot) => snapshot.shown;
 export const reportableOf = (snapshot: OnlineSnapshot) => snapshot.reportable;
 export const canSendSeatOf = (snapshot: OnlineSnapshot) => snapshot.canSendSeat;
+export const canCloseOf = (snapshot: OnlineSnapshot) => snapshot.canClose;
 export const noticeOf = (snapshot: OnlineSnapshot) => snapshot.notice;
 export const canHandOverOf = (snapshot: OnlineSnapshot) => snapshot.canHandOver;
 export const watchersOf = (snapshot: OnlineSnapshot) => snapshot.watchers;
