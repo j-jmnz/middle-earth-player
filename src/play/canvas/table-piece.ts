@@ -225,6 +225,8 @@ export function pieceProps(slot: CardSlot, ctx: PieceContext): PieceProps {
 
 // Every field of CardSlot: adding one to the type is a type error here until it is listed, so the comparison cannot fall behind the drawing.
 const SLOT_FIELDS = Object.keys({
+  seat: true,
+  other: true,
   x: true,
   y: true,
   w: true,

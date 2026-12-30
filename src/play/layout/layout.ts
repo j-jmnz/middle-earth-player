@@ -112,6 +112,9 @@ export type CardSlot = Rect & {
   statBand?: number;
   statLeft?: number;
   statRoom?: number;
+  // The table that shows both players (halves.ts): the seat whose half the card or pile stands in, and `other` on the half of the player not asked now. Absent at every other table, and on the shared cards.
+  seat?: number;
+  other?: true;
 };
 
 // The mark between an engaged enemy and the characters fighting it: a defense, the hero an undefended attack hits, or an
@@ -124,6 +127,9 @@ export type TablePiles<T> = Readonly<Record<BasePileId, T>> & Partial<Readonly<R
 
 /** A row's fold stack: where it stands, the cards that left the row, and the card whose face it shows (row-fold.ts). */
 export type FoldPlace = { id: string; zone: "staging" | "engaged"; rect: Rect; cards: readonly string[]; top: string; area?: true };
+
+/** One player's half of the table that shows both (halves.ts): its ground, the column its dial stands in, and the zones and piles that are that seat's. */
+export type HalfPlace = { seat: number; acting: boolean; box: Rect; dial: Rect; zones: Readonly<Record<"engaged" | "play" | "hand", Rect>>; piles: Readonly<Record<"deck" | "discard", Rect>>; empty: boolean };
 
 export type TableLayout = {
   width: number;
@@ -143,6 +149,8 @@ export type TableLayout = {
   scale?: number;
   // The Full cards look only: a row folded into a "+n More" stack or the play area took the smallest cards it allows (a little overlap alone is not it). The table's notice that suggests Portraits reads it.
   crowded?: true;
+  // Both players' halves, Player 1's first (halves.ts). `zones` and `piles` are then the acting seat's. Absent at a table that shows one seat.
+  halves?: readonly HalfPlace[];
 };
 
 export type LayoutViews = Readonly<Record<ZoneId, ZoneView>>;
@@ -187,10 +195,10 @@ export type LayoutOptions = {
 // The gaps between a covered row's piles and the cards carried past them.
 const PILE_BREAK = 3;
 // The left column is one and a half cards wide: the quest card is printed sideways.
-const LEFT = 1.5;
+export const LEFT = 1.5;
 // The card's widest and narrowest, and the fan's drop per card from the middle.
-const CARD_MAX = 120;
-const CARD_MIN = 34;
+export const CARD_MAX = 120;
+export const CARD_MIN = 34;
 // How far the victory pile's fan reaches left of the pile, as a share of the pile's height (canvas/pieces.native.tsx turns the cards behind it up to 14 degrees).
 export const VICTORY_FAN = 0.25;
 
@@ -198,7 +206,7 @@ export const VICTORY_FAN = 0.25;
  * The height the held characters' strips take beyond what the rows keep: the staging row hangs a strip below its cards (the gap it replaces counts), and the engagement row is as deep as its deepest strip, each beyond the one peek the three rows keep.
  * Only a row that holds a strip adds anything, so no other table moves.
  */
-function heldRoom(views: LayoutViews, m: Metrics, stacks: boolean): number {
+export function heldRoom(views: LayoutViews, m: Metrics, stacks: boolean): number {
   const staging = holdsStrip(views.staging.entries) ? Math.max(0, m.peek * (stacks ? stackedDepth(views.staging.entries) : heldDepth(views.staging.entries)) - m.gap) : 0;
   const engaged = holdsStrip(views.engaged.entries) ? m.peek * Math.max(0, deepestUnder(views.engaged.entries) - 1) : 0;
   return staging + engaged;
