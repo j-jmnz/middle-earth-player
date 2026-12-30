@@ -44,7 +44,7 @@ Releases are only ever cut by the release workflow ([docs/releasing.md](docs/rel
 - After you change effect records, run `pnpm effects open`. The tests fail while that output is stale, or while a doc citation names no heading.
 - Move files with `pnpm move`, which keeps every reference to them up to date.
 - Never commit `assets/catalog.db`, card scans, card pictures, PDFs, a filled-in `src/screens/images/scan-map.ts` or a `fan-made/bundled.ts` that says true, secrets or signing keys.
-- Playtest cards, accounts or a backend, online multiplayer and other card games are out of scope. [docs/brief.md](docs/brief.md) has the full list.
+- Playtest cards, other card games, a server that runs the rules and online tables for more than two players are out of scope. [docs/brief.md](docs/brief.md) (Non-goals) has the full list.
 
 ## Project structure
 
@@ -52,10 +52,11 @@ Releases are only ever cut by the release workflow ([docs/releasing.md](docs/rel
 - `data/printed/` records the lines printed on each card, read from its scan. This is the card text the app uses.
 - Each printed line is implemented by an effect record, generated in `src/effects/generated/` or hand-written in `src/effects/authored/`. A scenario becomes playable once every line it deals has a record.
 - `src/rules/` is the rules engine: a pure reducer, split by mechanic family.
-- `desktop/` is the Electron shell that packs the web build into the Windows, macOS and Linux apps.
+- `desktop/` is the Electron shell that packs the web build into the Windows, macOS and Linux apps, and `webapp/` serves it as the web app at ringsplayer.app.
+- `accounts/`, `rooms/`, `stats/` and `updates/` are the servers, each a Cloudflare Worker: the online save and sign-in, the online tables, the community statistics, and the app's own updates. `discord/` is the bot of the project's Discord server. You need none of them to run the app or its tests.
 - When sources disagree, [.claude/rules/authority.md](./.claude/rules/authority.md) says which one wins.
 
-The stack is Expo SDK 58, Expo Router, Skia, Reanimated, NativeWind, SQLite with Drizzle, Zustand and Zod, with Electron for the desktop app. [docs/architecture.md](docs/architecture.md) goes into detail.
+The stack is Expo SDK 58, Expo Router, Skia, Reanimated, NativeWind, SQLite with Drizzle, Zustand and Zod, with Electron for the desktop app and Cloudflare Workers for the servers. [docs/architecture.md](docs/architecture.md) goes into detail.
 
 To add a scenario, follow [docs/agents/agent-brief.md](docs/agents/agent-brief.md). To write effect records, see [docs/agents/effect-authoring.md](docs/agents/effect-authoring.md).
 
@@ -70,6 +71,6 @@ To add a scenario, follow [docs/agents/agent-brief.md](docs/agents/agent-brief.m
 
 ## AI-assisted development
 
-Claude (Anthropic) writes most of the code, tests and docs in Claude Code. The maintainer directs that work: they set the product and its rules and decide what lands on `main`. Commits written this way name Claude as the author or in a `Co-Authored-By` line. The instructions the agents follow are in `CLAUDE.md`, `.claude/rules/` and `.claude/agents/`; you don't need them to contribute.
+Claude (Anthropic) writes most of the code, tests and docs in Claude Code. The maintainer directs that work: they set the product and its rules and decide what lands on `main`. The instructions the agents follow are in `CLAUDE.md`, `.claude/rules/` and `.claude/agents/`; you don't need them to contribute.
 
 Nothing lands until CI passes the tests, lint, the type check and the data check. Rules come from the printed cards and booklets, and the engine code cites the id of each rule it implements.

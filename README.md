@@ -31,7 +31,7 @@
   <a href="https://github.com/j-jmnz/middle-earth-player/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/j-jmnz/middle-earth-player?style=for-the-badge&color=8957E5&labelColor=2D333B&label=release"></a>
 </p>
 
-<p align="center"><strong>Play The Lord of the Rings: The Card Game solo on Android, iPhone, iPad, Windows, macOS or Linux, or in a browser.<br>The app runs the rules, the encounter deck, the quests and the card effects.</strong></p>
+<p align="center"><strong>Play The Lord of the Rings: The Card Game on Android, iPhone, iPad, Windows, macOS or Linux, or in a browser.<br>Play solo, or online with another player (beta).<br>The app runs the rules, the encounter deck, the quests and the card effects.</strong></p>
 
 > [!IMPORTANT]
 > This is a fan-made project. It is not an official app, and it is not associated with, endorsed by, sponsored by or approved by Fantasy Flight Games (FFG), Asmodee or Middle-earth Enterprises. All game content belongs to its owners.
@@ -49,9 +49,14 @@
     <td width="33%" valign="top"><img src=".github/readme/feature-difficulty.svg" width="40" height="40" alt=""><br><strong>Easy, Normal or Nightmare</strong><br>Nightmare where a scenario has it. Play one hand, or two on the same device.</td>
   </tr>
   <tr>
-    <td valign="top"><img src=".github/readme/feature-decks.svg" width="40" height="40" alt=""><br><strong>Deck builder</strong><br>Every player card, the official pre-built decks, and import from a RingsDB link.</td>
-    <td valign="top"><img src=".github/readme/feature-booklets.svg" width="40" height="40" alt=""><br><strong>Rules at hand</strong><br>The rules reference, the printed booklets and a glossary, open from the table. The app downloads every card picture one time and keeps it.</td>
+    <td valign="top"><img src=".github/readme/feature-decks.svg" width="40" height="40" alt=""><br><strong>Deck builder</strong><br>Every player card and the official pre-built decks. Import a deck from a RingsDB link or a file, and share yours as text.</td>
+    <td valign="top"><img src=".github/readme/feature-booklets.svg" width="40" height="40" alt=""><br><strong>Rules at hand</strong><br>The rules reference, the printed booklets and a glossary, open from the table.</td>
     <td valign="top"><img src=".github/readme/feature-screen-readers.svg" width="40" height="40" alt=""><br><strong>Screen readers</strong><br>With a screen reader on, the table becomes a list of zones and cards. Mouse, keyboard and gamepad work on a computer.</td>
+  </tr>
+  <tr>
+    <td valign="top"><img src=".github/readme/feature-online.svg" width="40" height="40" alt=""><br><strong>Online play (beta)</strong><br>Two players at one table, each on their own device. <a href="#play-online-beta">How it works</a>.</td>
+    <td valign="top"><img src=".github/readme/feature-feats.svg" width="40" height="40" alt=""><br><strong>Feats and history</strong><br>Earn feats and the printed achievements of the campaign booklets. History keeps the result of every game, and your profile adds them up.</td>
+    <td valign="top"><img src=".github/readme/feature-languages.svg" width="40" height="40" alt=""><br><strong>Your language</strong><br>Menus in English, Italian, Spanish, German, French and Brazilian Portuguese. Card pictures in Italian, Spanish or German are a separate download. Card text and rules stay in English.</td>
   </tr>
 </table>
 
@@ -68,14 +73,14 @@
 
 ### Three themes
 
-Ringwraiths is the dark theme: pale green moonlight over a black table. Rivendell is the light one: warm parchment. Mordor is the third: black rock under the Eye's red glow, with embers rising and no fog. Its backdrops are generated pictures. Pick one in Settings, or follow your device. You can also pick the interface size, the animation speed and haptics, and see your past games.
+Ringwraith is the dark theme: pale green moonlight over a black table. Rivendell is the light one: warm parchment. Mordor is the third: black rock under the Eye's red glow, with embers rising and no fog. Its backdrops are generated pictures. Pick one in Settings, or let the app follow your device. The same page sets the size of text and buttons, and the look of the cards in play: full cards, or portraits with the stats under each picture.
 
 Each scenario has its own music, which shifts when a fight starts, and the table has sound effects. The Sound group in Settings controls both. There you can also play your own playlist of the pieces, and choose the calm and the fight music of each scenario, there or at its table.
 
 <table>
   <tr>
-    <td width="66%" align="center"><img src=".github/readme/theme-tablet-ringwraiths.webp" width="100%" alt="The app on a tablet in the Ringwraiths theme: dark, with green fog"></td>
-    <td width="34%" align="center"><img src=".github/readme/theme-phone-ringwraiths.webp" width="220" alt="The Campaigns screen on a phone in the Ringwraiths theme: dark, with green fog behind the Fellowship of the Ring campaign and a pale Resume button"></td>
+    <td width="66%" align="center"><img src=".github/readme/theme-tablet-ringwraiths.webp" width="100%" alt="The app on a tablet in the Ringwraith theme: dark, with green fog"></td>
+    <td width="34%" align="center"><img src=".github/readme/theme-phone-ringwraiths.webp" width="220" alt="The Campaigns screen on a phone in the Ringwraith theme: dark, with green fog behind the Fellowship of the Ring campaign and a pale Resume button"></td>
   </tr>
 </table>
 
@@ -89,6 +94,16 @@ Each scenario has its own music, which shifts when a fight starts, and the table
   </tr>
 </table>
 </details>
+
+## Play online (beta)
+
+Two players share one table, each with their own deck and hand. A phone, a tablet, a computer and a browser can all play together.
+
+1. On the Scenarios tab, tap Open a table and choose the scenario and your deck. The first time, you sign in with Google or Discord and choose a display name.
+2. Send the other player the link or the six-character code. Or make the table public, and any signed-in player can join it.
+3. Play. You don't have to be there at the same time: the table waits for each player's move, and it is deleted only after 30 days without one.
+
+Online play is for two players and for single scenarios. Campaigns stay on one device, where you can play one hand or two. Each device works out the rules for itself, so a modified app could read the hidden cards: play with people you trust. The [FAQ](guide/questions.md#online-play) has the rest.
 
 ## Play in a browser
 
@@ -109,7 +124,7 @@ The usual installer does not hold the card pictures: at its first launch the app
 
 A full install does not update by itself. To update it, do the same steps with a newer full build.
 
-With no network, you can play every scenario and campaign, build decks and use the pre-built decks. To bring in a RingsDB deck, download its file from RingsDB on a computer (the text file, the OCTGN file or the JSON), copy it to the device, and open it with Import from file on the Decks tab's Import screen. The RingsDB import by link and online play need a network.
+With no network, you can play every scenario and campaign, build decks and use the pre-built decks. To bring in a RingsDB deck, download its file from RingsDB on a computer (the text file, the OCTGN file or the JSON), copy it to the device, and open it with Import from file on the Decks tab's Import screen. The RingsDB import by link, online play and the card pictures in other languages need a network.
 
 ## What you can play
 
@@ -126,15 +141,15 @@ With no network, you can play every scenario and campaign, build decks and use t
   </tr>
 </table>
 
-Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made Oaths of the Rohirrim scenarios from A Long-extended Party are playable too, with their player cards, and so are the six released scenarios of ALeP's Fell Summer cycle and its standalone scenarios The Scouring of the Shire, The Nine are Abroad, The Siege of Erebor, The Hobbit and The Mirror of Galadriel. The [roadmap](guide/roadmap.md) lists the fan-made scenarios still to come. There is no online multiplayer, and there won't be: the app is built for one device.
+Every official saga, campaign and cycle is playable, on Easy and Normal, and on Nightmare for each scenario that has a Nightmare deck in the app. The Hobbit and the cycles have no campaign, so you play their scenarios one at a time from the Scenarios tab. The fan-made Oaths of the Rohirrim scenarios from A Long-extended Party are playable too, with their player cards, and so are the six released scenarios of ALeP's Fell Summer cycle and its standalone scenarios The Scouring of the Shire, The Nine are Abroad, The Siege of Erebor, The Hobbit and The Mirror of Galadriel. The [roadmap](guide/roadmap.md) lists the fan-made scenarios still to come.
 
 ## Private by design
 
 <table>
   <tr>
-    <td width="33%" valign="top"><strong>No tracking, no account needed</strong><br>No ads, no crash reports, no identifier. The app says &ldquo;in use&rdquo; once a day, with no identifier (Settings turns it off), and shares finished games only if you say yes. An account is optional, and only for the online save.</td>
-    <td width="33%" valign="top"><strong>Everything is inside</strong><br>Cards, rules, booklets and art. The app goes online only to import a RingsDB deck, to check for a new version when it opens (Settings turns that off), to tell the project it is in use (Settings, Community turns that off) and, if you sign in, for your online save. The web app asks its own site for its files and checks nothing else.</td>
-    <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device. Settings backs them up to a file and restores them. If you want them on another device, you can sign in on Settings, Saves to keep one online copy, and delete it there. On Android the app asks for two permissions, <code>INTERNET</code> and <code>VIBRATE</code>; on iOS and desktop, none.</td>
+    <td width="33%" valign="top"><strong>No tracking, no account needed</strong><br>No ads, no crash reports, no identifier. The app shares your finished games only if you say yes. An account is optional: it is for the online save, a copy of your feats, and online play. If you keep an online save, the finished games in it are added to the community statistics, with no link to your account.</td>
+    <td width="33%" valign="top"><strong>It works offline</strong><br>The card text, rules and booklets are inside the app. By itself it makes two requests: it looks for a new version when it opens, and once a day it says it is in use, with no identifier. Settings turns each one off. The card pictures, a RingsDB deck, an online table and the online save wait until you ask for them. The web app also gets its own files from its site.</td>
+    <td width="33%" valign="top"><strong>Your saves stay with you</strong><br>On your device. Settings backs them up to a file and restores them. To play on another device too, sign in on Settings, Saves and keep one online copy, which you can delete there. The app never uses the camera, the microphone, your location, your contacts or your photos. <a href="PRIVACY.md#permissions">PRIVACY.md</a> lists the permissions of the Android app.</td>
   </tr>
 </table>
 
@@ -146,7 +161,7 @@ Every official saga, campaign and cycle is playable, on Easy and Normal, and on 
 | --- | --- |
 | [Install](guide/install.md) | Every platform, step by step, and what to do if something goes wrong |
 | [Check a download](guide/install.md#check-a-download-optional) | The SHA-256 of every file and the Android signing certificate |
-| [FAQ](guide/questions.md) | Hidden gestures, settings that are off by default, and where to find things |
+| [FAQ](guide/questions.md) | Hidden gestures, settings worth knowing, online play, and where to find things |
 | [Progression](guide/progression.md) | What the mode is, how to start one and how a win counts |
 | [Accessibility](ACCESSIBILITY.md) | Screen readers, text size, contrast and motion: what works and what doesn't yet |
 | [Roadmap](guide/roadmap.md) | The fan-made scenarios that are playable, and those still to come |
