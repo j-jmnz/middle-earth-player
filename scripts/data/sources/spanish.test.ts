@@ -8,7 +8,7 @@ import { askSpanish, getSpanish, spanishCards, spanishEncounterUrl, spanishPlaye
 import type { Log } from "../../log.ts";
 
 const SITE = "https://susurrosdelbosqueviejo.com";
-const card = (code: string, type: string, facts: Partial<AskedCard> = {}) => ({ code, type, engagementCost: null, threat: null, attack: null, defense: null, health: null, questPoints: null, stage: null, cost: null, sphere: null, back: null, ...facts }) as AskedCard;
+const card = (code: string, type: string, facts: Partial<AskedCard> = {}) => ({ code, type, engagementCost: null, threat: null, willpower: null, attack: null, defense: null, health: null, questPoints: null, stage: null, cost: null, sphere: null, back: null, ...facts }) as AskedCard;
 
 describe("the Spanish file rule", () => {
   it("has a folder for player cards and one for encounter cards, with the site's record of an encounter code", () => {

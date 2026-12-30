@@ -56,10 +56,13 @@ describe("the site's record", () => {
     expect(recordOf(hover("Reunir la Leva", "Misión", "(1 C-D)&nbsp;(-)"))).toEqual({ name: "Reunir la Leva", nameB: "Reunir la Leva", type: "Misión", numbers: {}, stage: "1C" });
   });
 
-  it("gives a player card's cost and sphere, and a hero's type without the Threat", () => {
+  it("gives a player card's cost and sphere, and a hero's Threat", () => {
     expect(recordOf(player("Cambiapieles Beórnida", "Aliado", "Coste: 2", "Táctica"))).toMatchObject({ name: "Cambiapieles Beórnida", type: "Aliado", cost: "2", sphere: "Táctica" });
     const hero = recordOf(player("Aragorn", "Héroe", "Amenaza: 12", "Liderazgo"));
-    expect(hero).toMatchObject({ type: "Héroe", sphere: "Liderazgo" });
+    expect(hero).toMatchObject({ type: "Héroe", sphere: "Liderazgo", numbers: { threat: 12 } });
+    expect(mismatch(ours("01001"), hero)).toBeNull();
+    expect(mismatch(ours("01001"), recordOf(player("Otro", "Héroe", "Amenaza: 9", "Liderazgo")))).toContain("threat 9 on the site, 12 here");
+    expect(recordOf(hover("Otro", "Aliado. Coste: 2", stat("1", "Voluntad")))?.numbers).toEqual({ willpower: 1 });
     expect(hero?.cost).toBeUndefined();
   });
 

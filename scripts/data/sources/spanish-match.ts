@@ -4,7 +4,7 @@ import type { Card } from "../../../src/catalog/card-facts.ts";
 // 10160 is Dark Halls (our 101160), ours is Mysterious Omens. So each picture is held against the site's own record of the code (its hover text): the type, the sphere, the cost and every number both print must agree.
 
 /** The facts of a card that the site's record is held against. */
-export type MatchCard = Pick<Card, "code" | "type" | "engagementCost" | "threat" | "attack" | "defense" | "health" | "questPoints" | "stage" | "cost" | "sphere">;
+export type MatchCard = Pick<Card, "code" | "type" | "engagementCost" | "threat" | "attack" | "defense" | "health" | "willpower" | "questPoints" | "stage" | "cost" | "sphere">;
 
 // Our code prefix and the site's for the packs it numbers in its own way: the print-on-demand scenarios (150101 is our 00001) and the cards of The Dread Realm whose own number an Angmar Awakened campaign card has.
 const RENUMBERED: readonly { ours: RegExp; site: string }[] = [
@@ -29,9 +29,9 @@ const SWAPPED: Readonly<Record<string, string>> = {
   "19004": "19006", "19005": "19007", "19006": "19004", "19007": "19005", "146009": "146013", "146010": "146009", "146013": "146010",
 };
 
-// Cards whose record has one number typed wrong beside the right name (Marauding Orc's engagement cost is 35 there, 25 on the card), so their numbers are not compared. 22002 and 22010 are
-// Soldier of Gondor and Tom Bombadil, whose health is wrong there. The last three are Nightmare cards whose Spanish print itself has one number other than our data (Ravenous Hawk has 3 hit points there, 4 here).
-const WRONG_NUMBER: ReadonlySet<string> = new Set(["02082", "03055", "06072", "09045", "10040", "10139", "12151", "146047", "22002", "22010", "900402", "900505", "901602"]);
+// Cards whose record has one number typed wrong beside the right name (Marauding Orc's engagement cost is 35 there, 25 on the card), so their numbers are not compared. The health of Soldier of
+// Gondor (22002) and Tom Bombadil (22010) is wrong there, and so is the willpower of Gildor Inglorion (141077) and Army of the Dead (145068). The last three are Nightmare cards whose Spanish print itself has one number other than our data (Ravenous Hawk has 3 hit points there, 4 here).
+const WRONG_NUMBER: ReadonlySet<string> = new Set(["02082", "03055", "06072", "09045", "10040", "10139", "12151", "141077", "145068", "146047", "22002", "22010", "900402", "900505", "901602"]);
 
 /** The code the site has a card of ours under. */
 export function siteCodeOf(code: string): string {
@@ -47,18 +47,19 @@ export function siteCodeOf(code: string): string {
 }
 
 /** What the site's record of a code says: the card's Spanish name on each side, its type word, the numbers it prints and, on a player card, its cost and sphere (as the site writes them). */
-export type SiteRecord = { name: string; nameB: string; type: string; numbers: Partial<Record<"engagementCost" | "threat" | "attack" | "defense" | "health" | "questPoints", number>>; stage: string | null; cost?: string; sphere?: string };
+export type SiteRecord = { name: string; nameB: string; type: string; numbers: Partial<Record<"engagementCost" | "threat" | "attack" | "defense" | "health" | "willpower" | "questPoints", number>>; stage: string | null; cost?: string; sphere?: string };
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 /** The site's HTML entities as characters. */
-export const decodeEntities = (html: string): string => html.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (all, dec?: string, hex?: string, name?: string) => (dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : (ENTITIES[(name ?? "").toLowerCase()] ?? all)));
+const decodeEntities = (html: string): string => html.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (all, dec?: string, hex?: string, name?: string) => (dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : (ENTITIES[(name ?? "").toLowerCase()] ?? all)));
 
 // The records of The Land of Sorrow hold their accents in an old code page ("L\u00a0tigo del Supervisor (Traici¢n)"), told by a ¢ in the type.
 const OLD_ACCENTS: Readonly<Record<string, string>> = { "\u00a0": "á", "\u0082": "é", "¡": "í", "¢": "ó", "£": "ú", "¤": "ñ" };
 const mended = (html: string): string => (/class="card-info">[^<]*¢/.test(html) ? html.replace(/[\u00a0\u0082¡¢£¤]/g, (letter) => OLD_ACCENTS[letter] ?? letter) : html);
 
 const text = (html: string): string => decodeEntities(html.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
-const STAT_TITLES = { threat: "Amenaza", attack: "Ataque", defense: "Defensa", health: "Puntos de impacto" } as const;
+const NUMBER = /^\d+$/;
+const STAT_TITLES = { willpower: "Voluntad", threat: "Amenaza", attack: "Ataque", defense: "Defensa", health: "Puntos de impacto" } as const;
 
 /** Reads the hover text of a code (`textout` of the site's answer), or null when it has no card. */
 export function recordOf(hover: string): SiteRecord | null {
@@ -66,12 +67,14 @@ export function recordOf(hover: string): SiteRecord | null {
   const name = /class="tcard-name">(.*?)<\/h4>/s.exec(html)?.[1];
   const info = /class="card-info">(.*?)<\/div>/s.exec(html)?.[1];
   if (name === undefined || info === undefined) return null;
-  // A player card's line is its type, then its cost (a hero's Threat): "Aliado. Coste: 2".
-  const [, type = info, cost] = /^(.*?)\. *(?:<\/span>)? *(?:Coste|Amenaza): *(.*)$/s.exec(info) ?? [];
+  // A player card's line is its type, then its cost, or a hero's Threat: "Aliado. Coste: 2", "Héroe. Amenaza: 12".
+  const [, type = info, word, value = ""] = /^(.*?)\. *(?:<\/span>)? *(Coste|Amenaza): *(.*)$/s.exec(info) ?? [];
+  const cost = word === "Coste" ? text(value) : undefined;
   const sphere = text(/class="card-sphere">(.*?)<\/span>/s.exec(html)?.[1] ?? "");
   // The victory points stand in the same line, in a span of their own.
   const stats = (/class="card-stats">(.*?)<\/div>/s.exec(html)?.[1] ?? "").replace(/<span class="pull-right">.*?<\/span>/s, "");
   const numbers: SiteRecord["numbers"] = {};
+  if (word === "Amenaza" && NUMBER.test(text(value))) numbers.threat = Number(text(value));
   for (const [stat, title] of Object.entries(STAT_TITLES)) {
     const value = new RegExp(`(\\d+) <span class='[^']*' title='${title}'`).exec(stats)?.[1];
     if (value !== undefined) numbers[stat as keyof typeof STAT_TITLES] = Number(value);
@@ -84,7 +87,7 @@ export function recordOf(hover: string): SiteRecord | null {
   const stage = /\((\d+) ([A-Z])-[A-Z]\)/.exec(stats);
   // A double-sided card's name is "<side A> / <side B>", or one name when both sides have it.
   const [nameA = "", nameB = nameA] = text(name).split(" / ").map((side) => side.trim());
-  return { name: nameA, nameB, type: text(type), numbers, stage: stage ? `${stage[1]}${stage[2]}` : null, ...(cost !== undefined && !/Amenaza/.test(info) ? { cost: text(cost) } : {}), ...(sphere !== "" ? { sphere } : {}) };
+  return { name: nameA, nameB, type: text(type), numbers, stage: stage ? `${stage[1]}${stage[2]}` : null, ...(cost !== undefined ? { cost } : {}), ...(sphere !== "" ? { sphere } : {}) };
 }
 
 // The site's type words for each of our types. It prints a few in English ("Quest"), though the card is Spanish.
@@ -109,7 +112,6 @@ const TYPE_WORDS: Readonly<Record<string, RegExp>> = {
 
 // The site's word for each sphere. A sphere absent here is not compared.
 const SPHERE_WORDS: Readonly<Record<string, string>> = { leadership: "Liderazgo", tactics: "Táctica", spirit: "Espíritu", lore: "Saber", neutral: "Neutral", baggins: "Bolsón", fellowship: "Comunidad" };
-const NUMBER = /^\d+$/;
 
 /** Why the site's record is not this card, or null when it is. The site has no record of a campaign card, so a campaign card matches only a code with none. */
 export function mismatch(card: MatchCard, record: SiteRecord | null): string | null {
@@ -118,9 +120,9 @@ export function mismatch(card: MatchCard, record: SiteRecord | null): string | n
   if (!TYPE_WORDS[card.type]?.test(record.type)) return `the site's card is "${record.name}" (${record.type}), ours is of type ${card.type}`;
   const sphere = card.sphere === null ? undefined : SPHERE_WORDS[card.sphere];
   if (sphere !== undefined && record.sphere !== undefined && record.sphere !== sphere) return `"${record.name}" is of ${record.sphere} on the site, ${card.sphere} here`;
-  if (WRONG_NUMBER.has(card.code)) return null;
   // A cost that is no number (X, a dash) is not compared: the site leaves it empty or writes 0 on a few.
   if (record.cost !== undefined && card.cost !== null && NUMBER.test(record.cost) && NUMBER.test(card.cost) && record.cost !== card.cost) return `"${record.name}" costs ${record.cost} on the site, ${card.cost} here`;
+  if (WRONG_NUMBER.has(card.code)) return null;
   for (const [stat, value] of Object.entries(record.numbers) as [keyof SiteRecord["numbers"], number][]) {
     const ours = card[stat];
     if (typeof ours === "number" && ours !== value) return `"${record.name}" has ${stat} ${value} on the site, ${ours} here`;
