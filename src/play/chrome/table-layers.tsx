@@ -85,7 +85,7 @@ function listCard(id: string, code: string, key: string, names: SheetNames, pict
 
 // The discard pile list, the log and the threat panel read the game themselves, so the layers above them do not render on every state.
 // A discard pile's line is each card's type and sphere; the victory display's adds the Victory points each card scores (words/list.ts).
-// `owner`: "Player 2 · " for a pile or a deck opened on the table that shows both players, so its title says whose it is; "" on one player's table.
+// `owner`: "Player 2 · " for a pile or a deck opened on the table that shows both players, so its heading says whose it is; "" on one player's table.
 function PileReading({ store, ctx, pile, seat, owner, names, picture, sheet, peeking, onRead, onPlay, onClose }: { store: TableStore; ctx: ReduceContext; pile: PileId; seat: number; owner: string; names: SheetNames; picture: Pictures; sheet: Sheet; peeking: boolean; onRead: (cardId: string) => void; onPlay: (cardId: string) => void; onClose: () => void }) {
   const w = useWords();
   const game = useStore(store, (state) => state.game);
@@ -98,7 +98,8 @@ function PileReading({ store, ctx, pile, seat, owner, names, picture, sheet, pee
   });
   return (
     <PileList
-      title={pile === "discard" ? owner + w.pileDiscard : pile === "encounterDiscard" ? w.pileEncounterDiscard : pile === "victory" ? w.pileVictory : PILE_WORDS[pile]}
+      title={pile === "discard" ? w.pileDiscard : pile === "encounterDiscard" ? w.pileEncounterDiscard : pile === "victory" ? w.pileVictory : PILE_WORDS[pile]}
+      owner={owner}
       cards={cards}
       playable={pile === "discard" && !peeking ? discardPlays(game, seat, sheet) : []}
       onRead={onRead}
@@ -162,7 +163,7 @@ function DeckListReading({ store, ctx, deck, seat, owner, nameOf, picture, onRea
     const name = nameOf(row.code);
     return { id: row.code, label: copiesLabel(name, row.count), spoken: copiesSaid(name, row.count), detail: kindWords(ctx.cards.get(row.code)), picture: picture(row.picture), pictureKey: row.picture, ...(list.grouped ? { group: row.group === "" ? w.setAsideOther : row.group } : {}) };
   });
-  return <DeckList title={deck === "deck" ? owner + w.deckListPlayer : w.deckListEncounter} cards={cards} total={list.total} onRead={onRead} onClose={onClose} />;
+  return <DeckList title={deck === "deck" ? w.deckListPlayer : w.deckListEncounter} owner={owner} cards={cards} total={list.total} onRead={onRead} onClose={onClose} />;
 }
 
 // The cards the player knows on top of a deck (store/seen-top.ts), numbered from the top. The panel subscribes to their ids as one string and to the deck's size, so a state that changes neither does not
@@ -177,7 +178,7 @@ function DeckTopReading({ store, ctx, deck, seat, owner, names, nameOf, picture,
     const made = listCard(id, code, pictureKey({ code, face: "A" }), names, picture, ctx.cards, null, w);
     return { ...made, label: `${at + 1}. ${made.label}` };
   });
-  return <DeckTop title={deck === "deck" ? owner + w.deckTopPlayer : w.deckTopEncounter} cards={cards} below={size - cards.length} onRead={onRead} onList={onList} onClose={onClose} />;
+  return <DeckTop title={deck === "deck" ? w.deckTopPlayer : w.deckTopEncounter} owner={owner} cards={cards} below={size - cards.length} onRead={onRead} onList={onList} onClose={onClose} />;
 }
 
 // The cards that make up the staging threat the quest meter draws (threat-sources.ts), each with the Threat it adds. A card the table hides
