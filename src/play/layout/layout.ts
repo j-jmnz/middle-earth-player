@@ -7,9 +7,12 @@
 // with its shadow cards and the characters fighting it), the play area, and the hand, which peeks up from the bottom edge.
 import type { CardInstance } from "../../rules/core/state.ts";
 
-import { pictureKey } from "../canvas/picture-key.ts";
 import type { BasePileId, FightKind, PileId, PileView, SecondPileId, VictoryPileId, ZoneId, ZoneView } from "../store/selectors.ts";
-import { ASPECT, deepestUnder, heldDepth, holdsStrip, MIN_TARGET, placeCounted, placeUnder, rowXs, slotOf, stackedDepth, type Metrics, PEEK } from "./slots.ts";
+import { ASPECT, deepestUnder, heldDepth, holdsStrip, MIN_TARGET, slotOf, stackedDepth, type Metrics } from "./slots.ts";
+import { placeHand } from "./hand-fan.ts";
+import { pileSlot } from "./pile-slot.ts";
+import { placeLocations, placeStage } from "./place-quest.ts";
+import { HAND_SHOW, metricsOf } from "./table-metrics.ts";
 import { placePlay, playPlan } from "./play-area.ts";
 import { placeEngaged, placeRow, type RowFolding } from "./row-place.ts";
 import type { RowReach } from "./row-reach.ts";
@@ -22,9 +25,9 @@ import { SECOND_DECKS, SECOND_DISCARDS } from "../store/pile-ids.ts";
 import { acrossGaps, DOWN, downGaps, SLACK } from "./table-spacing.ts";
 import { touch } from "../../ui/ui-scale.ts";
 import type { AvatarKind } from "../../ui/art/avatar-frames.ts";
-import { FRAME_SPAN, markScale, type StripSize } from "../canvas/avatars/avatar-geometry.ts";
+import type { StripSize } from "../canvas/avatars/avatar-geometry.ts";
 import { avatarPlayPlan, placeAvatarPlay } from "./avatar-play.ts";
-import { avatarSlot, bandHeights, holdsCard, keepsOrder, pieceOf, stripWidth, unitOf, type AvatarOf, type AvatarSpec } from "./avatar-rows.ts";
+import { bandHeights, holdsCard, keepsOrder, unitOf, type AvatarOf, type AvatarSpec } from "./avatar-rows.ts";
 
 export { MIN_TARGET, PEEK } from "./slots.ts";
 export { PLAY_FLOOR, SHIP_GAP } from "./play-area.ts";
@@ -181,30 +184,15 @@ export type LayoutOptions = {
   small?: { banded: ReadonlySet<string> } | null;
 };
 
-// These are Medium's sizes; `metricsOf` multiplies them by the UI scale.
-const GUTTER = 8;
-const GAP = 6;
 // The gaps between a covered row's piles and the cards carried past them.
 const PILE_BREAK = 3;
-// How much of a hand card shows above the bottom edge: a share of the card, and never less than a 44 pt target plus the
-// fan's drop at the ends (at a UI scale the target is `touch`, and the drop is scaled).
-export const HAND_SHOW = 0.56;
-const HAND_MIN = 52;
 // The left column is one and a half cards wide: the quest card is printed sideways.
 const LEFT = 1.5;
-// Room for the mark between an enemy and the characters fighting it.
-const MARK = 16;
 // The card's widest and narrowest, and the fan's drop per card from the middle.
 const CARD_MAX = 120;
 const CARD_MIN = 34;
-const FAN_DROP = 2;
 // How far the victory pile's fan reaches left of the pile, as a share of the pile's height (canvas/pieces.native.tsx turns the cards behind it up to 14 degrees).
 export const VICTORY_FAN = 0.25;
-
-/** How much of a hand card shows above the bottom edge at rest: what a mark on a hand card must stay inside (canvas/under-mark.ts, handUnder). */
-export function handShown(cardH: number, scale = 1): number {
-  return Math.max(touch(scale, MIN_TARGET) + (HAND_MIN - MIN_TARGET) * scale, Math.round(cardH * HAND_SHOW));
-}
 
 /**
  * The height the held characters' strips take beyond what the rows keep: the staging row hangs a strip below its cards (the gap it replaces counts), and the engagement row is as deep as its deepest strip, each beyond the one peek the three rows keep.
@@ -214,10 +202,6 @@ function heldRoom(views: LayoutViews, m: Metrics, stacks: boolean): number {
   const staging = holdsStrip(views.staging.entries) ? Math.max(0, m.peek * (stacks ? stackedDepth(views.staging.entries) : heldDepth(views.staging.entries)) - m.gap) : 0;
   const engaged = holdsStrip(views.engaged.entries) ? m.peek * Math.max(0, deepestUnder(views.engaged.entries) - 1) : 0;
   return staging + engaged;
-}
-
-function metricsOf(scale: number): Metrics {
-  return { scale, gutter: GUTTER * scale, gap: GAP * scale, peek: PEEK * scale, handMin: touch(scale, MIN_TARGET) + (HAND_MIN - MIN_TARGET) * scale, mark: MARK * scale };
 }
 
 /**
@@ -235,47 +219,6 @@ export function cardSize(width: number, height: number, scale = 1, extra = 0, sm
   return { w, h: Math.round(w * ASPECT) };
 }
 
-
-/**
- * The size of a hand card: the table's card while `count` cards fit across `width` with each covering at most half of the one under
- * it; past that, the largest card that does (user request, 2026-11-01: a long hand overlaps by up to half a card before its cards
- * shrink, and fills the strip). Never under 36 pt; at the floor the cards overlap more.
- */
-export function handCardSize(card: { w: number; h: number }, width: number, count: number, scale = 1): { w: number; h: number } {
-  if (count <= 1) return card;
-  const w = Math.max(Math.round(HAND_FLOOR * scale), Math.min(card.w, Math.floor((2 * width) / (count + 1))));
-  return w === card.w ? card : { w, h: Math.round(w * ASPECT) };
-}
-
-// The narrowest hand card, in Medium's points.
-const HAND_FLOOR = 36;
-
-function pileSlot(view: PileView, rect: Rect, deckTop: CardInstance | null | undefined, deckShown?: CardInstance | null): CardSlot {
-  const top = view.pile === "deck" ? (deckTop ?? deckShown ?? null) : view.top;
-  const base: CardSlot = {
-    ...rect,
-    id: `pile:${view.pile}`,
-    code: top?.code ?? "",
-    zone: view.pile,
-    kind: "pile",
-    exhausted: false,
-    faceDown: top == null,
-    landscape: false,
-    resources: 0,
-    damage: 0,
-    progress: 0,
-    tilt: 0,
-    count: view.ids.length,
-    committed: false,
-  };
-  // A deck whose top card can be played (Gandalf) is that card: it is picked up and played like a card in the hand.
-  const chained = view.pile === "deck" && (view.attached?.length ?? 0) > 0 ? { chained: true as const } : {};
-  // The Uncharted deck is drawn as its top card's Lost Island side, never the real one; the Grotto deck as its top card's Grotto side, the side the players may look at (it never holds the Underwater side faceup).
-  const lostIsland = (view.pile === "unchartedDeck" || view.pile === "grottoDeck") && top ? { picture: pictureKey(top) } : {};
-  // The victory display: its top on the side it lies, the cards fanned behind it and its Victory points.
-  const victory = view.pile === "victory" && top ? { picture: pictureKey(top), fan: (view.fan ?? []).map(pictureKey), points: view.points ?? 0 } : {};
-  return view.pile === "deck" && deckTop ? { ...base, ...chained, id: deckTop.id, kind: "card" } : { ...base, ...chained, ...lostIsland, ...victory };
-}
 
 /**
  * The table for one seat. `views` are the zones, `piles` the four piles. With a Portrait size other than Medium the table is Medium's wherever the size would break its order (keepsOrder).
@@ -398,27 +341,8 @@ function layoutAt(
 
   const slots: CardSlot[] = [];
   const marks: CombatMark[] = [];
-  const stageEntry = views.questStage.entries[0];
-  // The cards attached to or captured under the quest stage are one counted peek whether or not the table stacks what lies under a card (Grabbed by Spiders on Beneath the Sands, a Condition on the main quest): the peek hangs below the stage within the room the sideways card leaves
-  // in its row, half of what the staging card is taller by, so it stays short of the active location's column. A tap on it opens the attachment.
-  if (stageEntry) {
-    placeCounted(stageEntry, "questStage", questStage, slots, Math.min(peek, Math.max(0, (card.h - questH) / 2)), true);
-    slots.push(slotOf(stageEntry.card, "questStage", "card", questStage, true));
-  }
-  for (const [id, rect] of [["activeLocation", activeLocation], ["secondActiveLocation", secondActiveLocation]] as const) {
-    const entry = views[id].entries[0];
-    if (!entry) continue;
-    // In Avatars the active location is its frame's box in the column's place, as wide as the place and centred in the engagement row; the strip is the full one when the box is wide enough for it.
-    const footing = avatarOf ? avatarOf(entry.card) : null;
-    const fitUnit = footing ? Math.min(rect.w, unit) / FRAME_SPAN[footing.kind] : 0;
-    const shown = footing ? pieceOf(footing, { strip: stripWidth("full", footing.stats, markScale(fitUnit, scale)) <= rect.w ? "full" : "small", unit: fitUnit }, scale) : null;
-    const box = shown ? shown.box : null;
-    const place: Rect = box ? { x: rect.x + (rect.w - box.w) / 2, y: rect.y + Math.max(0, (rowEngaged - box.h) / 2), w: box.w, h: box.h } : rect;
-    if (options.stacks || small) placeCounted(entry, id, place, slots, peek, false, shown != null);
-    else placeUnder(entry, id, place, slots, [], peek, shown != null);
-    const slot = slotOf(entry.card, id, "card", place);
-    slots.push(shown ? avatarSlot(slot, shown) : slot);
-  }
+  placeStage(views, questStage, card, slots, peek);
+  placeLocations(views, { activeLocation, secondActiveLocation }, { of: avatarOf, unit, scale, band: rowEngaged, counted: options.stacks === true || small }, slots, peek);
   // Staging and the engagement area squeeze to 44 pt steps and then fold the groups the moment does not ask about into a stack at the row's left end (row-fold.ts).
   const folds: FoldPlace[] = [];
   const folding: RowFolding = { keep: options.keep, pile, folds, target: touch(scale, MIN_TARGET), stacks: options.stacks === true };
@@ -461,18 +385,7 @@ function layoutAt(
     });
   }
 
-  // The hand fans along the bottom edge, a slight turn from the middle out, overlapping evenly when it is long, each card covering at
-  // most half of the one under it before the cards narrow (handCardSize). The picked card rises whole.
-  const handEntries = views.hand.entries;
-  const handCard = handCardSize(card, hand.w, handEntries.length, scale);
-  const xs = rowXs(handEntries.map(() => handCard.w), hand.x, hand.w, gap);
-  const middle = (handEntries.length - 1) / 2;
-  handEntries.forEach((entry, index) => {
-    const offset = index - middle;
-    const raised = options.raised === entry.card.id;
-    const y = raised ? height - bottom - handCard.h - gap : handY + Math.abs(offset) * FAN_DROP * scale;
-    slots.push(slotOf(entry.card, "hand", "card", { x: xs[index] ?? hand.x, y, w: handCard.w, h: handCard.h }, false, raised ? 0 : offset * 0.03));
-  });
+  placeHand(views.hand.entries, hand, card, slots, { raised: options.raised ?? null, foot: height - bottom - gap, gap, scale });
 
   // An attachment's tap band stops at the hand's top (hits.ts, bandBounds): the strip under a front-row hero lies just above the hand, and the hand strip scrubs.
   const bandedSlots = slots.map((slot) => (slot.kind === "attachment" ? { ...slot, bandPeek: peek * (slot.strip ?? 1), bandFloor: hand.y } : slot));
