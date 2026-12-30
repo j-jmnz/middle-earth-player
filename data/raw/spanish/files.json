@@ -25575,6 +25575,17 @@
     {
       "code": "146009",
       "side": "A",
+      "url": "https://susurrosdelbosqueviejo.com/images/cartas/146013.png",
+      "sha256": "785fb31e4ecf4a0c39eb72f63a10be94f372323765fb4dd7dcf501f69b072b6e",
+      "size": 322639,
+      "width": 341,
+      "height": 480,
+      "type": "png",
+      "name": "Disfraz de Orco"
+    },
+    {
+      "code": "146010",
+      "side": "A",
       "url": "https://susurrosdelbosqueviejo.com/images/cartas/146009.png",
       "sha256": "37ad49d5b9396c910e309923e137c34f5a027ffc1be683d935590e2cafd0c73c",
       "size": 294473,
@@ -25582,17 +25593,6 @@
       "height": 480,
       "type": "png",
       "name": "Capitanes del Oeste"
-    },
-    {
-      "code": "146010",
-      "side": "A",
-      "url": "https://susurrosdelbosqueviejo.com/images/cartas/146010.png",
-      "sha256": "ed6492c75ce7ef926c4edd1ba0b6ccf53fa6f0514e424d46321ee5a5b4137252",
-      "size": 319930,
-      "width": 340,
-      "height": 480,
-      "type": "png",
-      "name": "Sublevar la Comarca"
     },
     {
       "code": "146011",
@@ -25619,13 +25619,13 @@
     {
       "code": "146013",
       "side": "A",
-      "url": "https://susurrosdelbosqueviejo.com/images/cartas/146013.png",
-      "sha256": "785fb31e4ecf4a0c39eb72f63a10be94f372323765fb4dd7dcf501f69b072b6e",
-      "size": 322639,
-      "width": 341,
+      "url": "https://susurrosdelbosqueviejo.com/images/cartas/146010.png",
+      "sha256": "ed6492c75ce7ef926c4edd1ba0b6ccf53fa6f0514e424d46321ee5a5b4137252",
+      "size": 319930,
+      "width": 340,
       "height": 480,
       "type": "png",
-      "name": "Disfraz de Orco"
+      "name": "Sublevar la Comarca"
     },
     {
       "code": "146014",
@@ -31184,28 +31184,6 @@
     {
       "code": "19004",
       "side": "A",
-      "url": "https://susurrosdelbosqueviejo.com/images/cartas/19004.png",
-      "sha256": "03a15c83ede70b316f91db9ea94564f4d2a3bb6863f86bd3d31721fe8c8b1f95",
-      "size": 320834,
-      "width": 339,
-      "height": 480,
-      "type": "png",
-      "name": "Claro de Hombres del Bosque"
-    },
-    {
-      "code": "19005",
-      "side": "A",
-      "url": "https://susurrosdelbosqueviejo.com/images/cartas/19005.png",
-      "sha256": "3b0d056f655cf529e3d6d57a6917c168be1f38f452115cafc39ecf7de4ac121e",
-      "size": 303840,
-      "width": 338,
-      "height": 480,
-      "type": "png",
-      "name": "El Camino Oculto"
-    },
-    {
-      "code": "19006",
-      "side": "A",
       "url": "https://susurrosdelbosqueviejo.com/images/cartas/19006.png",
       "sha256": "ae1e10aee24dee68589bec2aed66f51ca5657608a01d8d2a27b0caa9379a020d",
       "size": 313720,
@@ -31215,7 +31193,7 @@
       "name": "Cambiapieles Beórnida"
     },
     {
-      "code": "19007",
+      "code": "19005",
       "side": "A",
       "url": "https://susurrosdelbosqueviejo.com/images/cartas/19007.png",
       "sha256": "6eef50c3c462f6c5ea7eb99e4e2788eb902da94d601092dc1853173730192ec4",
@@ -31224,6 +31202,28 @@
       "height": 480,
       "type": "png",
       "name": "Cólera de Beorn"
+    },
+    {
+      "code": "19006",
+      "side": "A",
+      "url": "https://susurrosdelbosqueviejo.com/images/cartas/19004.png",
+      "sha256": "03a15c83ede70b316f91db9ea94564f4d2a3bb6863f86bd3d31721fe8c8b1f95",
+      "size": 320834,
+      "width": 339,
+      "height": 480,
+      "type": "png",
+      "name": "Claro de Hombres del Bosque"
+    },
+    {
+      "code": "19007",
+      "side": "A",
+      "url": "https://susurrosdelbosqueviejo.com/images/cartas/19005.png",
+      "sha256": "3b0d056f655cf529e3d6d57a6917c168be1f38f452115cafc39ecf7de4ac121e",
+      "size": 303840,
+      "width": 338,
+      "height": 480,
+      "type": "png",
+      "name": "El Camino Oculto"
     },
     {
       "code": "19008",
