@@ -255,6 +255,8 @@ export type Dock = {
   why: string | null;
   // Beginner hints is off and the line over the primary would only say how to pick or that one tap sends: it is not drawn, and a screen reader hears it in the primary's label (dock/armed-room.ts, waitingLine).
   quiet?: true;
+  // The line over the primary only says how to pick ("Tap a glowing card"), so the sentence that says where the card is may take its place (other/other-choice.ts, windowDock).
+  howTo?: true;
   secondary: readonly DockButton[];
   // The moment has one answer: the primary sends it on one tap, and so does a tap on its card.
   single: boolean;
@@ -421,9 +423,10 @@ export function dockFor(
   if (options.overlay) secondary.push({ label: w.dockCloseSheet, action: { kind: "close" }, arm: false, testID: "sheet-cancel" });
   const single = options.single ?? false;
   const quiet = options.quiet === true && (howTo || (single && why == null)) ? ({ quiet: true } as const) : {};
-  if (!single) return { primary, why, secondary, single, ...quiet };
+  const pointing = howTo ? ({ howTo: true } as const) : {};
+  if (!single) return { primary, why, secondary, single, ...quiet, ...pointing };
   const once = (button: DockButton): DockButton => ({ ...button, arm: false });
-  return { primary: primary ? once(primary) : null, why, secondary: secondary.map(once), single, ...quiet };
+  return { primary: primary ? once(primary) : null, why, secondary: secondary.map(once), single, ...quiet, ...pointing };
 }
 
 /** True when the dock's primary can be pressed now. */

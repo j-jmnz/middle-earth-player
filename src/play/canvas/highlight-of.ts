@@ -10,8 +10,9 @@ import { handCopies } from "./hand-copies.ts";
 
 export type HighlightKeys = { glow: string; picked: string; share: TableHighlight["share"]; dim: boolean; marks: string; muted: string; keep: string };
 
+// `elsewhere`: every card the sheet asks about is with the other player (other/other-choice.ts, allElsewhere), so the table has no lit card to dim the rest for.
 // `shown`: the hand copy the player tapped for the offered copy it stands for (hand-copies.ts), which wears the picked mark.
-export function highlightKeys({ game, seat, sheet, choice, panel, shown, refused }: { game: ScenarioState; seat: number; sheet: Sheet; choice: Choice; panel: boolean; shown?: { offered: string; copy: string } | null; refused?: readonly string[] }): HighlightKeys {
+export function highlightKeys({ game, seat, sheet, choice, panel, elsewhere, shown, refused }: { game: ScenarioState; seat: number; sheet: Sheet; choice: Choice; panel: boolean; elsewhere?: boolean; shown?: { offered: string; copy: string } | null; refused?: readonly string[] }): HighlightKeys {
   // A card the seat may play from its discard pile is not drawn on the table: the pile glows, and its list plays it. While the
   // table peeks at the other seat's pile nothing glows (the canvas draws NO_HIGHLIGHT, peek.ts).
   const pile = discardPlays(game, seat, sheet).length > 0 ? ["pile:discard"] : [];
@@ -32,7 +33,7 @@ export function highlightKeys({ game, seat, sheet, choice, panel, shown, refused
     picked: pickedNow.map(([id, amount]) => `${id}=${amount}`).join(","),
     share: sheet.kind === "distribute" ? (sheet.purpose.kind === "archery" ? "damage" : "pay") : null,
     // A pick (a defender, a location, a payment) dims what it does not ask about; the action window does not.
-    dim: !panel && glow !== "" && sheet.kind !== "window",
+    dim: !panel && elsewhere !== true && glow !== "" && sheet.kind !== "window",
     marks,
     muted,
   };

@@ -320,8 +320,9 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
           pursuit={pursuit}
           defense={defense}
           scenarioDials={dials}
-          hands={hands} held={held}
-          beside={(dialSeat, captioned) => <WindowSlot store={store} other={choice.other} seat={dialSeat} captioned={captioned} />}
+          hands={hands}
+          held={held}
+          beside={choice.other ? (dialSeat, captioned, tight) => <WindowSlot store={store} other={choice.other} moment={choice.sheet.key} seat={dialSeat} captioned={captioned} narrow={tight} /> : undefined}
           menuOpen={menuOpen}
           trail={online?.pill} trailWidth={online?.pillWidth}
           onDialBoxes={onDialBoxes} onDialHold={online?.dials?.hold}
@@ -426,6 +427,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
         commandWidth={commandWidth}
         anchorTop={anchor}
         columnClear={columnClear}
+        columnTaken={meterShown || columnClear > 0}
         onPreview={onPreview}
         onAllSettings={() => {
           // The panel closes first, so it is not still open when the player comes back.

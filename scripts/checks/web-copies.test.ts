@@ -81,7 +81,7 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     edits: [
       ['import { UiScaleContext, useUiScale } from "../../ui/ui-scale";\n', 'import { UiScaleContext, useUiScale } from "../../ui/ui-scale";\nimport { useFitFactor } from "../../ui/web/fit-factor";\n'],
       ["  const s = useUiScale();\n  const screen = useWindowDimensions();", "  const s = useUiScale();\n  // The cap on the seat dials is on the Text size; the fit factor multiplies what is left.\n  const fitFactor = useFitFactor();\n  const screen = useWindowDimensions();"],
-      ["value={dialScale(s)}", "value={dialScale(s / fitFactor) * fitFactor}"],
+      ["value={dialScale(s, beside != null && narrow)}", "value={dialScale(s / fitFactor, beside != null && narrow) * fitFactor}"],
     ],
   },
   {

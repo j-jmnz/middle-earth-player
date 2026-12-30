@@ -7,9 +7,11 @@ const ICON_SHORT = 16;
 const ICON = 20;
 /** With the labels under the rings nothing stands between a ring and the icon: the room is wider, so the target stays off the ring's middle. */
 const CAPTIONED_ROOM = 32;
+/** The gap between a label beside its ring and the icon. */
+const LABEL_ROOM = 4;
 
-/** `width`: the room in the dials' row. `over`: how far the target reaches into the gap to the next dial, half of it. `target`: its width, back over the label. */
+/** `width`: the room in the dials' row. `over`: how far the target reaches into the gap to the next dial, all of it, so it keeps off the ring before it. `target`: its width, back over the label. */
 export function iconRoom(at: { short: boolean; captioned: boolean; s: number }): { icon: number; width: number; over: number; target: number } {
   const icon = (at.short ? ICON_SHORT : ICON) * at.s;
-  return { icon, width: at.captioned ? CAPTIONED_ROOM * at.s : icon, over: (DIAL_GAP / 2) * at.s, target: touch(at.s, TOUCH_FLOOR) };
+  return { icon, width: at.captioned ? CAPTIONED_ROOM * at.s : icon + LABEL_ROOM * at.s, over: DIAL_GAP * at.s, target: touch(at.s, TOUCH_FLOOR) };
 }

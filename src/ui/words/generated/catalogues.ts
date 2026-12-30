@@ -22,7 +22,6 @@ import { messages as en_online_after } from "../messages/en/online-after.ts";
 import { messages as en_online_chat } from "../messages/en/online-chat.ts";
 import { messages as en_online_public } from "../messages/en/online-public.ts";
 import { messages as en_online_rooms } from "../messages/en/online-rooms.ts";
-import { messages as en_other_player } from "../messages/en/other-player.ts";
 import { messages as en_pauses } from "../messages/en/pauses.ts";
 import { messages as en_profile } from "../messages/en/profile.ts";
 import { messages as en_progression } from "../messages/en/progression.ts";
@@ -63,7 +62,6 @@ import { messages as de_online_after } from "../messages/de/online-after.ts";
 import { messages as de_online_chat } from "../messages/de/online-chat.ts";
 import { messages as de_online_public } from "../messages/de/online-public.ts";
 import { messages as de_online_rooms } from "../messages/de/online-rooms.ts";
-import { messages as de_other_player } from "../messages/de/other-player.ts";
 import { messages as de_pauses } from "../messages/de/pauses.ts";
 import { messages as de_profile } from "../messages/de/profile.ts";
 import { messages as de_progression } from "../messages/de/progression.ts";
@@ -104,7 +102,6 @@ import { messages as es_online_after } from "../messages/es/online-after.ts";
 import { messages as es_online_chat } from "../messages/es/online-chat.ts";
 import { messages as es_online_public } from "../messages/es/online-public.ts";
 import { messages as es_online_rooms } from "../messages/es/online-rooms.ts";
-import { messages as es_other_player } from "../messages/es/other-player.ts";
 import { messages as es_pauses } from "../messages/es/pauses.ts";
 import { messages as es_profile } from "../messages/es/profile.ts";
 import { messages as es_progression } from "../messages/es/progression.ts";
@@ -145,7 +142,6 @@ import { messages as fr_online_after } from "../messages/fr/online-after.ts";
 import { messages as fr_online_chat } from "../messages/fr/online-chat.ts";
 import { messages as fr_online_public } from "../messages/fr/online-public.ts";
 import { messages as fr_online_rooms } from "../messages/fr/online-rooms.ts";
-import { messages as fr_other_player } from "../messages/fr/other-player.ts";
 import { messages as fr_pauses } from "../messages/fr/pauses.ts";
 import { messages as fr_profile } from "../messages/fr/profile.ts";
 import { messages as fr_progression } from "../messages/fr/progression.ts";
@@ -186,7 +182,6 @@ import { messages as it_online_after } from "../messages/it/online-after.ts";
 import { messages as it_online_chat } from "../messages/it/online-chat.ts";
 import { messages as it_online_public } from "../messages/it/online-public.ts";
 import { messages as it_online_rooms } from "../messages/it/online-rooms.ts";
-import { messages as it_other_player } from "../messages/it/other-player.ts";
 import { messages as it_pauses } from "../messages/it/pauses.ts";
 import { messages as it_profile } from "../messages/it/profile.ts";
 import { messages as it_progression } from "../messages/it/progression.ts";
@@ -227,7 +222,6 @@ import { messages as pt_online_after } from "../messages/pt/online-after.ts";
 import { messages as pt_online_chat } from "../messages/pt/online-chat.ts";
 import { messages as pt_online_public } from "../messages/pt/online-public.ts";
 import { messages as pt_online_rooms } from "../messages/pt/online-rooms.ts";
-import { messages as pt_other_player } from "../messages/pt/other-player.ts";
 import { messages as pt_pauses } from "../messages/pt/pauses.ts";
 import { messages as pt_profile } from "../messages/pt/profile.ts";
 import { messages as pt_progression } from "../messages/pt/progression.ts";
@@ -250,10 +244,10 @@ import { messages as pt_xp_path } from "../messages/pt/xp-path.ts";
 
 /** The compiled messages of each locale that has catalogues, every area in one object. */
 export const CATALOGUES: Readonly<Record<string, Messages>> = {
-  "en": { ...en_account, ...en_briefing, ...en_browser, ...en_campaign, ...en_cards, ...en_choice, ...en_collection, ...en_deck, ...en_deck_list, ...en_dock, ...en_feats_screens, ...en_feats_share, ...en_feats_texts, ...en_history, ...en_home, ...en_log, ...en_online, ...en_online_after, ...en_online_chat, ...en_online_public, ...en_online_rooms, ...en_other_player, ...en_pauses, ...en_profile, ...en_progression, ...en_reader, ...en_resolution, ...en_rules, ...en_settings, ...en_settings_pages, ...en_settings_storage, ...en_sheets, ...en_shortcuts, ...en_spoken_1, ...en_spoken_2, ...en_stale, ...en_stats, ...en_table, ...en_table_more, ...en_update, ...en_xp_path },
-  "de": { ...de_account, ...de_briefing, ...de_browser, ...de_campaign, ...de_cards, ...de_choice, ...de_collection, ...de_deck, ...de_deck_list, ...de_dock, ...de_feats_screens, ...de_feats_share, ...de_feats_texts, ...de_history, ...de_home, ...de_log, ...de_online, ...de_online_after, ...de_online_chat, ...de_online_public, ...de_online_rooms, ...de_other_player, ...de_pauses, ...de_profile, ...de_progression, ...de_reader, ...de_resolution, ...de_rules, ...de_settings, ...de_settings_pages, ...de_settings_storage, ...de_sheets, ...de_shortcuts, ...de_spoken_1, ...de_spoken_2, ...de_stale, ...de_stats, ...de_table, ...de_table_more, ...de_update, ...de_xp_path },
-  "es": { ...es_account, ...es_briefing, ...es_browser, ...es_campaign, ...es_cards, ...es_choice, ...es_collection, ...es_deck, ...es_deck_list, ...es_dock, ...es_feats_screens, ...es_feats_share, ...es_feats_texts, ...es_history, ...es_home, ...es_log, ...es_online, ...es_online_after, ...es_online_chat, ...es_online_public, ...es_online_rooms, ...es_other_player, ...es_pauses, ...es_profile, ...es_progression, ...es_reader, ...es_resolution, ...es_rules, ...es_settings, ...es_settings_pages, ...es_settings_storage, ...es_sheets, ...es_shortcuts, ...es_spoken_1, ...es_spoken_2, ...es_stale, ...es_stats, ...es_table, ...es_table_more, ...es_update, ...es_xp_path },
-  "fr": { ...fr_account, ...fr_briefing, ...fr_browser, ...fr_campaign, ...fr_cards, ...fr_choice, ...fr_collection, ...fr_deck, ...fr_deck_list, ...fr_dock, ...fr_feats_screens, ...fr_feats_share, ...fr_feats_texts, ...fr_history, ...fr_home, ...fr_log, ...fr_online, ...fr_online_after, ...fr_online_chat, ...fr_online_public, ...fr_online_rooms, ...fr_other_player, ...fr_pauses, ...fr_profile, ...fr_progression, ...fr_reader, ...fr_resolution, ...fr_rules, ...fr_settings, ...fr_settings_pages, ...fr_settings_storage, ...fr_sheets, ...fr_shortcuts, ...fr_spoken_1, ...fr_spoken_2, ...fr_stale, ...fr_stats, ...fr_table, ...fr_table_more, ...fr_update, ...fr_xp_path },
-  "it": { ...it_account, ...it_briefing, ...it_browser, ...it_campaign, ...it_cards, ...it_choice, ...it_collection, ...it_deck, ...it_deck_list, ...it_dock, ...it_feats_screens, ...it_feats_share, ...it_feats_texts, ...it_history, ...it_home, ...it_log, ...it_online, ...it_online_after, ...it_online_chat, ...it_online_public, ...it_online_rooms, ...it_other_player, ...it_pauses, ...it_profile, ...it_progression, ...it_reader, ...it_resolution, ...it_rules, ...it_settings, ...it_settings_pages, ...it_settings_storage, ...it_sheets, ...it_shortcuts, ...it_spoken_1, ...it_spoken_2, ...it_stale, ...it_stats, ...it_table, ...it_table_more, ...it_update, ...it_xp_path },
-  "pt": { ...pt_account, ...pt_briefing, ...pt_browser, ...pt_campaign, ...pt_cards, ...pt_choice, ...pt_collection, ...pt_deck, ...pt_deck_list, ...pt_dock, ...pt_feats_screens, ...pt_feats_share, ...pt_feats_texts, ...pt_history, ...pt_home, ...pt_log, ...pt_online, ...pt_online_after, ...pt_online_chat, ...pt_online_public, ...pt_online_rooms, ...pt_other_player, ...pt_pauses, ...pt_profile, ...pt_progression, ...pt_reader, ...pt_resolution, ...pt_rules, ...pt_settings, ...pt_settings_pages, ...pt_settings_storage, ...pt_sheets, ...pt_shortcuts, ...pt_spoken_1, ...pt_spoken_2, ...pt_stale, ...pt_stats, ...pt_table, ...pt_table_more, ...pt_update, ...pt_xp_path },
+  "en": { ...en_account, ...en_briefing, ...en_browser, ...en_campaign, ...en_cards, ...en_choice, ...en_collection, ...en_deck, ...en_deck_list, ...en_dock, ...en_feats_screens, ...en_feats_share, ...en_feats_texts, ...en_history, ...en_home, ...en_log, ...en_online, ...en_online_after, ...en_online_chat, ...en_online_public, ...en_online_rooms, ...en_pauses, ...en_profile, ...en_progression, ...en_reader, ...en_resolution, ...en_rules, ...en_settings, ...en_settings_pages, ...en_settings_storage, ...en_sheets, ...en_shortcuts, ...en_spoken_1, ...en_spoken_2, ...en_stale, ...en_stats, ...en_table, ...en_table_more, ...en_update, ...en_xp_path },
+  "de": { ...de_account, ...de_briefing, ...de_browser, ...de_campaign, ...de_cards, ...de_choice, ...de_collection, ...de_deck, ...de_deck_list, ...de_dock, ...de_feats_screens, ...de_feats_share, ...de_feats_texts, ...de_history, ...de_home, ...de_log, ...de_online, ...de_online_after, ...de_online_chat, ...de_online_public, ...de_online_rooms, ...de_pauses, ...de_profile, ...de_progression, ...de_reader, ...de_resolution, ...de_rules, ...de_settings, ...de_settings_pages, ...de_settings_storage, ...de_sheets, ...de_shortcuts, ...de_spoken_1, ...de_spoken_2, ...de_stale, ...de_stats, ...de_table, ...de_table_more, ...de_update, ...de_xp_path },
+  "es": { ...es_account, ...es_briefing, ...es_browser, ...es_campaign, ...es_cards, ...es_choice, ...es_collection, ...es_deck, ...es_deck_list, ...es_dock, ...es_feats_screens, ...es_feats_share, ...es_feats_texts, ...es_history, ...es_home, ...es_log, ...es_online, ...es_online_after, ...es_online_chat, ...es_online_public, ...es_online_rooms, ...es_pauses, ...es_profile, ...es_progression, ...es_reader, ...es_resolution, ...es_rules, ...es_settings, ...es_settings_pages, ...es_settings_storage, ...es_sheets, ...es_shortcuts, ...es_spoken_1, ...es_spoken_2, ...es_stale, ...es_stats, ...es_table, ...es_table_more, ...es_update, ...es_xp_path },
+  "fr": { ...fr_account, ...fr_briefing, ...fr_browser, ...fr_campaign, ...fr_cards, ...fr_choice, ...fr_collection, ...fr_deck, ...fr_deck_list, ...fr_dock, ...fr_feats_screens, ...fr_feats_share, ...fr_feats_texts, ...fr_history, ...fr_home, ...fr_log, ...fr_online, ...fr_online_after, ...fr_online_chat, ...fr_online_public, ...fr_online_rooms, ...fr_pauses, ...fr_profile, ...fr_progression, ...fr_reader, ...fr_resolution, ...fr_rules, ...fr_settings, ...fr_settings_pages, ...fr_settings_storage, ...fr_sheets, ...fr_shortcuts, ...fr_spoken_1, ...fr_spoken_2, ...fr_stale, ...fr_stats, ...fr_table, ...fr_table_more, ...fr_update, ...fr_xp_path },
+  "it": { ...it_account, ...it_briefing, ...it_browser, ...it_campaign, ...it_cards, ...it_choice, ...it_collection, ...it_deck, ...it_deck_list, ...it_dock, ...it_feats_screens, ...it_feats_share, ...it_feats_texts, ...it_history, ...it_home, ...it_log, ...it_online, ...it_online_after, ...it_online_chat, ...it_online_public, ...it_online_rooms, ...it_pauses, ...it_profile, ...it_progression, ...it_reader, ...it_resolution, ...it_rules, ...it_settings, ...it_settings_pages, ...it_settings_storage, ...it_sheets, ...it_shortcuts, ...it_spoken_1, ...it_spoken_2, ...it_stale, ...it_stats, ...it_table, ...it_table_more, ...it_update, ...it_xp_path },
+  "pt": { ...pt_account, ...pt_briefing, ...pt_browser, ...pt_campaign, ...pt_cards, ...pt_choice, ...pt_collection, ...pt_deck, ...pt_deck_list, ...pt_dock, ...pt_feats_screens, ...pt_feats_share, ...pt_feats_texts, ...pt_history, ...pt_home, ...pt_log, ...pt_online, ...pt_online_after, ...pt_online_chat, ...pt_online_public, ...pt_online_rooms, ...pt_pauses, ...pt_profile, ...pt_progression, ...pt_reader, ...pt_resolution, ...pt_rules, ...pt_settings, ...pt_settings_pages, ...pt_settings_storage, ...pt_sheets, ...pt_shortcuts, ...pt_spoken_1, ...pt_spoken_2, ...pt_stale, ...pt_stats, ...pt_table, ...pt_table_more, ...pt_update, ...pt_xp_path },
 };
