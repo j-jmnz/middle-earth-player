@@ -1,9 +1,11 @@
 import { describe, expect, it } from "vitest";
 
-import { spawn } from "../../rules/core/zones.ts";
-import { updateCard, withSeat } from "../../rules/core/state.ts";
-import { castOf, otherSeat, playerSeats } from "./other-player.ts";
-import { twoHanded } from "./seat-fixture.ts";
+import { DEAD_SUFFIX } from "../../../rules/core/derived-card.ts";
+import { modifiedStat } from "../../../rules/core/keywords.ts";
+import { spawn } from "../../../rules/core/zones.ts";
+import { updateCard, withSeat } from "../../../rules/core/state.ts";
+import { castOf, otherSeat, playerSeats, windowStat } from "./seats.ts";
+import { twoHanded } from "../../store/seat-fixture.ts";
 
 const { state, ctx, seats } = twoHanded();
 const local = { mySeat: null, spectating: false };
@@ -44,5 +46,21 @@ describe("the cards of the window", () => {
     expect(castOf(game, ctx, 1)).toEqual({ enemies: seats[1].engaged, characters: [seats[1].hero, ally.id] });
     expect(castOf(state, ctx, 0)).toEqual({ enemies: [], characters: [seats[0].hero] });
     expect(castOf(state, ctx, 5)).toEqual({ enemies: [], characters: [] });
+  });
+});
+
+describe("the number on a card of the window", () => {
+  const [wolf = ""] = seats[1].engaged;
+
+  it("is an enemy's Attack and a character's Defense", () => {
+    expect(windowStat(state, ctx, wolf, true)).toBe(1);
+    expect(windowStat(state, ctx, seats[1].hero, false)).toBe(modifiedStat(state, state.cards[seats[1].hero]!, "defense", ctx.cards));
+  });
+
+  it("is told for a facedown Reanimated Dead, whose owner knows it, and for no other facedown card", () => {
+    const down = updateCard(state, wolf, { face: "down" });
+    expect(windowStat(down, ctx, wolf, true)).toBeNull();
+    const dead = updateCard(down, wolf, { code: `ally${DEAD_SUFFIX}` });
+    expect(windowStat(dead, ctx, wolf, true)).toBe(modifiedStat(dead, dead.cards[wolf]!, "attack", ctx.cards));
   });
 });

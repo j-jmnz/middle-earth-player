@@ -28,7 +28,8 @@ export type WindowDrag = {
   toCorner: () => void;
 };
 
-export function useWindowDrag({ start, size, bounds }: { start: () => Place; size: Size; bounds: Bounds }): WindowDrag {
+/** `start`: where the window stands until it is moved. `corners`: the room the grab bar's corners are taken from. */
+export function useWindowDrag({ start, size, bounds, corners }: { start: Place; size: Size; bounds: Bounds; corners: Bounds }): WindowDrag {
   const x = useSharedValue(0);
   const y = useSharedValue(0);
   const fromX = useSharedValue(0);
@@ -46,13 +47,14 @@ export function useWindowDrag({ start, size, bounds }: { start: () => Place; siz
     y.set(place.y);
     seen.set(1);
   };
-  // The place the window was left at, or where it opens until it is moved: again when it grows, or the screen turns or shrinks, so it stays whole.
+  // The place the window was left at, or where it opens until it is moved: again when it grows, the screen turns or shrinks, or the dock under it grows, so it stays whole and off the buttons.
+  // Never under a finger: the drag's own place is kept when it ends.
   const settle = useEffectEvent(() => {
-    put(keptInside(otherWindow.getState().place ?? start(), size, bounds));
+    if (!dragging.get()) put(keptInside(otherWindow.getState().place ?? start, size, bounds));
   });
   useEffect(() => {
     settle();
-  }, [width, height, left, top, right, bottom]);
+  }, [width, height, left, top, right, bottom, start.x, start.y]);
   // Measured from where the finger came down on the screen: the gesture's own translation starts again when the drag does, and a fast drag would lose what came before it.
   const follow = (atX: number, atY: number) => {
     "worklet";
@@ -88,7 +90,7 @@ export function useWindowDrag({ start, size, bounds }: { start: () => Place; siz
       act();
     },
     toCorner: () => {
-      const place = nextCorner({ x: x.get(), y: y.get() }, size, bounds);
+      const place = nextCorner({ x: x.get(), y: y.get() }, size, corners);
       put(place);
       placeOtherWindow(place);
     },

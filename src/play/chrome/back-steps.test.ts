@@ -44,12 +44,12 @@ describe("playLayers", () => {
 
   it("reports the other player's window while it is drawn, and closes it", () => {
     const store = createTableStore({ ctx, game: state });
-    toggleOtherWindow(store);
+    toggleOtherWindow(store, null);
     expect(playLayers(store).windowOpen).toBe(true);
     store.getState().peek(1);
     expect(playLayers(store).windowOpen).toBe(false);
     // The icon ends the peek and shows the window, which a peek only hides.
-    toggleOtherWindow(store);
+    toggleOtherWindow(store, null);
     expect(store.getState().viewedSeat).toBeNull();
     expect(playLayers(store).windowOpen).toBe(true);
     expect(runBackStep("closeWindow", store)).toBe(true);

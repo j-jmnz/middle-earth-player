@@ -1,10 +1,11 @@
 // The other player of a two-handed game, for the window beside their dial (docs/design-system-table.md, The other player's window): who it is and which of their cards the window
 // draws. Both seats are one player's, so nothing here is hidden from them. Pure, and a view only: who acts, picks and pays is `actingSeat` (selectors.ts).
-import type { ScenarioState } from "../../rules/core/state.ts";
+import { modifiedStat } from "../../../rules/core/keywords.ts";
+import type { ScenarioState } from "../../../rules/core/state.ts";
 
-import { avatarStats, type AvatarStats } from "../cards/avatar/avatar-stats.ts";
-import { actingSeat } from "./selectors.ts";
-import type { ReduceContext } from "./store.ts";
+import { avatarStats, type AvatarStats } from "../../cards/avatar/avatar-stats.ts";
+import { actingSeat, hidesFace, isDead } from "../../store/selectors.ts";
+import type { ReduceContext } from "../../store/store.ts";
 
 /** The table a window can open at: local, with two players' seats. The Bree-landers' seat is no player's (alep.bree-landers-player). */
 export type TwoSeats = { mySeat: number | null; spectating: boolean };
@@ -40,4 +41,12 @@ export function castOf(game: ScenarioState, ctx: ReduceContext, seat: number): S
     return stats != null && CHARACTERS.has(stats.master);
   });
   return { enemies: owner.engaged.filter((id) => game.cards[id] != null), characters };
+}
+
+/** The number the window's chip shows: an enemy's Attack, a character's Defense, as the engine reads it now. A Reanimated Dead lies facedown and attacks as printed for it, so it has one; no other facedown card does. */
+export function windowStat(game: ScenarioState, ctx: ReduceContext, cardId: string, enemy: boolean): number | null {
+  const card = game.cards[cardId];
+  if (!card || (hidesFace(card) && !isDead(card))) return null;
+  if (!enemy && avatarStats(game, ctx, cardId)?.stats.some((one) => one.stat === "defense") !== true) return null;
+  return modifiedStat(game, card, enemy ? "attack" : "defense", ctx.cards);
 }

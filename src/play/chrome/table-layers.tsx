@@ -247,6 +247,7 @@ export function TableLayers({
   commandWidth,
   anchorTop,
   columnClear = 0,
+  columnTaken = false,
   picture,
   onPreview,
   onAllSettings,
@@ -264,7 +265,7 @@ export function TableLayers({
   onReading: (next: Reading | null) => void;
   log: LogSource;
   screen: { width: number; height: number };
-  insets: { left: number; right: number; bottom: number };
+  insets: { left: number; right: number; top: number; bottom: number };
   // The screen y under the top bar.
   barBottom: number;
   commandWidth: number;
@@ -273,6 +274,8 @@ export function TableLayers({
   // How far down from the bar the table's top rows run on under the command column (column-reach.ts): taps there reach the canvas, which
   // folds the tray or picks itself, so the outside layer over the column starts under them. 0 when no row reaches under it.
   columnClear?: number;
+  // The quest's numbers or a table row are drawn in the column over the dock, so the other player's window does not open there.
+  columnTaken?: boolean;
   onPreview: (cardId: string) => void;
   // The settings panel's All settings: leave the table for the Settings tab (the game is saved), as the menu's Rules does.
   onAllSettings: () => void;
@@ -354,9 +357,9 @@ export function TableLayers({
         names={names}
         picture={picture}
         hidden={spotlit || peek.words != null}
-        bounds={{ left: insets.left, top: 0, right: screen.width - insets.right, bottom: screen.height - insets.bottom }}
+        bounds={{ left: insets.left, top: insets.top, right: screen.width - insets.right, bottom: screen.height - insets.bottom }}
         barBottom={barBottom}
-        column={{ left: screen.width - insets.right - commandWidth, bottom: anchor }}
+        column={{ left: screen.width - insets.right - commandWidth, bottom: anchor, taken: columnTaken }}
         onPreview={onPreview}
       />
       {reading ? <Pressable testID="reading-scrim" accessibilityRole="button" accessibilityLabel={w.a11yClosePanel} onPress={close} style={{ position: "absolute", top: barBottom, left: 0, right: 0, bottom: 0 }} /> : null}
