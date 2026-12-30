@@ -26,4 +26,10 @@ describe("boardUnlit", () => {
     expect(keysOf(() => false).dim).toBe(false);
     expect(boardUnlit(false, pick, () => false)).toBe(false);
   });
+
+  it("dims nothing while every option is with the other player, and keeps the marks their window draws", () => {
+    const keys = highlightKeys({ game: fixture.state, seat: 0, sheet: pick, choice: { key: "k", ids: [], shares: [] }, panel: false, elsewhere: true });
+    expect(keys.dim).toBe(false);
+    expect(highlightOf(keys).marks.get(a)?.value).toBe(2);
+  });
 });

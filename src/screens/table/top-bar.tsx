@@ -100,6 +100,8 @@ export type TopBarProps = {
   held?: readonly HeldDial[];
   menuOpen: boolean;
   onThreat: (seat: number) => void;
+  // What stands right after a seat's dial, in the dial's own scale: the icon of the other player's window (src/play/chrome/other-player/window-icon.tsx). `captioned`: the dial's label is under its ring.
+  beside?: (seat: number, captioned: boolean, narrow: boolean) => ReactNode;
   onRail: () => void;
   onMenu: () => void;
   // At an online table the Chat pill, drawn beside the menu button; the bar leaves room for it.
@@ -111,7 +113,7 @@ export type TopBarProps = {
   onDialHold?: (seat: number) => void;
 };
 
-export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, asked, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, pausesOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, onRail, onMenu, trail, trailWidth, onDialBoxes, onDialHold }: TopBarProps) {
+export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, asked, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, pausesOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, beside, onRail, onMenu, trail, trailWidth, onDialBoxes, onDialHold }: TopBarProps) {
   const t = useTableTokens();
   const s = useUiScale();
   const screen = useWindowDimensions();
@@ -224,8 +226,8 @@ export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, a
               const theirs = named === undefined ? `${allied ? BREE_SEAT_NAME : `Player ${threat.seat + 1}`} threat` : threat.seat === mySeat ? "Your threat" : `${named}'s threat`;
               const seatSpoken = threats.length > 1 ? theirs : "Threat";
               return (
-                <View key={threat.seat} onLayout={hand?.warn || onDialBoxes ? (event) => onBox(seatDialId(threat.seat), event) : undefined}>
-                <UiScaleContext.Provider value={dialScale(s)}>
+                <View key={threat.seat} style={{ flexDirection: "row", alignItems: "center" }} onLayout={hand?.warn || onDialBoxes ? (event) => onBox(seatDialId(threat.seat), event) : undefined}>
+                <UiScaleContext.Provider value={dialScale(s, beside != null && narrow)}>
                   <ThreatRing
                     threat={threat}
                     label={hand ? hand.label : seatLabel}
@@ -251,6 +253,7 @@ export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, a
                     onHold={onDialHold ? () => onDialHold(threat.seat) : undefined}
                     holdLabel={onDialHold ? pointAtPlaceRow(placeName("threat", { name: allied ? BREE_SEAT_NAME : (names[threat.seat] ?? `Player ${threat.seat + 1}`), mine: threat.seat === mySeat })) : undefined}
                   />
+                  {beside?.(threat.seat, captioned, narrow)}
                 </UiScaleContext.Provider>
                 </View>
               );

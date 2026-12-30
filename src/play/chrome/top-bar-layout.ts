@@ -147,9 +147,10 @@ export function badgeFoot(scale: number): number {
 /**
  * The scale the seat dials are drawn at: Large's at most. The bar's words stop growing at Medium (the tab words do), and at Extra large
  * two seats' dials at the full size are wider than the bar leaves them on a 667 pt phone, so they scroll; at Large's size they fit.
+ * `withIcon`: on such a phone the other player's window icon stands in the row too (other-player/window-icon.tsx), and the dials stop at Medium's size.
  */
-export function dialScale(scale: number): number {
-  return Math.min(scale, UI_SCALES.large);
+export function dialScale(scale: number, withIcon = false): number {
+  return Math.min(scale, withIcon ? UI_SCALES.medium : UI_SCALES.large);
 }
 /** The first player token's diameter under a seat's label, and inside the caption with the gap after it, in points at Medium. In the caption it sits in the pill's round end, on a padding of its own, so the longest seat words ("P2 Used", "P1 Food 2") still fit whole. It overhangs the label's column, so the seat that holds it is no wider than the others and the row never moves as it passes. */
 export const TOKEN_SIZE = 16;

@@ -4,7 +4,7 @@ import { describe, expect, it } from "vitest";
 import { routeKey, tableOpen, type KeyMoment } from "./table-key-route.ts";
 import type { BackLayers } from "../../../play/chrome/back.ts";
 
-const closed: BackLayers = { spotlightOpen: false, scrubOpen: false, peekOpen: false, menuOpen: false, moreOpen: false, linesOpen: false, previewOpen: false, readingOpen: false, overlayOpen: false, panelOpen: false };
+const closed: BackLayers = { spotlightOpen: false, scrubOpen: false, peekOpen: false, menuOpen: false, moreOpen: false, linesOpen: false, previewOpen: false, readingOpen: false, overlayOpen: false, panelOpen: false, windowOpen: false };
 const moment = (change: Partial<KeyMoment> = {}, layers: Partial<BackLayers> = {}): KeyMoment => ({ relayed: true, sheetOpen: false, advance: { shown: false, asks: false }, ...change, layers: { ...closed, ...layers } });
 const space = { kind: "primary" } as const;
 const one = { kind: "button", index: 0 } as const;
@@ -52,7 +52,7 @@ describe("routeKey", () => {
   it("keeps the dock's keys from a layer over the table, but not from a question's own overlay or the tray", () => {
     for (const layer of ["spotlightOpen", "scrubOpen", "menuOpen", "moreOpen", "linesOpen", "previewOpen", "readingOpen"] as const) expect(routeKey(space, moment({}, { [layer]: true }))).toBeNull();
     expect(routeKey(one, moment({}, { overlayOpen: true }))).toEqual({ kind: "dock", slot: 0 });
-    expect(routeKey(space, moment({}, { panelOpen: true }))).toEqual({ kind: "dock", slot: "primary" });
+    expect(routeKey(space, moment({}, { panelOpen: true, windowOpen: false }))).toEqual({ kind: "dock", slot: "primary" });
   });
 
   it("makes Space the quest advance screen's Progress, its dock's keys while the stage asks, and nothing under a preview over it", () => {

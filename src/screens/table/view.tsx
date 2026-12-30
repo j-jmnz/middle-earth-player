@@ -69,6 +69,7 @@ import { TableFrame } from "./frame";
 import { usePausesBridge } from "./use-pauses-bridge";
 import { useTableBack } from "./use-table-back";
 import { TableTopBar } from "./top-bar";
+import { WindowSlot } from "../../play/chrome/other-player/window-icon";
 import { RevealVeilCover } from "../../play/motion/reveal-veil-cover";
 import { useTableLayout } from "./use-table-layout";
 import { goBack } from "../nav/go-back";
@@ -321,6 +322,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
           scenarioDials={dials}
           hands={hands}
           held={held}
+          beside={choice.other ? (dialSeat, captioned, tight) => <WindowSlot store={store} other={choice.other} moment={choice.sheet.key} seat={dialSeat} captioned={captioned} narrow={tight} /> : undefined}
           menuOpen={menuOpen}
           trail={online?.pill} trailWidth={online?.pillWidth}
           onDialBoxes={onDialBoxes} onDialHold={online?.dials?.hold}
@@ -425,6 +427,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
         commandWidth={commandWidth}
         anchorTop={anchor}
         columnClear={columnClear}
+        columnTaken={meterShown || columnClear > 0}
         onPreview={onPreview}
         onAllSettings={() => {
           // The panel closes first, so it is not still open when the player comes back.

@@ -15,7 +15,7 @@ import { questStatNow } from "../phases/quest-stat.ts";
 import { pauseReason } from "../phases/pause-reason.ts";
 import { pauseTrail } from "../phases/pause-trail.ts";
 import { isFreeResponse, passableWindow } from "../phases/stops.ts";
-import { reasonFor, runWords, withReason } from "./dock/pause-dock.ts";
+import { reasonFor, runWords } from "./dock/pause-dock.ts";
 import { turnPause } from "./dock/turn-pause.ts";
 import { useAutoAnswer, useLastMove, useGuide, useSettle } from "./table-hooks.ts";
 import { tableSettings, toggleAlways } from "../../ui/table-settings.ts";
@@ -27,13 +27,13 @@ import { stackHost } from "../readouts/against-the-shadow/stewards-fear.ts";
 import { dropOutcome, targetFromKey } from "../store/selection.ts";
 import { cannotPay } from "./playable/why.ts";
 import { announce } from "../../ui/announce.ts";
-import { notedHeader } from "./dock/words.ts";
-import { readerDock } from "./reader-moment.ts";
+import { momentWords } from "./dock/moment-words.ts";
 import { useReaderChoice } from "./use-reader-choice.ts";
+import { allElsewhere, orInWindow, type OtherChoice } from "./other/other-choice.ts";
+import { useOtherChoice } from "./other/use-other-choice.ts";
 import type { Sheet, SheetNames, Unavailable } from "./sheet-types.ts";
 import { dockExtras } from "./dock/extras.ts";
 import { useWords } from "../../ui/words/index.ts";
-import { withConfirmTime } from "./dock/one-press.ts";
 import { usePeeking } from "../store/use-peek.ts";
 import { useSeatWho } from "../store/use-seat-who.ts";
 import { useStable } from "../../ui/use-stable.ts";
@@ -60,8 +60,8 @@ const NONE: readonly Unavailable[] = [];
 // it closes or what it sent is accepted.
 type Overlay = { sheet: Sheet; game: ScenarioState; panel: boolean; kept: Choice | null };
 
-// The cards the card preview offers Use for, and the Use (preview-use.ts).
-export type TableChoice = PreviewUse & {
+// The cards the card preview offers Use for, and the Use (preview-use.ts). `other`: the other player of a two-handed game (use-other-choice.ts), null at any other table.
+export type TableChoice = PreviewUse & { other: OtherChoice | null } & {
   sheet: Sheet;
   choice: Choice;
   dock: Dock;
@@ -175,7 +175,9 @@ export function useTableChoice({
   // In the Avatars look an attachment is a diamond on its host, and a card of the moment is picked in the row a tap on the host opens (layout/avatar-fan.ts).
   const avatars = useStore(tableSettings, (state) => state.settings.tableLook === "avatars");
   const avatarAttached = useMemo(() => (avatars ? (id: string) => attachedOnAvatar(game, ctx, id) : undefined), [avatars, game, ctx]);
-  const onTable = useMemo(() => onTableFor(game, acting, rowFolded, avatarAttached), [game, acting, rowFolded, avatarAttached]);
+  // In two-handed play a card the other player's window draws is on the table too (use-other-choice.ts).
+  const { drawn, other, tells } = useOtherChoice({ store, ctx, game, sheet });
+  const onTable = useMemo(() => orInWindow(onTableFor(game, acting, rowFolded, avatarAttached), drawn), [game, acting, rowFolded, avatarAttached, drawn]);
   // A moment that is not this one (a new sheet key) ends a peek; while it lasts a tap on a card only previews it.
   const peeking = usePeeking(store, sheet.key);
   const { readerSeed, stayFocus, touch: touchReader, reset: resetReader, onStep } = useReaderChoice({ readerMode, sheet, held, setHeld, peeking, cards: ctx.cards });
@@ -207,8 +209,6 @@ export function useTableChoice({
   const reason = useMemo(() => (live ? null : reasonFor(pauseReason({ game, sheet, legal, settings, off, w }), w)), [live, game, sheet, legal, settings, off, w]);
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
   const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord, free, quiet: hold || (!guideOn && !reader), w });
-  // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).
-  const dock = withReason(readerDock(withConfirmTime(plainDock, confirmTime, w), sheet, readerMode), reason);
   const readout = useMemo(() => readoutFor(game, ctx, sheet, choice, names.card), [game, ctx, sheet, choice, names]);
   // The canvas's props keep their identity while their contents are the same, so a change elsewhere in the game (a threat)
   // does not draw the table again (docs/architecture.md, State). Card ids carry no commas.
@@ -216,18 +216,16 @@ export function useTableChoice({
   const shown = tappedCopy?.key === sheet.key ? tappedCopy : null;
   // A table that limits the allies or the characters a commit may hold adds what is picked to the note and lists the rows it refuses (commit-limit.ts).
   const limit = commitLimitWords(game, ctx, sheet, choice.ids, names);
-  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable), shown, refused: limit?.refused.map((row) => row.id) ?? [] });
+  // What the dock says: the options listed over the table (the tray, the quest advance screen) need no word of the other player's window.
+  const asks = tells && !panelOpen && !hold ? other : null;
+  const { dock, header } = momentWords({ sheet, choice, names, dock: plainDock, header: headerOf(sheet, game, useSeatWho(store)), confirmTime, readerMode, howTo: guideOn || reader, stopsOn, reason, limit: limit?.note ?? null, other: asks }, w);
+  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable), elsewhere: other != null && allElsewhere(sheet, other.hot), shown, refused: limit?.refused.map((row) => row.id) ?? [] });
   const highlight = useMemo((): TableHighlight => highlightOf({ glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey }), [glow, pickedKey, share, dim, markKey, mutedKey, keepKey]);
   const fightNow = fightPreview(game, sheet, choice);
   const fightKey = fightNow ? `${fightNow.enemyId}:${fightNow.kind}:${fightNow.ids.join(",")}` : "";
   const fight = useMemo(() => fightOf(fightKey), [fightKey]);
   // The hand card being played rises whole above the bottom edge.
   const raised = live ? playedCard(live.sheet) : null;
-  const headed = headerOf(sheet, game, useSeatWho(store));
-  const noted = notedHeader(headed, sheet, { readerMode, howTo: guideOn || reader });
-  const baseHeader = limit ? { ...noted, note: [noted.note, limit.note].filter(Boolean).join(" ") } : noted;
-  // While stops are on, the eyebrow says so first (a long eyebrow is cut at its end): the table passes some windows.
-  const header = settings.stopsOn ? { ...baseHeader, step: `Pauses on, ${baseHeader.step}` } : baseHeader;
   const guide = useGuide(settings, game, sheet, legal, live != null, header.note, questStatNow(game, ctx));
   const reset = useCallback(() => {
     setOverlay(null);
@@ -487,6 +485,7 @@ export function useTableChoice({
     undo: undoButton,
     onTap: tapOnTable,
     ...previewUse,
+    other,
     onEmptyTap: emptyTap,
     fan,
     onTile,
