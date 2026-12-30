@@ -78,6 +78,15 @@ describe("the cards of a run", () => {
     expect(session.calls).toBeGreaterThan(0);
   });
 
+  it("reads a cached original again when its card is of another type", async () => {
+    const { cache, rows, session, reader, reads, bodies } = await setup();
+    const run = (type: string) => upscaleCards({ rows: rows.slice(0, 1), types: new Map([["01001", type]]), language: "spanish", cacheDir: cache, log: quiet, loadOriginal: async () => bodies.hero1, session: async () => session, reader });
+    await run("hero");
+    const before = reads.length;
+    await run("event");
+    expect(reads.length).toBe(before + 2);
+  });
+
   it("skips a card whose work is cached: a rerun runs no tile and no OCR", async () => {
     const { cache, rows, types, session, reader, reads } = await setup();
     const options = { rows: rows.slice(0, 2), types, language: "spanish", cacheDir: cache, log: quiet, loadOriginal: async (row: LanguageFile) => (row.code === "01001" ? await picture(60, 80) : await picture(61, 80)), session: async () => session, reader };

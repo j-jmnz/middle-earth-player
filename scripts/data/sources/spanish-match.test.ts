@@ -1,4 +1,4 @@
-// Which of our cards a picture of the site's encounter folder is (spanish-match.ts): the renumbered codes, the site's record and the match.
+// Which of our cards a picture of the site is (spanish-match.ts): the renumbered codes, the site's record and the match.
 import { describe, expect, it } from "vitest";
 
 import { loadCards } from "../load-cards.ts";
@@ -12,6 +12,7 @@ const ours = (code: string): MatchCard => byCode.get(code) ?? (() => { throw new
 const hover = (name: string, type: string, stats: string) => `<div class="content-thumbnail3x"></div><h4 class="tcard-name">${name}</h4><div class="card-info">${type}</div><div class="card-stats">${stats}&nbsp;</div><div class="cardtext">(3)</div>`;
 const stat = (value: string, title: string) => `&nbsp;${value} <span class='icon' title='${title}'></span>`;
 const KING_SPIDER = hover("Rey Araña", "Enemigo", `(20)${stat("2", "Amenaza")}${stat("3", "Ataque")}${stat("1", "Defensa")}${stat("3", "Puntos de impacto")}`);
+const player = (name: string, type: string, cost: string, sphere: string) => `<h4 class="tcard-name">${name}</h4><div class="card-info"><span class='card-type'>${type}. </span> ${cost}</div><div class="card-stats">&nbsp;</div><span class="card-sphere">${sphere}</span>`;
 const DARK_HALLS = hover("Salas Oscuras", "Lugar", `${stat("2", "Amenaza")}&nbsp;(4)&nbsp;`);
 
 describe("the site's codes", () => {
@@ -27,6 +28,14 @@ describe("the site's codes", () => {
   it("put a few cards in each other's place", () => {
     expect(["16022", "16023", "16028"].map((code) => [ours(code).type, siteCodeOf(code)])).toEqual([["treachery", "16028"], ["encounter-side-quest", "16022"], ["enemy", "16023"]]);
     expect(["03070", "03071", "03072", "03073", "03074"].map(siteCodeOf)).toEqual(["03074", "03070", "03072", "03071", "03073"]);
+  });
+
+  it("are the printed numbers for the player cards of two packs whose codes here leave them", () => {
+    const names = { "19004": "Beorning Skin-changer", "19005": "Beorn's Rage", "19006": "Woodmen's Clearing", "19007": "The Hidden Way", "146009": "Orc Disguise", "146010": "Captains of the West", "146013": "Raise the Shire" };
+    expect(Object.keys(names).map((code) => byCode.get(code)?.name)).toEqual(Object.values(names));
+    expect(Object.keys(names).map(siteCodeOf)).toEqual(["19006", "19007", "19004", "19005", "146013", "146009", "146010"]);
+    // The site's own number is the one printed on the card.
+    for (const code of Object.keys(names)) expect(byCode.get(code)?.printings.some((printing) => Number(siteCodeOf(code).slice(-3)) === printing.number), code).toBe(true);
   });
 
   it("give no two cards of ours one code but those The Dread Realm's cards take", () => {
@@ -45,6 +54,16 @@ describe("the site's record", () => {
   it("gives each side's name, the last bracket of a side quest and a quest's stage, without the unique mark or the victory points", () => {
     expect(recordOf(hover("<span class='icon-unique'></span>Asaltar el Castillo / Sin Cuartel", "Misión Secundaria", '(0)&nbsp;(12) <span class="pull-right">Victoria: 10 (9)</span>'))).toEqual({ name: "Asaltar el Castillo", nameB: "Sin Cuartel", type: "Misión Secundaria", numbers: { questPoints: 12 }, stage: null });
     expect(recordOf(hover("Reunir la Leva", "Misión", "(1 C-D)&nbsp;(-)"))).toEqual({ name: "Reunir la Leva", nameB: "Reunir la Leva", type: "Misión", numbers: {}, stage: "1C" });
+  });
+
+  it("gives a player card's cost and sphere, and a hero's Threat", () => {
+    expect(recordOf(player("Cambiapieles Beórnida", "Aliado", "Coste: 2", "Táctica"))).toMatchObject({ name: "Cambiapieles Beórnida", type: "Aliado", cost: "2", sphere: "Táctica" });
+    const hero = recordOf(player("Aragorn", "Héroe", "Amenaza: 12", "Liderazgo"));
+    expect(hero).toMatchObject({ type: "Héroe", sphere: "Liderazgo", numbers: { threat: 12 } });
+    expect(mismatch(ours("01001"), hero)).toBeNull();
+    expect(mismatch(ours("01001"), recordOf(player("Otro", "Héroe", "Amenaza: 9", "Liderazgo")))).toContain("threat 9 on the site, 12 here");
+    expect(recordOf(hover("Otro", "Aliado. Coste: 2", stat("1", "Voluntad")))?.numbers).toEqual({ willpower: 1 });
+    expect(hero?.cost).toBeUndefined();
   });
 
   it("mends the accents of an old code page, and leaves a right name alone", () => {
@@ -74,6 +93,20 @@ describe("the match", () => {
     const orc = hover("Orco Merodeador", "Enemigo", "(35)");
     expect(mismatch(ours("06072"), recordOf(orc))).toBeNull();
     expect(mismatch(ours("06072"), recordOf(orc.replace("Enemigo", "Lugar")))).toContain("ours is of type enemy");
+  });
+
+  it("holds a player card against its type, its sphere and its cost", () => {
+    expect(mismatch(ours("19004"), recordOf(player("Cambiapieles Beórnida", "Aliado", "Coste: 2", "Táctica")))).toBeNull();
+    expect(mismatch(ours("19004"), recordOf(player("Claro de Hombres del Bosque", "Vinculada", "Coste: 0", "Saber")))).toContain("ours is of type ally");
+    expect(mismatch(ours("19005"), recordOf(player("El Camino Oculto", "Evento", "Coste: 2", "Saber")))).toContain("of Saber on the site, tactics here");
+    expect(mismatch(ours("19005"), recordOf(player("Otro", "Evento", "Coste: 2", "Táctica")))).toContain("costs 2 on the site, 1 here");
+  });
+
+  it("does not compare a cost that is no number, and knows a side quest and a contract", () => {
+    expect(mismatch(ours("19035"), recordOf(player("Águila del Norte", "Aliado", "Coste: 0", "Neutral")))).toBeNull();
+    expect(mismatch(ours("12002"), recordOf(player("Vara del Senescal", "Vinculada", "Coste: ", "Liderazgo")))).toBeNull();
+    expect(mismatch(ours("09014"), recordOf(player("Reunir información", "Misión de jugador", "Coste: 0", "Neutral")))).toBeNull();
+    expect(mismatch(ours("22024"), recordOf(player("Le Toca al Saqueador", "Contrato", "Coste: ", "Neutral")))).toBeNull();
   });
 
   it("takes a campaign card only when the site has no record, and any other card only when it has one", () => {
