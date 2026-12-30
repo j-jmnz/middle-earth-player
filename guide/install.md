@@ -2,12 +2,12 @@
 
 # Install
 
-The app isn't in any app store. Get it from the [Releases page](https://github.com/j-jmnz/middle-earth-player/releases). It's free and works offline once installed. Pick your device: [Android](#android), [iPhone and iPad](#iphone-and-ipad), [Windows, macOS and Linux](#windows-macos-and-linux), or [play in a browser](#web-app) with nothing to install.
+The app isn't in any app store. Get it from the [Releases page](https://github.com/j-jmnz/middle-earth-player/releases). It's free, and it plays offline once it is installed. Pick your device: [Android](#android), [iPhone and iPad](#iphone-and-ipad), [Windows, macOS and Linux](#windows-macos-and-linux), or [play in a browser](#web-app) with nothing to install.
 
 | Platform | You need | Download |
 | --- | --- | --- |
 | Android | Android 7.0 or later, 64-bit | `.apk` |
-| iPhone, iPad | iOS 15.1 or later, a free Apple ID, and SideStore or AltStore Classic. A computer once, for setup. | `source.json` or `.ipa` |
+| iPhone, iPad | iOS 16.4 or later, a free Apple ID, and SideStore or AltStore Classic. A computer once, for setup. | `source.json` or `.ipa` |
 | Windows (experimental) | 64-bit | `.exe` installer or portable `.zip` |
 | macOS (experimental) | Apple silicon or Intel | `.dmg` |
 | Linux (experimental) | 64-bit x86 | `.AppImage` or `.deb` |
@@ -49,7 +49,7 @@ Obtainium checks in the background. On Android 12 or later it can update without
 <summary><strong>iPhone and iPad</strong></summary>
 
 1. Set up [SideStore](https://sidestore.io), which refreshes the app on the phone, or [AltStore Classic](https://altstore.io), which refreshes it from AltServer on a computer on the same Wi-Fi. AltStore PAL won't work.
-2. On iOS 16 or later, turn on Developer Mode (Settings, Privacy & Security) and restart.
+2. Turn on Developer Mode (Settings, Privacy & Security) and restart.
 3. In SideStore or AltStore, open Sources, tap +, and add `https://github.com/j-jmnz/middle-earth-player/releases/latest/download/source.json`.
 4. Open the Middle-Earth Player source and tap Free or Get.
 
@@ -81,7 +81,7 @@ The desktop apps aren't signed by Microsoft or Apple, so the first launch shows 
 
 Nobody has tested the app on these handhelds yet. If something fails, please report the model with it.
 
-Saves stay on that computer ([PRIVACY.md](../PRIVACY.md) says where). To update, install the new release over the old one. To move or copy your campaigns, use Settings, Saves, Back up, then Restore on the other computer. The app never updates itself.
+Saves stay on that computer ([PRIVACY.md](../PRIVACY.md) says where). To update, install the new release over the old one. To move or copy your campaigns, use Settings, Saves, Make a backup, then Restore on the other computer. The [online save](questions.md#campaigns-saves-and-updates) does the same with no file. The app tells you when a new version is out, and Download opens the release page; it never installs one itself.
 
 </details>
 
@@ -89,15 +89,15 @@ Saves stay on that computer ([PRIVACY.md](../PRIVACY.md) says where). To update,
 <details>
 <summary><strong>Web app</strong> (any phone, tablet or computer)</summary>
 
-Open [ringsplayer.app](https://ringsplayer.app). Nothing is downloaded from the Releases page. The first time, the app asks how card pictures should come: as you play, all now (a large download, so use Wi-Fi), or only when you ask. After the first open it works with no network. Your campaigns stay in that browser on that device.
+Open [ringsplayer.app](https://ringsplayer.app). Nothing is downloaded from the Releases page. The first time, the app asks how card pictures should come: as you play, all now (a large download, so use Wi-Fi), or only when you ask. After the first open it works with no network. Your campaigns stay in that browser on that device. Play in one tab at a time.
 
-- **iPhone and iPad:** open the address in Safari, tap Share, then Add to Home Screen, then Add. Play from the new icon. Safari deletes the data of a site used in a tab after a week away, and the installed app won't have the games you play in the tab. To bring them over, tap Settings, Saves, Back up, then open the installed app and use Restore. Removing the icon deletes the app's saves, so back up first.
-- **Android:** the Android app plays faster and feels better than the web app, so use it if you can. It comes as a [file](#android), not from the Play Store. Games you play in the web app don't carry over to the Android app. To bring them over, tap Settings, Saves, Back up in the web app, then Restore in the app. The web app shows this notice at each launch until you answer it (Stay in the web app, Close, or a tap outside).
+- **iPhone and iPad:** open the address in Safari, tap Share, then Add to Home Screen, then Add. Play from the new icon. Safari deletes the data of a site used in a tab after a week away, and the installed app won't have the games you play in the tab. To bring them over, open Settings, Saves and tap Make a backup, then open the installed app and use Restore. Removing the icon deletes the app's saves, so make a backup first.
+- **Android:** the Android app plays faster and feels better than the web app, so use it if you can. It comes as a [file](#android), not from the Play Store. Games you play in the web app don't carry over to the Android app. To bring them over, open Settings, Saves in the web app and tap Make a backup, then use Restore in the Android app. The web app shows this notice at each launch until you answer it (Stay in the web app, Close, or a tap outside).
 - **Chrome and Edge:** on a computer, tap the install icon in the address bar, or open Settings, Saves, then Install. On Android, use the browser menu and Install app.
 - **Firefox:** it stays a browser tab, with no install. Firefox asks for permission to keep storage; allow it, so Firefox does not delete your games when the device runs low on room. Your games stay in Firefox on that device.
 - **Browsers inside other apps:** a link opened inside Discord, Facebook or Instagram shows a screen with Open in Safari or Open in Chrome. Use it. The app saves nothing in that window.
 
-Each browser keeps its own saves. To move a game to another browser or device, use Back up there and Restore in the other one. A backup file is the only copy. The app updates itself: when a new version is ready, a ribbon offers Reload. The web app has no haptics except a gamepad's, and sound starts after your first tap.
+Each browser keeps its own saves. To move your games to another browser or device, tap Make a backup in the first and Restore in the second, or sign in on both and use the online save. With neither, this browser holds the only copy. The app updates itself: when a new version is ready, a ribbon offers Reload. The web app has no vibration except a gamepad's, and sound starts after your first tap.
 
 </details>
 

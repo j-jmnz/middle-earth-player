@@ -20,8 +20,8 @@ const { versionCodeOf } = require("../../app.config.js") as { versionCodeOf: (ve
 
 export const SOURCE_NAME = "source.json";
 export const BUNDLE_ID = "com.middleearth.player";
-// React Native's iOS minimum (react-native/scripts/cocoapods/helpers.rb); guide/install.md (Install) says the same.
-export const MIN_IOS = "15.1";
+// Expo's iOS minimum (expo/Expo.podspec), which the released app's Info.plist carries; guide/install.md (Install) says the same.
+export const MIN_IOS = "16.4";
 const DESCRIPTION = "An offline app for playing The Lord of the Rings: The Card Game solo or two-handed, with its campaigns. Fan-made, not affiliated with Fantasy Flight Games.";
 
 export type SourceInput = { repository: string; tag: string; ipaName: string; ipaBytes: number; date: string; notes: string };
