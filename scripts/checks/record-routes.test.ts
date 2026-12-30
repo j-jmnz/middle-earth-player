@@ -18,7 +18,7 @@ import { ROOT } from "../data/paths.ts";
 
 // Three places where the engine picks a record's route by its verbs, from a list kept beside the core. A record whose verbs the list does not name takes
 // the other route without a word, and the mistake shows only when a game reaches the card: the quest card's Setup is skipped, a Shadow fails with
-// "Unimplemented instruction", a campaign card's Setup line is dropped. Each check walks every record of that timing, so a new verb fails here first.
+// "Unimplemented instruction" or loses the card it picked, a campaign card's Setup line is dropped. Each check walks every record of that timing, so a new verb fails here first.
 const questCards = new Set(loadCards().filter((card) => card.type === "quest").map((card) => card.code));
 const records = (timing: string) => EFFECTS.filter((effect) => effect.timing === timing);
 
@@ -84,6 +84,15 @@ describe("record routes", () => {
     const unframed = records("shadow").filter((effect) => !runsInFrame([effect]));
     const failing = unframed.flatMap((effect) => effect.instructions.filter((instruction) => frameOnly.has(instruction.verb)).map((instruction) => `${effect.id}: ${instruction.verb}`));
     expect(failing, "a Shadow record that would fail with \"Unimplemented instruction\": flag its verb `runsInFrame` in its family file (src/catalog/verb-flags.ts)").toEqual([]);
+  });
+
+  it("runs in a frame every Shadow record with an instruction that names a card or player picked before it (144026:A:3): outside a frame the pick is lost", () => {
+    // Each card's Shadow records resolve together, so one verb that needs a frame puts them all in it, and so does a paid cancel. What waits for the end of the attack (AfterAttack) has a frame of its own (combat/attack-end.ts).
+    const byCard = Map.groupBy(records("shadow"), (effect) => effect.cardCode);
+    const unframed = [...byCard.values()].filter((effects) => !runsInFrame(effects) && effects.every((effect) => effect.cancel == null)).flat();
+    // A verb or a value that names the pick: `card: "picked"`, "pickedSeat", DiscardPicked, AttachPickedToPrevious.
+    const lost = unframed.flatMap((effect) => effect.instructions.filter((instruction) => instruction.verb !== "AfterAttack" && /picked|previous/i.test(JSON.stringify(instruction))).map((instruction) => `${effect.id}: ${instruction.verb}`));
+    expect(lost, "a Shadow record that reads a pick no frame keeps: flag the verb that picks `runsInFrame` in its family file (src/catalog/verb-flags.ts)").toEqual([]);
   });
 
   it("holds no Shadow record with a record-level condition: a Shadow runs on instruction-level `when` only (combat/shadow.ts resolveShadowCard)", () => {

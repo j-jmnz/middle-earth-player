@@ -50,6 +50,10 @@ export const ROWS: readonly Row[] = [
   { line: "144055:A:3", name: "Shadow: the attacking enemy gets +1 Attack", layout: {}, act: attack("f3", { shadow: "144055", undefended: true }), expect: damageOn("dh1", 2) },
   { line: "144055:A:3", name: "and +3 instead when it is Gollum", layout: { engaged: [{ code: "144075", seat: 0 }] }, act: attack("144075", { shadow: "144055", undefended: true }), expect: damageOn("dh1", 5) },
 
+  // 144026 A Fell Light: its Shadow in a whole attack, where the defending player is the one the enemy is engaged with (the When Revealed is in verbs.test.ts).
+  { line: "144026:A:3", name: "Shadow: the topmost Undead enemy of the discard pile goes to the staging area, under a card that is not Undead", layout: { discard: ["144016", "144017", "144053"] }, act: attack("f3", { shadow: "144026", undefended: true }), expect: [zone("144017", "staging"), zone("144016", "encounterDiscard"), zone("144053", "encounterDiscard")] },
+  { line: "144026:A:3", name: "and it is not engaged with the defending player, with two players", layout: { ...SECOND_FIRST, discard: ["144018"] }, act: [attack("f3", { shadow: "144026" }), defend("dh2")], expect: zone("144018", "staging") },
+
   // 144064 to 144066 the quest.
   { line: "144064:A:1", name: "Setup: Gollum is put into play engaged with the first player", layout: { ...SECOND_FIRST, setAside: ["144075"], deck: ["place", "place", "f0"] }, act: resolve("144064", "setup"), expect: zone("144075", "engaged") },
   { line: "144065:A:1", name: "When Revealed: with fewer locations in staging than players, cards are discarded until a location is, and it is added to the staging area", layout: { ...TWO, stage: "144065", deck: ["f0", "f3", "place"] }, act: resolve("144065", "whenRevealed"), expect: zone("place", "staging") },

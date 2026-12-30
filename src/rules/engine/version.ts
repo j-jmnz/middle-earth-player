@@ -325,9 +325,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 115, scenarios: ["voyage-across-belegaer", "flight-of-the-stormcaller", "the-city-of-corsairs", "a-storm-on-cobas-haven"], note: "The Duskbringer can add its resource to the pool of any player's hero." },
   { version: 116, scenarios: "all", note: "Merry (Tactics) can ready any other character that took part in the attack, also a ranged character of another player. Pallando can ready an Istari hero of any player." },
   { version: 116, scenarios: "all", note: "Thicket of Spears, Shadows Give Way, Reinforcements and The Great Hunt cost at least 3 resources, 1 from each of 3 heroes, also when another card lowers their cost or plays them. Before, Good Meal made it impossible to pay for them, and Silent Mist or Book of Eldacar let one hero pay it all. Played at no cost, they need no hero's resources." },
+  { version: 117, scenarios: ["the-passage-of-the-marshes"], note: "The Shadow effect of A Fell Light returns the topmost Undead enemy in the encounter discard pile to the staging area. Before, the enemy stayed in the discard pile." },
 ];
 
-export const ENGINE_VERSION = 116;
+export const ENGINE_VERSION = 117;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
