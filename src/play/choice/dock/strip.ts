@@ -11,7 +11,7 @@ export type DockStrip = { row: number; most: number; move: number };
 // The part of the canvas an open choice may cover: the hands stay in sight under it.
 const MOST = 0.66;
 // The dock's empty padding under its last row of pills (Medium's points): it may reach over the half's edge and cover nothing.
-const EMPTY_FOOT = 12;
+const EMPTY_FOOT = 16;
 
 export function dockStrip(a: { row: number; canvas: number; hasMove: boolean }, s: number, text = 1): DockStrip {
   return { row: a.row, most: Math.max(a.row, Math.round(a.canvas * MOST)), move: a.hasMove ? Math.round((MOVE_STRIP * text + MOVE_STRIP_GAP + HEAD_GAP) * s) : 0 };

@@ -113,7 +113,7 @@ function PileReading({ store, ctx, pile, seat, owner, names, picture, sheet, pee
 // draws of them, as one key each: the card's code and picture key ("" for a card the table hides the face of, which is not named: selectors.ts,
 // hidesFace) and what a folded location says of the enemies grappled under it (the count and the Threat they add), so a state that changes
 // none of that does not render it.
-function RowReading({ store, ctx, row, seat, names, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; row: "staging" | "engaged"; seat?: number; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
+function RowReading({ store, ctx, row, seat, owner, names, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; row: "staging" | "engaged"; seat?: number; owner: string; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
   const w = useWords();
   const folds = useStore(store, (state) => state.rowFolds[row]);
   // Both players' engagement rows fold into one list of ids: this row's are the ones engaged with its player.
@@ -136,7 +136,7 @@ function RowReading({ store, ctx, row, seat, names, picture, onRead, onClose }: 
     const [code = "", key = "", grapple = ""] = (rows[at] ?? "").split("\t");
     return listCard(id, code, key, names, picture, ctx.cards, grapple || null, w);
   });
-  return <RowList title={areaOnly ? areaWordsOf(kind).listTitle : foldTitle(row)} cards={cards} onRead={onRead} onClose={onClose} />;
+  return <RowList title={areaOnly ? areaWordsOf(kind).listTitle : foldTitle(row)} owner={owner} cards={cards} onRead={onRead} onClose={onClose} />;
 }
 
 // The set-aside cards the players may read, the copies of one card as one row, and the count of the facedown ones (store/set-aside.ts). The panel subscribes to the list as one string,
@@ -393,7 +393,7 @@ export function TableLayers({
             onClose={close}
           />
         ) : null}
-        {held?.kind === "row" ? <RowReading store={store} ctx={ctx} row={held.row} seat={held.seat} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
+        {held?.kind === "row" ? <RowReading store={store} ctx={ctx} row={held.row} seat={held.seat} owner={owner} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "deckList" ? <DeckListReading store={store} ctx={ctx} deck={held.deck} seat={seat} owner={owner} nameOf={nameOf} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "deckTop" ? <DeckTopReading store={store} ctx={ctx} deck={held.deck} seat={seat} owner={owner} names={names} nameOf={nameOf} picture={picture} onRead={onPreview} onList={() => onReading({ kind: "deckList", deck: held.deck, known: true, seat: held.seat })} onClose={close} /> : null}
         {held?.kind === "setAside" ? <SetAsideReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}

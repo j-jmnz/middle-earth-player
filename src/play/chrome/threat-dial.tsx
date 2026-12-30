@@ -83,6 +83,7 @@ export function ThreatDial({
   captioned,
   short,
   captionDanger,
+  brief,
   onPress,
   onHold,
   holdLabel,
@@ -114,6 +115,7 @@ export function ThreatDial({
   captioned?: boolean;
   short?: string;
   captionDanger?: boolean;
+  brief?: boolean;
   onPress?: () => void;
   // An online table: a long press (a right click on the web, an action for a screen reader) opens the place menu on the seat's dial. The tap is the same.
   onHold?: () => void;
@@ -310,7 +312,7 @@ export function ThreatDial({
                 </View>
               </Animated.View>
             ) : null}
-            {allyWords ? <Text numberOfLines={1} className="text-micro text-muted" style={{ maxWidth: 110 * s }}>{ring}</Text> : null}
+            {allyWords && brief !== true ? <Text numberOfLines={1} className="text-micro text-muted" style={{ maxWidth: 110 * s }}>{ring}</Text> : null}
           </View>
           )}
           {/* The caption: the name under the ring, over its foot, where the row has no room for it beside the ring. It hangs from the row's foot as the change badge does (inside the bar), takes no room in the row, never takes a tap, and gives way to the change badge, which stands in its place. A seat's caption is its letter ("P1"), on gold while the seat is the one asked; a caption in the danger tone then takes the ink of the gold and its "!" is a filled disc (WarnDot). */}

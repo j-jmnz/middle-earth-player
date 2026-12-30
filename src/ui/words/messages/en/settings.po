@@ -623,7 +623,7 @@ msgstr "Shows each sphere's symbol and its total resources above your deck."
 
 #. js-lingui-explicit-id
 msgid "setLineBothPlayers"
-msgstr "In two-handed play, a large window shows Player 1 at the left and Player 2 at the right."
+msgstr "In two-handed play, a large window shows Player 1 at the left and Player 2 at the right. Larger text needs a larger window."
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"

@@ -10,12 +10,12 @@ import { bandHeights, holdsCard, keepsOrder, unitOf, type AvatarSpec } from "./a
 import { withPreviewIn } from "./fight-preview.ts";
 import { placeHand } from "./hand-fan.ts";
 import { CARD_MAX, CARD_MIN, heldRoom, LEFT, VICTORY_FAN, type CardSlot, type CombatMark, type FoldPlace, type HalfPlace, type LayoutOptions, type LayoutViews, type PileViews, type Rect, type TableLayout, type TablePiles } from "./layout.ts";
-import { lookStrip } from "./look-strip.ts";
-import { pileSlot } from "./pile-slot.ts";
+import { lookSlots } from "./look-strip.ts";
+import { attachedSlots, pileSlot, secondPlaces, secondSlots } from "./pile-slot.ts";
 import { placeLocations, placeStage } from "./place-quest.ts";
 import { PLAY_FLOOR, placePlay, playPlan } from "./play-area.ts";
 import { placeEngaged, placeRow, type RowFolding } from "./row-place.ts";
-import { ASPECT, deepestUnder, MIN_TARGET, slotOf, stackedDepth, type Metrics } from "./slots.ts";
+import { ASPECT, deepestUnder, MIN_TARGET, stackedDepth, type Metrics } from "./slots.ts";
 import { HAND_SHOW, metricsOf } from "./table-metrics.ts";
 import { DOWN, downGaps, SLACK } from "./table-spacing.ts";
 import { withTokenRoom } from "./token-room.ts";
@@ -211,15 +211,10 @@ function halvesAt(width: number, height: number, given: readonly [HalfViews, Hal
   placeLocations(views, { activeLocation, secondActiveLocation }, { of: avatarOf, unit: topUnit, scale, band: place.h, counted: true }, slots, peek);
   const folding = (into: FoldPlace[], size: { w: number; h: number }): RowFolding => ({ keep: options.keep, pile: size, folds: into, target, stacks });
   placeRow(views.staging.entries, "staging", staging, top, slots, m, folding(folds, pile), null, specOf(top, topUnit, rowTop));
-  const pileRects: { -readonly [K in keyof TablePiles<Rect>]: TablePiles<Rect>[K] } = { ...own.piles, encounterDeck: pileAt(encounterX), encounterDiscard: pileAt(encounterX + pile.w + gap) };
-  for (const id of SECOND_DECKS) if (piles[id]) pileRects[id] = pileAt(secondX);
-  for (const id of SECOND_DISCARDS) if (piles[id]) pileRects[id] = pileAt(secondX + pile.w + gap);
-  if (piles.victory) pileRects.victory = pileAt(right - pile.w);
-  for (const id of ["encounterDeck", "encounterDiscard", ...SECOND_DECKS, ...SECOND_DISCARDS, "victory"] as const) {
-    const view = piles[id];
-    const rect = pileRects[id];
-    if (view && rect) slots.push(pileSlot(view, rect, undefined));
-  }
+  const encounterDeck = pileAt(encounterX);
+  const encounterDiscard = pileAt(encounterX + pile.w + gap);
+  const pileRects: TablePiles<Rect> = { ...own.piles, encounterDeck, encounterDiscard, ...secondPlaces(piles, { deck: pileAt(secondX), discard: pileAt(secondX + pile.w + gap), victory: pileAt(right - pile.w) }) };
+  slots.push(pileSlot(piles.encounterDeck, encounterDeck, undefined), pileSlot(piles.encounterDiscard, encounterDiscard, undefined), ...secondSlots(piles, pileRects));
 
   seats.forEach((half, at) => {
     const { zones, piles: at2, acting: isActing } = places[at] as HalfPlace;
@@ -229,25 +224,18 @@ function halvesAt(width: number, height: number, given: readonly [HalfViews, Hal
     placeEngaged(half.views.engaged.entries, zones.engaged, card, mine, marks, options.preview?.enemyId ?? null, m, folding(mineFolds, side.pile), options.attacker ?? null, null, specOf(card, unit, rowEngaged));
     if (plan?.avatars) placeAvatarPlay(plan.avatars, zones.play, mine, m);
     else if (plan?.cards) placePlay(plan.cards, zones.play, mine, m);
-    const held = half.piles.deck.attached ?? [];
-    held.forEach((attached, index) => mine.push(slotOf(attached, "play", "attachment", { ...at2.deck, y: at2.deck.y - (held.length - index) * peek })));
+    mine.push(...attachedSlots(half.piles.deck, at2.deck, peek));
     for (const id of ["deck", "discard"] as const) mine.push(pileSlot(half.piles[id], at2[id], half.deckTop, half.deckShown));
     placeHand(half.views.hand.entries, zones.hand, card, mine, { raised: isActing ? (options.raised ?? null) : null, foot: height - bottom - gap, gap, scale });
-    // A pile's id names its seat, so it is the same pile whoever is asked (seat-piles.ts).
+    // A pile's id names its seat, so it is the same pile whoever is asked (store/pile-ids.ts).
     slots.push(...mine.map((slot) => ({ ...slot, ...(slot.kind === "pile" ? { id: seatPile(slot.id, half.seat) } : {}), seat: half.seat, ...(isActing ? {} : { other: true as const }) })));
     folds.push(...mineFolds.map((fold) => ({ ...fold, id: seatPile(fold.id, half.seat) })));
   });
 
   // The cards a Sailing test looked at lie across both halves, since the shared row is short (look-strip.ts).
-  if (options.look && options.look.length > 0) {
-    const whole = { x: gutter, w: width - 2 * gutter };
-    const strips = [...(options.lookLeavesStaging === true ? [] : [staging]), { ...whole, y: own.zones.engaged.y }, { ...whole, y: own.zones.play.y }];
-    const strip = lookStrip(options.look.length, strips, card, gap, target);
-    options.look.forEach((row, index) => {
-      const at = strip.places[index];
-      if (at) slots.push({ ...slotOf(row.card, "encounterDeck", "card", at), faceDown: false, success: row.success });
-    });
-  }
+  const whole = { x: gutter, w: width - 2 * gutter };
+  const strips = [...(options.lookLeavesStaging === true ? [] : [staging]), { ...whole, y: own.zones.engaged.y }, { ...whole, y: own.zones.play.y }];
+  slots.push(...lookSlots(options.look, strips, card, gap, target));
 
   const banded = slots.map((slot) => (slot.kind === "attachment" ? { ...slot, bandPeek: peek * (slot.strip ?? 1), bandFloor: slot.seat == null ? frame.row : handY } : slot));
   return {

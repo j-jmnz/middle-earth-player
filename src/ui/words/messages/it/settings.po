@@ -606,7 +606,7 @@ msgstr "Mostra il simbolo di ogni sfera e le sue risorse totali sopra il tuo maz
 
 #. js-lingui-explicit-id
 msgid "setLineBothPlayers"
-msgstr "A due mani, una finestra grande mostra il giocatore 1 a sinistra e il giocatore 2 a destra."
+msgstr "A due mani, una finestra grande mostra il giocatore 1 a sinistra e il giocatore 2 a destra. Un testo più grande richiede una finestra più grande."
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"

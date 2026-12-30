@@ -4,7 +4,6 @@ import { describe, expect, it } from "vitest";
 import { dockStrip, stripGround, stripRoom } from "./strip.ts";
 import { tableTokens as t } from "../../../ui/tokens.ts";
 
-
 describe("the dock at the end of the shared row", () => {
   it("shares the row with the last move's line, and gives it all to an open choice", () => {
     const strip = dockStrip({ row: 200, canvas: 700, hasMove: true }, 1);

@@ -310,7 +310,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const asideVisit = waitingVisit ?? visits[0];
   const drawn = waitingVisit ? { w: waitingVisit.slot.w * waitingVisit.show.scale, h: waitingVisit.slot.h * waitingVisit.show.scale } : { w: 0, h: 0 };
   const asideW = asideVisit ? asideVisit.slot.w * asideVisit.show.scale : 0;
-  const asideFor = (want: number, least: number) => asideOf({ x: shownAt.x, w: asideW }, width, layout.zones.hand.y, want * s, least * s, s);
+  const asideFor = (want: number, least: number) => asideOf({ x: shownAt.x, w: asideW }, width, layout.zones.hand.y, want * s, least * s, s, layout.halves?.[0]?.box.y);
   const waitingWords = waitingVisit ? { name: nameOf(waitingVisit.slot.code), text: revealFacts?.(waitingVisit.slot.code).text ?? null, result: (lines[waitingVisit.index] ?? []).join(" · ") } : null;
   // A touch on the card that waits opens its preview (hand-gestures.native.ts); set before the frame is drawn, so the first touch on it finds it.
   const waitingId = waitingVisit?.reveal.cardId ?? null;

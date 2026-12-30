@@ -8,15 +8,15 @@
 import type { CardInstance } from "../../rules/core/state.ts";
 
 import type { BasePileId, FightKind, PileId, PileView, SecondPileId, VictoryPileId, ZoneId, ZoneView } from "../store/selectors.ts";
-import { ASPECT, deepestUnder, heldDepth, holdsStrip, MIN_TARGET, slotOf, stackedDepth, type Metrics } from "./slots.ts";
+import { ASPECT, deepestUnder, heldDepth, holdsStrip, MIN_TARGET, stackedDepth, type Metrics } from "./slots.ts";
 import { placeHand } from "./hand-fan.ts";
-import { pileSlot } from "./pile-slot.ts";
+import { attachedSlots, pileSlot, secondPlaces, secondSlots } from "./pile-slot.ts";
 import { placeLocations, placeStage } from "./place-quest.ts";
 import { HAND_SHOW, metricsOf } from "./table-metrics.ts";
 import { placePlay, playPlan } from "./play-area.ts";
 import { placeEngaged, placeRow, type RowFolding } from "./row-place.ts";
 import type { RowReach } from "./row-reach.ts";
-import { lookBands, lookStrip } from "./look-strip.ts";
+import { lookBands, lookSlots } from "./look-strip.ts";
 import type { AreaRole } from "../store/stormcaller-table.ts";
 import { withPreview } from "./fight-preview.ts";
 import { withTokenRoom } from "./token-room.ts";
@@ -368,30 +368,16 @@ function layoutAt(
   if (avatarPlan) placeAvatarPlay(avatarPlan, play, slots, m);
   else if (plan) placePlay(plan, play, slots, m);
   // Each second-slot deck stands in the slot's left place, its discard pile in the right one (only the Corsair and Evil Creatures pairs have one).
-  const pileRects: { -readonly [K in keyof TablePiles<Rect>]: TablePiles<Rect>[K] } = { deck, discard, encounterDeck, encounterDiscard };
-  for (const id of SECOND_DECKS) if (piles[id]) pileRects[id] = secondDeck;
-  for (const id of SECOND_DISCARDS) if (piles[id]) pileRects[id] = secondDiscard;
-  if (piles.victory) pileRects.victory = victory;
+  const pileRects: TablePiles<Rect> = { deck, discard, encounterDeck, encounterDiscard, ...secondPlaces(piles, { deck: secondDeck, discard: secondDiscard, victory }) };
   // An encounter card attached to the deck (Iron Shackles) peeks out above it, drawn before the deck, so the "Deck" label under the deck never
   // covers it; a tap on the deck opens it (table/view.tsx).
-  const held = piles.deck.attached ?? [];
-  held.forEach((attached, at) => slots.push(slotOf(attached, "play", "attachment", { x: deck.x, y: deck.y - (held.length - at) * peek, w: deck.w, h: deck.h })));
+  slots.push(...attachedSlots(piles.deck, deck, peek));
   for (const id of ["deck", "discard", "encounterDeck", "encounterDiscard"] as const) slots.push(pileSlot(piles[id], pileRects[id], options.deckTop, options.deckShown));
-  for (const id of [...SECOND_DECKS, ...SECOND_DISCARDS, "victory"] as const) {
-    const view = piles[id];
-    const rect = pileRects[id];
-    if (view && rect) slots.push(pileSlot(view, rect, undefined));
-  }
+  slots.push(...secondSlots(piles, pileRects));
 
   // A Sailing test's look: the cards come off the encounter deck face up and stand in a strip over staging, then the engagement band and the play band (look-strip.ts).
-  if (options.look && options.look.length > 0) {
-    const bands = lookBands({ zones: { staging, engaged, play } });
-    const strip = lookStrip(options.look.length, options.lookLeavesStaging === true ? bands.slice(1) : bands, card, gap, touch(scale, MIN_TARGET));
-    options.look.forEach((row, index) => {
-      const place = strip.places[index];
-      if (place) slots.push({ ...slotOf(row.card, "encounterDeck", "card", place), faceDown: false, success: row.success });
-    });
-  }
+  const lookRows = lookBands({ zones: { staging, engaged, play } });
+  slots.push(...lookSlots(options.look, options.lookLeavesStaging === true ? lookRows.slice(1) : lookRows, card, gap, touch(scale, MIN_TARGET)));
 
   placeHand(views.hand.entries, hand, card, slots, { raised: options.raised ?? null, foot: height - bottom - gap, gap, scale });
 

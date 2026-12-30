@@ -170,11 +170,11 @@ export function PileList({
  * A row's folded cards (row-fold.ts): the cards that left staging or the engagement area for the fold stack, left to right, on the night
  * panel like a discard pile's list. A row shows the card large and sends nothing.
  */
-export function RowList({ title, cards, onRead, onClose }: { title: string; cards: readonly ListCard[]; onRead: (cardId: string) => void; onClose: () => void }) {
+export function RowList({ title, owner = "", cards, onRead, onClose }: { title: string; owner?: string; cards: readonly ListCard[]; onRead: (cardId: string) => void; onClose: () => void }) {
   const w = useWords();
   return (
     <View testID="row-list" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={w.rowMore({ count: cards.length })} title={title} />
+      <ListHead count={owner + w.rowMore({ count: cards.length })} title={title} />
       <PanelClose testID="row-list-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
         {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.rowEmpty}</Text> : null}

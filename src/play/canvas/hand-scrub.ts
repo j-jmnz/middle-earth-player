@@ -57,6 +57,14 @@ export function fanTilts(count: number): number[] {
   return Array.from({ length: count }, (_, index) => (index - (count - 1) / 2) * turn);
 }
 
+// Where the risen hand starts at the table that shows both players: over the hand as it lies, which is in one half (docs/design-system-table.md, Both players), and inside the canvas. Null elsewhere.
+function restingX(layout: TableLayout, cards: readonly CardSlot[], spreadW: number, width: number, margin: number): number | null {
+  const last = cards.at(-1);
+  if (!layout.halves || !cards[0] || !last) return null;
+  const x = (cards[0].x + last.x + last.w - spreadW) / 2;
+  return Math.max(margin, Math.min(width - margin - spreadW, x));
+}
+
 /**
  * The hand risen and spread across the canvas: whole cards at the scrub's size, the table's card times `SHAPE.scrubScale` whatever the
  * hand's length (user request, 2026-11-01: the risen cards never change size with the number of cards; a long hand's cards are narrowed
@@ -88,7 +96,8 @@ export function spreadLayout(layout: TableLayout, canvas: { width: number; heigh
   // The scale from the card's place in the hand to its place in the spread.
   const scale = w / first.w;
   const step = count > 1 ? Math.min(w + gap, (room - w) / (count - 1)) : 0;
-  const x0 = (canvas.width - ((count - 1) * step + w)) / 2;
+  const spreadW = (count - 1) * step + w;
+  const x0 = restingX(layout, cards, spreadW, canvas.width, (canvas.width - room) / 2) ?? (canvas.width - spreadW) / 2;
   const radius = SHAPE.fanRadius * h;
   const fan = tilts.map((tilt) => ({ tilt, drop: radius * (1 - Math.cos(tilt)) }));
   // The lowest reach of any turned card (its center's drop plus its turned half height) sits at the bottom line; the middle row

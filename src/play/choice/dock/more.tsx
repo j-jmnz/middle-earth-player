@@ -82,7 +82,7 @@ export function MorePopoverView({ more, items, words, commandWidth, insetRight, 
           />
         ))}
       </PopoverFrame>
-      <LinesPopover open={more.lines} top={more.foot} words={words} commandWidth={commandWidth} insetRight={insetRight} onClose={onClose} />
+      <LinesPopover open={more.lines} top={more.foot} words={words} commandWidth={commandWidth} insetRight={insetRight} strip={down} onClose={onClose} />
     </>
   );
 }

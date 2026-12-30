@@ -45,8 +45,8 @@ function sort(store: TableStore, ctx: ReduceContext, by: HandSort): void {
   );
 }
 
-// `top`: the screen y it hangs from beside a dock that hangs from the top (dock/strip.ts); unset, it stands at the dock's foot (`footPad`).
-export function HandSortPopover({ open, footPad, top, store, ctx, commandWidth, insetRight, onClose }: { open: boolean; footPad: number; top?: number; store: TableStore; ctx: ReduceContext; commandWidth: number; insetRight: number; onClose: () => void }) {
+// `top`: the screen y it hangs from beside a dock that hangs from the top (dock/strip.ts); unset, it stands at the dock's foot (`footPad`). `owner`: whose hand it sorts, where both players' hands lie open.
+export function HandSortPopover({ open, footPad, top, owner, store, ctx, commandWidth, insetRight, onClose }: { open: boolean; footPad: number; top?: number; owner?: string; store: TableStore; ctx: ReduceContext; commandWidth: number; insetRight: number; onClose: () => void }) {
   const w = useWords();
   const s = useUiScale();
   const t = useTableTokens();
@@ -63,12 +63,17 @@ export function HandSortPopover({ open, footPad, top, store, ctx, commandWidth, 
       focusRef={first}
       onClose={onClose}
     >
+      {owner ? (
+        <Text testID="hand-sort-owner" className="text-label" style={{ color: t.muted, paddingHorizontal: 10 * s, paddingTop: 8 * s }}>
+          {owner}
+        </Text>
+      ) : null}
       {HAND_SORTS.map((by, index) => {
         const label = groupWord(w.sortHandBy, by);
         return (
           <PopoverRow
             key={by}
-            item={{ testID: `hand-sort-${by}`, label, accessibilityLabel: `${w.sortHand}: ${label}` }}
+            item={{ testID: `hand-sort-${by}`, label, accessibilityLabel: `${owner ? `${owner}, ` : ""}${w.sortHand}: ${label}` }}
             rowRef={index === 0 ? first : undefined}
             onPress={() => {
               onClose();

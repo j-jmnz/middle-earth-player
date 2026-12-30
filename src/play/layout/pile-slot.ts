@@ -2,7 +2,9 @@
 import type { CardInstance } from "../../rules/core/state.ts";
 import { pictureKey } from "../canvas/picture-key.ts";
 import type { PileView } from "../store/selectors.ts";
-import type { CardSlot, Rect } from "./layout.ts";
+import { SECOND_DECKS, SECOND_DISCARDS } from "../store/pile-ids.ts";
+import type { CardSlot, PileViews, Rect, TablePiles } from "./layout.ts";
+import { slotOf } from "./slots.ts";
 
 export function pileSlot(view: PileView, rect: Rect, deckTop: CardInstance | null | undefined, deckShown?: CardInstance | null): CardSlot {
   const top = view.pile === "deck" ? (deckTop ?? deckShown ?? null) : view.top;
@@ -29,4 +31,25 @@ export function pileSlot(view: PileView, rect: Rect, deckTop: CardInstance | nul
   // The victory display: its top on the side it lies, the cards fanned behind it and its Victory points.
   const victory = view.pile === "victory" && top ? { picture: pictureKey(top), fan: (view.fan ?? []).map(pictureKey), points: view.points ?? 0 } : {};
   return view.pile === "deck" && deckTop ? { ...base, ...chained, id: deckTop.id, kind: "card" } : { ...base, ...chained, ...lostIsland, ...victory };
+}
+
+/** The encounter cards attached to a player's deck (Iron Shackles): they peek out above it and are drawn before it, so the label under the deck never covers them. */
+export function attachedSlots(deck: PileView, rect: Rect, peek: number): CardSlot[] {
+  const held = deck.attached ?? [];
+  return held.map((attached, at) => slotOf(attached, "play", "attachment", { x: rect.x, y: rect.y - (held.length - at) * peek, w: rect.w, h: rect.h }));
+}
+
+/** The places of the piles only some games have: the second slot's deck in its left place, its discard pile in the right one, and the victory display. */
+export function secondPlaces(piles: PileViews, at: { deck: Rect; discard: Rect; victory: Rect }): Partial<TablePiles<Rect>> {
+  const own = (ids: readonly (keyof TablePiles<Rect>)[], rect: Rect) => ids.filter((id) => piles[id]).map((id) => [id, rect] as const);
+  return Object.fromEntries([...own(SECOND_DECKS, at.deck), ...own(SECOND_DISCARDS, at.discard), ...own(["victory"], at.victory)]);
+}
+
+/** The slots of those piles. */
+export function secondSlots(piles: PileViews, places: Partial<TablePiles<Rect>>): CardSlot[] {
+  return [...SECOND_DECKS, ...SECOND_DISCARDS, "victory" as const].flatMap((id) => {
+    const view = piles[id];
+    const rect = places[id];
+    return view && rect ? [pileSlot(view, rect, undefined)] : [];
+  });
 }

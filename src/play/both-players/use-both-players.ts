@@ -3,6 +3,7 @@
 import { useEffect } from "react";
 import { useStore } from "zustand";
 
+import { closeOtherWindow } from "../chrome/other-player/window-store.ts";
 import { bothSeats } from "../choice/other/seats.ts";
 import type { TableStore } from "../store/store.ts";
 import { peekTo } from "../store/use-peek.ts";
@@ -16,9 +17,11 @@ export function useBothPlayers(store: TableStore, window: { width: number; heigh
   const reader = useReaderMode();
   const two = useStore(store, (state) => bothSeats(state.game, state) != null);
   const both = wanted && !reader && two && holdsHalves(window.width, window.height, s);
-  // With both players on the table there is nobody to look over at: a peek that was open ends.
+  // With both players on the table there is nobody to look over at: a peek and the other player's window that were open end.
   useEffect(() => {
-    if (both) peekTo(store, null);
+    if (!both) return;
+    peekTo(store, null);
+    closeOtherWindow();
   }, [both, store]);
   return both;
 }

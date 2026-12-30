@@ -606,7 +606,7 @@ msgstr "Mostra o símbolo de cada esfera e o total de recursos dela acima do seu
 
 #. js-lingui-explicit-id
 msgid "setLineBothPlayers"
-msgstr "A duas mãos, uma janela grande mostra o jogador 1 à esquerda e o jogador 2 à direita."
+msgstr "A duas mãos, uma janela grande mostra o jogador 1 à esquerda e o jogador 2 à direita. Um texto maior precisa de uma janela maior."
 
 #. js-lingui-explicit-id
 msgid "setLineTableLook"

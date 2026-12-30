@@ -44,7 +44,7 @@ import { advanceButton, advanceFace, advanceGrid, advanceSides, advanceWords, re
 import { QuestAdvanceView } from "../../play/readouts/quest-advance-view";
 import { HalfDials } from "../../play/both-players/half-dials";
 import { useBothPlayers } from "../../play/both-players/use-both-players";
-import { dockStrip } from "../../play/choice/dock/strip";
+import { dockStrip, stripRoom } from "../../play/choice/dock/strip";
 import { halvesDock, halvesFrame } from "../../play/layout/halves";
 import { useQuestAdvance } from "../../play/readouts/use-quest-advance";
 import { usePeek } from "../../play/store/use-peek";
@@ -193,7 +193,10 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup"), sortHand: handSort.show }, online?.resign ?? localResign(w), online ? () => setResigning(true) : undefined, online?.hands);
   const extras = handSort.pill ? [...choice.extras, handSort.pill] : choice.extras;
   const dockRow = { width: dockTextWidth(halfDock ?? commandWidthOf(screen.width, s, screen.small), s), s, text: screen.fontScale };
-  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockRow.width, trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras, w });
+  const strip = both && size ? dockStrip({ row: halvesFrame(size.width, size.height, s).row, canvas: size.height, hasMove: choice.move != null }, s, screen.fontScale) : null;
+  // The dock at the end of the shared row has that row's room, not a column's.
+  const dockRoomLess = strip && size ? size.height - stripRoom(strip, choice.panelOpen) : 0;
+  const aidsFolded = foldAids({ height: screen.height - dockRoomLess, s, text: screen.fontScale, insets, width: dockRow.width, trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras, w });
   const pills = dockPills(extras, aidsFolded, dockRow);
   const sortOnDock = [...pills.pills, ...pills.more].some((item) => item.testID === SORT_ID);
   const request = online?.request ?? null;
@@ -235,7 +238,6 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, numbersTaken, headMode, barTop, barBottom, stageArea, narrow, columnClear } = useTableLayout({
     screen, insets, s, bannerRoom: connectionRoom + (seatNotice ? SEAT_BAND_ROOM * s : 0), canvasX: size?.x ?? 0, columnHeight, dockHeight, planDock, numbersRow, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live, dock: halfDock,
   });
-  const strip = both && size ? dockStrip({ row: halvesFrame(size.width, size.height, s).row, canvas: size.height, hasMove: choice.move != null }, s, screen.fontScale) : null;
   const onThreat = (threatSeat: number) => { choice.foldOutside(); setReading(!both && peek.tap(threatSeat) ? null : { kind: "threat", seat: threatSeat }); };
   // The seat threat dials' places (an online table's), published again when the room above the canvas or the scale moves.
   const onDialBoxes = useDialSpots(online?.dials?.publish, peekRoom, s);
@@ -485,7 +487,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
       {online ? <ResignAsk open={resigning} words={online.resign} onClose={() => setResigning(false)} onConfirm={() => { setResigning(false); store.getState().dispatch({ type: "Resign" }); }} /> : null}
       <UpdateTableMenu open={menuOpen} nav={nav} without={menuWithout} ctx={ctx} state={{ store, nameOf, intents }} top={barBottom} right={insets.right + 8 * s} bottom={insets.bottom + 8 * s} onClose={() => setMenuOpen(false)} onSelect={onMenuRow} />
       <MorePopoverView more={more} items={pills.more} words={{ title: choice.header.lead + choice.header.title, guide: choice.guide, note: choice.header.note, unavailable: choice.unavailable, result: choice.readout?.result, refusal }} commandWidth={commandWidth} insetRight={insets.right} down={both} onClose={more.close} />
-      <HandSortPopover open={handSort.open} footPad={footPad} top={both ? barBottom + 8 * s : undefined} store={store} ctx={ctx} commandWidth={commandWidth} insetRight={insets.right} onClose={handSort.close} />
+      <HandSortPopover open={handSort.open} footPad={footPad} top={both ? barBottom + 8 * s : undefined} owner={both ? w.seatLabel({ player: peek.shown + 1 }) : undefined} store={store} ctx={ctx} commandWidth={commandWidth} insetRight={insets.right} onClose={handSort.close} />
       {/* Since your last move comes after the quest advance screen: that layer makes every other layer of the page inert while it is open (src/ui/web/modal-layers.ts), so a sheet opened over it could not be pressed. */}
       {advance.shown ? null : (online?.since?.(line ?? choice.header.title) ?? null)}
     </TableFrame>
