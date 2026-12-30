@@ -22,14 +22,14 @@ import { tableSettings, toggleAlways } from "../../ui/table-settings.ts";
 import type { Moment } from "../store/outcome.ts";
 import { readoutFor, type Readout } from "../readouts/readout.ts";
 import { useReaderMode, useScreenReader } from "../../ui/screen-reader.ts";
-import { hidesFace, actingSeat, isDead, isLooked, onTableFor } from "../store/selectors.ts";
+import { hidesFace, actingSeat, isDead, isLooked } from "../store/selectors.ts";
 import { stackHost } from "../readouts/against-the-shadow/stewards-fear.ts";
 import { dropOutcome, targetFromKey } from "../store/selection.ts";
 import { cannotPay } from "./playable/why.ts";
 import { announce } from "../../ui/announce.ts";
 import { momentWords } from "./dock/moment-words.ts";
 import { useReaderChoice } from "./use-reader-choice.ts";
-import { allElsewhere, orInWindow, type OtherChoice } from "./other/other-choice.ts";
+import { allElsewhere, type OtherChoice } from "./other/other-choice.ts";
 import { useOtherChoice } from "./other/use-other-choice.ts";
 import type { Sheet, SheetNames, Unavailable } from "./sheet-types.ts";
 import { dockExtras } from "./dock/extras.ts";
@@ -119,7 +119,7 @@ export function useTableChoice({
   onPreview,
   onPile,
   onOutcome,
-  hold = false,
+  hold = false, both = false,
 }: {
   store: TableStore;
   ctx: ReduceContext;
@@ -134,6 +134,7 @@ export function useTableChoice({
   onOutcome: () => void;
   // A screen over the table holds the moment (the quest advance screen): the table answers nothing for the player meanwhile, and the options sit on that screen, so the dock's waiting words say "above" (dockFor, surface panel).
   hold?: boolean;
+  both?: boolean; // The table shows both players (both-players/use-both-players.ts).
 }): TableChoice {
   const w = useWords();
   const game = useStore(store, (state) => state.game);
@@ -175,9 +176,8 @@ export function useTableChoice({
   // In the Avatars look an attachment is a diamond on its host, and a card of the moment is picked in the row a tap on the host opens (layout/avatar-fan.ts).
   const avatars = useStore(tableSettings, (state) => state.settings.tableLook === "avatars");
   const avatarAttached = useMemo(() => (avatars ? (id: string) => attachedOnAvatar(game, ctx, id) : undefined), [avatars, game, ctx]);
-  // In two-handed play a card the other player's window draws is on the table too (use-other-choice.ts).
-  const { drawn, other, tells } = useOtherChoice({ store, ctx, game, sheet });
-  const onTable = useMemo(() => orInWindow(onTableFor(game, acting, rowFolded, avatarAttached), drawn), [game, acting, rowFolded, avatarAttached, drawn]);
+  // In two-handed play a card of the other player is on the table too: in their window, or in their half (use-other-choice.ts).
+  const { onTable, other, tells } = useOtherChoice({ store, ctx, game, sheet, folded: rowFolded, avatarAttached, both });
   // A moment that is not this one (a new sheet key) ends a peek; while it lasts a tap on a card only previews it.
   const peeking = usePeeking(store, sheet.key);
   const { readerSeed, stayFocus, touch: touchReader, reset: resetReader, onStep } = useReaderChoice({ readerMode, sheet, held, setHeld, peeking, cards: ctx.cards });
@@ -219,7 +219,7 @@ export function useTableChoice({
   // What the dock says: the options listed over the table (the tray, the quest advance screen) need no word of the other player's window.
   const asks = tells && !panelOpen && !hold ? other : null;
   const { dock, header } = momentWords({ sheet, choice, names, dock: plainDock, header: headerOf(sheet, game, useSeatWho(store)), confirmTime, readerMode, howTo: guideOn || reader, stopsOn, reason, limit: limit?.note ?? null, other: asks }, w);
-  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable), elsewhere: other != null && allElsewhere(sheet, other.hot), shown, refused: limit?.refused.map((row) => row.id) ?? [] });
+  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable), elsewhere: other != null && allElsewhere(sheet, other.hot), both, shown, refused: limit?.refused.map((row) => row.id) ?? [] });
   const highlight = useMemo((): TableHighlight => highlightOf({ glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey }), [glow, pickedKey, share, dim, markKey, mutedKey, keepKey]);
   const fightNow = fightPreview(game, sheet, choice);
   const fightKey = fightNow ? `${fightNow.enemyId}:${fightNow.kind}:${fightNow.ids.join(",")}` : "";

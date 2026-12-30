@@ -4,11 +4,12 @@
 import type { ListedDeck } from "../store/deck-contents.ts";
 import type { PileId } from "../store/selectors.ts";
 
-export type Reading = { kind: "threat"; seat: number } | { kind: "pauses" } | { kind: "settings"; music?: true } | { kind: "pile"; pile: PileId } | { kind: "row"; row: "staging" | "engaged" } | { kind: "log"; latest?: boolean } | { kind: "island" } | { kind: "dial"; id: string } | { kind: "stagingThreat" } | { kind: "setAside" } | { kind: "deckList"; deck: ListedDeck; known?: true } | { kind: "deckTop"; deck: ListedDeck };
+// `seat`: whose pile or row it is, at the table that shows both players (docs/design-system-table.md, Both players); unset, the shown seat's.
+export type Reading = { kind: "threat"; seat: number } | { kind: "pauses" } | { kind: "settings"; music?: true } | { kind: "pile"; pile: PileId; seat?: number } | { kind: "row"; row: "staging" | "engaged"; seat?: number } | { kind: "log"; latest?: boolean } | { kind: "island" } | { kind: "dial"; id: string } | { kind: "stagingThreat" } | { kind: "setAside" } | { kind: "deckList"; deck: ListedDeck; known?: true; seat?: number } | { kind: "deckTop"; deck: ListedDeck; seat?: number };
 
 /** What Back leaves open: the table settings under their Music for this scenario, the known cards of a deck under the deck list opened from them, and nothing under any other panel. */
 export function readingBack(now: Reading | null): Reading | null {
-  if (now?.kind === "deckList" && now.known) return { kind: "deckTop", deck: now.deck };
+  if (now?.kind === "deckList" && now.known) return { kind: "deckTop", deck: now.deck, seat: now.seat };
   return now?.kind === "settings" && now.music ? { kind: "settings" } : null;
 }
 

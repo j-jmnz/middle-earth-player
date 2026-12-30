@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fieldCap, SEARCH_WIDTH, fillsWidth, gutter, isLargeWindow, heightUnderKeyboard, isShortWindow, isSmallPhone, isSmallTable, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, tabsAtSide, SETTING_WORDS_MIN } from "./size-class.ts";
+import { ACTION_GROUP, BUTTON_MIN, EXPANDED_MIN, LARGE_MIN, MEDIUM_ACTION_GROUP, MEDIUM_MIN, READABLE, SIDEBAR, WIDE, barFrame, capWidth, columnsFor, fieldCap, SEARCH_WIDTH, fillsWidth, gutter, isHalvesScreen, isLargeWindow, heightUnderKeyboard, isShortWindow, isSmallPhone, isSmallTable, isTabletScreen, measuredWidth, paneWidths, roomWidth, rowPads, showsRail, sidePads, sizeClass, settingLineStyles, tabsAtSide, SETTING_WORDS_MIN } from "./size-class.ts";
 
 describe("size class", () => {
   it("tells a tablet by its shorter side", () => {
@@ -260,5 +260,12 @@ describe("fieldCap", () => {
     expect(fieldCap("compact", 1)).toBeUndefined();
     expect(fieldCap("medium", 1)).toEqual({ maxWidth: SEARCH_WIDTH });
     expect(fieldCap("expanded", 1.5, 420)).toEqual({ maxWidth: 630 });
+  });
+
+  it("tells a screen that can show both players' halves by its longer and its shorter side, and never a phone's", () => {
+    expect(isHalvesScreen(1000, 640)).toBe(true);
+    expect(isHalvesScreen(768, 1024)).toBe(true);
+    expect(isHalvesScreen(932, 430)).toBe(false);
+    expect(isHalvesScreen(430, 932)).toBe(false);
   });
 });

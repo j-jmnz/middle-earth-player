@@ -54,6 +54,8 @@ export type MotionOptions = {
   grappledFrom?: (cardId: string) => string | null;
   // The code a card showed in the state before when it now shows the other face of the same double-sided card (its `other` is that code), or null: a card that only changed code, or lay facedown, does not turn.
   turnedFrom?: (cardId: string) => string | null;
+  // The seat whose deck or discard pile the card is in now, or null: at the table that shows both players a card goes to its owner's pile, whichever half it stood in.
+  pileSeat?: (cardId: string) => number | null;
 };
 
 /** The code a card showed in `prev` when it now shows the other face of the same double-sided card (`other` is the code it showed, as every flip writes it), else null: a card that only changed code does not turn. */
@@ -102,6 +104,12 @@ function from(slot: CardSlot, origin: { x: number; y: number; w: number; h: numb
 /** True when nothing about the slot moves. */
 export function still(motion: Motion): boolean {
   return motion.dx === 0 && motion.dy === 0 && motion.scale === 1 && motion.fromRot === motion.toRot && motion.fromOpacity === 1 && !motion.flip && motion.land == null;
+}
+
+// The pile a card comes off or goes to. At the table that shows both players (layout/halves.ts) a deck or a discard pile is the one of the seat given.
+function ownPile(layout: TableLayout, pile: PileId, seat: number | undefined): Rect | null {
+  const half = layout.halves?.find((one) => one.seat === seat);
+  return (pile === "deck" || pile === "discard" ? half?.piles[pile] : undefined) ?? layout.piles[pile] ?? null;
 }
 
 /**
@@ -167,7 +175,7 @@ export function motionsBetween(
     if (slot.zone === "hand") {
       const delay = Math.min(drawn, SHAPE.maxStagger) * MOTION.stagger.ms;
       drawn += 1;
-      motions.set(slot.id, { ...from(slot, next.piles.deck, 0, 0.4), flip: !slot.faceDown, delay, arc: SHAPE.arc });
+      motions.set(slot.id, { ...from(slot, ownPile(next, "deck", slot.seat) ?? next.piles.deck, 0, 0.4), flip: !slot.faceDown, delay, arc: SHAPE.arc });
     } else if (slot.kind === "shadow") {
       motions.set(slot.id, from(slot, next.piles.encounterDeck, 0, 0.4));
     } else if (slot.success != null) {
@@ -205,7 +213,7 @@ export function motionsBetween(
     if (slot.faceDown) continue;
     const zone = zoneNow(slot.id);
     // The pile of that name, when the card went to one (a discard pile, a deck). The engine's Uncharted deck is the Grotto deck's pile in a Grotto game: a location shuffled back into it glides there.
-    const pile = zone === "unchartedDeck" ? (next.piles.unchartedDeck ?? next.piles.grottoDeck ?? null) : zone != null && zone in next.piles ? (next.piles[zone as PileId] ?? null) : null;
+    const pile = zone === "unchartedDeck" ? (next.piles.unchartedDeck ?? next.piles.grottoDeck ?? null) : zone != null && zone in next.piles ? ownPile(next, zone as PileId, options.pileSeat?.(slot.id) ?? slot.seat) : null;
     if (pile) {
       const a = center(slot);
       const b = center(pile);

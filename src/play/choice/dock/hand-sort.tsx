@@ -45,7 +45,8 @@ function sort(store: TableStore, ctx: ReduceContext, by: HandSort): void {
   );
 }
 
-export function HandSortPopover({ open, footPad, store, ctx, commandWidth, insetRight, onClose }: { open: boolean; footPad: number; store: TableStore; ctx: ReduceContext; commandWidth: number; insetRight: number; onClose: () => void }) {
+// `top`: the screen y it hangs from beside a dock that hangs from the top (dock/strip.ts); unset, it stands at the dock's foot (`footPad`). `owner`: whose hand it sorts, where both players' hands lie open.
+export function HandSortPopover({ open, footPad, top, owner, store, ctx, commandWidth, insetRight, onClose }: { open: boolean; footPad: number; top?: number; owner?: string; store: TableStore; ctx: ReduceContext; commandWidth: number; insetRight: number; onClose: () => void }) {
   const w = useWords();
   const s = useUiScale();
   const t = useTableTokens();
@@ -54,20 +55,25 @@ export function HandSortPopover({ open, footPad, store, ctx, commandWidth, inset
   return (
     <PopoverFrame
       open={open}
-      place={{ right: insetRight + commandWidth + MORE_GAP * s, bottom: Math.round(footPad) }}
+      place={{ right: insetRight + commandWidth + MORE_GAP * s, ...(top == null ? { bottom: Math.round(footPad) } : { top: Math.round(top) }) }}
       width={MORE_WIDTH * s}
-      origin="100% 100%"
+      origin={top == null ? "100% 100%" : "100% 0%"}
       ids={{ layer: "hand-sort-layer", scrim: "hand-sort-scrim", popover: "hand-sort-popover" }}
       closeLabel={w.a11yCloseSortHand}
       focusRef={first}
       onClose={onClose}
     >
+      {owner ? (
+        <Text testID="hand-sort-owner" className="text-label" style={{ color: t.muted, paddingHorizontal: 10 * s, paddingTop: 8 * s }}>
+          {owner}
+        </Text>
+      ) : null}
       {HAND_SORTS.map((by, index) => {
         const label = groupWord(w.sortHandBy, by);
         return (
           <PopoverRow
             key={by}
-            item={{ testID: `hand-sort-${by}`, label, accessibilityLabel: `${w.sortHand}: ${label}` }}
+            item={{ testID: `hand-sort-${by}`, label, accessibilityLabel: `${owner ? `${owner}, ` : ""}${w.sortHand}: ${label}` }}
             rowRef={index === 0 ? first : undefined}
             onPress={() => {
               onClose();

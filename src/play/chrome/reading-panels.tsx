@@ -129,6 +129,7 @@ function ListHead({ count, title }: { count: string; title: string }) {
  */
 export function PileList({
   title,
+  owner = "",
   cards,
   playable = [],
   onRead,
@@ -136,6 +137,8 @@ export function PileList({
   onClose,
 }: {
   title: string;
+  // Whose pile it is, before the count ("Player 2 · "), on the table that shows both players; the deck lists have it too.
+  owner?: string;
   cards: readonly ListCard[];
   playable?: readonly string[];
   onRead: (cardId: string) => void;
@@ -147,7 +150,7 @@ export function PileList({
   const ordered = [...cards.filter((card) => plays.includes(card.id)), ...cards.filter((card) => !plays.includes(card.id))];
   return (
     <View testID="pile-list" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={w.pileCount({ count: cards.length })} title={title} />
+      <ListHead count={owner + w.pileCount({ count: cards.length })} title={title} />
       <PanelClose testID="pile-list-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
         {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.pileEmpty}</Text> : null}
@@ -167,11 +170,11 @@ export function PileList({
  * A row's folded cards (row-fold.ts): the cards that left staging or the engagement area for the fold stack, left to right, on the night
  * panel like a discard pile's list. A row shows the card large and sends nothing.
  */
-export function RowList({ title, cards, onRead, onClose }: { title: string; cards: readonly ListCard[]; onRead: (cardId: string) => void; onClose: () => void }) {
+export function RowList({ title, owner = "", cards, onRead, onClose }: { title: string; owner?: string; cards: readonly ListCard[]; onRead: (cardId: string) => void; onClose: () => void }) {
   const w = useWords();
   return (
     <View testID="row-list" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={w.rowMore({ count: cards.length })} title={title} />
+      <ListHead count={owner + w.rowMore({ count: cards.length })} title={title} />
       <PanelClose testID="row-list-close" onPress={onClose} paper={false} />
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
         {cards.length === 0 ? <Text className="text-center text-body text-muted">{w.rowEmpty}</Text> : null}
@@ -222,11 +225,11 @@ function GroupedRows({ cards, prefix, onRead }: { cards: readonly ListCard[]; pr
  * a muted line under it says that the list has no order and shows no place, and each printed card is a row with its copies ("Forest Spider ×3"), grouped under its encounter set or its
  * type. A row shows the printed card large and sends nothing.
  */
-export function DeckList({ title, cards, total, onRead, onClose }: { title: string; cards: readonly ListCard[]; total: number; onRead: (code: string) => void; onClose: () => void }) {
+export function DeckList({ title, owner = "", cards, total, onRead, onClose }: { title: string; owner?: string; cards: readonly ListCard[]; total: number; onRead: (code: string) => void; onClose: () => void }) {
   const w = useWords();
   return (
     <View testID="deck-list" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={w.deckListHead({ count: total })} title={title} />
+      <ListHead count={owner + w.deckListHead({ count: total })} title={title} />
       <PanelClose testID="deck-list-close" onPress={onClose} paper={false} />
       <Text className="mt-1 text-center text-label text-muted">{w.deckListNote}</Text>
       <ScrollView className="mt-3" style={{ flexShrink: 1 }}>
@@ -241,11 +244,11 @@ export function DeckList({ title, cards, total, onRead, onClose }: { title: stri
  * The cards the player knows on top of a deck, from a tap on it (store/seen-top.ts), on the frame of a discard pile's list: the count over the title, a muted line that counts the cards under
  * them, then the cards from the top down, numbered, over the button that opens the deck's list. A row shows the card large and sends nothing.
  */
-export function DeckTop({ title, cards, below, onRead, onList, onClose }: { title: string; cards: readonly ListCard[]; below: number; onRead: (cardId: string) => void; onList: () => void; onClose: () => void }) {
+export function DeckTop({ title, owner = "", cards, below, onRead, onList, onClose }: { title: string; owner?: string; cards: readonly ListCard[]; below: number; onRead: (cardId: string) => void; onList: () => void; onClose: () => void }) {
   const w = useWords();
   return (
     <View testID="deck-top" collapsable={false} style={{ flexShrink: 1 }}>
-      <ListHead count={w.deckTopHead({ count: cards.length })} title={title} />
+      <ListHead count={owner + w.deckTopHead({ count: cards.length })} title={title} />
       <PanelClose testID="deck-top-close" onPress={onClose} paper={false} />
       {below > 0 ? (
         <Text testID="deck-top-below" className="mt-1 text-center text-label text-muted">

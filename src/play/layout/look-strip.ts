@@ -2,7 +2,8 @@
 // up in a strip laid over staging, at the table's card size. One band holds as many as its width allows a gap apart, then squeezed to 44 pt steps; past one
 // band the strip uses the engagement band, then the play band; past three bands the cards overlap closer than 44 pt, and a tap in a look only previews. The strip is
 // never folded (row-fold.ts). Pure.
-import type { Rect } from "./layout.ts";
+import type { CardSlot, LayoutOptions, Rect } from "./layout.ts";
+import { slotOf } from "./slots.ts";
 
 export type Band = { x: number; y: number; w: number };
 export type Place = { x: number; y: number; w: number; h: number };
@@ -68,4 +69,14 @@ export const MEDALLION = 22;
 /** Where the medallion stands on a placed card: centred on its foot edge. */
 export function medallionAt(place: Place, scale: number): { cx: number; cy: number; r: number } {
   return { cx: place.x + place.w / 2, cy: place.y + place.h, r: (MEDALLION / 2) * scale };
+}
+
+/** The slots of the cards looked at, face up in their strip; none without a look. */
+export function lookSlots(look: LayoutOptions["look"], bands: readonly Band[], card: { w: number; h: number }, gap: number, target: number): CardSlot[] {
+  if (!look || look.length === 0) return [];
+  const { places } = lookStrip(look.length, bands, card, gap, target);
+  return look.flatMap((row, index) => {
+    const place = places[index];
+    return place ? [{ ...slotOf(row.card, "encounterDeck", "card", place), faceDown: false, success: row.success }] : [];
+  });
 }

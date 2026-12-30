@@ -5,27 +5,35 @@ import { useStore } from "zustand";
 
 import { otherWindow } from "../../chrome/other-player/window-store.ts";
 import { actingSeat, onTableFor } from "../../store/selectors.ts";
-import { castOf, otherSeat, playerSeats, type SeatCast } from "./seats.ts";
+import { bothSeats, castOf, otherSeat, playerSeats, type SeatCast } from "./seats.ts";
 import type { ReduceContext, ScenarioState, TableStore } from "../../store/store.ts";
 import { useReaderMode } from "../../../ui/screen-reader.ts";
 import type { Sheet } from "../sheet-types.ts";
-import { hotCards, type OtherChoice } from "./other-choice.ts";
+import { hotCards, orInWindow, type OtherChoice } from "./other-choice.ts";
 
 const NO_CAST: SeatCast = { enemies: [], characters: [] };
 
-/** `drawn`: the cards the window draws. `tells`: the dock says where those cards are (the window is closed). */
-export function useOtherChoice({ store, ctx, game, sheet }: { store: TableStore; ctx: ReduceContext; game: ScenarioState; sheet: Sheet }): { drawn: ReadonlySet<string>; other: OtherChoice | null; tells: boolean } {
+/**
+ * `onTable`: whether a card is drawn whole for the open choice, in the window or on the table itself. `folded` and `avatarAttached` as onTableFor reads them. `tells`: the dock says where the other player's
+ * cards are (the window is closed). `both`: the table shows both players (docs/design-system-table.md, Both players), so every card of theirs is on it and there is no window.
+ */
+export function useOtherChoice({ store, ctx, game, sheet, folded, avatarAttached, both }: { store: TableStore; ctx: ReduceContext; game: ScenarioState; sheet: Sheet; folded: ReadonlySet<string>; avatarAttached?: (cardId: string) => boolean; both: boolean }): { onTable: (cardId: string) => boolean; other: OtherChoice | null; tells: boolean } {
   const mySeat = useStore(store, (state) => state.mySeat);
   const spectating = useStore(store, (state) => state.spectating);
   // A screen reader's choice is listed on paper, the other player's cards too, so the dock sends it to no window.
   const reader = useReaderMode();
   const open = useStore(otherWindow, (state) => state.open);
-  const two = playerSeats(game, { mySeat, spectating }) != null;
-  const seat = otherSeat(game, { mySeat, spectating });
+  const two = !both && playerSeats(game, { mySeat, spectating }) != null;
+  const seat = both ? null : otherSeat(game, { mySeat, spectating });
   const cast = useMemo(() => (seat == null ? NO_CAST : castOf(game, ctx, seat)), [game, ctx, seat]);
-  const drawn = useMemo(() => new Set([...cast.enemies, ...cast.characters]), [cast]);
+  const onTable = useMemo(() => {
+    const own = onTableFor(game, actingSeat(game), folded, avatarAttached);
+    if (!both) return orInWindow(own, new Set([...cast.enemies, ...cast.characters]));
+    const halves = (bothSeats(game, { mySeat, spectating }) ?? []).map((one) => onTableFor(game, one, folded, avatarAttached));
+    return (id: string) => own(id) || halves.some((has) => has(id));
+  }, [game, folded, avatarAttached, both, cast, mySeat, spectating]);
   // A character of theirs that fights an enemy of the asked player is drawn beside it, on the asked player's own table.
   const hot = useMemo(() => hotCards(sheet, cast, onTableFor(game, actingSeat(game))), [sheet, cast, game]);
   const other = useMemo((): OtherChoice | null => (two ? { seat, cast, hot } : null), [two, seat, cast, hot]);
-  return { drawn, other, tells: !open && !reader };
+  return { onTable, other, tells: !open && !reader };
 }

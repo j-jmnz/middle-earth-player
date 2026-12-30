@@ -156,6 +156,7 @@ src/ui/                 the design system (see the table above)
 src/play/               the table
   store/  canvas/  layout/  motion/  spotlight/  phases/      state and selectors; the Skia table; zone geometry; card motion; the combat spotlight; the phase rail and the pauses
   choice/ (dock/)  readouts/  words/  cards/  chrome/         sheets, the tray and the dock; numbers and banners; choice wording (words/scenarios/ holds the modules named for a scenario or a mechanic family, words/scenarios/angmar/ the Angmar Awakened table words, words/asks/ the asks files); card text and preview; top bar, menu, panels
+  both-players/         the table that shows both players: whether it does, and each half's threat dial (its geometry is layout/halves.ts, its canvas pieces canvas/both/)
   dream-chaser/         the Dream-chaser table pieces (the Island Map, the Heading dial)
   scenarios/            table tests that play one scenario
 src/screens/            the app around the table

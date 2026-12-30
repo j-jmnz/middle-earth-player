@@ -13,7 +13,9 @@ import { loadCards } from "../../../scripts/data/load-cards.ts";
 import { tableFromLayout } from "../../../test/harness/layout.ts";
 import { buildTable } from "../../../test/harness/scene.ts";
 
-import { cardSize, HAND_SHOW, handCardSize, tableLayout } from "../layout/layout.ts";
+import { handCardSize } from "../layout/hand-fan.ts";
+import { cardSize, tableLayout } from "../layout/layout.ts";
+import { HAND_SHOW } from "../layout/table-metrics.ts";
 import { hitSlot } from "../layout/hits.ts";
 import { inspectTargets, onTableFor, pileSelector, PILES, threatSelector, zoneSelector, type PileId, type PileView, type ZoneId } from "./selectors.ts";
 import { draggableIds, dropOutcome, dropRects, dropTargets, targetFromKey, targetKey } from "./selection.ts";

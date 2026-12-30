@@ -10,6 +10,7 @@
 import type { MouseHand, Stepped } from "./hand-hover.ts";
 import { slotBounds } from "../../layout/hits.ts";
 import type { Rect, TableLayout } from "../../layout/layout.ts";
+import { inHand as ofHand } from "../../layout/slots.ts";
 import { altAlone, bareAlt } from "../../../ui/web/table-shortcuts.ts";
 import { leavesCanvas, underPointer } from "./hand-pointer.ts";
 import { altLookTarget } from "./alt-look-place.ts";
@@ -101,7 +102,7 @@ export function bindAltLookEvents(d: AltLookEvents): () => void {
     const box = target.getBoundingClientRect();
     const { card: inHand, slot: under, target: card } = underPointer(hand.current, stepped.current, where.x, where.y, d.index());
     // On hover leaves the hand's cards alone: the hand already lifts the card under the pointer, so a second, full card would show it twice. Alt still shows one.
-    if (hover && (inHand >= 0 || under?.zone === "hand")) return show(null);
+    if (hover && (inHand >= 0 || (under != null && ofHand(under)))) return show(null);
     const shown = altLookTarget(card, layout.slots);
     // A hand card is where it is drawn: lifted when it is the lifted one, else where it rests.
     const held = inHand >= 0 ? layout.slots.find((slot) => slot.id === hand.current.ids[inHand] && slot.kind === "card") : under;

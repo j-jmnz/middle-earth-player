@@ -32,4 +32,10 @@ describe("stopHoldingClear", () => {
     expect(stopHoldingClear(touchSlop(small, 32 * small), 8 * small)).toBeCloseTo(1);
     expect(stopHoldingClear(touchSlop(1, 32), 8)).toBe(0);
   });
+
+  it("starts its band under the shared row where the dock stands at that row's end", () => {
+    const aside = asideOf({ x: 400, w: 200 }, 1100, 600, 300, 180, 1, 206);
+    expect(aside.top).toBe(214);
+    expect(aside.bottom).toBe(592);
+  });
 });

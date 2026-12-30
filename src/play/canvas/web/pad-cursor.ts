@@ -2,6 +2,7 @@
 // layout; web/pad-table.ts holds the table it works on and web/pad-cursor-layer.tsx draws the ring. The hand is one place to the cursor: standing on it raises it, as LB and RB do (web/hand-keys.ts).
 import { bandBounds, hitBounds, hitSlot, shownBounds } from "../../layout/hits.ts";
 import type { CardSlot, Rect } from "../../layout/layout.ts";
+import { inHand } from "../../layout/slots.ts";
 import { contextTarget } from "./hand-pointer.ts";
 
 /** The cursor's place that is the whole hand. */
@@ -30,7 +31,7 @@ export function cursorSpots(slots: readonly CardSlot[], glow: ReadonlySet<string
   const spots: CursorSpot[] = [];
   const hand: CardSlot[] = [];
   slots.forEach((slot, index) => {
-    if (slot.zone === "hand") {
+    if (inHand(slot)) {
       hand.push(slot);
       return;
     }

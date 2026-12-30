@@ -169,6 +169,16 @@ describe("the table's panel", () => {
     expect(ids("hover")).not.toContain("setting:fullCard");
   });
 
+  it("draws Show both players on a screen that holds two halves only, in Appearance and in the table's Display group", () => {
+    const large: SettingsPlatform = { ...PHONE, bothPlayers: true };
+    expect(homeOf("bothPlayers")).toBe("look");
+    expect(rowsFor(["sphereTally", "bothPlayers"], PHONE)).toEqual(["sphereTally"]);
+    expect(rowsFor(["sphereTally", "bothPlayers"], large)).toEqual(["sphereTally", "bothPlayers"]);
+    expect(panelGroupsFor(large, false).find((group) => group.id === "display")?.rows).toEqual(["tableLook", "portraitSize", "scale", "sphereTally", "bothPlayers"]);
+    expect(ids("two-handed", large)).toContain("setting:bothPlayers");
+    expect(ids("two-handed")).not.toContain("setting:bothPlayers");
+  });
+
   it("draws Screen orientation on the phone's Appearance page only, and finds it by the words a player uses", () => {
     const app: SettingsPlatform = { ...PHONE, turns: true };
     expect(homeOf("orientation")).toBe("look");

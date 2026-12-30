@@ -9,7 +9,7 @@ import type { DockExtra } from "./buttons.tsx";
 import { LinesPopover } from "./lines-popover.tsx";
 import type { Unavailable } from "../sheet-types.ts";
 import { PopoverFrame, PopoverRow, type PressableRef } from "../../../ui/popover-frame.tsx";
-import { useUiScale } from "../../../ui/ui-scale.ts";
+import { touch, useUiScale } from "../../../ui/ui-scale.ts";
 import { useWords } from "../../../ui/words/index.ts";
 
 export const MORE_WIDTH = 220;
@@ -51,7 +51,8 @@ export function useMorePopover(count: number, key: string): MorePopover {
 // On a dense dock the readout's result and the refusal are fixed slots, so the "i" also holds them whole.
 export type DockWords = { title: string; guide: string | null; note: string | null; unavailable: readonly Unavailable[]; result?: string | null; refusal?: string | null };
 
-export function MorePopoverView({ more, items, words, commandWidth, insetRight, onClose }: { more: MorePopover; items: readonly DockExtra[]; words: DockWords; commandWidth: number; insetRight: number; onClose: () => void }) {
+// `down`: the dock hangs from the top of the screen (dock/strip.ts), so the More popover opens down from the pill's own height.
+export function MorePopoverView({ more, items, words, commandWidth, insetRight, down = false, onClose }: { more: MorePopover; items: readonly DockExtra[]; words: DockWords; commandWidth: number; insetRight: number; down?: boolean; onClose: () => void }) {
   const screen = useWindowDimensions();
   const w = useWords();
   const s = useUiScale();
@@ -61,9 +62,9 @@ export function MorePopoverView({ more, items, words, commandWidth, insetRight, 
     <>
       <PopoverFrame
         open={more.open}
-        place={{ right: insetRight + commandWidth + MORE_GAP * s, bottom: Math.max(0, Math.round(screen.height - foot)) }}
+        place={{ right: insetRight + commandWidth + MORE_GAP * s, ...(down ? { top: Math.max(0, Math.round(foot - touch(s, 44))) } : { bottom: Math.max(0, Math.round(screen.height - foot)) }) }}
         width={MORE_WIDTH * s}
-        origin="100% 100%"
+        origin={down ? "100% 0%" : "100% 100%"}
         ids={{ layer: "dock-more-layer", scrim: "dock-more-scrim", popover: "dock-more-popover" }}
         closeLabel={w.a11yCloseMoreList}
         focusRef={first}
@@ -81,7 +82,7 @@ export function MorePopoverView({ more, items, words, commandWidth, insetRight, 
           />
         ))}
       </PopoverFrame>
-      <LinesPopover open={more.lines} top={more.foot} words={words} commandWidth={commandWidth} insetRight={insetRight} onClose={onClose} />
+      <LinesPopover open={more.lines} top={more.foot} words={words} commandWidth={commandWidth} insetRight={insetRight} strip={down} onClose={onClose} />
     </>
   );
 }

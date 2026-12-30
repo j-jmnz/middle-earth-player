@@ -21,6 +21,9 @@ export const PEEK = 10;
 // The sizes the layout works in, at one UI scale.
 export type Metrics = { scale: number; gutter: number; gap: number; peek: number; handMin: number; mark: number };
 
+/** A hand card of the player asked now: at the table that shows both players (halves.ts) the other player's hand is drawn too, and is read, not played. */
+export const inHand = (slot: CardSlot): boolean => slot.zone === "hand" && slot.kind === "card" && slot.other !== true;
+
 export function slotOf(card: CardInstance, zone: SlotZone, kind: SlotKind, rect: Rect, landscape = false, tilt = 0): CardSlot {
   return {
     ...rect,

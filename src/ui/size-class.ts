@@ -95,6 +95,19 @@ export function isTabletScreen(width: number, height: number): boolean {
   return Math.min(width, height) >= TABLET_MIN_SIDE;
 }
 
+/** The smallest window whose table holds both players' halves (docs/design-system-table.md, Both players), in logical points: two halves with cards of about 60 pt. */
+const HALVES_MIN = { width: 1000, height: 640 };
+
+/** Whether a window holds both players' halves of the table at a UI scale. */
+export function holdsHalves(windowWidth: number, windowHeight: number, scale: number): boolean {
+  return windowWidth >= HALVES_MIN.width * scale && windowHeight >= HALVES_MIN.height * scale;
+}
+
+/** Whether a screen, however it is held, can have a window that holds both halves: no phone's can. Settings offers Show both players only there. */
+export function isHalvesScreen(width: number, height: number): boolean {
+  return holdsHalves(Math.max(width, height), Math.min(width, height), 1);
+}
+
 /** The window's size class, from its width in screen points and the UI scale. */
 export function sizeClass(windowWidth: number, scale = 1): SizeClass {
   const logical = windowWidth / scale;

@@ -158,3 +158,23 @@ export function pileIds(game: ScenarioState, pile: PileId, seat: number): readon
       return game.victory;
   }
 }
+
+// At the table that shows both players (layout/halves.ts) a player's own piles and fold stack name their seat ("pile:deck@1"), so each keeps its id whoever is asked.
+const SEAT_MARK = "@";
+
+/** The id of a seat's own pile at the table that shows both players. */
+export const seatPile = (id: string, seat: number): string => `${id}${SEAT_MARK}${seat}`;
+
+/** A pile's id without its seat, and the seat it names: null on a shared pile, and on every pile of a table that shows one seat. */
+export function pileOfSeat(id: string): { pile: string; seat: number | null } {
+  const at = id.lastIndexOf(SEAT_MARK);
+  return at < 0 ? { pile: id, seat: null } : { pile: id.slice(0, at), seat: Number(id.slice(at + 1)) };
+}
+
+/** The seat whose deck or discard pile holds the card, or null when it is in neither. */
+export function pileSeatOf(game: Pick<ScenarioState, "seats" | "cards">, cardId: string): number | null {
+  const zone = game.cards[cardId]?.zone;
+  if (zone !== "deck" && zone !== "discard") return null;
+  const seat = game.seats.findIndex((one) => one[zone].includes(cardId));
+  return seat < 0 ? null : seat;
+}

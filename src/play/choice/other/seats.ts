@@ -18,6 +18,14 @@ export function playerSeats(game: ScenarioState, at: TwoSeats): readonly [number
   return seats.length === 2 && first != null && second != null ? [first, second] : null;
 }
 
+/**
+ * The two seats the table can show side by side (docs/design-system-table.md, Both players): a local two-handed game with no third seat at the table (the Bree-landers') and one staging area, since the halves
+ * share it. A player out of the game keeps their half.
+ */
+export function bothSeats(game: ScenarioState, at: TwoSeats): readonly [number, number] | null {
+  return game.ally != null || game.separate === true ? null : playerSeats(game, at);
+}
+
 /** The player who is not asked now: null at a table that has no window, while the Bree-landers' seat is asked, and once that player is out of the game. */
 export function otherSeat(game: ScenarioState, at: TwoSeats): number | null {
   const seats = playerSeats(game, at);

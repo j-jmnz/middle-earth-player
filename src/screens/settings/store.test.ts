@@ -259,6 +259,14 @@ describe("parseSettings sphere totals", () => {
   });
 });
 
+describe("parseSettings both players", () => {
+  it("is off by default, reads only a flag and round-trips on", () => {
+    expect(DEFAULT_SETTINGS.bothPlayers).toBe(false);
+    expect(parseSettings({ bothPlayers: 1 }).bothPlayers).toBe(false);
+    expect(parseSettings(JSON.parse(JSON.stringify({ ...DEFAULT_SETTINGS, bothPlayers: true }))).bothPlayers).toBe(true);
+  });
+});
+
 describe("parseSettings starting resources", () => {
   it("is off by default and reads only a flag", () => {
     expect(DEFAULT_SETTINGS.startingResources).toBe(false);

@@ -8,6 +8,7 @@
 // motionScale, as the dock's ARM_MS does.
 import { MIN_TARGET, type CardSlot, type Rect, type TableLayout } from "../layout/layout.ts";
 import { contains, hitSlot } from "../layout/hits.ts";
+import { inHand } from "../layout/slots.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
 import type { ScrubRoom } from "./scrub-pose.ts";
 import { touch } from "../../ui/ui-scale.ts";
@@ -44,7 +45,7 @@ export const NO_SPREAD: Spread = { ids: [], slots: [], centers: [], scale: 1, to
 
 /** The hand's slots in order. */
 export function handSlots(layout: TableLayout): CardSlot[] {
-  return layout.slots.filter((slot) => slot.zone === "hand" && slot.kind === "card");
+  return layout.slots.filter(inHand);
 }
 
 /**
@@ -54,6 +55,14 @@ export function handSlots(layout: TableLayout): CardSlot[] {
 export function fanTilts(count: number): number[] {
   const turn = count > 1 ? Math.min(SHAPE.fanStep, SHAPE.fanMax / (count - 1)) : 0;
   return Array.from({ length: count }, (_, index) => (index - (count - 1) / 2) * turn);
+}
+
+// Where the risen hand starts at the table that shows both players: over the hand as it lies, which is in one half (docs/design-system-table.md, Both players), and inside the canvas. Null elsewhere.
+function restingX(layout: TableLayout, cards: readonly CardSlot[], spreadW: number, width: number, margin: number): number | null {
+  const last = cards.at(-1);
+  if (!layout.halves || !cards[0] || !last) return null;
+  const x = (cards[0].x + last.x + last.w - spreadW) / 2;
+  return Math.max(margin, Math.min(width - margin - spreadW, x));
 }
 
 /**
@@ -87,7 +96,8 @@ export function spreadLayout(layout: TableLayout, canvas: { width: number; heigh
   // The scale from the card's place in the hand to its place in the spread.
   const scale = w / first.w;
   const step = count > 1 ? Math.min(w + gap, (room - w) / (count - 1)) : 0;
-  const x0 = (canvas.width - ((count - 1) * step + w)) / 2;
+  const spreadW = (count - 1) * step + w;
+  const x0 = restingX(layout, cards, spreadW, canvas.width, (canvas.width - room) / 2) ?? (canvas.width - spreadW) / 2;
   const radius = SHAPE.fanRadius * h;
   const fan = tilts.map((tilt) => ({ tilt, drop: radius * (1 - Math.cos(tilt)) }));
   // The lowest reach of any turned card (its center's drop plus its turned half height) sits at the bottom line; the middle row
@@ -152,7 +162,7 @@ export function startsScrub(spread: Spread, slots: readonly CardSlot[], x: numbe
   "worklet";
   if (spread.ids.length === 0) return false;
   const slot = hit >= 0 ? slots[hit] : undefined;
-  if (slot) return slot.zone === "hand";
+  if (slot) return slot.zone === "hand" && slot.other !== true;
   return contains(spread.strip, x, y);
 }
 
@@ -160,7 +170,7 @@ export function startsScrub(spread: Spread, slots: readonly CardSlot[], x: numbe
 export function startCard(spread: Spread, slots: readonly CardSlot[], x: number, y: number): number {
   "worklet";
   const slot = slots[hitSlot(slots, x, y)];
-  const pressed = slot && slot.zone === "hand" ? spread.ids.indexOf(slot.id) : -1;
+  const pressed = slot && slot.zone === "hand" && slot.other !== true ? spread.ids.indexOf(slot.id) : -1;
   return pressed >= 0 ? pressed : cardAt(spread, x);
 }
 

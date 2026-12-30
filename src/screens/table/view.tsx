@@ -18,7 +18,7 @@ import { isDense } from "../../play/choice/dock/budget";
 import { HandSortPopover, useHandSort } from "../../play/choice/dock/hand-sort";
 import { MorePopoverView, useMorePopover } from "../../play/choice/dock/more";
 import { railFor } from "../../play/phases/rail";
-import { dialTicksSelector, threatSelector } from "../../play/store/selectors";
+import type { SeatThreat } from "../../play/store/selectors";
 import type { ReduceContext, TableStore } from "../../play/store/store";
 import { createHandoff } from "../../play/spotlight/handoff";
 import { PicturedCanvas, PicturedSpotlight } from "./pictured";
@@ -42,7 +42,10 @@ import { earlierStageSides, previewCards, readCode } from "../../play/cards/tabl
 import { nameOfCard, pictureKey } from "../../play/canvas/picture-key";
 import { advanceButton, advanceFace, advanceGrid, advanceSides, advanceWords, revealLines } from "../../play/readouts/quest-advance";
 import { QuestAdvanceView } from "../../play/readouts/quest-advance-view";
-import { seatDialLimit } from "../../play/readouts/threat-level";
+import { HalfDials } from "../../play/both-players/half-dials";
+import { useBothPlayers } from "../../play/both-players/use-both-players";
+import { dockStrip, stripRoom } from "../../play/choice/dock/strip";
+import { halvesDock, halvesFrame } from "../../play/layout/halves";
 import { useQuestAdvance } from "../../play/readouts/use-quest-advance";
 import { usePeek } from "../../play/store/use-peek";
 import { AreaSummary } from "../../play/canvas/area-summary";
@@ -57,9 +60,7 @@ import { CommandHead } from "../../play/readouts/command-head-view";
 import { dockWithNumbers, NUMBERS_ROW } from "../../play/readouts/command-head";
 import { useSteady } from "../../play/choice/dock/steady";
 import type { RowFeet } from "../../play/layout/column-reach";
-import { useDefenseTokens } from "../../play/readouts/fortress";
-import { useScenarioDials, useSeatMarks } from "../../play/readouts/scenario-dials";
-import { campaignTokens, heldDials, nightmareCardId, usePursuitReadout, widgetReadouts } from "../../play/readouts/widgets";
+import { useBarReads } from "./use-bar-reads";
 import { whyNotChosen } from "../../play/choice/playable/why";
 import { ledgerLine, sideText } from "../../play/cards/ledger";
 import { ruleTip, scenarioRuleDoc } from "../rules/glossary";
@@ -99,6 +100,8 @@ function setupCodes(game: { cards: Readonly<Record<string, { zone: string; code:
 
 export type { OnlineBits, OnlineRequest } from "./online-bits";
 
+// The bar draws no seat dial while each half has its own.
+const NO_THREATS: readonly SeatThreat[] = [];
 // The dock with nothing to press: the line stands in its title.
 const NO_DOCK: Dock = { primary: null, why: null, secondary: [], single: false };
 
@@ -117,12 +120,14 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const game = useStore(store, (state) => state.game);
   const resumed = useStore(store, (state) => state.resumed);
   const refusal = useStore(store, (state) => state.refusal);
-  const threatOf = useMemo(() => threatSelector(), []);
-  const threats = useStore(store, (state) => threatOf(state.game));
   const seatNames = useStore(store, (state) => state.seatNames);
   // A spectator is no seat: the dials name both players (the store keeps the home seat the table is drawn from).
   const mySeat = useStore(store, (state) => (state.spectating ? null : state.mySeat));
   const peek = usePeek(store);
+  // Both players of a two-handed game side by side (docs/design-system-table.md, Both players), and the dock's width there.
+  const both = useBothPlayers(store, screen, s);
+  const halfDock = both ? halvesDock(screen.width - insets.left - insets.right, s) : null;
+  const halves = useMemo(() => (halfDock == null ? null : { dock: halfDock }), [halfDock]);
   // The last move's line rings the cards it names on the canvas, which reads them from here (beat-store.ts).
   const [beats] = useState(createBeats);
   const ctx = session.ctx;
@@ -159,6 +164,8 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
 
   // Names, spheres, pictures and not-applied marks by picture key (card-lookups.ts).
   const { nameOf, sphereOf, lostIsland, ownSide, pictureOf, names, inactive, revealFacts } = useCardLookups(session, store);
+  const reads = useBarReads({ store, ctx, game, nameOf, seat: peek.shown });
+  const { threats, nightmareId } = reads;
   // Read from the state the canvas holds and the seat it draws, never from the store in a render.
   const { info, avatars } = useCanvasReads(ctx);
   const rail = useMemo(() => railFor(game), [game]);
@@ -177,7 +184,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const { facts, success, onPreview, onPile, detailsOf, headingDial, island } = useTableWiring({ store, ctx, game, setReading, setPreview });
   // The stage the quest just advanced to, shown large until Progress (src/play/readouts/quest-advance.ts); the table answers nothing meanwhile.
   const advance = useQuestAdvance(store);
-  const choice = useTableChoice({ store, ctx, names, beats, onPreview, onPile, onOutcome, hold: advance.held });
+  const choice = useTableChoice({ store, ctx, names, beats, onPreview, onPile, onOutcome, hold: advance.held, both });
   // A card shown large reads its picture from the cache, so it is described again when a file lands (pictureAt) while it is up.
   const revision = useImageRevision(preview != null || advance.shown != null);
   // The quiet pills: Undo and up to two others, or Undo and More, or every one behind More at a larger text size when the room is short (dock/extras.ts); More opens a popover (dock/more.tsx).
@@ -185,8 +192,11 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const handSort = useHandSort(store, choice.overlayOpen || choice.sheet.kind === "outcome", choice.resetKey);
   const onMenuRow = useMenuRow(store, nav, { closeMenu: () => setMenuOpen(false), setReading, clearPreview: () => setPreview(null), showSetup: () => setListed("setup"), sortHand: handSort.show }, online?.resign ?? localResign(w), online ? () => setResigning(true) : undefined, online?.hands);
   const extras = handSort.pill ? [...choice.extras, handSort.pill] : choice.extras;
-  const dockRow = { width: dockTextWidth(commandWidthOf(screen.width, s, screen.small), s), s, text: screen.fontScale };
-  const aidsFolded = foldAids({ height: screen.height, s, text: screen.fontScale, insets, width: dockRow.width, trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras, w });
+  const dockRow = { width: dockTextWidth(halfDock ?? commandWidthOf(screen.width, s, screen.small), s), s, text: screen.fontScale };
+  const strip = both && size ? dockStrip({ row: halvesFrame(size.width, size.height, s).row, canvas: size.height, hasMove: choice.move != null }, s, screen.fontScale) : null;
+  // The dock at the end of the shared row has that row's room, not a column's.
+  const dockRoomLess = strip && size ? size.height - stripRoom(strip, choice.panelOpen) : 0;
+  const aidsFolded = foldAids({ height: screen.height - dockRoomLess, s, text: screen.fontScale, insets, width: dockRow.width, trayOpen: choice.panelOpen, dock: choice.dock, readout: choice.readout, refusal, extras, w });
   const pills = dockPills(extras, aidsFolded, dockRow);
   const sortOnDock = [...pills.pills, ...pills.more].some((item) => item.testID === SORT_ID);
   const request = online?.request ?? null;
@@ -218,24 +228,6 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
     setSize((current) => (current && current.width === width && current.height === height && current.x === x ? current : { width, height, x }));
   };
 
-  // The staging enemies' engagement costs, marked on each dial's meter: the one staging area's for every dial, and once stages are separate each seat's own.
-  const tickOf = useMemo(() => dialTicksSelector(ctx), [ctx]);
-  const tickKey = useStore(store, (state) => tickOf(state.game));
-  const ticks = useMemo(() => tickKey.split("|").map((key) => (key === "" ? [] : key.split(",").map(Number))), [tickKey]);
-  // What the dials and bar read of the game, derived once for each state; the campaign card's tokens are rebuilt only when its name or count changes.
-  const widgets = useMemo(() => widgetReadouts(game), [game]);
-  const campaign = useMemo(() => campaignTokens(game, ctx.effects, nameOf, peek.shown), [game, ctx, nameOf, peek.shown]);
-  const tokenName = campaign?.name ?? null;
-  const tokenCount = campaign?.tokens ?? null;
-  const tokenCard = campaign?.cardId ?? null;
-  const tokens = useMemo(() => (tokenName == null || tokenCount == null || tokenCard == null ? null : { name: tokenName, tokens: tokenCount, cardId: tokenCard }), [tokenName, tokenCount, tokenCard]);
-  const held = useMemo(() => heldDials(game, nameOf, (code) => ctx.cards.get(code)?.type === "enemy"), [game, nameOf, ctx]);
-  const pursuit = usePursuitReadout(game);
-  const defense = useDefenseTokens(game, nameOf);
-  const dials = useScenarioDials(game, ctx, nameOf);
-  const hands = useSeatMarks(game, ctx);
-  // The Nightmare setup card next to the quest deck, on Nightmare: the Eye in the top bar opens it.
-  const nightmareId = useMemo(() => nightmareCardId(game), [game]);
   const questNumbers = choice.readout?.kind === "quest" && choice.readout.stats.length > 0;
   // The sat-down notice (src/screens/online/sat-down) takes a band under the connection banner, so it covers no control of the bar.
   const seatNotice = useSeatNotice();
@@ -244,8 +236,9 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const planDock = useSteady(dockWithNumbers(dockHeight, numbersRow, questNumbers && !dockHasNumbers));
   // The plan of the command column's room, the reach of the top rows and the spotlight's screen (use-table-layout.ts).
   const { commandWidth, footPad, peekRoom, reach, room, bare, meterShown, numbersTaken, headMode, barTop, barBottom, stageArea, narrow, columnClear } = useTableLayout({
-    screen, insets, s, bannerRoom: connectionRoom + (seatNotice ? SEAT_BAND_ROOM * s : 0), canvasX: size?.x ?? 0, columnHeight, dockHeight, planDock, numbersRow, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live,
+    screen, insets, s, bannerRoom: connectionRoom + (seatNotice ? SEAT_BAND_ROOM * s : 0), canvasX: size?.x ?? 0, columnHeight, dockHeight, planDock, numbersRow, feet, peekWords: peek.words != null, separate: game.separate === true, questNumbers, scaleLive: scale.live, dock: halfDock,
   });
+  const onThreat = (threatSeat: number) => { choice.foldOutside(); setReading(!both && peek.tap(threatSeat) ? null : { kind: "threat", seat: threatSeat }); };
   // The seat threat dials' places (an online table's), published again when the room above the canvas or the scale moves.
   const onDialBoxes = useDialSpots(online?.dials?.publish, peekRoom, s);
   // How a card code is shown large, by picture key (src/play/canvas/picture-key.ts): the preview's cards and the advanced stage.
@@ -301,48 +294,49 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
         {online?.banner?.(insets.top) ?? null}
         {seatNotice ? <SeatNoticeBand notice={seatNotice} compact top={insets.top + connectionRoom} left={0} right={0} /> : null}
         <TableTopBar
-          threats={threats}
+          threats={both ? NO_THREATS : threats}
           seatNames={seatNames} ally={game.ally}
           mySeat={mySeat}
           acting={peek.acting} asked={peek.asked}
           viewed={peek.viewed}
-          life={widgets.life}
-          burdenDeck={widgets.burdenDeck}
-          tokens={tokens}
+          life={reads.life}
+          burdenDeck={reads.burdenDeck}
+          tokens={reads.tokens}
           heading={headingDial} island={island}
           onIsland={() => setReading({ kind: "island" })}
           onNightmare={nightmareId ? () => onPreview(nightmareId) : null}
           onDial={onPreview} onDialPile={onPile} onDialReading={(id) => setReading({ kind: "dial", id })} rail={rail}
           stopAhead={stopAhead} pausesOpen={pausesOpen}
           narrow={narrow} areas={game.separate === true}
-          ticks={ticks}
-          limits={threats.map((threat) => seatDialLimit(game, threat.seat))}
-          pursuit={pursuit}
-          defense={defense}
-          scenarioDials={dials}
-          hands={hands}
-          held={held}
+          ticks={reads.ticks}
+          limits={reads.limits}
+          pursuit={reads.pursuit}
+          defense={reads.defense}
+          scenarioDials={reads.scenarioDials}
+          hands={reads.hands}
+          held={reads.held}
           beside={choice.other ? (dialSeat, captioned, tight) => <WindowSlot store={store} other={choice.other} moment={choice.sheet.key} seat={dialSeat} captioned={captioned} narrow={tight} /> : undefined}
           menuOpen={menuOpen}
           trail={online?.pill} trailWidth={online?.pillWidth}
           onDialBoxes={onDialBoxes} onDialHold={online?.dials?.hold}
-          onThreat={(threatSeat) => { choice.foldOutside(); setReading(peek.tap(threatSeat) ? null : { kind: "threat", seat: threatSeat }); }}
+          onThreat={onThreat}
           onRail={() => setReading((now) => openReading(now, { kind: "pauses" }))}
           onMenu={() => setMenuOpen((open) => !open)}
         />
         <View className="min-h-0 flex-1 flex-row">
           {/* The command column's fade (below), under the canvas. */}
-          <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: commandWidth, backgroundImage: `radial-gradient(100% 100% at 100% 100%, ${t.night} 0%, ${withAlphaHex(t.night, 0.92)} 35%, ${withAlphaHex(t.night, 0)} 100%)` }} />
+          <View pointerEvents="none" style={{ position: "absolute", top: 0, right: 0, ...(strip ? { height: strip.row } : { bottom: 0 }), width: commandWidth, backgroundImage: `radial-gradient(100% 100% at 100% 100%, ${t.night} 0%, ${withAlphaHex(t.night, 0.92)} 35%, ${withAlphaHex(t.night, 0)} 100%)` }} />
           <View className="min-h-0 flex-1" style={{ paddingTop: peekRoom }} onLayout={onLayout}>
             {/* Once stage 2B splits the table: whose staging area, which stage and how many cards, as one accessible line (words/scenarios/area.ts). */}
             <AreaSummary store={store} nameOf={nameOf} />
             {size ? (
               <PicturedCanvas
                 store={store}
-                width={size.width - commandWidth}
+                width={size.width - (both ? 0 : commandWidth)}
                 height={size.height - peekRoom}
-                column={commandWidth}
-                reach={columnHeight > 0 && dockHeight > 0 && feet != null ? reach : null}
+                column={both ? 0 : commandWidth}
+                halves={halves}
+                reach={both || (columnHeight > 0 && dockHeight > 0 && feet != null) ? reach : null}
                 onRowFeet={setFeet}
                 picture={pictureOf}
                 nameOf={nameOf}
@@ -370,10 +364,11 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
                 onDrop={choice.onDrop}
               />
             ) : null}
+            {both && size ? <HalfDials reads={reads} asked={peek.asked} width={size.width} height={size.height} onThreat={onThreat} /> : null}
             {size ? online?.layer?.({ top: peekRoom, width: size.width - commandWidth, height: size.height - peekRoom, open: preview?.id ?? null, view: onPreview, tap: choice.onTap }) : null}
           </View>
           {/* The command column lies over the canvas's right edge, its empty top passing taps to the canvas. It stands on a fade to the night at its foot and right edge, clear (0 alpha) at its left edge and at its top so no straight edge shows (one radial gradient of the column's own width and height from the bottom-right corner), drawn under the canvas (above) so a row that runs on under the column stays clear; the dock has no panel of its own. */}
-          <View testID="command" pointerEvents="box-none" className="justify-between px-2" onLayout={(event) => setColumnHeight(Math.round(event.nativeEvent.layout.height))} style={{ position: "absolute", top: 0, right: 0, bottom: 0, width: commandWidth, paddingBottom: footPad }}>
+          <View testID="command" pointerEvents="box-none" className="justify-between px-2" onLayout={(event) => setColumnHeight(Math.round(event.nativeEvent.layout.height))} style={{ position: "absolute", top: 0, right: 0, width: commandWidth, ...(strip ? null : { bottom: 0, paddingBottom: footPad }) }}>
             <TableDock
               step={choice.header.step}
               lead={line ? "" : choice.header.lead}
@@ -395,7 +390,8 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
               count={trayCount(choice.sheet, choice.choice)}
               // The head, laid out by the dock (table-dock.tsx, `head`).
               above={online?.above}
-              head={<CommandHead scale={scale} mode={headMode} room={room} bare={bare} move={choice.move} moveKey={choice.moveKey} onMeter={() => setReading({ kind: "stagingThreat" })} onMove={() => setReading({ kind: "log", latest: true })} />}
+              head={<CommandHead scale={scale} mode={headMode} room={strip ? 0 : room} bare={strip?.move ?? bare} move={choice.move} moveKey={choice.moveKey} onMeter={() => setReading({ kind: "stagingThreat" })} onMove={() => setReading({ kind: "log", latest: true })} />}
+              strip={strip}
               tray={line ? null : <ChoiceTray open={choice.panelOpen} sheet={choice.sheet} choice={choice.choice} refusedRows={choice.refusedRows} limitLine={choice.limitLine} picture={pictureOf} dense={isDense(screen.height, s)} onTile={choice.onTile} onRead={onPreview} onStep={choice.onStep} />}
               onTop={setAnchor}
               onHeight={(height, hasNumbers) => {
@@ -490,8 +486,8 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
       {/* Last, so the layer Back closes first is the one on top. */}
       {online ? <ResignAsk open={resigning} words={online.resign} onClose={() => setResigning(false)} onConfirm={() => { setResigning(false); store.getState().dispatch({ type: "Resign" }); }} /> : null}
       <UpdateTableMenu open={menuOpen} nav={nav} without={menuWithout} ctx={ctx} state={{ store, nameOf, intents }} top={barBottom} right={insets.right + 8 * s} bottom={insets.bottom + 8 * s} onClose={() => setMenuOpen(false)} onSelect={onMenuRow} />
-      <MorePopoverView more={more} items={pills.more} words={{ title: choice.header.lead + choice.header.title, guide: choice.guide, note: choice.header.note, unavailable: choice.unavailable, result: choice.readout?.result, refusal }} commandWidth={commandWidth} insetRight={insets.right} onClose={more.close} />
-      <HandSortPopover open={handSort.open} footPad={footPad} store={store} ctx={ctx} commandWidth={commandWidth} insetRight={insets.right} onClose={handSort.close} />
+      <MorePopoverView more={more} items={pills.more} words={{ title: choice.header.lead + choice.header.title, guide: choice.guide, note: choice.header.note, unavailable: choice.unavailable, result: choice.readout?.result, refusal }} commandWidth={commandWidth} insetRight={insets.right} down={both} onClose={more.close} />
+      <HandSortPopover open={handSort.open} footPad={footPad} top={both ? barBottom + 8 * s : undefined} owner={both ? w.seatLabel({ player: peek.shown + 1 }) : undefined} store={store} ctx={ctx} commandWidth={commandWidth} insetRight={insets.right} onClose={handSort.close} />
       {/* Since your last move comes after the quest advance screen: that layer makes every other layer of the page inert while it is open (src/ui/web/modal-layers.ts), so a sheet opened over it could not be pressed. */}
       {advance.shown ? null : (online?.since?.(line ?? choice.header.title) ?? null)}
     </TableFrame>

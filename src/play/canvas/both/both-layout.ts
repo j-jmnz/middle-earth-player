@@ -1,0 +1,20 @@
+// What the canvas reads of the table that shows both players (layout/halves.ts; docs/design-system-table.md, Both players): the two halves in the order they stand, which places the engagement areas have, and
+// where a half's Sphere totals go. Pure, so a test reads it.
+import type { HalfPlace, Rect, TableLayout } from "../../layout/layout.ts";
+import { halvesLayout, type HalfViews, type HalvesOptions } from "../../layout/halves.ts";
+import { tallyBox } from "../tally/sphere-tally.ts";
+
+/** The table of the two halves, Player 1's at the left whoever is asked. */
+export function bothLayout(width: number, height: number, asked: HalfViews, other: HalfViews, options: HalvesOptions): TableLayout {
+  return halvesLayout(width, height, asked.seat < other.seat ? [asked, other] : [other, asked], asked.seat, options);
+}
+
+/** The engagement areas the canvas marks as the enemies' ground: one, or each half's. */
+export const engagedZones = (layout: TableLayout): readonly Rect[] => layout.halves?.map((half) => half.zones.engaged) ?? [layout.zones.engaged];
+
+/** Where a half's Sphere totals stand: over its deck, as wide as the column the dial and the piles share. */
+export function halfTally(half: HalfPlace, s: number, held: boolean): Rect | null {
+  return tallyBox({ ...half.piles.deck, x: half.dial.x }, { ...half.piles.discard, x: half.dial.x, w: half.dial.w + EDGE * s }, half.zones.play.y, s, held);
+}
+// The room tallyBox keeps for the disc at the corner of a discard pile beside the deck. In a half that pile stands under the deck, so the row may use it.
+const EDGE = 12;

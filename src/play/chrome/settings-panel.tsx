@@ -20,6 +20,9 @@ import { SETTINGS_PLATFORM } from "./settings-platform.ts";
 import { useKeepRow } from "./use-keep-row.ts";
 import { usePanelFocus } from "./use-panel-focus.ts";
 
+// A table with one hand on it: no Show both players row.
+const ONE_PLAYER = { ...SETTINGS_PLATFORM, bothPlayers: false };
+
 /**
  * Under a left-aligned title, with All settings beside it (it opens Settings; the game is saved), so no player scrolls the rows to reach it; it moves under the title where the two do
  * not fit on one line. The rows whose name says what they do draw no line under it (PANEL_BARE_ROWS). Automatic Responses shows only while its list has an entry, and a group with no
@@ -33,6 +36,7 @@ export function SettingsPanel({
   onAllSettings,
   onClose,
   online = false,
+  twoHanded = false,
   scenario,
   music,
   onMusic,
@@ -45,6 +49,8 @@ export function SettingsPanel({
   onClose: () => void;
   // An online table: the Online table group comes first (settings-catalog.ts, ONLINE_ROWS).
   online?: boolean;
+  // One player holds both hands: only then does Show both players change this table.
+  twoHanded?: boolean;
   scenario: TableScenario;
   // Whether Music for this scenario is open, and the row and the Back that open and close it.
   music: boolean;
@@ -86,7 +92,7 @@ export function SettingsPanel({
           onContentSizeChange={onContentSize}
         >
           <View style={{ gap: 4 * s }} testID="settings-rows">
-            {panelGroupsFor(SETTINGS_PLATFORM, always.length > 0, online, w).map((group) => (
+            {panelGroupsFor(twoHanded ? SETTINGS_PLATFORM : ONE_PLAYER, always.length > 0, online, w).map((group) => (
               <View key={group.id} testID={`settings-group-${group.id}`} onLayout={group.rows.includes("scale") ? onGroupLayout : undefined}>
                 <SectionHeading title={group.title} />
                 {group.rows.map((id) => {

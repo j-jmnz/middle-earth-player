@@ -9,9 +9,10 @@ import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
 
 // The spread's fields, so the helper takes the phone's `Spread` without importing the module the web variant replaces (hand-scrub.canvaskit.ts imports this file).
 type Anchored = { slots: readonly SpreadSlot[]; centers: readonly number[]; left: number; right: number; room: { left: number }; strip: Rect };
-type Laid = Pick<TableLayout, "width" | "slots" | "zones">;
+type Laid = Pick<TableLayout, "width" | "slots" | "zones" | "halves">;
 
-const resting = (slots: readonly CardSlot[]): CardSlot[] => slots.filter((slot) => slot.zone === "hand" && slot.kind === "card");
+// The hand cards of the player asked now (slots.ts, inHand; written out here, since this module imports no value).
+const resting = (slots: readonly CardSlot[]): CardSlot[] => slots.filter((slot) => slot.zone === "hand" && slot.kind === "card" && slot.other !== true);
 
 // The sideways moves that keep the spread inside the hand's zone and the canvas margin: the edge, or the reach of the most turned card's corner.
 function limits(spread: Anchored, layout: Laid): { lo: number; hi: number } {
@@ -32,7 +33,8 @@ function held(want: number, { lo, hi }: { lo: number; hi: number }): number {
 /** The sideways move that puts `spread` over the resting hand: centred on it, and held inside the hand's zone and the canvas margin; centred on the zone when it is wider. */
 export function anchorShift(spread: Anchored, layout: Laid): number {
   const cards = resting(layout.slots);
-  if (cards.length === 0 || !spread.slots[0]) return 0;
+  // At the table that shows both players the spread already lies over the hand (hand-scrub.ts), and a long one runs on over the other half.
+  if (cards.length === 0 || !spread.slots[0] || layout.halves) return 0;
   const want = (Math.min(...cards.map((slot) => slot.x)) + Math.max(...cards.map((slot) => slot.x + slot.w))) / 2 - (spread.left + spread.right) / 2;
   return held(want, limits(spread, layout));
 }
