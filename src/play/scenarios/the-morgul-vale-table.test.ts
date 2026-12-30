@@ -17,7 +17,7 @@ import { ledgerLine } from "../cards/ledger.ts";
 import { previewCards, questTitle } from "../cards/table-preview.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import type { PickSheet, Sheet, SheetNames } from "../choice/sheet-types.ts";
-import { whyNotPlayable } from "../choice/why.ts";
+import { whyNotPlayable } from "../choice/playable/why.ts";
 import { valeRefusal } from "../readouts/against-the-shadow/vale.ts";
 import { CAPTAIN_REFUSAL } from "../words/scenarios/against-the-shadow/vale.ts";
 import { advanceWords } from "../readouts/quest-advance.ts";

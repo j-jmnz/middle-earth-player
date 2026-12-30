@@ -13,6 +13,7 @@ import { legalTargets, mustCommitMissing } from "../../rules/engine/reduce.ts";
 import { checkFor, playCaution } from "../cards/not-applied.ts";
 import { hostName, playWords } from "../cards/host-words.ts";
 import { playIntoRule } from "../../rules/families/attachments/play.ts";
+import { playStop } from "./playable/play-stop.ts";
 import { lonePreselect, playRequest, type PayRequest, type Share } from "./pay.ts";
 import { travelActionsNote } from "../words/scenarios/glittering-caves/arrival.ts";
 import { brandywineRoundEnd } from "../readouts/fell-summer/brandywine.ts";
@@ -112,7 +113,9 @@ function owedWords(game: ScenarioState, names: SheetNames, owed: readonly string
  * window, and Pass. Every card it names comes from legalIntents.
  */
 export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: readonly LegalIntent[], names: SheetNames, w: Words = wordsNow()): WindowSheet {
-  const plays = legal.flatMap((intent) => (intent.type === "PlayCard" ? [intent.cardId] : []));
+  const offered = legal.flatMap((intent) => (intent.type === "PlayCard" ? [intent.cardId] : []));
+  const unpaid = offered.filter((id) => playStop(game, ctx, id) != null);
+  const plays = offered.filter((id) => !unpaid.includes(id));
   const triggers = triggerOptions(game, ctx, legal, names);
   const commit = game.mode === "questCommit" && legal.some((intent) => intent.type === "Commit") ? commitSheet(game, ctx, names, w) : null;
   const usable = plays.length > 0 || triggers.length > 0;
@@ -122,7 +125,7 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   const noFight = game.phase === "Combat" && !canFight(game, ctx) ? w.chNoFight : null;
   const pileNote = fromPile.length > 0 ? w.chPileNote({ names: listWords([...new Set(fromPile.map((id) => names.card(id)))], "or", w) }) : null;
   // The eyebrow is the phase; the title says what the window is for.
-  const base = { kind: "window" as const, key: `window:${game.round}:${game.mode}:${game.activeSeat}:${game.stepWindows.length}`, step: game.phase, commit, plays, triggers };
+  const base = { kind: "window" as const, key: `window:${game.round}:${game.mode}:${game.activeSeat}:${game.stepWindows.length}`, step: game.phase, commit, plays, unpaid, triggers };
   // The seat's turn to commit is over (faq.commit-at-once): its window stays open for Actions. An action window that opens inside the step (a Sailing test, an attack) is worded as any other.
   if (!commit && game.mode === "questCommit" && game.window?.kind === "pass") {
     const howTo = usable ? w.chTapUse : null;
@@ -178,12 +181,15 @@ export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: read
   }
   if (game.mode === "planning" && isAllySeat(game, game.activeSeat)) return { ...base, ...allyPlanning(w) };
   if (game.mode === "planning") {
+    // With no card to play and an Action to use, what glows is used, not played: the note says so instead of naming a play or a drag.
+    const planHowTo = plays.length > 0 ? w.chPlanTapGlow : tapToUse;
+    const nothing = plays.length > 0 ? null : w.chPlanNothing;
     return {
       ...base,
       title: w.chPlanTitle,
-      note: [usable ? w.chPlanTapGlow : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
-      howTo: usable ? w.chPlanTapGlow : null,
-      readerNote: [usable ? (readerUsable ?? "") : w.chPlanNothing, pileNote].filter((part) => part != null).join(" "),
+      note: [nothing, planHowTo, pileNote].filter((part) => part != null).join(" "),
+      howTo: planHowTo,
+      readerNote: [nothing, readerUsable, pileNote].filter((part) => part != null).join(" "),
       // Its word says it ends the phase, and the dock draws it in gold: a Pass from the window before must not end planning by habit.
       pass: w.chEndPlanning,
       passNote: w.chEndPlanningNote({ end: w.chEndPlanning }),

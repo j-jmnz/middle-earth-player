@@ -11,7 +11,7 @@ import { actionSheetOf, offersUse, usableIds } from "./preview-use.ts";
 import type { Sheet, TriggerOption } from "../sheet-types.ts";
 
 const option = (cardId: string) => ({ id: `${cardId}:action:1`, label: cardId, effectId: `${cardId}:action:1`, cardId, timing: "Action", text: null, pay: null }) as unknown as TriggerOption;
-const window = { kind: "window", key: "w", step: "Planning", title: "Action window", note: null, commit: null, plays: ["hand-card"], triggers: [option("steward")], pass: "Pass", passNote: null, armed: null } as Sheet;
+const window = { kind: "window", key: "w", step: "Planning", title: "Action window", note: null, commit: null, unpaid: [], plays: ["hand-card"], triggers: [option("steward")], pass: "Pass", passNote: null, armed: null } as Sheet;
 const actions = { kind: "trigger", key: "a", step: "Planning", title: "Actions", sourceId: null, timing: "Action", note: null, hide: null, options: [option("courage")], pass: null } as Sheet;
 
 describe("the cards the preview offers Use for", () => {

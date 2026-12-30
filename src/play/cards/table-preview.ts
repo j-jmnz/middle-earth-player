@@ -37,7 +37,7 @@ import { pictureKey } from "../canvas/picture-key.ts";
 import { forestScore, forestStageWords } from "../readouts/standalone-scenarios/old-forest-words.ts";
 import { headingLook, headingPreviewSteps, headingPreviewTitle, headingStepOf } from "../dream-chaser/heading.ts";
 import { inspectTargets } from "../store/selectors.ts";
-import { whyNotPlayable } from "../choice/why.ts";
+import { whyNotPlayable } from "../choice/playable/why.ts";
 import { previewKeywords } from "./preview-keywords.ts";
 import { contractSides } from "./contract-sides.ts";
 import { LOOT_ROLE } from "../words/loot.ts";

@@ -48,7 +48,7 @@ export function useViews(store: TableCanvasProps["store"], seat: number, facts: 
   const discard = useStore(store, (state) => pileOf.discard(state.game));
   const encounterBacks = useStore(store, (state) => pileOf.encounterDeck(state.game));
   // The top of the encounter deck lies face up while the player knows it from a look (seen-top.ts); the slot of a pile with a top is that card.
-  const knownTop = useStore(store, seenTop);
+  const knownTop = useStore(store, (state) => seenTop(state, "encounterDeck", seat));
   const encounterDeck = useMemo(() => (knownTop ? { ...encounterBacks, top: knownTop } : encounterBacks), [encounterBacks, knownTop]);
   const encounterDiscard = useStore(store, (state) => pileOf.encounterDiscard(state.game));
   const corsairDeck = useStore(store, (state): PileView | null => (secondPilesOf(state.game).includes("corsairDeck") ? corsair.deck(state.game) : null));

@@ -31,6 +31,7 @@ import { rowFeet } from "../layout/column-reach.ts";
 import { areaFacts } from "../store/stormcaller-table.ts";
 import { areaWordsOf } from "../words/area-words.ts";
 import { NO_DRAG, NO_HIGHLIGHT, NO_TARGETS } from "../store/peek.ts";
+import { seenTop } from "../store/seen-top.ts";
 import { actingSeat, lookedOf, shownSeat, stacksUnder } from "../store/selectors.ts";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
 import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
@@ -131,8 +132,8 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const deckTopId = useStore(store, (state) => state.game.seats[seat]?.deck[0] ?? null);
   const deckTopCard = useStore(store, (state) => (deckTopId ? (state.game.cards[deckTopId] ?? null) : null));
 
-  // The top of the deck is a card while the rules let it be played from there (Gandalf, 142002), and lies face up on the pile while a hero of the seat says to play with it faceup (142002:A:1).
-  const deckFaceUp = useStore(store, (state) => state.faceUpDecks.includes(seat));
+  // The top of the deck is a card while the rules let it be played from there (Gandalf, 142002), and lies face up on the pile while a hero of the seat says to play with it faceup (142002:A:1) or the player knows it (store/seen-top.ts).
+  const deckFaceUp = useStore(store, (state) => seenTop(state, "deck", seat) != null);
   const deckTop = deckTopId && draggable.includes(deckTopId) ? deckTopCard : null;
   const deckShown = deckFaceUp && !deckTop ? deckTopCard : null;
   const targetIds = useMemo(() => new Set(targets.flatMap((target) => (target.kind === "card" ? [target.cardId] : []))), [targets]);

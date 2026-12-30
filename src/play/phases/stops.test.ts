@@ -184,7 +184,7 @@ describe("stops over whole games", () => {
         if (passableWindow(state, sheet, legal)) {
           windows += 1;
           titled = nextStopTitle(state, settings, pointTitle);
-          if (sheet.kind === "window") for (const id of [...sheet.plays, ...sheet.triggers.map((item) => item.cardId)]) seen.add(id);
+          if (sheet.kind === "window") for (const id of usableIds(sheet)) seen.add(id);
         }
         state = expectOk(reduce(state, nextIntent(state, ctx, { scout: "", prefer: "141035", protect: RING_BEARER, play: true, act: true }, memory), ctx)).state;
       }

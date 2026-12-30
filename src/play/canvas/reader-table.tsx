@@ -17,7 +17,7 @@ import { beatIds } from "../store/beat-store.ts";
 import { handHidden, NO_HIGHLIGHT } from "../store/peek.ts";
 import { orderOf, withMoved } from "../store/hand-order.ts";
 import { readerActionsOf, runReaderAction, subscribeReaderActions, type ReaderActions } from "../store/reader-actions.ts";
-import { seenTop } from "../store/seen-top.ts";
+import { deckOpens } from "../store/seen-top.ts";
 import { useReaderGateEnd } from "../spotlight/reader-gate.ts";
 import { useReaderRevealEnd } from "../motion/reveal-hold.ts";
 import { tableVisibility } from "../choice/panel-visibility.ts";
@@ -200,11 +200,11 @@ export function ReaderTable({ store, width, height, bottomInset, nameOf, inactiv
     store.getState().setRowFolds({ staging: [], engaged: [] });
     store.getState().setCrowded(false);
   }, [store]);
-  const deckFaceUp = useStore(store, (state) => state.faceUpDecks.includes(seat));
-  const knownTop = useStore(store, (state) => seenTop(state)?.id ?? null);
+  const deck = useStore(store, (state) => deckOpens(state, "deck", seat));
+  const encounterDeck = useStore(store, (state) => deckOpens(state, "encounterDeck", seat));
   const hideHand = useStore(store, (state) => handHidden(state.mySeat, seat, state.openHands, state.spectating));
   const handOrder = useStore(store, (state) => orderOf(state.handOrders, seat));
-  const rows = readerRows(game, seat, { facts, cards: readerSeed.cards, nameOf, playable: highlight.tappable, discover, lookWord, deckFaceUp, knownTop, hideHand, handOrder });
+  const rows = readerRows(game, seat, { facts, cards: readerSeed.cards, nameOf, playable: highlight.tappable, discover, lookWord, opens: { deck, encounterDeck }, hideHand, handOrder });
   // The cards the player may move along the hand: their own, never a hand they peek at or watch.
   const ordering = useStore(store, (state) => state.viewedSeat == null && !state.spectating);
   const hand = ordering ? (rows.find((section) => section.key === "hand")?.items ?? []).flatMap((item) => (item.kind === "card" ? [item.id] : [])) : NO_HAND;

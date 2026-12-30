@@ -213,7 +213,9 @@ function previewHint(game: ScenarioState, cardId: string): string | null {
 
 function hintOf(game: ScenarioState, cardId: string, deps: CardSpeechDeps): string | null {
   const { highlight, sheet } = deps;
-  if (!highlight.tappable.has(cardId)) return highlight.muted.has(cardId) ? "Cannot be played now, double tap to hear why" : previewHint(game, cardId);
+  // A card its cost or its host stops is veiled only in planning, but its preview gives the reason in every window.
+  const unpaid = sheet?.kind === "window" && sheet.unpaid.includes(cardId) && game.cards[cardId]?.zone === "hand";
+  if (!highlight.tappable.has(cardId)) return unpaid || highlight.muted.has(cardId) ? "Cannot be played now, double tap to hear why" : previewHint(game, cardId);
   const picked = (highlight.picked.get(cardId) ?? 0) > 0;
   const mark = highlight.marks.get(cardId);
   const marked = mark ? `, ${markWords(mark)}` : "";

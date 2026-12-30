@@ -20,10 +20,13 @@ import { windowPoint } from "./rail.ts";
 import type { Sheet } from "../choice/sheet-types.ts";
 import { STOP_POINTS, type TableSettings } from "../../ui/table-settings.ts";
 
-/** The cards a sheet lets the player use or play now. */
+/**
+ * The cards a sheet lets the player use or play now, for the pauses: a card the pools cannot pay for yet counts too, since an Action may
+ * bring the resource first.
+ */
 export function usableIds(sheet: Sheet): string[] {
   if (sheet.kind !== "window") return [];
-  return [...sheet.plays, ...sheet.triggers.map((item) => item.cardId)];
+  return [...sheet.plays, ...sheet.unpaid, ...sheet.triggers.map((item) => item.cardId)];
 }
 
 /** True for an ordinary step action window the table may pass: not planning, not the commit, not a pick. */

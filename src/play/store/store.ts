@@ -37,7 +37,7 @@ export type TableState = {
   draggable: readonly string[];
   // The seats that play with the top card of their deck faceup (Gandalf, 142002:A:1): the table shows that card on the deck, playable now or not.
   faceUpDecks: readonly number[];
-  // The cards of the encounter deck a look showed, still in it and not shuffled since: the pile shows its top one face up (seen-top.ts).
+  // The cards of the encounter deck and the player decks that players know, still there and not shuffled since: a pile shows its top one face up (seen-top.ts).
   seen: SeenCards;
   // The engine steps of the round on the table, oldest first, for the log sheet.
   roundSteps: readonly EngineStep[];
@@ -268,6 +268,8 @@ export function createTableStore(input: TableInput): TableStore {
       const intent = own?.intent ?? now.moves.at(-1)?.intent ?? null;
       const wasUndo = undoing;
       const state = own?.before;
+      // Whether the update holds exactly one move: only then does the window before it say which seat made it (seen-top.ts, SeenUpdate).
+      const alone = own ? now.moves.length === 0 || (now.moves.length === 1 && JSON.stringify(now.moves[0]?.intent) === JSON.stringify(own.intent)) : now.moves.length === 1;
       own = null;
       undoing = false;
       const seq = (held.moment?.seq ?? 0) + 1;
@@ -285,7 +287,7 @@ export function createTableStore(input: TableInput): TableStore {
         seatNames: now.names,
         handOrders: wasUndo ? held.handOrders : afterDraw(held.handOrders, before, game),
         ...roundsOf(rounds),
-        seen: nextSeen(held.seen, before, game),
+        seen: nextSeen(held.seen, before, game, alone ? "one" : "several"),
         history: now.undoable ? [{ before, ...roundsOf(held), intent: now.undoable, steps }] : [],
         moment: shown ?? held.moment,
         shown: shows && shown ? shown : held.shown,

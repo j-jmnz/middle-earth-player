@@ -9,7 +9,7 @@ import { updateCard } from "../../rules/core/state.ts";
 import { put, seat, sideCtx, synced, withContract } from "../../rules/families/sidequests/fixture.ts";
 import { playSheet } from "./bar-sheets.ts";
 import type { SheetNames } from "./sheet-types.ts";
-import { whyNotPlayable } from "./why.ts";
+import { whyNotPlayable } from "./playable/why.ts";
 
 const ctx = sideCtx(RECORDS);
 const names: SheetNames = { card: (id) => id, line: () => null, text: () => null };

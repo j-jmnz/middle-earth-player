@@ -32,17 +32,33 @@ export function dialTap(game: ScenarioState, viewed: number | null, tapped: numb
   return { kind: "peek", seat: peekSeat(game, tapped, home) };
 }
 
-export type DialRole = "acting" | "viewing" | null;
+// "both" is the seat asked while the player looks at it, which only an online table reaches: in local play the table already draws the seat that acts.
+export type DialRole = "acting" | "viewing" | "both" | null;
+export const isActing = (role: DialRole): boolean => role === "acting" || role === "both";
+export const isViewing = (role: DialRole): boolean => role === "viewing" || role === "both";
 
 /**
- * How a dial reads in two-handed play: the acting seat's is "acting" (its label stays accent), the seat peeked at is "viewing" (a bone
- * ring and an eye mark), any other none. A dial that is not shown says what a tap does ("Shows Player 2's cards", "Shows Player 2's area" once stage 2B
+ * The seat that wears the acting mark: the one the engine asks, at every table. At an online table that is often not the player's own seat, which stands in the acting seat's place for what is drawn (`peekSeat`).
+ * Null once the game is over (the online turn mark lights nobody then either) and for a seat that is out.
+ */
+export function askedSeat(game: ScenarioState): number | null {
+  if (game.lost || game.stageCleared) return null;
+  const seat = actingSeat(game);
+  return game.seats[seat]?.eliminated === true ? null : seat;
+}
+
+/**
+ * How a dial reads with two seats or more: the seat `asked` is "acting" (the gold ring and pill), the seat peeked at is "viewing" (a bone
+ * ring and an eye mark), any other none. `home` is the seat the table draws when nobody peeks: the acting seat, or the player's own at an online table. A dial that is not shown says what a tap does ("Shows Player 2's cards", "Shows Player 2's area" once stage 2B
  * has split the table); the shown one, and a solo dial, keep their own hint (null).
  */
-export function seatDial(count: number, acting: number, viewed: number | null, seat: number, areas?: boolean, ally?: number): { role: DialRole; hint: string | null } {
+export function seatDial(count: number, home: number, viewed: number | null, seat: number, areas?: boolean, ally?: number, asked: number | null = home): { role: DialRole; hint: string | null } {
   if (count < 2) return { role: null, hint: null };
-  const shown = viewed ?? acting;
-  return { role: seat === acting ? "acting" : seat === viewed ? "viewing" : null, hint: seat === shown ? null : `Shows ${seatOwns(ally != null ? { ally } : {}, seat)} ${areas || ally === seat ? "area" : "cards"}` };
+  const shown = viewed ?? home;
+  const acts = seat === asked;
+  const looked = seat === viewed && seat !== home;
+  const one = acts ? "acting" : looked ? "viewing" : null;
+  return { role: acts && looked ? "both" : one, hint: seat === shown ? null : `Shows ${seatOwns(ally != null ? { ally } : {}, seat)} ${areas || ally === seat ? "area" : "cards"}` };
 }
 
 /**
@@ -50,7 +66,7 @@ export function seatDial(count: number, acting: number, viewed: number | null, s
  * "Threat 33, P2, viewing"), with "first player" before the role on the seat that holds the token. A solo dial's label is the word itself, so it says "Threat 20".
  */
 export function dialSpeech(word: string, value: number, seatLabel: string, role: DialRole, first?: boolean): string {
-  return [`${word} ${value}`, seatLabel === word ? "" : seatLabel, first === true ? "first player" : "", role ?? ""].filter(Boolean).join(", ");
+  return [`${word} ${value}`, seatLabel === word ? "" : seatLabel, first === true ? "first player" : "", isActing(role) ? "acting" : "", isViewing(role) ? "viewing" : ""].filter(Boolean).join(", ");
 }
 
 /** How many cards the seat holds in hand. */

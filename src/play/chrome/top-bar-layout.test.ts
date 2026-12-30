@@ -3,6 +3,8 @@ import { describe, expect, it } from "vitest";
 import { ROUND_PHASES, STEP_WORDS } from "../phases/rail.ts";
 import { UI_SCALES } from "../../ui/ui-scale.ts";
 import {
+  ACTING_RING,
+  actingPill,
   badgeFoot,
   barZones,
   chipCompact,
@@ -421,5 +423,28 @@ describe("the dial the scrolling row keeps whole", () => {
     expect(calm.measured).toBe(false);
     expect(warned.measured).toBe(true);
     expect(dialBoxOf({ id: "path", current: true }).measured).toBe(true);
+  });
+});
+
+// The acting seat's gold ring and pill (issue 745; docs/design-system-table.md, Top bar, Two seats).
+describe("the acting seat's mark", () => {
+  it("takes no room in the row, so no dial moves as the turn passes", () => {
+    for (const beside of [false, true]) {
+      const pill = actingPill(beside);
+      expect(pill.padLeft + pill.padRight - pill.overLeft - pill.overRight).toBe(0);
+    }
+  });
+
+  it("keeps the ring inside the bar and off the threat ring", () => {
+    expect(ACTING_RING.out).toBeLessThanOrEqual((TOP_BAR - DIAL_SIZE) / 2);
+    expect(ACTING_RING.out).toBeGreaterThan(ACTING_RING.stroke);
+  });
+
+  it("keeps the pill clear of its own ring, of the next dial's ring and of a mark after the label", () => {
+    for (const beside of [false, true]) expect(DIAL_LABEL_GAP - actingPill(beside).overLeft).toBeGreaterThan(ACTING_RING.out);
+    const next = DIAL_PAD + DIAL_GAP + DIAL_PAD - ACTING_RING.out;
+    expect(actingPill(false).overRight).toBeLessThan(next);
+    // The label row's gap-1.
+    expect(actingPill(true).overRight).toBeLessThan(4);
   });
 });

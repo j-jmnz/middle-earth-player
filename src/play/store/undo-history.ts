@@ -11,7 +11,7 @@ import type { SeenCards } from "./seen-top.ts";
 import type { Rounds } from "./log/rounds.ts";
 
 // A state the table can go back to, with the log as it was then (the finished rounds and its own), and the intent that left it and the steps it
-// ran (for the banner that says what was taken back). `seen`: what the players knew of the encounter deck then (seen-top.ts).
+// ran (for the banner that says what was taken back). `seen`: what the players knew of the decks then (seen-top.ts).
 export type Undoable = Rounds & { before: ScenarioState; intent: PlayerIntent; steps: readonly EngineStep[]; seen?: SeenCards };
 
 /**

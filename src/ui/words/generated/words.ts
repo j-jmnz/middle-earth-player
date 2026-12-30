@@ -2937,6 +2937,11 @@ export function makeWords(i18n: I18n) {
     deckListHead: (values: { count: number }): string => i18n._("deckListHead", values),
     deckListNote: text("deckListNote"),
     deckListEmpty: text("deckListEmpty"),
+    deckTopPlayer: text("deckTopPlayer"),
+    deckTopEncounter: text("deckTopEncounter"),
+    deckTopHead: (values: { count: number }): string => i18n._("deckTopHead", values),
+    deckTopBelow: (values: { count: number }): string => i18n._("deckTopBelow", values),
+    deckTopList: text("deckTopList"),
     // table-more
     cpDetails: text("cpDetails"),
     cpOpen: (values: { name: string }): string => i18n._("cpOpen", values),

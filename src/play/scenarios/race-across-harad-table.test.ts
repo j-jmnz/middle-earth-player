@@ -135,7 +135,7 @@ describe("17047:A:1 one key says which area the game has, and every site reads i
     expect(areaFacts(settled)?.who).toBe("orcs");
     const words = areaWordsOf(areaKind(settled));
     expect([words.apart, words.together, words.listTitle, words.foldWhere].join(" ")).not.toContain("Stormcaller");
-    expect(pileSpeech({ zone: "staging", count: 3, fold: "staging", areaFold: true, points: undefined }, false, null, false, areaKind(settled)).label).toBe("3 more cards in the Orcs' area");
+    expect(pileSpeech({ zone: "staging", count: 3, fold: "staging", areaFold: true, points: undefined }, false, null, "list", areaKind(settled)).label).toBe("3 more cards in the Orcs' area");
   });
 });
 

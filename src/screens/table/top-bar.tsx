@@ -50,9 +50,11 @@ export type TopBarProps = {
   // The seat of the Bree-landers (`ScenarioState.ally`): its dial reads "Bree".
   ally?: number;
   mySeat?: number | null;
-  // The seat the engine is asking, whose label is accent in two-handed play, and the seat peeked at (never the acting one) or null: that
+  // The seat the table draws when nobody peeks (the acting one, or the player's own at an online table) and the seat peeked at (never that one) or null: that
   // dial gets a bone ring and an eye mark. A dial that is not shown peeks when tapped (src/play/store/peek.ts).
   acting: number;
+  // The seat the engine is asking, whose dial wears the gold ring and pill with two seats or more; null when the game is over.
+  asked: number | null;
   viewed: number | null;
   life: number | null;
   burdenDeck: number | null;
@@ -109,7 +111,7 @@ export type TopBarProps = {
   onDialHold?: (seat: number) => void;
 };
 
-export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, pausesOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, onRail, onMenu, trail, trailWidth, onDialBoxes, onDialHold }: TopBarProps) {
+export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, asked, viewed, life, burdenDeck, tokens = null, heading = null, island = null, onIsland, onNightmare = null, onDial = null, onDialPile = null, onDialReading = null, rail, stopAhead, pausesOpen, narrow, areas, ticks, limits, pursuit = null, defense = null, scenarioDials, hands, held, menuOpen, onThreat, onRail, onMenu, trail, trailWidth, onDialBoxes, onDialHold }: TopBarProps) {
   const t = useTableTokens();
   const s = useUiScale();
   const screen = useWindowDimensions();
@@ -189,7 +191,8 @@ export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, v
     <View testID="table-top-bar" className="flex-row items-center px-2" style={{ height: TOP_BAR * s }} onLayout={onBar}>
       <View testID="top-bar-left" style={{ width: zones?.left ?? "30%" }}>
         {/* The scroll view is taller than the bar so a dial's pop (scale 1.22) is not clipped; it scrolls only when the dials
-            are wider than the room the rail leaves, so none is cut. */}
+            are wider than the room the rail leaves, so none is cut. It reaches over the bar's left padding and pads its row by as much, so the first dial's
+            pop, gold ring and glow are whole on the left too. */}
         <ScrollView
           ref={scroller}
           testID="top-bar-scroll"
@@ -201,13 +204,13 @@ export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, v
           }}
           onContentSizeChange={(width) => setContent(width)}
           showsHorizontalScrollIndicator={false}
-          style={{ height: (TOP_BAR + 20) * s, marginVertical: -10 * s }}
-          contentContainerStyle={{ alignItems: "center", paddingVertical: 10 * s, paddingRight: zones?.scroll ? EDGE_FADE * s : 0 }}
+          style={{ height: (TOP_BAR + 20) * s, marginVertical: -10 * s, marginLeft: -BAR_PAD }}
+          contentContainerStyle={{ alignItems: "center", paddingVertical: 10 * s, paddingLeft: BAR_PAD, paddingRight: zones?.scroll ? EDGE_FADE * s : 0 }}
         >
           {/* A gap between the dials, so a seat's label (P1) never runs into the next seat's dial. */}
           <View style={{ flexDirection: "row", flexShrink: 0, gap: DIAL_GAP * s }} onLayout={onDials}>
             {threats.map((threat) => {
-              const dial = seatDial(threats.length, acting, viewed, threat.seat, areas, ally);
+              const dial = seatDial(threats.length, acting, viewed, threat.seat, areas, ally, asked);
               const holding = (held ?? NO_HELD).find((entry) => entry.seat === threat.seat);
               const hand = (hands ?? NO_HANDS).find((entry) => entry.seat === threat.seat);
               const names = seatNames ?? NO_NAMES;
@@ -308,13 +311,13 @@ export function TableTopBar({ threats, ally, seatNames, mySeat = null, acting, v
           </View>
         ) : null}
         {/* The cue in the room the row keeps clear at its end: a dial lies past the fade. */}
-        {zones && scrollCue(zones, offsetX, zones.left, content, s) ? (
+        {zones && scrollCue(zones, offsetX, zones.left + BAR_PAD, content, s) ? (
           <View testID="top-bar-more" pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, right: 2 * s, justifyContent: "center" }}>
             <Text className="text-body text-bone">{"\u203A"}</Text>
           </View>
         ) : null}
         {zones?.scroll && past ? (
-          <View testID="top-bar-fade-start" pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: 0, width: FADE_BANDS * FADE_BAND * s, flexDirection: "row" }}>
+          <View testID="top-bar-fade-start" pointerEvents="none" style={{ position: "absolute", top: 0, bottom: 0, left: -BAR_PAD, width: FADE_BANDS * FADE_BAND * s, flexDirection: "row" }}>
             {Array.from({ length: FADE_BANDS }, (_, band) => (
               <View key={band} style={{ width: FADE_BAND * s, backgroundColor: withAlphaHex(t.felt, ((FADE_BANDS - band) / FADE_BANDS) * 0.9) }} />
             ))}

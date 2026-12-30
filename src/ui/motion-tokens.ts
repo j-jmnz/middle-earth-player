@@ -225,6 +225,8 @@ export const SHAPE = {
   sweepSlide: 40,
   // The acting seat's dial pulses to this.
   seatPulse: 1.12,
+  // The same pulse where the dial wears the gold ring, which stands past 1.12: it leaves the ring and comes back to it.
+  seatPulseMarked: 1.24,
   // The dial pops to this when its number changes.
   dialPop: 1.22,
   // Drawn cards leave one after another, at most this many places apart.
