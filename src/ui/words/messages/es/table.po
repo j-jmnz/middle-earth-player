@@ -259,3 +259,23 @@ msgstr "Todas las cartas del mazo, sin orden. La lista no muestra dónde está c
 #. js-lingui-explicit-id
 msgid "deckListEmpty"
 msgstr "Este mazo no tiene cartas."
+
+#. js-lingui-explicit-id
+msgid "deckTopPlayer"
+msgstr "Parte superior del mazo de Jugador"
+
+#. js-lingui-explicit-id
+msgid "deckTopEncounter"
+msgstr "Parte superior del mazo de Encuentros"
+
+#. js-lingui-explicit-id
+msgid "deckTopHead"
+msgstr "{count} {count, plural, one {carta conocida} other {cartas conocidas}}"
+
+#. js-lingui-explicit-id
+msgid "deckTopBelow"
+msgstr "{count} {count, plural, one {carta} other {cartas}} más debajo"
+
+#. js-lingui-explicit-id
+msgid "deckTopList"
+msgstr "Lista del mazo"

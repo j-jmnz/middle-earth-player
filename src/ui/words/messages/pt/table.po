@@ -259,3 +259,23 @@ msgstr "Todas as cartas do baralho, sem ordem. A lista não mostra onde cada car
 #. js-lingui-explicit-id
 msgid "deckListEmpty"
 msgstr "Este baralho não tem cartas."
+
+#. js-lingui-explicit-id
+msgid "deckTopPlayer"
+msgstr "Topo do baralho de jogador"
+
+#. js-lingui-explicit-id
+msgid "deckTopEncounter"
+msgstr "Topo do baralho de encontros"
+
+#. js-lingui-explicit-id
+msgid "deckTopHead"
+msgstr "{count} {count, plural, one {carta conhecida} other {cartas conhecidas}}"
+
+#. js-lingui-explicit-id
+msgid "deckTopBelow"
+msgstr "{count} {count, plural, one {outra carta} other {outras cartas}} abaixo"
+
+#. js-lingui-explicit-id
+msgid "deckTopList"
+msgstr "Lista do baralho"
