@@ -34,7 +34,10 @@ import { WindowCard } from "./window-card.tsx";
 import { lookOf, startPlace, WINDOW_PAD, windowPlan, type Bounds, type WindowLook } from "./window-plan.ts";
 import { closeOtherWindow, otherWindow, showAllCards } from "./window-store.ts";
 
-const FILL = 0.97;
+// Opaque: the cards of the table under it would show through its names.
+const FILL = 1;
+// The grab bar's target, wider than the bar and as tall as a target; the cards lie over its foot.
+const GRAB = 64;
 const RADIUS = 14;
 
 export type OtherWindowProps = {
@@ -82,7 +85,7 @@ function WindowPanel({ store, ctx, choice, names, picture, bounds, barBottom, co
   return (
     <GestureDetector gesture={drag.gesture}>
       <Animated.View testID="other-window" accessibilityLabel={w.opTitle({ player: seat + 1 })} style={[{ position: "absolute", left: 0, top: 0, width: size.width, height: size.height, borderRadius: RADIUS * s, borderWidth: 1, borderColor: t.muted, ...noticeSurface(FILL, t) }, drag.style]}>
-        <GrabBar height={look.head} label={w.opMove} onPress={() => drag.pressed(drag.toCorner)} />
+        <GrabBar label={w.opMove} onPress={() => drag.pressed(drag.toCorner)} />
         <View style={{ position: "absolute", top: look.head * s, left: WINDOW_PAD * s, width: look.side * s }}>
           <SeatColumn seat={seat} threat={game.seats[seat]?.threat ?? 0} limit={seatDialLimit(game, seat)} hand={handSize(game, seat)} look={look} onPress={showTable} />
         </View>
@@ -127,12 +130,12 @@ function WindowPanel({ store, ctx, choice, names, picture, bounds, barBottom, co
 }
 
 // The bar that says the window can be moved. A click or a key on it moves the window to the next corner, so a drag is not the only way.
-function GrabBar({ height, label, onPress }: { height: number; label: string; onPress: () => void }) {
+function GrabBar({ label, onPress }: { label: string; onPress: () => void }) {
   const t = useTableTokens();
   const s = useUiScale();
   const ring = useFocusRing();
   return (
-    <Pressable {...ring.props} testID="other-window-grab" accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ position: "absolute", top: 0, left: "25%", right: "25%", height: height * s, alignItems: "center" }}>
+    <Pressable {...ring.props} testID="other-window-grab" accessibilityRole="button" accessibilityLabel={label} onPress={onPress} style={{ position: "absolute", top: 0, left: "50%", marginLeft: (-GRAB / 2) * s, width: GRAB * s, height: touch(s, TOUCH_FLOOR), alignItems: "center" }}>
       <View style={{ marginTop: 5 * s, width: 36 * s, height: 4 * s, borderRadius: 2 * s, backgroundColor: t.faint, ...ring.style }} />
     </Pressable>
   );

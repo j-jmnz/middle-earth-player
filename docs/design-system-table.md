@@ -743,6 +743,18 @@ A tap on the dial of the seat that is not shown shows that seat's whole area: ha
 
 The extra seat of Fangs in the Dark (the Bree-landers, `ScenarioState.ally`) is peeked like any other: it has its own threat dial, labelled "Bree", so true solo has two dials and two-handed three, and every line names it "Bree-landers", never "Player N" (`src/play/words/seat.ts`; docs/scenarios/fell-summer/fangs-in-the-dark.md, Table).
 
+## The other player's window
+
+Code: `src/play/chrome/other-player/`; `src/play/choice/other-choice.ts`, `use-other-choice.ts`; `src/play/store/other-player.ts` (user request, issue 758).
+
+In a local two-handed game an icon right after the other player's label opens a small window with that player's cards. The table, the dock and the hand stay the asked player's. It is a second way to look, beside the peek: the peek draws the whole table of that player in place of the asked player's, the window lies over the table and stays while the game goes on. No icon is drawn in a solo game, online, for a spectator, while the Bree-landers' seat is asked, or once the other player is out.
+
+- **Icon.** The picture-in-picture mark, 16 pt in a short window and 20 pt in a taller one: an outline in `muted` while the window is closed, filled in `accent` while it is open. Its 44 pt target reaches back over the label, so a tap on the ring still peeks (`icon-room.ts`). Every player's dial keeps the icon's room after its label, so no dial moves when the asked player changes. A tap while the table peeks at that player ends the peek and opens the window.
+- **What it holds.** At the left the player's dial, their label and the size of their hand; a tap there peeks. At the right the enemies engaged with them, with their Attack, then their heroes and allies, with their Defense, as round portraits (`window-card.tsx`): a red frame for an enemy, the sphere's colour for a character, an exhausted one dimmed. The rows wrap to the room under the bar (`windowPlan`); what does not fit is a "+3" cell, which peeks. A tap on a card shows it large, and so does a long press or a right click.
+- **Place.** It opens over the command column where the dock leaves room, else beside the column. A drag from any point moves it, a card included, after 6 pt, and a drag never picks, opens or closes anything (`use-window-drag.ts`). It stays whole, 4 pt inside the screen. The place it is left at is kept until the app closes. A click or a key on the grab bar moves it to the next corner, so a drag is not the only way.
+- **A choice that reaches the other player.** The icon turns `turn` gold with a dot, the dock says whose card it is ("Beregond is with Player 1: open Player 1's window."), and the icon opens the window with those cards alone, each glowing. "All cards" shows the rest. A tap picks a card as a tap on the table does, and the dock sends it. A card the window draws counts as on the table, so such a choice opens no tray; List still opens it. With a screen reader on, the choice is listed on paper as any other.
+- **Closing.** The X, the icon, or Back and Escape, which close it last before they leave the table. It never opens or closes by itself, but for leaving the table. A peek and an attack replay hide it until they end.
+
 ## Command column
 
 The head, then the dock at the bottom in thumb reach. The quest's progress is on the quest card's strip and its preview; the active locations are drawn on the table.
@@ -951,4 +963,4 @@ The reader path is separate from ordinary play (user instruction, 2026-11-05): e
 
 ## Android Back
 
-First skips a playing spotlight, then cancels an open scrub, then ends a peek, then closes the table menu or the dock's More, Sort or "i" popover, then the preview, then the reading layer (a panel, the log, a pile's list), then puts back a sheet opened from the table, then folds the choice tray, and only then leaves the table.
+First skips a playing spotlight, then cancels an open scrub, then ends a peek, then closes the table menu or the dock's More, Sort or "i" popover, then the preview, then the reading layer (a panel, the log, a pile's list), then puts back a sheet opened from the table, then folds the choice tray, then closes the other player's window, and only then leaves the table.
