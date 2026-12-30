@@ -19,6 +19,8 @@ import { tokenSeat } from "../store/first-player.ts";
 import { useDialsEdge } from "./bar-edge.ts";
 import { PEEK_TOP, PeekBanner } from "../readouts/peek-banner.tsx";
 import { PortraitsNotice } from "./portraits-notice.tsx";
+import { OtherPlayerWindow } from "./other-player/window.tsx";
+import { otherWindow } from "./other-player/window-store.ts";
 import { PhaseSweep } from "../phases/phase-sweep.tsx";
 import type { Reading } from "./reading.ts";
 import { copiesLabel, copiesSaid, keptWords, kindWords, setAsideWords, threatSourceSaid, threatSourceWords, victorySaid, victoryWords } from "../words/list.ts";
@@ -289,6 +291,7 @@ export function TableLayers({
   // The discard pile list is the shown seat's; the banner over the canvas says when that is not the acting seat's (peek.ts).
   const peek = usePeek(store);
   const dialsEdge = useDialsEdge();
+  const windowOpen = useStore(otherWindow, (state) => state.open);
   const seat = peek.shown;
   const close = () => onReading(null);
   // A spotlight plays over the table, so a reading layer closes as one begins instead of hiding it.
@@ -343,6 +346,19 @@ export function TableLayers({
           <Pressable testID="tray-outside-column" accessible={false} importantForAccessibility="no" onPress={choice.foldOutside} style={{ position: "absolute", top: barBottom + columnClear, right: insets.right, width: commandWidth, height: Math.max(0, anchor - barBottom - columnClear) }} />
         </>
       ) : null}
+      {/* The other player's window in two-handed play: over the table, the bar and the dock, under every reading layer. A peek already draws that player's table, and a spotlight plays over it. */}
+      <OtherPlayerWindow
+        store={store}
+        ctx={ctx}
+        choice={choice}
+        names={names}
+        picture={picture}
+        hidden={spotlit || peek.words != null}
+        bounds={{ left: insets.left, top: 0, right: screen.width - insets.right, bottom: screen.height - insets.bottom }}
+        barBottom={barBottom}
+        column={{ left: screen.width - insets.right - commandWidth, bottom: anchor }}
+        onPreview={onPreview}
+      />
       {reading ? <Pressable testID="reading-scrim" accessibilityRole="button" accessibilityLabel={w.a11yClosePanel} onPress={close} style={{ position: "absolute", top: barBottom, left: 0, right: 0, bottom: 0 }} /> : null}
       <TrayFrame open={reading != null} surface={surface} testID="reading" onClose={close} place={{ right: insets.right, width: shown, bottom: foot, maxHeight: room, top: logTop }}>
         {held?.kind === "pile" ? (
@@ -394,7 +410,7 @@ export function TableLayers({
         ) : null}
       </TrayFrame>
       {/* The notice that suggests Portraits on a crowded table, over the canvas side under the top bar (portraits-notice.tsx): only at a plain window with no tray open, never over a spotlight, a reading layer or the peek banner. */}
-      <PortraitsNotice store={store} quiet={!spotlit && reading == null && !trayShown && peek.words == null && choice.sheet.kind === "window"} top={barBottom + PEEK_TOP * s} left={insets.left + EDGE * s} width={canvas - 2 * EDGE * s} />
+      <PortraitsNotice store={store} quiet={!spotlit && !windowOpen && reading == null && !trayShown && peek.words == null && choice.sheet.kind === "window"} top={barBottom + PEEK_TOP * s} left={insets.left + EDGE * s} width={canvas - 2 * EDGE * s} />
       {/* The combat spotlight dims the bar and the dock while it plays; a tap on it skips and reaches nothing under it. */}
       <SpotlightScrim store={store} insets={insets} barBottom={barBottom} commandWidth={commandWidth} />
     </>

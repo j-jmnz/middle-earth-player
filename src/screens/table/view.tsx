@@ -69,6 +69,7 @@ import { TableFrame } from "./frame";
 import { usePausesBridge } from "./use-pauses-bridge";
 import { useTableBack } from "./use-table-back";
 import { TableTopBar } from "./top-bar";
+import { WindowSlot } from "../../play/chrome/other-player/window-icon";
 import { RevealVeilCover } from "../../play/motion/reveal-veil-cover";
 import { useTableLayout } from "./use-table-layout";
 import { goBack } from "../nav/go-back";
@@ -319,8 +320,8 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
           pursuit={pursuit}
           defense={defense}
           scenarioDials={dials}
-          hands={hands}
-          held={held}
+          hands={hands} held={held}
+          beside={(dialSeat, captioned) => <WindowSlot store={store} other={choice.other} seat={dialSeat} captioned={captioned} />}
           menuOpen={menuOpen}
           trail={online?.pill} trailWidth={online?.pillWidth}
           onDialBoxes={onDialBoxes} onDialHold={online?.dials?.hold}

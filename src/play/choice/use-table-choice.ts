@@ -1,5 +1,4 @@
-// The table's gesture-to-intent state (docs/architecture.md, Modules: src/play owns it): the open sheet (the window's own, or
-// one the player opened from the table: a payment, a host, an Action), what is picked for it, whether it is answered on the
+// The table's gesture-to-intent state (docs/architecture.md, Modules: src/play owns it): the open sheet (the window's own, or one the player opened from the table: a payment, a host, an Action), what is picked for it, whether it is answered on the
 // table or on a paper panel, the dock's buttons, the engine's numbers beside them, and the last move's line. Taps, drops and tiles pick; only a dock button sends an intent, through the store (table-choice.ts).
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "zustand";
@@ -30,6 +29,8 @@ import { announce } from "../../ui/announce.ts";
 import { notedHeader } from "./dock/words.ts";
 import { readerDock } from "./reader-moment.ts";
 import { useReaderChoice } from "./use-reader-choice.ts";
+import { orInWindow, windowDock, type OtherChoice } from "./other-choice.ts";
+import { useOtherChoice } from "./use-other-choice.ts";
 import type { Sheet, SheetNames, Unavailable } from "./sheet-types.ts";
 import { dockExtras } from "./dock/extras.ts";
 import { useWords } from "../../ui/words/index.ts";
@@ -53,15 +54,13 @@ import { usePreviewUse, type PreviewUse } from "./preview/use-preview-use.ts";
 import { commitLimitWords, dropOnto, keptAside, openedChoice } from "./commit-limit.ts";
 import { choiceFor, dockFor, fightPreview, headerOf, onTheTable, onlyAnswer, pickedWords, tap, tappable, type Choice, type Dock, type DockButton, type TapContext } from "./table-choice.ts";
 
-// A sheet the player opened from the table, for the game it was opened in. `panel` keeps it on paper even when its choices
-// are cards on the table (the Actions list reads the printed lines).
+// A sheet the player opened from the table, for the game it was opened in. `panel` keeps it on paper even when its choices are cards on the table (the Actions list reads the printed lines).
 const NONE: readonly Unavailable[] = [];
-// `kept`: the window's picks put aside while the sheet is open (a commit begun before Actions was opened), given back when
-// it closes or what it sent is accepted.
+// `kept`: the window's picks put aside while the sheet is open (a commit begun before Actions was opened), given back when it closes or what it sent is accepted.
 type Overlay = { sheet: Sheet; game: ScenarioState; panel: boolean; kept: Choice | null };
 
-// The cards the card preview offers Use for, and the Use (preview-use.ts).
-export type TableChoice = PreviewUse & {
+// The cards the card preview offers Use for, and the Use (preview-use.ts). `other`: the other player of a two-handed game (use-other-choice.ts), null at any other table.
+export type TableChoice = PreviewUse & { other: OtherChoice | null } & {
   sheet: Sheet;
   choice: Choice;
   dock: Dock;
@@ -91,8 +90,7 @@ export type TableChoice = PreviewUse & {
   guide: string | null;
   // A screen reader's focus stays where it is when the moment changes: it is on a card the new moment still asks about (use-reader-choice.ts).
   stayFocus: boolean;
-  // The Undo button: puts back the pick being made, or goes back one intent (store.ts, undo-history.ts); null when there is
-  // neither. It is also the first of `extras`.
+  // The Undo button: puts back the pick being made, or goes back one intent (store.ts, undo-history.ts); null when there is neither. It is also the first of `extras`.
   undo: DockExtra | null;
   onTap: (cardId: string) => void;
   // A tap on the canvas that hits nothing: closes an open row of attachments, and folds an open tray as `foldOutside` does.
@@ -175,12 +173,13 @@ export function useTableChoice({
   // In the Avatars look an attachment is a diamond on its host, and a card of the moment is picked in the row a tap on the host opens (layout/avatar-fan.ts).
   const avatars = useStore(tableSettings, (state) => state.settings.tableLook === "avatars");
   const avatarAttached = useMemo(() => (avatars ? (id: string) => attachedOnAvatar(game, ctx, id) : undefined), [avatars, game, ctx]);
-  const onTable = useMemo(() => onTableFor(game, acting, rowFolded, avatarAttached), [game, acting, rowFolded, avatarAttached]);
+  // In two-handed play a card the other player's window draws is on the table too (use-other-choice.ts).
+  const { drawn, other, whose } = useOtherChoice({ store, ctx, game, sheet, names });
+  const onTable = useMemo(() => orInWindow(onTableFor(game, acting, rowFolded, avatarAttached), drawn), [game, acting, rowFolded, avatarAttached, drawn]);
   // A moment that is not this one (a new sheet key) ends a peek; while it lasts a tap on a card only previews it.
   const peeking = usePeeking(store, sheet.key);
   const { readerSeed, stayFocus, touch: touchReader, reset: resetReader, onStep } = useReaderChoice({ readerMode, sheet, held, setHeld, peeking, cards: ctx.cards });
-  // On paper: when the player asked, when a screen reader is on (a card drawn only on the canvas is no control for it), or
-  // when the choices are not cards drawn whole on the table. The action window itself stays on the table.
+  // On paper: when the player asked, when a screen reader is on (a card drawn only on the canvas is no control for it), or when the choices are not cards drawn whole on the table. The action window itself stays on the table.
   // A Response the player may use opens listed, beside the dock's Pass (user request, 2026-10-29).
   const responses = listsResponses(sheet, game.window?.kind);
   // `!!`: the compiler reads a call's result as an object that may change later, which a boolean read by a callback below is not.
@@ -208,7 +207,8 @@ export function useTableChoice({
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
   const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord, free, quiet: hold || (!guideOn && !reader), w });
   // No card glows on a reader's table: the sentence under a waiting primary names the list instead (reader-moment.ts, readerDock).
-  const dock = withReason(readerDock(withConfirmTime(plainDock, confirmTime, w), sheet, readerMode), reason);
+  const said = windowDock(readerDock(withConfirmTime(plainDock, confirmTime, w), sheet, readerMode), panelOpen || single || choice.ids.length > 0 ? null : whose, w);
+  const dock = withReason(said.dock, reason);
   const readout = useMemo(() => readoutFor(game, ctx, sheet, choice, names.card), [game, ctx, sheet, choice, names]);
   // The canvas's props keep their identity while their contents are the same, so a change elsewhere in the game (a threat)
   // does not draw the table again (docs/architecture.md, State). Card ids carry no commas.
@@ -225,7 +225,7 @@ export function useTableChoice({
   const raised = live ? playedCard(live.sheet) : null;
   const headed = headerOf(sheet, game, useSeatWho(store));
   const noted = notedHeader(headed, sheet, { readerMode, howTo: guideOn || reader });
-  const baseHeader = limit ? { ...noted, note: [noted.note, limit.note].filter(Boolean).join(" ") } : noted;
+  const baseHeader = { ...noted, note: [said.note, noted.note, limit?.note].filter(Boolean).join(" ") || null };
   // While stops are on, the eyebrow says so first (a long eyebrow is cut at its end): the table passes some windows.
   const header = settings.stopsOn ? { ...baseHeader, step: `Pauses on, ${baseHeader.step}` } : baseHeader;
   const guide = useGuide(settings, game, sheet, legal, live != null, header.note, questStatNow(game, ctx));
@@ -486,7 +486,7 @@ export function useTableChoice({
     stayFocus: stayFocus,
     undo: undoButton,
     onTap: tapOnTable,
-    ...previewUse,
+    ...previewUse, other,
     onEmptyTap: emptyTap,
     fan,
     onTile,

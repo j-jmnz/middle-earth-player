@@ -1,0 +1,53 @@
+# The words of the other player's window in Italian.
+msgid ""
+msgstr ""
+"Language: it\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+
+#. js-lingui-explicit-id
+msgid "opTitle"
+msgstr "Finestra del giocatore {player}"
+
+#. js-lingui-explicit-id
+msgid "opPickable"
+msgstr "Lì puoi scegliere una carta"
+
+#. js-lingui-explicit-id
+msgid "opClose"
+msgstr "Chiudi la finestra del giocatore {player}"
+
+#. js-lingui-explicit-id
+msgid "opMove"
+msgstr "Sposta la finestra nell'angolo successivo"
+
+#. js-lingui-explicit-id
+msgid "opDial"
+msgstr "Giocatore {player}, minaccia {threat}"
+
+#. js-lingui-explicit-id
+msgid "opShow"
+msgstr "Mostra le carte del giocatore {player} sul tavolo"
+
+#. js-lingui-explicit-id
+msgid "opHand"
+msgstr "Mano"
+
+#. js-lingui-explicit-id
+msgid "opAll"
+msgstr "Tutte"
+
+#. js-lingui-explicit-id
+msgid "opHere"
+msgstr "{count, plural, one {Puoi scegliere questa carta.} other {Puoi scegliere queste carte.}}"
+
+#. js-lingui-explicit-id
+msgid "opMore"
+msgstr "{count, plural, one {1 altra carta} other {altre # carte}}"
+
+#. js-lingui-explicit-id
+msgid "opOne"
+msgstr "{name} è con il giocatore {player}: apri la sua finestra."
+
+#. js-lingui-explicit-id
+msgid "opMany"
+msgstr "{count} delle carte sono con il giocatore {player}: apri la sua finestra."
