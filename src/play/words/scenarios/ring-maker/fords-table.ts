@@ -127,7 +127,7 @@ export const grimaOnWords = (host: string): string => `Gríma lies on ${host}, c
 export const GRIMA_IN_STAGING = "Gríma is in the staging area, controlled by no player. The first player takes control of him once he is free of encounters.";
 export const grimaControlledWords = (owner: string | null, stage1: boolean): string => `${owner ? `${owner} controls` : "You control"} Gríma. If he leaves play the players lose.${stage1 ? " The stage cannot advance unless the first player controls him." : ""}`;
 
-/** Ill Tidings in a hand: whose hand holds it and why no card effect takes it out. The note that follows says why it cannot be played (choice/why.ts), so this line does not. `owner` is the player in a game of several, else null. */
+/** Ill Tidings in a hand: whose hand holds it and why no card effect takes it out. The note that follows says why it cannot be played (choice/playable/why.ts), so this line does not. `owner` is the player in a game of several, else null. */
 export const illTidingsWords = (owner: string | null): string => `Held in ${owner ? `${owner}'s` : "your"} hand. Ill Tidings cannot be discarded, and no card effect takes it out. It counts as a card in hand.`;
 
 /** The word on the pill of Ill Tidings in a hand, and what the reader says. */

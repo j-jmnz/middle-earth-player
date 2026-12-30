@@ -25,7 +25,7 @@ import { useReaderMode, useScreenReader } from "../../ui/screen-reader.ts";
 import { hidesFace, actingSeat, isDead, isLooked, onTableFor } from "../store/selectors.ts";
 import { stackHost } from "../readouts/against-the-shadow/stewards-fear.ts";
 import { dropOutcome, targetFromKey } from "../store/selection.ts";
-import { cannotPay } from "./why.ts";
+import { cannotPay } from "./playable/why.ts";
 import { announce } from "../../ui/announce.ts";
 import { notedHeader } from "./dock/words.ts";
 import { readerDock } from "./reader-moment.ts";

@@ -8,7 +8,7 @@ import { heroGuardedBy } from "../../rules/families/wilderland/carried.ts";
 import { idOf, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
 
 import { slotNumbers } from "../cards/card-effects.ts";
-import { whyNotPlayable } from "../choice/why.ts";
+import { whyNotPlayable } from "../choice/playable/why.ts";
 import { previewCards } from "../cards/table-preview.ts";
 import { heldDials } from "../readouts/widgets.ts";
 import { stagedHeroes } from "../readouts/haradrim/staged.ts";

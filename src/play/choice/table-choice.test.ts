@@ -12,7 +12,7 @@ import { enemy as seaEnemy, hero as seaHero, seaTable, send, ship as seaShip, sh
 import { actionsSheet, commitSheet, windowSheet } from "./bar-sheets.ts";
 import { sailingTable, seaFixture, seaViews } from "../dream-chaser/sea-fixture.ts";
 import { dropTargets, draggableIds } from "../store/selection.ts";
-import { whyNotChosen } from "./why.ts";
+import { whyNotChosen } from "./playable/why.ts";
 import { boardUnlit, highlightKeys, highlightOf } from "../canvas/highlight-of.ts";
 import { momentOf } from "../store/outcome.ts";
 import { tableLayout } from "../layout/layout.ts";

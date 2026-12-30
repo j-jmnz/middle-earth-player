@@ -184,8 +184,10 @@ export type WindowSheet = {
   loses?: true;
   // The quest commit in the commit window: a tap on a character puts it in or takes it out.
   commit: MultiSheet | null;
-  // Cards the player can play now, from the hand or the top of the deck.
+  // Cards the player can play and pay for now, from the hand, the top of the deck or the discard pile: they glow.
   plays: readonly string[];
+  // Cards the engine offers that the pools cannot pay for, or that no card can take (play-stop.ts): they do not glow, and their preview says why.
+  unpaid: readonly string[];
   // The Actions the rules allow now.
   triggers: readonly TriggerOption[];
   // A commit window that still owes a hero a quest commitment (A Fell Dread): who and which card, said by the dock. The window has no Pass then (null below), and the dock's primary waits for a pick.

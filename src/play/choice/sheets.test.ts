@@ -16,7 +16,7 @@ import { dropTargets } from "../store/selection.ts";
 import { actionsSheet, commitSheet, distributeIntent, paySheet } from "./bar-sheets.ts";
 import type { SheetNames } from "./sheet-types.ts";
 import { isStepWindow, sheetFor } from "./sheets.ts";
-import { whyNotPlayable } from "./why.ts";
+import { whyNotPlayable } from "./playable/why.ts";
 
 // Rules: rr.framework-steps, mec109.hide-tests, rr.step-6-4-3 (data/rules/entries.json). Every choice a sheet offers is an
 // intent the reducer accepts, in every window two starter decks meet in whole games of A Shadow of the Past; the rail names

@@ -59,7 +59,7 @@ import type { RowFeet } from "../../play/layout/column-reach";
 import { useDefenseTokens } from "../../play/readouts/fortress";
 import { useScenarioDials, useSeatMarks } from "../../play/readouts/scenario-dials";
 import { campaignTokens, heldDials, nightmareCardId, usePursuitReadout, widgetReadouts } from "../../play/readouts/widgets";
-import { whyNotChosen } from "../../play/choice/why";
+import { whyNotChosen } from "../../play/choice/playable/why";
 import { ledgerLine, sideText } from "../../play/cards/ledger";
 import { ruleTip, scenarioRuleDoc } from "../rules/glossary";
 import { notApplied } from "../../play/cards/not-applied";
