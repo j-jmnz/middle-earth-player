@@ -169,6 +169,8 @@ describe("Leave, Remove and Close table", () => {
     expect([fresh.alice.closed, fresh.bob.closed]).toEqual(["closed", "closed"]);
     expect(fresh.h.deletedRows).toHaveLength(1);
     expect(fresh.h.room.head).toBeNull();
+    // No move, no game: the stats server is told nothing.
+    expect(fresh.h.effects.filter((effect) => effect.type === "end")).toEqual([]);
 
     const moved = startedGame();
     moved.h.say(moved.alice, { type: "intent", id: "a-1", base: 0, intent: { type: "Keep" } });

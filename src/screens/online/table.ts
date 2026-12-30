@@ -2,7 +2,7 @@
 // the app's foreground. The screens ask for a table here and subscribe to the store it returns; nothing here is drawn. While online play is not live no store is made, no copy is read and nothing is written.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import { closeStore, createOnlineStore, gameOver, holdStore, openSession, statusOf, turnOf, type OnlineStore, type Session, type SessionConfig } from "../../campaign/online";
+import { closedUnplayed, closeStore, createOnlineStore, gameOver, holdStore, openSession, statusOf, turnOf, type OnlineStore, type Session, type SessionConfig } from "../../campaign/online";
 import type { Thanks } from "../../campaign/online/protocol";
 import type { Refusal, TicketFor } from "../account/api";
 import { onlinePlayLive } from "../account/host";
@@ -121,6 +121,8 @@ function makeStore(args: TableArgs): OnlineStore {
       holderOf(store).set(null, 0);
       const room = roomOf();
       if (room !== null) writeOnlinePrepared(args.user, room, null);
+      // A table closed with no move made leaves nothing to play or to record: its row goes, so All tables does not list it. The store stays for the screen's line.
+      if (room !== null && closedUnplayed(store.session)) deleteOnlineGame(args.user, room);
     }
     left = gone;
     // The thanks the other player gave is kept in the table's row, so the list can say it after this screen is gone.

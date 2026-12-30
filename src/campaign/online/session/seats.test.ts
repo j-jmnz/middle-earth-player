@@ -5,8 +5,9 @@ import { beforeAll, describe, expect, it } from "vitest";
 import { ABSENT_SEAT_MS } from "../protocol/index.ts";
 import { differing, onlineKit, type Kit } from "../../../../test/harness/online/kit.ts";
 
-import { canCloseDealt } from "./lobby.ts";
+import { canCloseDealt, closedUnplayed } from "./lobby.ts";
 import { canHandOver, seatOffer } from "./seats.ts";
+import { onlineStep } from "./step.ts";
 import { statusOf } from "./view.ts";
 
 let kit: Kit;
@@ -152,6 +153,13 @@ describe("closing a dealt table with no move", () => {
     net.act(a, { type: "closeTable" });
     expect([a.session.ended, b.session.ended]).toEqual(["closed", "closed"]);
     expect(net.h.room.head).toBeNull();
+    expect(closedUnplayed(b.session)).toBe(true);
+  });
+
+  it("is not offered while the host's own first move is on its way, since the room would refuse it", () => {
+    const [a] = kit.net().peers;
+    const sent = onlineStep(a.session, { type: "intent", intent: keep }, 0).session;
+    expect([sent.pending !== null, sent.room?.last, canCloseDealt(sent)]).toEqual([true, 0, false]);
   });
 
   it("sends nothing once a move was made: the game is the two players' to end", () => {

@@ -26,7 +26,7 @@ export const ClientMessageSchema = z.discriminatedUnion("type", [
   z.strictObject({ type: z.literal("leave") }),
   /** The host removes the guest from the waiting room: the seat is free and the guest's socket is closed with `removed`. */
   z.strictObject({ type: z.literal("remove") }),
-  /** The host closes the waiting room: every socket is closed with `closed` and the room is deleted. */
+  /** The host closes the waiting room, or a dealt table on which no move was made: every socket is closed with `closed` and the room is deleted. */
   z.strictObject({ type: z.literal("closeTable") }),
   /** A seat of a game in play gives itself to the other player: the sender's sockets close with `gave`, the room takes no entry until the other seat answers, and the other player may go on alone with both seats (`takeSeat`) or end the game (`endTable`). */
   z.strictObject({ type: z.literal("giveSeat") }),

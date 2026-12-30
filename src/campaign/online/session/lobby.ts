@@ -25,7 +25,10 @@ const messageOf = (input: LobbyInput): ClientMessage => {
 };
 
 /** Whether the host can close this dealt table now: no move was made on it, so no game is lost (rooms/lobby.ts, `onCloseTable`). It is the way out of a table whose deal does not open on this device. */
-export const canCloseDealt = (s: Session): boolean => s.up && s.joined && s.seat === 0 && s.deal !== null && s.ended === null && s.room?.phase === "playing" && s.room.last === 0 && heldOf(s) === 0;
+export const canCloseDealt = (s: Session): boolean => s.up && s.joined && s.seat === 0 && s.deal !== null && s.ended === null && s.room?.phase === "playing" && s.room.last === 0 && heldOf(s) === 0 && s.pending === null;
+
+/** The room is gone and this device holds no move of its game (the host closed the dealt table, now or while this device was away): its copy has nothing to go on from. */
+export const closedUnplayed = (s: Session): boolean => (s.ended === "closed" || s.ended === "no_room") && heldOf(s) === 0;
 
 export function onLobby(s: Session, input: LobbyInput): Draft {
   const dealt = s.deal !== null && !(input.type === "closeTable" && canCloseDealt(s));
