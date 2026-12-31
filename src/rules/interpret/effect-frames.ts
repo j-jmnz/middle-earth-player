@@ -402,7 +402,8 @@ export function immediateAttack(state: ScenarioState, sourceId: string | null, s
     const stagedBegun = beginEnemyAttack(shadow ? dealForAttack(state, sourceId, steps, ctx) : keep ? state : discardShadowOf(state, sourceId), seat, sourceId, ctx, steps, { fromStaging: true });
     return stagedBegun.pendingAttack ? { ...stagedBegun, pendingAttack: { ...stagedBegun.pendingAttack, immediate: true } } : stagedBegun;
   }
-  if (!sourceId || enemy?.zone !== "engaged" || enemy.controller == null) return state;
+  // A barred attack is not made, so no card is dealt or discarded for it.
+  if (!sourceId || enemy?.zone !== "engaged" || enemy.controller == null || attackBarred(state, sourceId, enemy.controller)) return state;
   // An attack an effect makes is dealt a shadow card of its own (families/defense/listen.ts), unless the card says it is not (`shadow: false`, 18022:A:1).
   // `ownShadow` (Angmar Raider, 903814:A:1): the shadow cards the enemy holds for its normal attack stay with it, and the immediate attack is dealt a card of its own, discarded after it (faq.enemy-attacks-outside-combat; docs/scenarios/angmar-awakened/the-weather-hills.md, Nightmare).
   const held = options.ownShadow === true && state.phase === "Combat" ? shadowCards(enemy) : [];
