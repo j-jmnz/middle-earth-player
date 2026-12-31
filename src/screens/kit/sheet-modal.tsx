@@ -1,5 +1,5 @@
 // The one Modal the paper sheets open in (docs/design-system.md, Tablets): the filter sheet and the deck editor's unsaved-changes sheet.
-// It dims the screen behind with a tap-to-close scrim, stands the way the window does (sheetOrientations, src/ui/screen-orientation.ts: an iOS Modal is portrait only unless told), and
+// It dims the screen behind with a tap-to-close scrim, stands the way the window does (sheetOrientations, src/ui/orientation/screen-orientation.ts: an iOS Modal is portrait only unless told), and
 // outside compact floats the sheet centred, at most 560 wide with all four corners rounded. In compact it is the phone's sheet,
 // risen from the bottom edge, as before.
 import type { ReactNode } from "react";
@@ -8,7 +8,7 @@ import { useStore } from "zustand";
 
 import { usePalette } from "./palette-hook";
 import { SheetCornersContext } from "../../play/choice/sheet-paper";
-import { sheetOrientations } from "../../ui/screen-orientation";
+import { sheetOrientations } from "../../ui/orientation/screen-orientation";
 import { SHEET_MAX } from "../../ui/size-class";
 import { tableSettings } from "../../ui/table-settings";
 import { ControlSlotContext, useIsTablet, useSizeClass } from "../../ui/use-size-class";
