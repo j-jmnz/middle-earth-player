@@ -327,9 +327,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 116, scenarios: "all", note: "Thicket of Spears, Shadows Give Way, Reinforcements and The Great Hunt cost at least 3 resources, 1 from each of 3 heroes, also when another card lowers their cost or plays them. Before, Good Meal made it impossible to pay for them, and Silent Mist or Book of Eldacar let one hero pay it all. Played at no cost, they need no hero's resources." },
   { version: 117, scenarios: ["the-passage-of-the-marshes"], note: "The Shadow effect of A Fell Light returns the topmost Undead enemy in the encounter discard pile to the staging area. Before, the enemy stayed in the discard pile." },
   { version: 118, scenarios: "all", note: "Widfast's Setup offers every Creature ally, and the one you take costs 2 less in the first round. Aragorn's Setup also offers every Title. A Farthing search no longer offers Grip, Fang or Wolf when you hold one." },
+  { version: 119, scenarios: "all", note: "A canceled effect or card can no longer be answered. No second cancel is offered, nothing reacts to the reveal of a canceled card, and Round Shield is not offered once the shadow effect is canceled. Damage can be canceled only as far as it is left. With one Undisturbed Bones on the quest, canceling a second one as it is revealed now discards the one on the quest." },
 ];
 
-export const ENGINE_VERSION = 118;
+export const ENGINE_VERSION = 119;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

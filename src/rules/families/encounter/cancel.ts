@@ -14,10 +14,15 @@ export function encounterUncancelable(state: ScenarioState): boolean {
   return flagged(state, "table", "encounterUncancelable");
 }
 
+// Whether the effect cancels an effect or a card when it resolves (rr.cancel); a cancel of damage is its own verb.
+function holdsCancel(effect: Effect): boolean {
+  return effect.instructions.some((instruction) => instruction.verb === "CancelEffect");
+}
+
 // The card whose When Revealed effects an offer would cancel: the event is a reveal and the effect holds a CancelEffect (rr.cancel). Undefined for any other offer.
 export function cancelsReveal(state: ScenarioState, event: GameEvent, effect: Effect): string | undefined {
   if (event.trigger !== "encounterRevealed" && event.trigger !== "whenRevealedPending") return undefined;
-  if (!effect.instructions.some((instruction) => instruction.verb === "CancelEffect")) return undefined;
+  if (!holdsCancel(effect)) return undefined;
   const subject = event.subject ?? event.cardId;
   return subject && state.cards[subject] ? subject : undefined;
 }
@@ -25,7 +30,7 @@ export function cancelsReveal(state: ScenarioState, event: GameEvent, effect: Ef
 // Whether an offer in this window is barred: a Response that cancels the effect of an encounter card about to resolve (CancelEffect) is not
 // offered in the When Revealed or Shadow window. The window itself stays: a Response that only reacts (Round Shield's Defense) is still offered.
 export function cancelBarred(state: ScenarioState, event: GameEvent, effect: Effect, ctx?: ReduceContext): boolean {
-  const cancels = effect.instructions.some((instruction) => instruction.verb === "CancelEffect");
+  const cancels = holdsCancel(effect);
   if (cancels && ctx != null && (treacheryBarred(state, event, ctx) || sharkeyBarred(state, event, ctx))) return true;
   // The Beast of Taur-nu-Fuin's own shadow cards cannot be canceled (50916:A:1): the enemy of the attack in progress holds the flag.
   if (event.trigger === "shadowPending" && cancels && flagged(state, state.pendingAttack?.enemyId ?? "", "shadowsUncancelable")) return true;
@@ -37,13 +42,34 @@ export function cancelBarred(state: ScenarioState, event: GameEvent, effect: Eff
   return (event.trigger === "whenRevealedPending" || event.trigger === "shadowPending" || event.trigger === "encounterRevealed") && encounterUncancelable(state) && cancels;
 }
 
-// rr.cancel: once a Response has canceled the shadow effect, no ability can be initiated in reference to it, so a second cancel that was offered with the first (Balin, Bree-land Protector, A Stout Heart) is no longer usable.
+// rr.cancel: "further abilities (including cancels) cannot be initiated in reference to the canceled effect". So what was offered beside the cancel is no longer usable once it is used, whoever holds it:
+// - a whole revealed card canceled: every offer that answers its reveal, a cancel or not ("Effects that would have triggered in response to the canceled encounter card being revealed cannot be triggered", faq.cancel-encounter-card: Strider's Path 02009, Merry 10001);
+// - a shadow effect canceled: every offer that answers the effect, Round Shield's too (faq.cancel-encounter-effect: "as if that encounter effect was never triggered");
+// - the When Revealed effects canceled, or all the damage: a second cancel (A Test of Will, Honour Guard). The card was still revealed, so a Response to its reveal stays.
 // Nor is one that acts on a revealed card that was destroyed or explored as it was revealed (as-revealed.ts): nothing of it is left to cancel, to travel to or to give surge (Fatty Bolger 301001, Strider's Path 02009, Gavin 301011).
 export function alreadyCanceled(state: ScenarioState, event: GameEvent | undefined, effect: Effect): boolean {
-  if (event?.trigger === "encounterRevealed" && state.stack.some((frame) => frame.cardId === event.subject && frame.data.kind === "reveal" && frame.data.defeated)) {
-    return effect.instructions.some((instruction) => instruction.verb === "CancelEffect" || instruction.verb === "DiscardCanceled" || ("target" in instruction && instruction.target === "subject"));
+  if (!event) return false;
+  const cancels = holdsCancel(effect);
+  switch (event.trigger) {
+    case "encounterRevealed": {
+      const reveal = state.stack.findLast((frame) => frame.cardId === event.subject && frame.data.kind === "reveal")?.data;
+      if (reveal?.kind !== "reveal") return false;
+      if (reveal.canceled) return true;
+      return reveal.defeated === true && (cancels || effect.instructions.some((instruction) => instruction.verb === "DiscardCanceled" || ("target" in instruction && instruction.target === "subject")));
+    }
+    case "whenRevealedPending": {
+      // The frame of the effects this window is about, the innermost of the card's: a cancel of the event that was canceling them (Fire-filled Trench) or one replaced (The Bones) leaves it as it was.
+      const effects = state.stack.findLast((frame) => frame.cardId === event.subject && frame.frame === "whenRevealed")?.data;
+      return cancels && effects?.kind === "effect" && effects.canceled;
+    }
+    case "shadowPending":
+      return state.pendingAttack?.shadowCanceled === true;
+    case "damageDealt":
+      // What is left of the damage is the event's amount, lowered by each cancel and redirect (families/defense/damage.ts).
+      return (event.amount ?? 0) <= 0 && effect.instructions.some((instruction) => instruction.verb === "CancelDamage" || instruction.verb === "RedirectDamage");
+    default:
+      return false;
   }
-  return event?.trigger === "shadowPending" && state.pendingAttack?.shadowCanceled === true && effect.instructions.some((instruction) => instruction.verb === "CancelEffect");
 }
 
 // "Treachery card effects cannot be canceled" (903409:B:3): while the table holds `treacheryUncancelable`, no Response cancels the When Revealed or the Shadow effect of a treachery card; the whole card's reveal can still be canceled (faq.cancel-encounter-card).
