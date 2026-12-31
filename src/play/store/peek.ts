@@ -103,7 +103,7 @@ export function peekWords(game: ScenarioState, viewed: number | null, home?: num
 const seatOrName = (game: ScenarioState, seat: number, names?: readonly string[]): string => (isAllySeat(game, seat) ? `the ${BREE_SEAT_NAME}` : (names?.[seat] ?? `Player ${seat + 1}`));
 
 /** What the canvas marks while peeking: nothing glows, picks nothing and dims nothing (a tap on any card only opens its preview). The canvas also shows no banner beat while peeking (table-canvas.native.tsx). */
-export const NO_HIGHLIGHT: TableHighlight = { tappable: new Set(), picked: new Map(), share: null, dimOthers: false, marks: new Map(), muted: new Set(), keep: new Set() };
+export const NO_HIGHLIGHT: TableHighlight = { tappable: new Set(), picked: new Map(), share: null, dimOthers: false, marks: new Map(), muted: new Set(), keep: new Set(), zones: [] };
 
 /** The ids the canvas may lift to drag while peeking: none, so drag-to-play is off. */
 export const NO_DRAG: readonly string[] = [];

@@ -4,6 +4,7 @@ import type { BeatStore } from "../store/beat-store.ts";
 import type { SlotNumbers } from "../cards/card-effects.ts";
 import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
 import type { OptionMark, Sheet } from "../choice/sheet-types.ts";
+import type { ZonePick } from "../choice/zone-pick.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
 import type { Reach, RowFeet } from "../layout/column-reach.ts";
 import type { SpotlightHandoff } from "../spotlight/handoff.ts";
@@ -31,6 +32,8 @@ export type TableHighlight = {
   muted: ReadonlySet<string>;
   // The cards the open moment asks about or has picked, whether or not they glow now (the tray is open, or the table peeks): a row's fold never takes one (row-fold.ts).
   keep: ReadonlySet<string>;
+  // The zones the open moment asks about (the staging area a Trap is played into): outlined, and a tap in one picks it by its id.
+  zones: readonly ZonePick[];
 };
 
 // The engine's numbers the canvas draws on a card (card-effects.ts, slotNumbers): the effects on it, its willpower while it

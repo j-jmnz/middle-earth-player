@@ -14,6 +14,7 @@ import { nextIntent } from "../../../test/harness/auto-player.ts";
 import { RING_BEARER, starterStart, starterWorld } from "../../../test/scenarios/a-shadow-of-the-past/game.ts";
 import { fund, payFor, starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
+import { idOf, opened, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { begin, buildTable, FRODO, idsOf, MERRY, passWindows, RIDER, SAM, sceneCards, send } from "../../../test/harness/scene.ts";
 
 import { noOneQuests, windowSheet } from "../choice/bar-sheets.ts";
@@ -140,6 +141,56 @@ describe("the commit and travel", () => {
     expect(sheet.kind === "window" ? sheet.armed : "").toBe(noOneQuests(4));
     expect(noOneQuests(5)).toBe("Tap again: no one quests (threat 5+)");
     expect(noOneQuests(0)).toBe("Tap again: no one quests");
+  });
+
+  describe("counts the characters that stand ready, committed or not", () => {
+    const ARAGORN = "01001";
+    const THEODRED = "01002";
+    const GLORFINDEL = "04101";
+    const LIGHT = "04107";
+    const ready = (state: ScenarioState, ctx: ReduceContext, picked: readonly string[] = []): string | null | undefined => {
+      const sheet = windowSheet(state, ctx, legalIntents(state, ctx), names);
+      return readoutFor(state, ctx, sheet, { key: sheet.key, ids: [...picked], shares: [] }, (id) => id)?.result;
+    };
+    const says = (count: number) => `Staging reveals 1 card next. Ready after this: ${count}`;
+
+    it("Aragorn counts again once his Response readies him (01001:A:2)", async () => {
+      const cards = new Map([...base.cards, ...(await loadPrinted([ARAGORN, THEODRED]))]);
+      const table = buildTable({ ...base, cards }, { ring: "none", start: "quest", heroes: [{ code: ARAGORN, seat: 0 }, { code: THEODRED, seat: 0 }] });
+      const aragorn = idsOf(table, ARAGORN);
+      const funded = fund(table.state, 0, 1);
+      expect(ready(funded, table.ctx)).toBe(says(2));
+      expect(ready(funded, table.ctx, [aragorn])).toBe(says(1));
+      let run = send(begin(funded), { type: "Commit", cardIds: [aragorn] }, table.ctx);
+      expect(ready(run.state, table.ctx)).toBe(says(1));
+      run = send(run, { type: "Trigger", cardId: aragorn, effectId: "01001:response:1", payments: [{ heroId: aragorn, amount: 1 }] }, table.ctx);
+      expect(run.state.cards[aragorn]).toMatchObject({ committed: true, exhausted: false });
+      expect(ready(run.state, table.ctx)).toBe(says(2));
+    });
+
+    it("a hero with Light of Valinor counts while picked and once committed (04107:A:2)", async () => {
+      const cards = new Map([...base.cards, ...(await loadPrinted([GLORFINDEL, THEODRED, LIGHT]))]);
+      const table = buildTable({ ...base, cards }, { ring: "none", start: "planning", heroes: [{ code: GLORFINDEL, seat: 0 }, { code: THEODRED, seat: 0 }], hand: [{ code: LIGHT, seat: 0 }] });
+      const [glorfindel, theodred, light] = [GLORFINDEL, THEODRED, LIGHT].map((code) => idsOf(table, code)) as [string, string, string];
+      const attached = send(begin(fund(table.state, 0, 6)), { type: "PlayCard", cardId: light, hostId: glorfindel, payments: payFor(fund(table.state, 0, 6), table.ctx, light) }, table.ctx).state;
+      const quest: ScenarioState = { ...withMode(attached, "questCommit"), phase: "Quest", window: { kind: "pass" }, passed: [] };
+      expect(ready(quest, table.ctx, [glorfindel, theodred])).toBe(says(1));
+      const run = send(begin(quest), { type: "Commit", cardIds: [glorfindel, theodred] }, table.ctx);
+      expect(run.state.cards[glorfindel]).toMatchObject({ committed: true, exhausted: false });
+      expect(ready(run.state, table.ctx)).toBe(says(1));
+    });
+
+    it("an objective ally a player controls counts as an ally does (Haldan, 18070:A:2, with an active location)", () => {
+      const table = tableFromLayout("journey-up-the-anduin", { phase: "Quest", active: "01113", play: ["18070"] }, { extra: ["01113"], round: 1 });
+      const haldan = idOf(table.state, "18070");
+      const { state } = opened(table);
+      // Haldan and the two stand-in heroes; the active location keeps him ready while he quests.
+      expect(ready(state, table.ctx)).toBe(says(3));
+      expect(ready(state, table.ctx, [haldan])).toBe(says(3));
+      const run = send(begin(state), { type: "Commit", cardIds: [haldan] }, table.ctx);
+      expect(run.state.cards[haldan]).toMatchObject({ committed: true, exhausted: false });
+      expect(ready(run.state, table.ctx)).toBe(says(3));
+    });
   });
 
   it("says when a failed quest takes the threat to 50, as the engine fails it (rr.threat-elimination-level)", () => {

@@ -115,6 +115,8 @@ export type CardSlot = Rect & {
   // The table that shows both players (halves.ts): the seat whose half the card or pile stands in, and `other` on the half of the player not asked now. Absent at every other table, and on the shared cards.
   seat?: number;
   other?: true;
+  // An encounter card attached to a player's deck (pile-slot.ts): it stands over the deck, in no zone.
+  onDeck?: true;
 };
 
 // The mark between an engaged enemy and the characters fighting it: a defense, the hero an undefended attack hits, or an

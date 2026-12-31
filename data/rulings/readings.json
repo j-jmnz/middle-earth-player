@@ -178,5 +178,23 @@
   "sha256": "f145a15fac01a9c02cc5388c486b57decd419f6eba1029dbcc3e3efd4fb93d7a",
   "status": "agrees",
   "test": "src/campaign/scenarios/a-shadow-of-the-past/card-lines-hide.test.ts"
+ },
+ {
+  "id": "2.01",
+  "sha256": "5dbc3f323026290d334e04a165add212e0b22f25fc0947b2937a1b134d83f9d0",
+  "status": "agrees",
+  "test": "src/campaign/simultaneous-responses.test.ts"
+ },
+ {
+  "id": "3.058",
+  "sha256": "fc350231389f087b2a41ecf2f8cae5564d1bc632d382b131c0fc997a2c2c83c0",
+  "status": "agrees",
+  "test": "src/campaign/simultaneous-responses.test.ts"
+ },
+ {
+  "id": "3.173",
+  "sha256": "8279db79c82f7b8b7b276f223109998ebc200573bf1e57ad04e35be6d388a9b5",
+  "status": "agrees",
+  "test": "src/campaign/simultaneous-responses.test.ts"
  }
 ]
