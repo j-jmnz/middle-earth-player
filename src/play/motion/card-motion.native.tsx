@@ -29,6 +29,7 @@ import type { RevealWait } from "./reveal-run.ts";
 import { useRevealHolds, useRevealSteps } from "./reveal-steps.ts";
 import { setRevealNext } from "./reveal-wait-store.ts";
 import { setRevealVeil } from "./reveal-veil.ts";
+import { pileSeatOf } from "../store/pile-ids.ts";
 import type { TableStore } from "../store/store.ts";
 import { fxPlan, fxSpan, type Fx } from "./token-fx.ts";
 import { tokenDeltas } from "./token-deltas.ts";
@@ -107,7 +108,7 @@ function nextTrack(track: Track, layout: TableLayout, seat: number, acting: numb
   const from = kind === "ordinary" && track.seat !== seat ? track.actingLayout : track.layout;
   const sameSize = from.width === layout.width && from.height === layout.height;
   const animate = k > 0 && sameSize && kindMoves(kind);
-  const diffed = animate ? motionsBetween(from, layout, zoneNow, { zoneWas: (cardId) => prevGame.cards[cardId]?.zone ?? null, grappledFrom: (cardId) => (prevGame.cards[cardId]?.zone === "grappled" ? (prevGame.cards[cardId]?.host ?? null) : null), turnedFrom: (cardId) => turnedFrom(prevGame, game, cardId) }) : motionsBetween(null, layout, zoneNow);
+  const diffed = animate ? motionsBetween(from, layout, zoneNow, { pileSeat: (cardId) => pileSeatOf(game, cardId), zoneWas: (cardId) => prevGame.cards[cardId]?.zone ?? null, grappledFrom: (cardId) => (prevGame.cards[cardId]?.zone === "grappled" ? (prevGame.cards[cardId]?.host ?? null) : null), turnedFrom: (cardId) => turnedFrom(prevGame, game, cardId) }) : motionsBetween(null, layout, zoneNow);
   // The cards the tap revealed are shown large, one after the other, and what each one's effect moved waits for it (motion/reveal.ts). A seat
   // handoff, drawn at rest, still shows them: the staging area and the encounter deck are every seat's. Under reduced motion (`k` 0) they are
   // shown still (`pace.still`) and every other card snaps.

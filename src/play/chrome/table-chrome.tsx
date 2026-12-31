@@ -40,6 +40,7 @@ export function ThreatRing({
   captioned = false,
   short,
   captionDanger,
+  brief,
   accessibilityName,
   spokenWord,
   role = null,
@@ -73,6 +74,8 @@ export function ThreatRing({
   // The caption's name when the label is too long for it (`captionOf`, play/chrome/top-bar-layout.ts); `captionDanger` paints it in the danger tone.
   short?: string;
   captionDanger?: boolean;
+  // The words of a held ally (`ring`) are heard and not drawn: a dial of the table that shows both players has no room beside it (both-players/half-dials.tsx).
+  brief?: boolean;
   // What a screen reader says for a short label ("P1" reads "Player 1 threat").
   accessibilityName?: string;
   // A seat's threat dial speaks its number first, as it is drawn ("Threat 20, P1, acting"; peek.ts, dialSpeech): the word before the number.
@@ -152,6 +155,7 @@ export function ThreatRing({
         captioned={captioned}
         short={short}
         captionDanger={captionDanger}
+        brief={brief}
         onPress={onPress}
         onHold={onHold}
         holdLabel={holdLabel}

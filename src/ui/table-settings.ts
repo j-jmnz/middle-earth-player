@@ -103,6 +103,8 @@ export type TableSettings = {
   timingTips: boolean;
   // Sphere totals: a row above the player deck with each sphere's glyph and the resources on that seat's cards of that sphere (user request, 2026-12-15).
   sphereTally: boolean;
+  /** In a two-handed game a large window shows both players' halves of the table (docs/design-system-table.md, Both players). */
+  bothPlayers: boolean;
   // Check for updates: each time it opens the app asks GitHub for its latest release and offers a later one (src/ui/update/offer.ts). On by default (user decision, 2026-11-17).
   checkUpdates: boolean;
   // Bug report tools: the table menu gains Copy game state, which copies the whole game, hidden cards included, as text for a bug report
@@ -179,7 +181,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", orientation: "auto", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, musicSource: "score", playlist: [], playlistOrder: "order", scenarioMusic: {}, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", orientation: "auto", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, musicSource: "score", playlist: [], playlistOrder: "order", scenarioMusic: {}, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, bothPlayers: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -240,6 +242,7 @@ export function parseSettings(raw: unknown): TableSettings {
     titleFace: TITLE_FACE_OPTIONS.find((option) => option === value.titleFace) ?? DEFAULT_SETTINGS.titleFace,
     timingTips: flag(value.timingTips, DEFAULT_SETTINGS.timingTips),
     sphereTally: flag(value.sphereTally, DEFAULT_SETTINGS.sphereTally),
+    bothPlayers: flag(value.bothPlayers, DEFAULT_SETTINGS.bothPlayers),
     checkUpdates: flag(value.checkUpdates, DEFAULT_SETTINGS.checkUpdates),
     debugTools: flag(value.debugTools, DEFAULT_SETTINGS.debugTools),
     feats: FEATS_OPTIONS.find((option) => option === value.feats) ?? DEFAULT_SETTINGS.feats,

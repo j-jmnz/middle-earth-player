@@ -42179,35 +42179,35 @@
     },
     {
       "code": "146009",
-      "original": "37ad49d5b9396c910e309923e137c34f5a027ffc1be683d935590e2cafd0c73c",
-      "chosen": "plain",
-      "reason": "the upscaled title is too far from the name",
-      "name": "Capitanes del Oeste",
-      "aiDistance": 15,
-      "plainDistance": 16,
-      "aiRead": "r / VIE",
-      "plainRead": "r / E",
+      "original": "785fb31e4ecf4a0c39eb72f63a10be94f372323765fb4dd7dcf501f69b072b6e",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Disfraz de Orco",
+      "aiDistance": 1,
+      "plainDistance": 1,
+      "aiRead": "A ) Disrraz DE Orco !",
+      "plainRead": "MM _ Disrraz de Orco",
       "file": {
-        "sha256": "37ad49d5b9396c910e309923e137c34f5a027ffc1be683d935590e2cafd0c73c",
-        "size": 294473,
-        "width": 340,
-        "height": 480,
-        "type": "png"
+        "sha256": "93982de3720bbaa173339558ab19ded7a4e7e6cc81e12a78789426d89fbe8a5e",
+        "size": 1184590,
+        "width": 853,
+        "height": 1200,
+        "type": "webp"
       }
     },
     {
       "code": "146010",
-      "original": "ed6492c75ce7ef926c4edd1ba0b6ccf53fa6f0514e424d46321ee5a5b4137252",
+      "original": "37ad49d5b9396c910e309923e137c34f5a027ffc1be683d935590e2cafd0c73c",
       "chosen": "ai",
       "reason": "the upscaled title matches the name",
-      "name": "Sublevar la Comarca",
+      "name": "Capitanes del Oeste",
       "aiDistance": 1,
       "plainDistance": 1,
-      "aiRead": "e SUBLEVAR A LA COMARCA —",
-      "plainRead": "w N SUBLEVAR A LA COMARCA —",
+      "aiRead": "e CADITANES DEL OESTE UN",
+      "plainRead": "e CADITANES DEL OESTE UN",
       "file": {
-        "sha256": "49019a973da5f011f72a9a7b04e3b91efc4dcd33686dd4389d9eda09f261c507",
-        "size": 1192560,
+        "sha256": "fced0e628bce7cf8a9cfeb31318f4da615f27ca7e05868373dc65252941c843a",
+        "size": 1042040,
         "width": 850,
         "height": 1200,
         "type": "webp"
@@ -42251,20 +42251,20 @@
     },
     {
       "code": "146013",
-      "original": "785fb31e4ecf4a0c39eb72f63a10be94f372323765fb4dd7dcf501f69b072b6e",
-      "chosen": "plain",
-      "reason": "the upscaled title is too far from the name",
-      "name": "Disfraz de Orco",
-      "aiDistance": 11,
-      "plainDistance": 11,
-      "aiRead": "NS ZA —",
-      "plainRead": "6 e) \" >= = o AL,",
+      "original": "ed6492c75ce7ef926c4edd1ba0b6ccf53fa6f0514e424d46321ee5a5b4137252",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "Sublevar la Comarca",
+      "aiDistance": 1,
+      "plainDistance": 1,
+      "aiRead": "e SUBLEVAR A LA COMARCA —",
+      "plainRead": "w N SUBLEVAR A LA COMARCA —",
       "file": {
-        "sha256": "785fb31e4ecf4a0c39eb72f63a10be94f372323765fb4dd7dcf501f69b072b6e",
-        "size": 322639,
-        "width": 341,
-        "height": 480,
-        "type": "png"
+        "sha256": "49019a973da5f011f72a9a7b04e3b91efc4dcd33686dd4389d9eda09f261c507",
+        "size": 1192560,
+        "width": 850,
+        "height": 1200,
+        "type": "webp"
       }
     },
     {
@@ -51450,50 +51450,14 @@
     },
     {
       "code": "19004",
-      "original": "03a15c83ede70b316f91db9ea94564f4d2a3bb6863f86bd3d31721fe8c8b1f95",
-      "chosen": "plain",
-      "reason": "the upscaled title is too far from the name",
-      "name": "Claro de Hombres del Bosque",
-      "aiDistance": 19,
-      "plainDistance": 20,
-      "aiRead": ">. Estado o >",
-      "plainRead": "Estado há",
-      "file": {
-        "sha256": "03a15c83ede70b316f91db9ea94564f4d2a3bb6863f86bd3d31721fe8c8b1f95",
-        "size": 320834,
-        "width": 339,
-        "height": 480,
-        "type": "png"
-      }
-    },
-    {
-      "code": "19005",
-      "original": "3b0d056f655cf529e3d6d57a6917c168be1f38f452115cafc39ecf7de4ac121e",
-      "chosen": "ai",
-      "reason": "the upscaled title matches the name",
-      "name": "El Camino Oculto",
-      "aiDistance": 0,
-      "plainDistance": 0,
-      "aiRead": "lA EL CAMINO OcuLto Su",
-      "plainRead": "e EL CAMINO OcuLTO o",
-      "file": {
-        "sha256": "25194d329e1ca5c22a7dc7b542d484a288abdeb75bb2a2f5a9105b05ccb2c7c0",
-        "size": 1109936,
-        "width": 845,
-        "height": 1200,
-        "type": "webp"
-      }
-    },
-    {
-      "code": "19006",
       "original": "ae1e10aee24dee68589bec2aed66f51ca5657608a01d8d2a27b0caa9379a020d",
       "chosen": "plain",
-      "reason": "the upscaled title reads further from the name",
+      "reason": "the upscaled title is too far from the name",
       "name": "Cambiapieles Beórnida",
-      "aiDistance": 18,
-      "plainDistance": 16,
-      "aiRead": "E a/",
-      "plainRead": "E Ñdan/",
+      "aiDistance": 3,
+      "plainDistance": 3,
+      "aiRead": "Lo CAMSIADIELES DEÓRNIDA— OUY,",
+      "plainRead": "Lo CAMDIADIELES DEORNIDA — 37",
       "file": {
         "sha256": "ae1e10aee24dee68589bec2aed66f51ca5657608a01d8d2a27b0caa9379a020d",
         "size": 313720,
@@ -51503,7 +51467,7 @@
       }
     },
     {
-      "code": "19007",
+      "code": "19005",
       "original": "6eef50c3c462f6c5ea7eb99e4e2788eb902da94d601092dc1853173730192ec4",
       "chosen": "ai",
       "reason": "the upscaled title matches the name",
@@ -51516,6 +51480,42 @@
         "sha256": "07f9a8158ae43a3e2d098da903738e3b86641154d94babaeb102f28fab41ba88",
         "size": 1127716,
         "width": 848,
+        "height": 1200,
+        "type": "webp"
+      }
+    },
+    {
+      "code": "19006",
+      "original": "03a15c83ede70b316f91db9ea94564f4d2a3bb6863f86bd3d31721fe8c8b1f95",
+      "chosen": "plain",
+      "reason": "the upscaled title is too far from the name",
+      "name": "Claro de Hombres del Bosque",
+      "aiDistance": 2,
+      "plainDistance": 4,
+      "aiRead": "E CLARO DE Howores DEL Bosque (",
+      "plainRead": "o] CLARO bE Howeres DeL Bosaue (",
+      "file": {
+        "sha256": "03a15c83ede70b316f91db9ea94564f4d2a3bb6863f86bd3d31721fe8c8b1f95",
+        "size": 320834,
+        "width": 339,
+        "height": 480,
+        "type": "png"
+      }
+    },
+    {
+      "code": "19007",
+      "original": "3b0d056f655cf529e3d6d57a6917c168be1f38f452115cafc39ecf7de4ac121e",
+      "chosen": "ai",
+      "reason": "the upscaled title matches the name",
+      "name": "El Camino Oculto",
+      "aiDistance": 0,
+      "plainDistance": 0,
+      "aiRead": "lA EL CAMINO OcuLto Su",
+      "plainRead": "e EL CAMINO OcuLTO o",
+      "file": {
+        "sha256": "25194d329e1ca5c22a7dc7b542d484a288abdeb75bb2a2f5a9105b05ccb2c7c0",
+        "size": 1109936,
+        "width": 845,
         "height": 1200,
         "type": "webp"
       }

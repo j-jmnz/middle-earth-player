@@ -3,6 +3,7 @@
 // plays a haptic.
 import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
 import { contains, hitSlot } from "../../layout/hits.ts";
+import { inHand } from "../../layout/slots.ts";
 import { SCRUB_SLOP } from "../hand-scrub.ts";
 
 // A lifted card keeps this far above the bottom edge and from the canvas's sides and top, rises at least `RISE` (so a hand that rests whole still shows the lift), and
@@ -40,7 +41,7 @@ export function raisedCard(slot: CardSlot, index: number, count: number, zone: R
 /** The mouse's hand for a layout on a canvas. */
 export function mouseHand(layout: Pick<TableLayout, "slots" | "zones" | "scale">, canvas: { width: number; height: number; bottom: number }): MouseHand {
   const scale = layout.scale ?? 1;
-  const cards = layout.slots.filter((slot) => slot.zone === "hand" && slot.kind === "card");
+  const cards = layout.slots.filter(inHand);
   const zone = layout.zones.hand;
   const left = cards.length > 0 ? Math.min(...cards.map((slot) => slot.x)) : zone.x;
   const right = cards.length > 0 ? Math.max(...cards.map((slot) => slot.x + slot.w)) : zone.x;
@@ -62,12 +63,12 @@ export function mouseHand(layout: Pick<TableLayout, "slots" | "zones" | "scale">
 export function restingCardAt(hand: MouseHand, x: number, y: number): number {
   const hit = hitSlot(hand.slots, x, y);
   const slot = hit >= 0 ? hand.slots[hit] : undefined;
-  if (slot) return slot.zone === "hand" && slot.kind === "card" ? hand.ids.indexOf(slot.id) : -1;
+  if (slot) return inHand(slot) ? hand.ids.indexOf(slot.id) : -1;
   if (!contains(hand.strip, x, y)) return -1;
   let best = -1;
   let gap = Infinity;
   for (const card of hand.slots) {
-    if (card.zone !== "hand" || card.kind !== "card") continue;
+    if (!inHand(card)) continue;
     const away = Math.abs(card.x + card.w / 2 - x);
     if (away < gap) {
       gap = away;

@@ -1,5 +1,6 @@
 import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
+import { isDeepStrictEqual } from "node:util";
 
 import sharp from "sharp";
 
@@ -84,11 +85,13 @@ export async function upscaleCards(options: RunOptions): Promise<{ entry: Upscal
         out.push({ entry: largeEntry(row), seconds: 0 });
         continue;
       }
+      const band = bandOf(options.types.get(row.code) ?? "") ?? null;
       const cached = workPath(options, row.sha256);
       let work: CardWork | null = null;
       if (existsSync(cached)) {
         const found = JSON.parse(readFileSync(cached, "utf8")) as CardWork;
-        if (found.version === CHECK_VERSION && existsSync(upscaledFile(options.language, found.ai.sha256, options.cacheDir))) work = found;
+        // The readings hold for the band they were read in: an original that moved to a card of another type is read again.
+        if (found.version === CHECK_VERSION && isDeepStrictEqual(found.band, band) && existsSync(upscaledFile(options.language, found.ai.sha256, options.cacheDir))) work = found;
       }
       let seconds = 0;
       if (!work) {
@@ -99,7 +102,6 @@ export async function upscaleCards(options: RunOptions): Promise<{ entry: Upscal
         });
         const hash = sha256(done.image);
         writeFileSync(upscaledFile(options.language, hash, options.cacheDir), done.image);
-        const band = bandOf(options.types.get(row.code) ?? "") ?? null;
         let aiReads: string[] | null = null;
         let plainReads: string[] | null = null;
         if (band) {

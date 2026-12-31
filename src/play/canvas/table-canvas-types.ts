@@ -51,6 +51,9 @@ export type TableCanvasProps = {
   column?: number;
   // null: the screen has not measured the column and its dock yet, so the canvas only reports the rows' feet and lays nothing out (table-canvas.native.tsx).
   reach?: Reach | null;
+  // The table that shows both players of a two-handed game (docs/design-system-table.md, Both players), and the width of the dock over the right end of its shared row. The canvas is then the
+  // window's whole width, with no column and no reach. Null or unset: one player's table.
+  halves?: { dock: number } | null;
   // Told the feet of the staging and engagement rows each time they move, so the screen can count the reach.
   onRowFeet?: (feet: RowFeet) => void;
   // The cached file (or bundled scan) for a code, or null while it is not on the phone.

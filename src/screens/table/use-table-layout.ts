@@ -33,6 +33,8 @@ export type TableLayoutInput = {
   questNumbers: boolean;
   /** The quest meter is live in this phase. */
   scaleLive: boolean;
+  /** The dock's width at the table that shows both players (src/play/layout/halves.ts, halvesDock): it stands over the shared row, and no row of cards runs on under it. Null on one player's table. */
+  dock?: number | null;
   /** The band above the top bar for an online table's banner, in points (0 for none): the bar and everything under it move down by it. */
   bannerRoom?: number;
 };
@@ -56,11 +58,13 @@ export type TableLayout = {
 };
 
 export function useTableLayout(input: TableLayoutInput): TableLayout {
-  const { screen, insets, s, canvasX, feet } = input;
-  const commandWidth = commandWidthOf(screen.width, s, screen.small);
+  const { screen, insets, s, canvasX } = input;
+  const both = input.dock != null;
+  const feet = both ? null : input.feet;
+  const commandWidth = input.dock ?? commandWidthOf(screen.width, s, screen.small);
   // Once stage 2B has split the table a peek shows the other seat's staging row, which the pill would cover: the canvas leaves the pill its room above the row.
   const peekRoom = input.peekWords && input.separate ? (PEEK_ROOM - PEEK_TOP) * s : 0;
-  const { footPad, reach, room, bare, meterShown, numbersTaken, headMode } = columnPlan({ ...input, peekRoom });
+  const { footPad, reach, room, bare, meterShown, numbersTaken, headMode } = columnPlan({ ...input, feet, scaleLive: input.scaleLive && !both, peekRoom });
   // The screen the combat spotlight fills: its size, where the canvas's corner is on it (under the top bar, after the left inset) and the safe insets (spotlight/stage.ts).
   // The bar's top: under the top inset, and never at the screen's very edge (BAR_TOP).
   const barTop = barTopOf(insets.top + (input.bannerRoom ?? 0), s);

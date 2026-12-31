@@ -1,6 +1,6 @@
 // Rules: mec108.captured-cards (data/rules/entries.json). Where the pill of the cards under a card sits on it and what it says (docs/design-system-table.md, Cards, Escape from Mount Gram). Pure, so a test reads it.
 import type { Rect } from "../layout/layout.ts";
-import { handShown } from "../layout/layout.ts";
+import { handShown } from "../layout/table-metrics.ts";
 import { TOKEN } from "./token-spots.ts";
 
 /** The pill's box: the words ("3 captured") when they fit inside the card, else a bare count with a facedown-card glyph ("count"), and the bare count alone on a card too narrow for both ("number"). */

@@ -7,18 +7,18 @@ import type { SettingsPlatform } from "./settings-catalog.ts";
 import { tableListLine } from "./settings-words.ts";
 import { MUSIC_BUNDLED } from "../../ui/sound/music.ts";
 import { canHoldOrientation } from "../../ui/screen-orientation.ts";
-import { isTabletScreen } from "../../ui/size-class.ts";
+import { isHalvesScreen, isTabletScreen } from "../../ui/size-class.ts";
 import { SOUNDS_BUNDLED } from "../../ui/sound/sound.ts";
 import type { Words } from "../../ui/words/index.ts";
 
 // Off here: src/play may not import the picture lists, so the Settings screens add Storage in the phone and the desktop app once a download is offered, the Italian card pictures included (src/screens/settings/platform.ts, SCREEN_PLATFORM).
 const STORAGE = false;
 
-// Screen orientation, where the system lets the app choose. Read once: a foldable keeps the answer of the screen it started on.
+// Screen orientation, where the system lets the app choose, and Show both players, where the screen has the room. Read once: a foldable keeps the answer of the screen it started on.
 const screen = Dimensions.get("screen");
 const TURNS = canHoldOrientation(Platform.OS, Number(Platform.Version), isTabletScreen(screen.width, screen.height));
 
-export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: true, tableList: Platform.OS !== "web", saves: true, storage: STORAGE, computer: false, sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED, turns: TURNS };
+export const SETTINGS_PLATFORM: SettingsPlatform = { haptics: true, tableList: Platform.OS !== "web", saves: true, storage: STORAGE, computer: false, sounds: SOUNDS_BUNDLED, music: MUSIC_BUNDLED, turns: TURNS, bothPlayers: isHalvesScreen(screen.width, screen.height) };
 
 // Show the table as a list's detail, which names the phone's screen reader.
 export const tableListDetail = (w: Words): string => tableListLine(w);

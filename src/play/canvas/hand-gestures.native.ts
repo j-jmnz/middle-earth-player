@@ -26,6 +26,7 @@ import { refusedFeedback } from "../../ui/sound/feedback.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { type CardSlot, type TableLayout } from "../layout/layout.ts";
 import { hitDrop, hitSlot, holdsPlace, type DropRect } from "../layout/hits.ts";
+import { inHand } from "../layout/slots.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { onScrubCancel, scrubMoved, setScrubOpen } from "./scrub-open.ts";
@@ -132,7 +133,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
     slots.set(layout.slots);
     const plays = layout.slots.map((slot) => slot.kind === "card" && draggableSet.has(slot.id));
     playable.set(plays);
-    lifts.set(layout.slots.map((slot, at) => plays[at] === true || (slot.kind === "card" && slot.zone === "hand" && row.ids.includes(slot.id))));
+    lifts.set(layout.slots.map((slot, at) => plays[at] === true || (inHand(slot) && row.ids.includes(slot.id))));
   }, [layout, draggableSet, row, slots, lifts, playable]);
   useLayoutEffect(() => {
     drops.set(dropRects(layout, targets));

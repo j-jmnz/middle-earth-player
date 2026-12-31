@@ -21,7 +21,8 @@ const GAP = 6;
 const FRAME_PAD = 12;
 const toneOf = (t: TableTokens) => ({ guide: t.bone, note: t.muted, unavailable: t.faint }) as const;
 
-export function LinesPopover({ open, top, words, commandWidth, insetRight, onClose }: { open: boolean; top: number | null; words: DockWords; commandWidth: number; insetRight: number; onClose: () => void }) {
+// `strip`: the dock stands at the end of the shared row (dock/strip.ts), where it is dense on every screen.
+export function LinesPopover({ open, top, words, commandWidth, insetRight, strip = false, onClose }: { open: boolean; top: number | null; words: DockWords; commandWidth: number; insetRight: number; strip?: boolean; onClose: () => void }) {
   const screen = useWindowDimensions();
   const t = useTableTokens();
   const w = useWords();
@@ -33,7 +34,7 @@ export function LinesPopover({ open, top, words, commandWidth, insetRight, onClo
   const tones = toneOf(t);
   const all = lines.first ? [lines.first, ...lines.rest] : [];
   // A dense dock's result and refusal are fixed slots (table-dock.tsx): a cut one is whole here.
-  const dense = isDense(screen.height, s);
+  const dense = strip || isDense(screen.height, s);
   return (
     <PopoverFrame
       open={open}

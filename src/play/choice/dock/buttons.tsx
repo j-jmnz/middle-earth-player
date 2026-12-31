@@ -170,7 +170,7 @@ export function DockButtons({
     <View className={dense ? "gap-0" : "gap-0.5"}>
       {/* The armed line, always held: what the armed button's second tap does (a caution names the loss in full), or what the
           primary waits for; the bar that runs down has its own 4 pt under the text (the bar at the top of it, 2 pt clear above the primary). Arming moves nothing. */}
-      <View style={{ height: armedRoom(lines, dense, s, text) }}>
+      <View style={{ height: armedRoom(lines, dense, s, text), transform: [{ translateY: dense && armedButton && primaryFocus ? -(RING_WIDTH + RING_OFFSET) * s : 0 }] }}>
         {/* A fixed slot: the armed line keeps the lines this moment's longest caution takes (numberOfLines {lines}), each as tall as the phone's text size makes it. */}
         <View style={{ height: lines * LINE_PX * s * text, justifyContent: "flex-end" }}>
           {line ? (
@@ -180,7 +180,7 @@ export function DockButtons({
           ) : null}
         </View>
         {armedButton ? (
-          <View pointerEvents="none" style={{ height: (dense ? BAR_DENSE_PX : BAR_PX) * s, justifyContent: "flex-start", alignItems: "center", transform: [{ translateY: dense && primaryFocus ? -(RING_WIDTH + RING_OFFSET) * s : 0 }] }}>
+          <View pointerEvents="none" style={{ height: (dense ? BAR_DENSE_PX : BAR_PX) * s, justifyContent: "flex-start", alignItems: "center" }}>
             <Animated.View style={[{ height: 2 * s, backgroundColor: armedColor }, bar]} />
           </View>
         ) : null}

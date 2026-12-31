@@ -1,246 +1,24 @@
 // How Settings is laid out (docs/design-system.md, Settings; user decision, 2026-11-21): the settings by id, the categories that hold
 // them, the groups of rows the table's settings panel keeps, and the search over names, details and the words players use. The quick presets are
 // settings-presets.ts. Pure, so a test reads it; the rows themselves are drawn by setting-row.tsx.
-import { contrastLine, markColorWords, qualityWords, reduceMotionWords, scaleWords, speedWords, strongOutlinesWords, tableListLine, tableListWords, tableLookWords, themeWords } from "./settings-words.ts";
+import { settingDetails, settingKeywords, settingTitles, type SettingId } from "./settings/setting-ids.ts";
+import { markColorWords, qualityWords, reduceMotionWords, scaleWords, speedWords, strongOutlinesWords, tableListWords, tableLookWords, themeWords } from "./settings-words.ts";
 import type { TableSettings } from "../../ui/table-settings.ts";
 import { volumeWords } from "../../ui/sound/volume.ts";
 import { LANGUAGE_NAMES } from "../../ui/words/languages.ts";
 import { TABLES, wordsNow, type Words } from "../../ui/words/index.ts";
 
-export type SettingId =
-  | "language"
-  | "theme"
-  | "scale"
-  | "orientation"
-  | "contrast"
-  | "sphereTally"
-  | "titleFace"
-  | "quality"
-  | "tableLook"
-  | "portraitSize"
-  | "fullCard"
-  | "fog"
-  | "speed"
-  | "revealSpeed"
-  | "revealWait"
-  | "reduceMotion"
-  | "spotlight"
-  | "haptics"
-  | "sounds"
-  | "soundVolume"
-  | "music"
-  | "musicVolume"
-  | "musicSource"
-  | "playlist"
-  | "playlistOrder"
-  | "scenarioMusic"
-  | "menuShuffle"
-  | "stopOtherAudio"
-  | "guide"
-  | "stops"
-  | "tableList"
-  | "confirmTime"
-  | "timingTips"
-  | "awake"
-  | "casualDecks"
-  | "startingResources"
-  | "always"
-  | "checkUpdates"
-  | "debugTools"
-  | "feats"
-  | "featsProgress"
-  | "chat"
-  | "chatPreview"
-  | "marks"
-  | "markColor"
-  | "peekReturn"
-  | "decisionSound"
-  | "decisionHaptic"
-  | "decisionNotify";
+export { settingKeywords, settingTitles, type SettingId } from "./settings/setting-ids.ts";
 
 export type CategoryId = "look" | "language" | "motion" | "sound" | "playing" | "accessibility" | "performance" | "saves" | "storage" | "online" | "community" | "updates" | "about";
 
 // What a platform draws: the web and the desktop have a mouse (Show the full card); the phone has haptics and leaves Show the table as a list out of a web build that has no canvas; the sound effects and the
 // music show only in a bundle packed with their files (src/ui/sound/sound.ts, music.ts); Saves is where the app backs up its own saves; Storage is where the app downloads its
-// files, the web app (settings-platform.ts).
-export type SettingsPlatform = { haptics: boolean; notices?: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: "official" | "fan-made"; accounts?: boolean; statistics?: boolean; onlinePlay?: boolean; mouse?: boolean; turns?: boolean };
+// files, the web app (settings-platform.ts); Show both players is where the screen can hold two halves.
+export type SettingsPlatform = { haptics: boolean; notices?: boolean; tableList: boolean; saves: boolean; storage: boolean; computer: boolean; sounds: boolean; music: boolean; storageSummary?: "official" | "fan-made"; accounts?: boolean; statistics?: boolean; onlinePlay?: boolean; bothPlayers?: boolean; mouse?: boolean; turns?: boolean };
 
 // The words that find the Saves page for its Online save group (`catWordsAccount`). They are searched only where the platform says the account server is live (`accounts`, set by screens/settings/platform.ts),
 // so a player finds no trace of accounts before it is.
-
-// The name of each setting, its detail and the words a player may type for it (what the search reads besides them), in the language of `w`: a render passes the table it reads with `useWords()`, so a
-// language change reaches it (the compiler caches a call by its arguments). Code that runs at an event leaves `w` out and speaks the table of the moment.
-export function settingTitles(w: Words = wordsNow()): Readonly<Record<SettingId, string>> {
-  return {
-    language: w.languageTitle,
-    theme: w.setTitleTheme,
-    scale: w.setTitleScale,
-    orientation: w.setTitleOrientation,
-    contrast: w.setTitleContrast,
-    sphereTally: w.setTitleSphereTally,
-    titleFace: w.setTitleTitleFace,
-    quality: w.setTitleQuality,
-    tableLook: w.setTitleTableLook,
-    portraitSize: w.setTitlePortraitSize,
-    fullCard: w.setTitleFullCard,
-    fog: w.setTitleFog,
-    speed: w.setTitleSpeed,
-    revealSpeed: w.setTitleRevealSpeed,
-    revealWait: w.setTitleRevealWait,
-    reduceMotion: w.setTitleReduceMotion,
-    spotlight: w.setTitleSpotlight,
-    haptics: w.setTitleHaptics,
-    sounds: w.setTitleSounds,
-    soundVolume: w.setTitleSoundVolume,
-    music: w.setTitleMusic,
-    musicVolume: w.setTitleMusicVolume,
-    musicSource: w.setTitleMusicSource,
-    playlist: w.musicSourcePlaylist,
-    playlistOrder: w.setTitlePlaylistOrder,
-    scenarioMusic: w.setTitleScenarioMusic,
-    menuShuffle: w.setTitleMenuShuffle,
-    stopOtherAudio: w.setTitleStopOtherAudio,
-    guide: w.setTitleGuide,
-    stops: w.setTitleStops,
-    tableList: w.setTitleTableList,
-    confirmTime: w.setTitleConfirmTime,
-    timingTips: w.setTitleTimingTips,
-    awake: w.setTitleAwake,
-    casualDecks: w.setTitleCasualDecks,
-    startingResources: w.setTitleStartingResources,
-    always: w.setTitleAlways,
-    checkUpdates: w.setTitleCheckUpdates,
-    debugTools: w.setTitleDebugTools,
-    feats: w.setTitleFeats,
-    featsProgress: w.setTitleFeatsProgress,
-    chat: w.setTitleChat,
-    chatPreview: w.setTitleChatPreview,
-    marks: w.setTitleMarks,
-    markColor: w.setTitleMarkColor,
-    peekReturn: w.setTitlePeekReturn,
-    decisionSound: w.setTitleDecisionSound,
-    decisionHaptic: w.setTitleDecisionHaptic,
-    decisionNotify: w.setTitleDecisionNotify,
-  };
-}
-
-// What a row says under its name, for the search; empty for a row whose name says it all.
-function settingDetails(w: Words): Readonly<Record<SettingId, string>> {
-  return {
-    language: w.languageLine,
-    theme: w.setLineTheme,
-    scale: "",
-    orientation: w.setLineOrientation,
-    contrast: contrastLine(w),
-    sphereTally: w.setLineSphereTally,
-    titleFace: w.setLineTitleFace,
-    quality: w.setLineQuality,
-    tableLook: w.setLineTableLook,
-    portraitSize: w.setLinePortraitSize,
-    fullCard: w.setLineFullCard,
-    fog: w.setLineFogDark({ battery: true }),
-    speed: w.setLineSpeed,
-    revealSpeed: w.setLineRevealReduced,
-    revealWait: w.setLineRevealWait,
-    reduceMotion: w.setLineReduceMotion,
-    spotlight: w.setLineSpotlight,
-    haptics: w.setLineHaptics,
-    sounds: w.setLineSounds,
-    soundVolume: "",
-    music: w.setLineMusic({ audio: true }),
-    musicVolume: "",
-    musicSource: `${w.musicSourceScore} ${w.musicSourcePlaylist}`,
-    playlist: "",
-    playlistOrder: "",
-    scenarioMusic: "",
-    menuShuffle: w.setLineMenuShuffle,
-    stopOtherAudio: w.setLineStopOtherAudio,
-    guide: w.setLineGuide,
-    stops: w.setLineStops,
-    tableList: tableListLine(w),
-    confirmTime: w.setLineConfirmTime,
-    timingTips: w.setLineTimingTips,
-    awake: w.setLineAwake({ battery: true }),
-    casualDecks: w.setLineCasualDecks,
-    startingResources: w.setLineStartingResources,
-    always: w.setLineAlwaysEmpty,
-    checkUpdates: w.setLineCheckUpdates,
-    debugTools: w.setLineDebugTools,
-    feats: w.setLineFeats,
-    featsProgress: w.setLineFeatsProgress,
-    chat: w.setLineChat,
-    chatPreview: w.setLineChatPreview,
-    marks: w.setLineMarks,
-    markColor: "",
-    peekReturn: w.setLinePeekReturn,
-    decisionSound: w.setLineDecisionSound,
-    decisionHaptic: w.setLineDecisionHaptic,
-    decisionNotify: w.setLineDecisionNotify,
-  };
-}
-
-function keywordsOf(w: Words): Readonly<Record<SettingId, string>> {
-  return {
-    language: w.wordsLanguage,
-    theme: w.wordsTheme,
-    scale: w.wordsScale,
-    orientation: w.wordsOrientation,
-    contrast: w.wordsContrast,
-    sphereTally: w.wordsSphereTally,
-    titleFace: w.wordsTitleFace,
-    quality: w.wordsQuality,
-    tableLook: w.wordsTableLook,
-    portraitSize: w.wordsPortraitSize,
-    fullCard: w.wordsFullCard,
-    fog: w.wordsFog,
-    speed: w.wordsSpeed,
-    revealSpeed: w.wordsRevealSpeed,
-    revealWait: w.wordsRevealWait,
-    reduceMotion: w.wordsReduceMotion,
-    spotlight: w.wordsSpotlight,
-    haptics: w.wordsHaptics,
-    sounds: w.wordsSounds,
-    soundVolume: w.wordsSoundVolume,
-    music: w.wordsMusic,
-    musicVolume: w.wordsMusicVolume,
-    musicSource: w.wordsMusicSource,
-    playlist: w.wordsPlaylist,
-    playlistOrder: w.wordsPlaylistOrder,
-    scenarioMusic: w.wordsScenarioMusic,
-    menuShuffle: w.wordsMenuShuffle,
-    stopOtherAudio: w.wordsStopOtherAudio,
-    guide: w.wordsGuide,
-    stops: w.wordsStops,
-    tableList: w.wordsTableList,
-    confirmTime: w.wordsConfirmTime,
-    timingTips: w.wordsTimingTips,
-    awake: w.wordsAwake,
-    casualDecks: w.wordsCasualDecks,
-    startingResources: w.wordsStartingResources,
-    always: w.wordsAlways,
-    checkUpdates: w.wordsCheckUpdates,
-    debugTools: w.wordsDebugTools,
-    feats: w.wordsFeats,
-    featsProgress: w.wordsFeatsProgress,
-    chat: w.wordsChat,
-    chatPreview: w.wordsChatPreview,
-    marks: w.wordsMarks,
-    markColor: w.wordsMarkColor,
-    peekReturn: w.wordsPeekReturn,
-    decisionSound: w.wordsDecisionSound,
-    decisionHaptic: w.wordsDecisionHaptic,
-    decisionNotify: w.wordsDecisionNotify,
-  };
-}
-
-/** The words a player may type for each setting: the language's own and the English ones, so a search in Italian still finds a setting by what an English guide calls it. */
-export function settingKeywords(w: Words = wordsNow()): Readonly<Record<SettingId, string>> {
-  if (w === TABLES.en) return keywordsOf(TABLES.en);
-  const own = keywordsOf(w);
-  const english = keywordsOf(TABLES.en);
-  const all = Object.keys(own) as SettingId[];
-  return Object.fromEntries(all.map((id) => [id, `${own[id]} ${english[id]}`])) as Record<SettingId, string>;
-}
 
 /** A category as a page draws it, in the language of the table it was made from. */
 export type Category = {
@@ -258,7 +36,7 @@ export type CategoryDef = { id: CategoryId; rows: readonly SettingId[] };
 
 // The categories in order. A setting is in one category, its home; Accessibility also lists the ones that help with sight, touch or motion.
 export const CATEGORIES: readonly CategoryDef[] = [
-  { id: "look", rows: ["theme", "scale", "orientation", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard"] },
+  { id: "look", rows: ["theme", "scale", "orientation", "titleFace", "contrast", "sphereTally", "tableLook", "portraitSize", "fullCard", "bothPlayers"] },
   // Language holds the menu language; its page holds the card pictures' language beside it (src/screens/settings/language/page.tsx).
   { id: "language", rows: ["language"] },
   { id: "motion", rows: ["speed", "revealSpeed", "revealWait", "reduceMotion", "spotlight", "haptics"] },
@@ -308,7 +86,7 @@ const ONLINE_GROUP: Omit<PanelGroup, "title"> = { id: "online", rows: ONLINE_ROW
 // The rows the table's settings panel keeps, in groups with a heading each: the settings whose need a player notices during a game and whose
 // result the table shows at once. The rest is one tap away in All settings; the table's own rail and Pauses panel hold the pauses.
 export const PANEL_GROUPS: readonly Omit<PanelGroup, "title">[] = [
-  { id: "display", rows: ["tableLook", "portraitSize", "scale", "sphereTally", "fullCard"] },
+  { id: "display", rows: ["tableLook", "portraitSize", "scale", "sphereTally", "bothPlayers", "fullCard"] },
   { id: "pace", rows: ["speed", "revealSpeed", "revealWait", "spotlight", "confirmTime"] },
   { id: "help", rows: ["guide", "timingTips", "always"] },
   { id: "sound", rows: ["sounds", "soundVolume", "music", "musicVolume", "musicSource", "scenarioMusic", "haptics"] },
@@ -359,6 +137,8 @@ export function shown(id: SettingId, platform: SettingsPlatform): boolean {
   if (id === "tableList") return platform.tableList;
   // A mouse is on the web and the desktop only (settings-platform.canvaskit.ts).
   if (id === "fullCard") return platform.mouse === true;
+  // Two halves need a large screen (ui/size-class.ts, isHalvesScreen): no phone has one.
+  if (id === "bothPlayers") return platform.bothPlayers === true;
   // Only the phone app can hold a screen in portrait or landscape: a browser and a desktop window have the shape the player gives them.
   if (id === "orientation") return platform.turns === true;
   if (id === "sounds" || id === "soundVolume" || id === "decisionSound") return platform.sounds;
@@ -393,6 +173,7 @@ export function rowsFor(rows: readonly SettingId[], platform: SettingsPlatform):
  * The panel's groups as the platform draws them: Automatic Responses only while a Response is set to Always use (an empty list gives the
  * player nothing to do at the table; its Settings page still draws it), and no group whose rows are all left out; the sound group is headed by what is left of it. `draws` is the
  * platform's rowsFor (the web's leaves more out). At an online table (`online`) the Online table group comes first.
+ * Show both players is in a two-handed game's panel only, which passes a platform without it elsewhere (settings-panel.tsx).
  */
 export function panelGroupsFor(platform: SettingsPlatform, hasAlways: boolean, online = false, w: Words = wordsNow(), draws: (rows: readonly SettingId[], platform: SettingsPlatform) => SettingId[] = rowsFor): PanelGroup[] {
   return (online ? [ONLINE_GROUP, ...PANEL_GROUPS] : PANEL_GROUPS).map((group) => {

@@ -4,6 +4,7 @@
 import { pointedCard, type MouseHand, type Stepped } from "./hand-hover.ts";
 import { hitSlot } from "../../layout/hits.ts";
 import type { CardSlot } from "../../layout/layout.ts";
+import { inHand } from "../../layout/slots.ts";
 
 /** How long a pointer may stay off the lifted card and the hand before the card lowers, in ms: a gesture threshold, not motion, so it stays out of motionScale (as SCRUB_HOLD_MS) and holds under reduced motion. */
 export const GRACE_MS = 150;
@@ -34,8 +35,8 @@ export function holdsHover(press: { card: number; open: boolean; onHand: boolean
  * a pick inside the hand, a card that left the hand and a tap that changed nothing, where the next click is again on the hand.
  */
 export function afterTap(before: readonly CardSlot[], after: readonly CardSlot[], id: string): "lowers" | "stays" {
-  const was = before.find((slot) => slot.id === id && slot.zone === "hand" && slot.kind === "card");
-  const now = after.find((slot) => slot.id === id && slot.zone === "hand" && slot.kind === "card");
+  const was = before.find((slot) => slot.id === id && inHand(slot));
+  const now = after.find((slot) => slot.id === id && inHand(slot));
   if (!was || !now) return "stays";
   return was.x !== now.x || was.y !== now.y || was.tilt !== now.tilt ? "lowers" : "stays";
 }

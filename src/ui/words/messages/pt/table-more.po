@@ -451,3 +451,51 @@ msgstr "Não há baralhos nesta lista."
 #. js-lingui-explicit-id
 msgid "dlsShowAllDecks"
 msgstr "Mostrar todos os baralhos"
+
+#. js-lingui-explicit-id
+msgid "opTitle"
+msgstr "Janela do jogador {player}"
+
+#. js-lingui-explicit-id
+msgid "opPickable"
+msgstr "Você pode escolher uma carta ali"
+
+#. js-lingui-explicit-id
+msgid "opClose"
+msgstr "Fechar a janela do jogador {player}"
+
+#. js-lingui-explicit-id
+msgid "opMove"
+msgstr "Mover a janela para o próximo canto"
+
+#. js-lingui-explicit-id
+msgid "opDial"
+msgstr "Jogador {player}, Ameaça {threat}"
+
+#. js-lingui-explicit-id
+msgid "opShow"
+msgstr "Mostra as cartas do jogador {player} na mesa"
+
+#. js-lingui-explicit-id
+msgid "opHand"
+msgstr "Mão"
+
+#. js-lingui-explicit-id
+msgid "opAll"
+msgstr "Todas"
+
+#. js-lingui-explicit-id
+msgid "opHere"
+msgstr "{count, plural, one {Você pode escolher esta carta.} other {Você pode escolher estas cartas.}}"
+
+#. js-lingui-explicit-id
+msgid "opMore"
+msgstr "{count, plural, one {Mais 1 carta} other {Mais # cartas}}"
+
+#. js-lingui-explicit-id
+msgid "opOne"
+msgstr "{name} está com o jogador {player}: abra a janela dele."
+
+#. js-lingui-explicit-id
+msgid "opMany"
+msgstr "{count} das cartas estão com o jogador {player}: abra a janela dele."

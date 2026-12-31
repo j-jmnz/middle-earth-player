@@ -2,7 +2,8 @@
 import { describe, expect, it } from "vitest";
 
 import { cardAt, cancelled, fanTilts, handSlots, pick, pushed, pushing, pushMove, spreadLayout, startCard, startsScrub, ticksOn, SCRUB_HOLD_MS, SCRUB_PUSH, SCRUB_SLOP, type Push, type Spread } from "./hand-scrub.ts";
-import { cardSize, handCardSize, MIN_TARGET, type CardSlot, type Rect, type TableLayout } from "../layout/layout.ts";
+import { handCardSize } from "../layout/hand-fan.ts";
+import { cardSize, MIN_TARGET, type CardSlot, type Rect, type TableLayout } from "../layout/layout.ts";
 import { SHAPE } from "../../ui/motion-tokens.ts";
 import { scrubPose } from "./scrub-pose.ts";
 import { UI_SCALES } from "../../ui/ui-scale.ts";
