@@ -43,7 +43,7 @@ export type ChecklistInput = {
   // A deal stored before the players chose these (save.ts, StoredLoadout `pool` absent): every boon joins its deck, none is left out, and a pool
   // card whose Setup attaches it to a hero is found in the deck instead of being asked for. It keeps an older game replaying as it was dealt.
   legacyPool?: boolean;
-  // A deal made before BOON_DEAL_VERSION (pool-cards/boon-choices.ts) replays as it was dealt: a stray `afterHand` stays, and a search may take a card with a Setup line.
+  // A deal made before BOON_DEAL_VERSION (rules/engine/version.ts) replays as it was dealt: a stray `afterHand` stays, and a search may take a card with a Setup line.
   legacyBoonDeal?: boolean;
 };
 
@@ -395,7 +395,7 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   // A Permanent card already went on its hero in step 5 and a card attached to a hero its player chose at step 6 is dealt (neither is in a deck);
   // the others with a Setup line are found in the deck they are shuffled into (mec109.setup).
   const dealt = (card: PoolCard): boolean => seats.some((seat) => seat.hand.includes(card.code) || seat.attachments.some((attached) => attached.code === card.code));
-  const withSetup = pool.filter((card) => card.attachedTo == null && !fresh.has(card) && !dealt(card) && !omitted.has(card) && input.effects.some((effect) => effect.cardCode === card.code && effect.timing === "setup"));
+  const withSetup = pool.filter((card) => card.attachedTo == null && !fresh.has(card) && !dealt(card) && !omitted.has(card) && hasSetupLine(input.effects, card.code));
   const did6 = [...six.did, ...withSetup.map((card) => `${name(card.code)} has a Setup line: the Setup search finds it in its deck.`)];
   note(6, did6.length > 0 ? did6 : ["No boon or burden has a Setup keyword."]);
 
@@ -426,7 +426,7 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
     if (toDeck.has(card)) {
       poolEncounterCards.push(card.code);
       // A copy recorded for a seat whose Setup line acts for that seat (Overcome by Fear's dial) keeps the seat into the encounter deck.
-      if (card.seat != null && input.effects.some((effect) => effect.cardCode === card.code && effect.timing === "setup")) poolEncounterOwners.push({ code: card.code, seat: poolSeat(card, seatCount) });
+      if (card.seat != null && hasSetupLine(input.effects, card.code)) poolEncounterOwners.push({ code: card.code, seat: poolSeat(card, seatCount) });
       did8.push(`${name(card.code)} is shuffled into the encounter deck.`);
       continue;
     }

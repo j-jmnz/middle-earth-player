@@ -9,6 +9,7 @@ import { legalIntents, reduce, startScenario, type ReduceContext, type ScenarioS
 import { settle } from "../rules/engine/machine.ts";
 import { AFTER_HAND, type StartScenario } from "../rules/setup/setup.ts";
 import { attachmentHostIds } from "../rules/player/attach.ts";
+import { ENGINE_VERSION } from "../rules/engine/version.ts";
 import { worldFor } from "../../test/harness/fixture-world.ts";
 import { tableFromLayout } from "../../test/harness/scene-kit.ts";
 import { realmLoadout, realmPlan, realmStart, realmWorld } from "../../test/scenarios/the-dread-realm/game.ts";
@@ -138,6 +139,20 @@ describe("Deadmen's Dike's boons in the scenarios after it", () => {
     expect(attachmentHostIds(state, 0, COURAGE, eriador)).toEqual([host]);
   });
 
+  // The other boons whose Setup line attaches them to a hero: an ally in play is no host.
+  it("attaches The Oath's boons and the gifts of Lórien to a hero only", () => {
+    const codes = ["41044", "41045", "41046", "41047", "142015", "142016", "142017", "142018"];
+    const table = tableFromLayout("the-oath", { seats: 1, deckOf: ["filler"], play: [{ code: "01013" }], hand: codes }, { extra: ["01013", ...codes] });
+    const seat = table.state.seats[0]!;
+    expect(seat.play.map((id) => table.ctx.cards.get(table.state.cards[id]!.code)?.type)).toContain("ally");
+    const ctx = { effects: EFFECTS, cards: table.ctx.cards };
+    for (const code of codes) {
+      const hosts = attachmentHostIds(table.state, 0, code, ctx);
+      expect(hosts.length, code).toBeGreaterThan(0);
+      expect(hosts.filter((id) => !seat.heroes.includes(id)), code).toEqual([]);
+    }
+  });
+
   it("10166:B:1 does not tell the player that the boon goes in after the starting hand", () => {
     for (const code of [COURAGE, PENDANT]) expect(choiceWords(2, code)).toMatch(/adds it to their deck, for the rest of the campaign\.$/);
   });
@@ -153,8 +168,12 @@ describe("Deadmen's Dike's boons in the scenarios after it", () => {
     const world = await worldFor("eriador-lost");
     const old = { ...save, loadout: { ...found.loadout, pool: { leftOut: [] } } };
     expect(afterMulligan(startOfSave(old, world)!(found.seed))).toContain(`${AFTER_HAND}${PENDANT}`);
-    const dealt = deal(save, world, old.loadout, found.seed);
-    if (!dealt.ok) throw new Error("the deal was refused");
-    expect(afterMulligan(startOfSave(dealt.save, world)!(found.seed))).not.toContain(`${AFTER_HAND}${PENDANT}`);
+    // A restart is a new deal, also for a loadout stored before boons could be left out.
+    for (const loadout of [old.loadout, found.loadout]) {
+      const dealt = deal(save, world, loadout, found.seed);
+      if (!dealt.ok) throw new Error("the deal was refused");
+      expect(dealt.save.loadout?.engine).toBe(ENGINE_VERSION);
+      expect(afterMulligan(startOfSave(dealt.save, world)!(found.seed))).not.toContain(`${AFTER_HAND}${PENDANT}`);
+    }
   }, 120_000);
 });

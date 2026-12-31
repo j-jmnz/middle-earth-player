@@ -7,10 +7,10 @@ import type { PlayerIntent } from "../rules/core/intents.ts";
 import type { StartScenario } from "../rules/setup/setup.ts";
 
 import { checkState, restoredState, STATE_VERSION, migrateState } from "../rules/engine/state-version.ts";
+import { BOON_DEAL_VERSION } from "../rules/engine/version.ts";
 
 import { briefing, checklistPlan, startFor, type Briefing, type BriefingInput, type BriefingSeat } from "./briefing.ts";
 import { applyResolution } from "./log.ts";
-import { BOON_DEAL_VERSION } from "./pool-cards/boon-choices.ts";
 import { usableCheckpoint, type Checkpoint } from "./checkpoint.ts";
 import { tableDigest } from "./digest.ts";
 import { beginActive, dropLastIntent, ENGINE_VERSION, fullChecks, oldBase, openingOf, rebased, recordIntent, replay, replayAccepted, restamped, stampedWorld, staleReason, type ActiveScenario, type Rebase, type ReplayObserver } from "./replay.ts";
@@ -41,7 +41,7 @@ function inputOf(save: Save, world: World, loadout: StoredLoadout): BriefingInpu
     acceptPenalty: loadout.acceptPenalty,
     modeCard: loadout.modeCard,
     ...poolChoicesOf(loadout),
-    ...((loadout.pool?.engine ?? 0) < BOON_DEAL_VERSION ? { legacyBoonDeal: true } : {}),
+    ...((loadout.engine ?? 0) < BOON_DEAL_VERSION ? { legacyBoonDeal: true } : {}),
   };
 }
 
@@ -56,7 +56,7 @@ export type DealResult = { ok: true; save: Save } | { ok: false; briefing: Brief
 // log is not touched until the scenario is won. The caller keeps the result with a write.
 export function deal(save: Save, world: World, loadout: StoredLoadout, seed: number, startedAt?: number): DealResult {
   // The deal is marked with its engine version, so it replays by the same boon rules after an update.
-  const marked: StoredLoadout = loadout.pool ? { ...loadout, pool: { ...loadout.pool, engine: ENGINE_VERSION } } : loadout;
+  const marked: StoredLoadout = { ...loadout, engine: ENGINE_VERSION };
   const input = inputOf(save, world, marked);
   const result = briefing(input);
   if (!result.dealable) return { ok: false, briefing: result };
