@@ -6,9 +6,9 @@ import type { Log } from "../../log.ts";
 
 // JvZijp's enhanced proxies on Google Drive, the pictures the app prefers above every other source (user decision,
 // 2026-10-29): u/LepcisMagna's 600 DPI scans cleaned up, about 1568×2140 with the art carried into a print bleed (the pack cuts
-// it: scripts/build/pack-scans.ts, bleedCut) and a rebuilt footer. The folders are <cycle>/<pack>/Player|Encounter/<set>|Quest; a file is "NNN - Name.jpg", a quest side
+// it: scripts/build/pack-scans.ts, bleedCut) and a rebuilt footer. The folders are <set>/<cycle>/<pack>/Player|Encounter/<set>|Quest; a file is "NNN - Name.jpg", a quest side
 // "NNN - 1A - Name.jpg", and a card with errata has a second file "NNN - Name (errata).jpg" (numbered when there were two errata:
-// "(errata 2)"). The Drive holds two sets, "Version 2023" and "Remade Proxies 2026" (REMADE_CODES). The Revised Core Set's campaign
+// "(errata 2)"). There are two sets, "Version 2023" and "Remade Proxies 2026" (REMADE_CODES). The Revised Core Set's campaign
 // cards are pages of FFG's PDF, "core_set_campaign_cards-<page>.jpg". The set has no Dark of Mirkwood, no MEC109 printing,
 // and none of the campaign expansions' own cards.
 export const JVZIJP_FOLDER = "1jEy_yvRaPXGylPfilxhweQjffo9AZQsQ";
@@ -103,6 +103,8 @@ export type JvzijpPicture =
 // "NNN - Name.jpg", with the set's variations: no space at the dash ("017 -Mr. Underhill"), a quest side ("119 - 1A - "),
 // a double-sided player card ("047a - A Perilous Voyage (Side A)"), "(errata)" or "(errata 2)", and a "_1" copy.
 const CARD_FILE = /^(\d{3})[ab]?\s*-\s*(?:\d+([AB])\s+-\s+)?(.+?)(\s+\(errata(?: (\d+))?\))?(?:\s+\(Side ([AB])\))?(?:_\d+)?\.(jpe?g|png)$/i;
+// The top folders of the two sets. A card under any other top folder stops the sync (jvzijpPictures).
+const FIRST_SET = "Version 2023";
 const REMADE_SET = "Remade Proxies 2026";
 // The remade set's folder of cards with rules text its authors rewrote (Dáin Ironfoot as an Action): no printing reads so.
 const REWRITTEN_FOLDER = "Ancient Mathoms";
@@ -110,7 +112,8 @@ const CORE_CAMPAIGN_PAGE = /^core_set_campaign_cards-(\d+)\.(jpe?g|png)$/i;
 
 // A file's pack is the RingsDB pack the deepest folder of its path is named after ("01 - Core Set", "03 - The Watcher in
 // the Water"). Working files (headings, "sharpen-" copies, text lists) match no pattern and are left out, and so are the cards with rewritten
-// rules (REWRITTEN_FOLDER).
+// rules (REWRITTEN_FOLDER) and the remade set's copies of the campaign card pages. A set folder this file does not know is an error: read as
+// one of the two sets it would give its pictures to thousands of cards unread.
 export function jvzijpPictures(files: readonly DriveFile[], packs: readonly { code: string; name: string }[]): JvzijpPicture[] {
   const packOfName = new Map(packs.map((pack) => [lettersOf(pack.name), pack.code]));
   const out: JvzijpPicture[] = [];
@@ -119,8 +122,8 @@ export function jvzijpPictures(files: readonly DriveFile[], packs: readonly { co
     if (parts.includes(REWRITTEN_FOLDER)) continue;
     const name = parts.at(-1) ?? "";
     const page = CORE_CAMPAIGN_PAGE.exec(name);
-    if (page && parts[0]?.endsWith("Core Set")) {
-      out.push({ kind: "pdfPage", page: Number(page[1]), id: file.id, path: file.path });
+    if (page) {
+      if (parts[0] === FIRST_SET && parts[1]?.endsWith("Core Set")) out.push({ kind: "pdfPage", page: Number(page[1]), id: file.id, path: file.path });
       continue;
     }
     const card = CARD_FILE.exec(name);
@@ -128,6 +131,7 @@ export function jvzijpPictures(files: readonly DriveFile[], packs: readonly { co
     let pack: string | undefined;
     for (const folder of parts.slice(0, -1)) pack = packOfName.get(lettersOf(folder.replace(/^\d+ - /, ""))) ?? pack;
     if (!pack) continue;
+    if (parts[0] !== FIRST_SET && parts[0] !== REMADE_SET) throw new Error(`JvZijp's Drive has card pictures in a set folder the sync does not know: ${file.path}. Name the set in scripts/data/sources/jvzijp.ts.`);
     out.push({
       kind: "card",
       pack,
@@ -177,7 +181,8 @@ export const REMADE_CODES: ReadonlySet<string> = new Set(["01043", "02116", "041
  * The Drive file of one side: the first printing whose pack and number name a file of that card. Side A needs the file's
  * title to name the card; side B is the back of a side A that does (a quest's back carries another title). A card with
  * errata takes the "(errata)" file, the last one when there are two, and any other card the plain one. Only a card of REMADE_CODES takes
- * its file from the remade set. A page of FFG's PDF is matched by its page number.
+ * its file from the remade set, and having none there is an error: every lower source shows its first wording. A page of FFG's PDF is
+ * matched by its page number.
  */
 export function jvzijpFile(
   pictures: readonly JvzijpPicture[],
@@ -186,16 +191,17 @@ export function jvzijpFile(
   pdfPage: number | null,
 ): JvzijpPicture | null {
   if (pdfPage !== null) return pictures.find((picture) => picture.kind === "pdfPage" && picture.page === pdfPage) ?? null;
+  const remade = REMADE_CODES.has(card.code);
+  const cards = pictures.flatMap((picture) => (picture.kind === "card" && picture.remade === remade ? [picture] : []));
   for (const printing of card.printings) {
     for (const pack of [printing.pack, ...(PACK_ALIASES[printing.pack] ?? [])]) {
-      const here = pictures.filter((picture) => picture.kind === "card" && picture.remade === REMADE_CODES.has(card.code) && picture.pack === pack && picture.number === printing.number);
-      const named = here.some((picture) => picture.kind === "card" && picture.side === "A" && namesMatch(card.name, picture.name));
-      if (!named) continue;
-      const sided = here.flatMap((picture) => (picture.kind === "card" && picture.side === side && (side === "B" || namesMatch(card.name, picture.name)) ? [picture] : []));
-      const byErrata = sided.sort((left, right) => (card.hasErrata ? right.errata - left.errata : left.errata - right.errata));
-      const preferred = byErrata[0];
+      const here = cards.filter((picture) => picture.pack === pack && picture.number === printing.number);
+      if (!here.some((picture) => picture.side === "A" && namesMatch(card.name, picture.name))) continue;
+      const sided = here.filter((picture) => picture.side === side && (side === "B" || namesMatch(card.name, picture.name)));
+      const [preferred] = sided.sort((left, right) => (card.hasErrata ? right.errata - left.errata : left.errata - right.errata));
       if (preferred) return preferred;
     }
   }
+  if (remade && side === "A") throw new Error(`${card.code} ${card.name} is in REMADE_CODES, and the "${REMADE_SET}" folder of JvZijp's Drive has no file for it`);
   return null;
 }
