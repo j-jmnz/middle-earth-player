@@ -84,9 +84,9 @@ export function playTargets(state: ScenarioState, seat: number, code: string, ct
  * the staging area of a Guarded card, else the cards it may be attached to for the seat (`attachmentHostIds`, with its options).
  * `guarded: false` leaves the Guarded card's staging area out (a card put into play is guarded first, putAttachmentIntoPlay).
  */
-export function playPlaces(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: { byEffect?: boolean; anySeat?: boolean; guarded?: false; cardId?: string; deckPlay?: boolean } = {}): string[] {
+export function playPlaces(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: { byEffect?: boolean; anySeat?: boolean; guarded?: false; cardId?: string; deckPlay?: boolean; moving?: boolean } = {}): string[] {
   const pseudo = options.guarded === false && !playIntoRule(ctx, code) ? null : playTargets(state, seat, code, ctx);
-  return pseudo ?? attachmentHostIds(state, seat, code, ctx, { ...(options.byEffect != null ? { byEffect: options.byEffect } : {}), ...(options.anySeat != null ? { anySeat: options.anySeat } : {}), ...(options.cardId != null ? { cardId: options.cardId } : {}), ...(options.deckPlay != null ? { deckPlay: options.deckPlay } : {}) });
+  return pseudo ?? attachmentHostIds(state, seat, code, ctx, { ...(options.byEffect != null ? { byEffect: options.byEffect } : {}), ...(options.anySeat != null ? { anySeat: options.anySeat } : {}), ...(options.cardId != null ? { cardId: options.cardId } : {}), ...(options.deckPlay != null ? { deckPlay: options.deckPlay } : {}), ...(options.moving != null ? { moving: options.moving } : {}) });
 }
 
 // Moves an attachment where a pseudo host puts it: the staging area, unattached, or a seat's play area (that seat controls it).
@@ -177,7 +177,8 @@ export function putOn(state: ScenarioState, id: string, hostId: string, seat: nu
 // seat, that match the instruction's `host` filter (its `control` read from the actor's side; a filter that names no seat (`any`, `other`), or no filter, lets a card with no "Attach to" record go on a character of any seat).
 function hostsFor(state: ScenarioState, instruction: PutIntoPlay, card: CardInstance, seat: number, focus: Focus, ctx: ReduceContext): string[] {
   const filter = instruction.host;
-  const base = playPlaces(state, seat, card.code, ctx, { anySeat: filter?.control !== "you", guarded: false });
+  // A card that was guarded entered play then (wor.guarded-x): attaching it now is a move, which a blank text box does not stop (ruling 2.35).
+  const base = playPlaces(state, seat, card.code, ctx, { anySeat: filter?.control !== "you", guarded: false, ...(instruction.unguarded ? { moving: true } : {}) });
   return base.filter((hostId) => {
     if (hostId === card.id) return false;
     if (!filter) return true;
@@ -201,6 +202,8 @@ export function putAttachmentIntoPlay(state: ScenarioState, instruction: PutInto
   const printed = printedOf(ctx.cards, card.code);
   if (printed.type !== "attachment" || uniqueBlocked(state, printed, ctx.cards)) return state;
   const owner = card.owner ?? card.controller ?? focus.seat;
+  // One that would enter play blank has no "Attach to" line: it stays where it is, with no search for a guard (ruling 3.021).
+  if (!instruction.unguarded && entersBlank(state, card.code, ctx)) return state;
   if (!instruction.unguarded && guardedRule(ctx, card.code)) return startGuard(state, id, owner, ctx, steps) ?? state;
   const seat = instruction.unguarded || instruction.who === "owner" ? owner : instruction.who === "picked" ? seatOf(lastPicked(state)) : focus.seat;
   if (seat == null || !state.seats[seat] || state.seats[seat]?.eliminated) return state;

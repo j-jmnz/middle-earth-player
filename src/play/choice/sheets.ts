@@ -9,7 +9,7 @@ import { steedsLossNote, steedsWinNote } from "../readouts/eorl/steeds.ts";
 import { gapLossNote, gapWinNote } from "../readouts/eorl/gap.ts";
 import { massingLoss } from "../readouts/eorl/massing.ts";
 import { comparisonLossNote } from "../readouts/against-the-shadow/amon-din.ts";
-import { effectById, effectsOf } from "../../rules/windows/listen.ts";
+import { effectById } from "../../rules/windows/listen.ts";
 import { endedInDefeat } from "../../rules/core/eliminate.ts";
 import { isLocationId } from "../../rules/core/printed.ts";
 import { engagementCostOf, questPointsOf } from "../../rules/quest/quest.ts";
