@@ -459,7 +459,9 @@ export function buildCards(raw: RawData, overrides: Overrides): { cards: Card[];
     const typed = set?.type === "ship-enemy" ? { ...stated, type: set.type, typeName: "Ship-enemy" } : set?.type === "enemy" ? { ...stated, type: set.type, typeName: "Enemy" } : stated;
     // The stats of the Upgraded side, side B, which Hall of Beorn has no fields for either (dcce.scalable-upgradable).
     const backed = set?.back && typed.back ? { ...typed, back: { ...typed.back, ...set.back } } : typed;
-    const next = outOfScope(overrides, backed) ? { ...backed, deckLegal: false } : backed;
+    // A card the FAQ rewords that Hall of Beorn does not mark (Nazgûl of Dol Guldur): the picture sources file its corrected picture apart (sources/jvzijp.ts).
+    const reworded = set?.hasErrata ? { ...backed, hasErrata: true } : backed;
+    const next = outOfScope(overrides, reworded) ? { ...reworded, deckLegal: false } : reworded;
     // A card whose printed back is not the one its type implies (the Stormcaller Elite has no encounter back) carries it as an override.
     // A treasure of a campaign (campaignKind) is a player card whatever its type; the treasures RingsDB files under older cycles keep no back.
     const backType = set?.backType !== undefined ? set.backType : next.campaignKind === "treasure" ? "player" : backTypeOf(next.type);

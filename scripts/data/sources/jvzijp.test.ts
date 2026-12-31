@@ -7,6 +7,7 @@ const packs = [
   { code: "Core", name: "Core Set" },
   { code: "TBR", name: "The Black Riders" },
   { code: "TWitW", name: "The Watcher in the Water" },
+  { code: "TLD", name: "The Long Dark" },
   { code: "THftD", name: "The Hunt for the Dreadnaught" },
 ];
 
@@ -21,11 +22,18 @@ const files = [
   { path: "04 - Dwarrowdelf/03 - The Watcher in the Water/Player/053 - Aragorn.jpg", id: "aragorn-lore" },
   { path: "20 - The Lord of the Rings Saga/01 - The Black Riders/Player/017 -Mr. Underhill.jpg", id: "underhill" },
   { path: "20 - The Lord of the Rings Saga/01 - The Black Riders/Encounter/A Knife in the Dark/051 - Bill Fenry.jpg", id: "ferny" },
+  { path: "Version 2023/04 - Dwarrowdelf/04 - The Long Dark/Player/079 - Erebor Battle Master (errata 1).jpg", id: "master-errata-1" },
+  { path: "Version 2023/04 - Dwarrowdelf/04 - The Long Dark/Player/079 - Erebor Battle Master (errata 2).jpg", id: "master-errata-2" },
+  { path: "Version 2023/04 - Dwarrowdelf/04 - The Long Dark/Player/079 - Erebor Battle Master.jpg", id: "master" },
+  { path: "Remade Proxies 2026/04 - Dwarrowdelf/04 - The Long Dark/Player/079 - Erebor Battle Master.jpg", id: "master-remade" },
+  { path: "Remade Proxies 2026/01 - Core Set/Player/043 - Wandering Took.jpg", id: "took-remade" },
+  { path: "Remade Proxies 2026/Ancient Mathoms/01 - Core Set/Player/043 - Wandering Took.jpg", id: "took-rewritten" },
+  { path: "Version 2023/01 - Core Set/Player/043 - Wandering Took.jpg", id: "took" },
   { path: "23 - The Hunt for the Dreadnaught/Player/047a - A Perilous Voyage (Side A).jpg", id: "voyage-a" },
   { path: "23 - The Hunt for the Dreadnaught/Player/047b - A Perilous Voyage (Side B)_1.jpg", id: "voyage-b" },
 ];
 
-const card = (name: string, printings: [string, number][], hasErrata = false) => ({ name, hasErrata, printings: printings.map(([pack, number]) => ({ pack, number })) });
+const card = (name: string, printings: [string, number][], hasErrata = false, code = "") => ({ code, name, hasErrata, printings: printings.map(([pack, number]) => ({ pack, number })) });
 
 describe("JvZijp's Drive", () => {
   it("reads the files and folders of Drive's embedded folder view", () => {
@@ -60,9 +68,21 @@ describe("JvZijp's Drive", () => {
     // A card with errata takes its errata file, any other the printed one.
     expect(id("Thicket of Spears", [["Core", 36]], "A", true)).toBe("thicket-errata");
     expect(id("Thicket of Spears", [["Core", 36]])).toBe("thicket");
+    // With two errata files it takes the last (04079).
+    expect(id("Erebor Battle Master", [["TLD", 79]], "A", true)).toBe("master-errata-2");
+    expect(id("Erebor Battle Master", [["TLD", 79]])).toBe("master");
     expect(jvzijpFile(pictures, card("Appointed by Fate", [["RevCore", 134]]), "A", 23)?.id).toBe("page-23");
     expect(namesMatch("Stricken Dumb", "Sticken Dumb")).toBe(true);
     expect(namesMatch("Gandalf", "Galadriel")).toBe(false);
+  });
+
+  // The 2023 set has Wandering Took (01043) only without its "(Limit once per round.)"; the remade set has the errata wording.
+  it("takes the remade set's file only for the cards listed for it, and never one with rewritten rules", () => {
+    const pictures = jvzijpPictures(files, packs);
+    const took = (code: string) => jvzijpFile(pictures, card("Wandering Took", [["Core", 43]], true, code), "A", null)?.id;
+    expect(took("01043")).toBe("took-remade");
+    expect(took("")).toBe("took");
+    expect(pictures.some((picture) => picture.id === "took-rewritten")).toBe(false);
   });
 });
 
