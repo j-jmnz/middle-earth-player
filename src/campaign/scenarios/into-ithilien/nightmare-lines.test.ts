@@ -98,10 +98,8 @@ describe("902005 Ithilien Overlook", () => {
   it("902005:A:2 the damage goes on until the character is destroyed and the points over go to the next one: an ally with 1 hit point left takes 1 and the hero the other", () => {
     const { made, run } = archery({ play: [{ code: "ally", damage: 1 }] });
     const ally = idOf(run.state, "ally");
-    // Naming the ally alone is allowed; its excess opens the window again with the point left.
-    const first = send(run, { type: "Distribute", assignments: [{ cardId: ally, amount: 2 }] }, made.ctx);
-    expect(first.state.cards[ally]?.zone).not.toBe("play");
-    expect(first.state.window).toMatchObject({ kind: "archery", total: 1 });
+    // No character takes more than the hit points it has left (ruling 3.088).
+    expect(reduce(run.state, { type: "Distribute", assignments: [{ cardId: ally, amount: 2 }] }, made.ctx).ok).toBe(false);
     // The ally destroyed then the hero: allowed in one assignment.
     const both = reduce(run.state, { type: "Distribute", assignments: [{ cardId: ally, amount: 1 }, { cardId: idOf(run.state, "dh1"), amount: 1 }] } as PlayerIntent, made.ctx);
     expect(both.ok).toBe(true);
