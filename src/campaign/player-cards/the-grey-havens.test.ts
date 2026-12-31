@@ -1,7 +1,7 @@
 // Rules: rr.resource-phase, rr.drawing-cards, rr.forced, rr.mulligan, rr.response, rr.action, rr.limits, rr.discard-pile-and-victory-display,
 // rr.modifiers, rr.sentinel, rr.gains, rr.cannot, rr.damage, rr.quest-phase, rr.step-3-5 (data/rules/entries.json).
 // The Grey Havens heroes and allies, each line tested from the words on the card: Círdan the Shipwright 11001:A:1, Galdor of the Havens
-// 11002:A:1 and A:2, Warden of the Havens 11006:A:1, Lindon Navigator 11009:A:2, Sailor of Lune 11012:A:1. The attachments and events are
+// 11002:A:1 and A:2, Warden of the Havens 11006:A:1, Lindon Navigator 11009:A:1 and A:2, Sailor of Lune 11012:A:1. The attachments and events are
 // in the-grey-havens-attachments.test.ts and the-grey-havens-events.test.ts. The lines are the text of data/cards/TGH.json (data/printed
 // holds no entry for this pack), so every intent goes through sendUnledgered. Warden's sentinel is read through Hold Your Ground! (10119),
 // which offers only sentinel characters; the questing damage comes from Rockslide (02092).
@@ -169,6 +169,18 @@ describe("Sailor of Lune (11012:A:1)", () => {
     expect(stat(tab.state, tab, sailor, "willpower")).toBe(printed(tab, SAILOR, "willpower"));
     const run = questOn(tab.state, tab, [sailor, idsOf(tab, DENETHOR)]);
     expect(run.state.cards[sailor]?.zone).toBe("discard");
+  });
+});
+
+describe("Lindon Navigator (11009:A:1)", () => {
+  // "Lindon Navigator does not exhaust to commit to a quest, and can commit to quests while exhausted.": nothing in the line readies him.
+  it("commits as he stands: a ready one stays ready, an exhausted one stays exhausted", () => {
+    const tab = table(EFFECTS, { start: "quest", heroes: [{ code: DENETHOR, seat: 0 }], allies: [{ code: NAVIGATOR, seat: 0 }] });
+    const navigator = idsOf(tab, NAVIGATOR);
+    for (const exhausted of [false, true]) {
+      const run = sendUnledgered(begin(updateCard(tab.state, navigator, { exhausted })), { type: "Commit", cardIds: [navigator] }, tab.ctx);
+      expect(run.state.cards[navigator]).toMatchObject({ committed: true, exhausted });
+    }
   });
 });
 

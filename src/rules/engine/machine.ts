@@ -470,8 +470,8 @@ function commit(state: ScenarioState, cardIds: readonly string[], ctx: ReduceCon
   // them exhaust ("After ~ exhausts", 12166:A:2) among them.
   const occurrence = `commit:${state.round}:${state.activeSeat}`;
   for (const id of cardIds) {
-    // "Does not exhaust to commit to a quest" (a flag) leaves the character ready.
-    next = flagged(next, id, "noExhaustQuest") ? updateCard(next, id, { committed: true, exhausted: false }) : exhaustAnnounced(next, id, ctx, { committed: true }, { occurrence });
+    // "Does not exhaust to commit to a quest" (a flag) leaves the character as it stands: ready, or exhausted when it can commit while exhausted (11009:A:1).
+    next = flagged(next, id, "noExhaustQuest") ? updateCard(next, id, { committed: true }) : exhaustAnnounced(next, id, ctx, { committed: true }, { occurrence });
     steps.push({ kind: "commit", cardId: id });
     next = queueEvent(next, { trigger: "committed", seat: state.activeSeat, cardId: id, occurrence });
   }
