@@ -1,3 +1,4 @@
+import { archeryAssignment } from "./combat/archery-kit.ts";
 import type { Effect, Instruction } from "../../src/catalog/boundary.ts";
 import { derivedEffects } from "../../src/catalog/effect-index.ts";
 import { EFFECTS } from "../../src/effects/index.ts";
@@ -313,8 +314,9 @@ export function fightEnemy<T extends FightTable, L>(table: (layout: L) => T, sha
     if (run.state.window?.kind === "archery") {
       // The archery of an enemy in the fight (a Soldier of Isengard): the whole total goes on the second hero, so the first hero's damage is the attack's alone.
       const recipients = legalTargets(run.state, { type: "Distribute" }, made.ctx);
-      const recipient = recipients.includes(made.hero2) ? made.hero2 : (recipients[0] ?? made.hero2);
-      run = send(run, { type: "Distribute", assignments: [{ cardId: recipient, amount: run.state.window.total }] }, made.ctx);
+      const archery = archeryAssignment(run.state, made.ctx, recipients.includes(made.hero2) ? [made.hero2] : []);
+      if (!archery) break;
+      run = send(run, archery, made.ctx);
       continue;
     }
     const pass = legalIntents(run.state, made.ctx).find((intent) => intent.type === "Pass" || intent.type === "DeclineAttack" || intent.type === "DeclineEngage");

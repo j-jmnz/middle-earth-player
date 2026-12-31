@@ -5,6 +5,7 @@ import { archeryAssigned } from "../families/alep-standalone/mirror/events.ts";
 import type { EngineStep } from "../core/intents.ts";
 import { heldAmountByClass } from "../core/holder-classes.ts";
 import { hasTrait } from "../interpret/conditions.ts";
+import { assignableDamage } from "../core/damage.ts";
 import { modifiedStat, placeDamage } from "../core/keywords.ts";
 import { isAllyLike, printedOf, type PrintedCard } from "../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../core/state.ts";
@@ -51,6 +52,11 @@ export function archeryTotal(state: ScenarioState, cards: Cards, seat?: number):
 
 // The characters archery damage may go to; once stages are separate, only the characters of the seat at that stage.
 export function archeryRecipients(state: ScenarioState, cards: Cards, seat?: number): string[] {
+  return pool(state, cards, seat).listed;
+}
+
+// `able`: every character, and Battleground location, that can take archery damage. `listed`: the ones the next assignment may name.
+function pool(state: ScenarioState, cards: Cards, seat: number | undefined): { able: string[]; listed: string[] } {
   const ids: string[] = [];
   for (let index = 0; index < state.seatCount; index += 1) {
     const owner = state.seats[index];
@@ -59,20 +65,34 @@ export function archeryRecipients(state: ScenarioState, cards: Cards, seat?: num
   }
   // An ally objective committed from the staging area is a character in play too (05052:A:1, families/pelargir/committed.ts).
   ids.push(...stagedCommitted(state, seat));
+  // A character with no hit point left, or one that cannot take the damage, takes none (ruling 3.088): the "if able" rules below read the ones that can.
+  const able = ids.filter((id) => assignableDamage(state, id, cards) > 0);
   // The Battleground locations take archery damage too while a card says so (Southron Mounted Archer, 902102:A:2, families/nightmare/heirs.ts).
   const battlegrounds = archeryBattlegrounds(state, cards);
   // "Archery damage must be assigned to allies, if able" (143058:A:2).
   const toAllies = state.modifiers.length > 0 && flagged(state, "table", "archeryToAllies");
-  const allies = toAllies ? ids.filter((id) => isAllyLike(printedOf(cards, state.cards[id]?.code ?? ""))) : [];
-  if (allies.length > 0) return [...allies, ...battlegrounds];
+  const allies = toAllies ? able.filter((id) => isAllyLike(printedOf(cards, state.cards[id]?.code ?? ""))) : [];
+  const every = [...able, ...battlegrounds];
+  if (allies.length > 0) return { able: every, listed: [...allies, ...battlegrounds] };
   // "Damage from the archery keyword must be applied to Ship objectives" (905306:A:1): to a Ship objective when one can take it, to any character otherwise.
   const toShips = state.modifiers.length > 0 && flagged(state, "table", "archeryToShips");
-  const ships = toShips ? ids.filter((id) => printedOf(cards, state.cards[id]?.code ?? "").ship === "objective") : [];
-  if (ships.length > 0) return [...ships, ...battlegrounds];
-  return [...ids, ...battlegrounds];
+  const ships = toShips ? able.filter((id) => printedOf(cards, state.cards[id]?.code ?? "").ship === "objective") : [];
+  if (ships.length > 0) return { able: every, listed: [...ships, ...battlegrounds] };
+  return { able: every, listed: every };
 }
 
-// An assignment is dealt as one amount on its character (mec109.archery, hon.archery), in the order the player gave. The points not yet dealt are the player's to assign again, so the window opens again with them,
+// The damage one archery assignment names (`due`): the archery total, less what no listed recipient has a hit point for (rulings 3.088, 3.326). Of the rest, `later`
+// goes on to the characters an "if able" rule leaves for a next assignment and `lost` is more than every character has.
+export function archeryShares(state: ScenarioState, cards: Cards, total: number, seat?: number): { due: number; later: number; lost: number } {
+  const { able, listed } = pool(state, cards, seat);
+  const fits = (ids: readonly string[]) => Math.min(total, ids.reduce((sum, id) => sum + assignableDamage(state, id, cards), 0));
+  const due = fits(listed);
+  const all = fits(able);
+  return { due, later: all - due, lost: total - all };
+}
+
+// An assignment is dealt as one amount on its character (mec109.archery, hon.archery), in the order the player gave. The points the listed recipients had no room for go on to the characters an "if able" rule left out
+// (the heroes, once the allies are full), and are lost when there are none (ruling 3.088). The points assigned and not dealt are the player's to assign again, so the window opens again with them,
 // when a later assignment's character has left play or may no longer take archery damage (an ally destroyed by an earlier one, with `archeryToAllies` holding: 06043:B:1), and when an ally that must take
 // the damage first (`archeryToAllies`) would be destroyed with points over: those go to the next character that can take them.
 export function assignArchery(
@@ -82,7 +102,9 @@ export function assignArchery(
   steps: EngineStep[],
 ): ScenarioState {
   const seat = state.window?.kind === "archery" ? state.window.seat : undefined;
-  const total = assignments.reduce((sum, assignment) => sum + Math.max(0, assignment.amount), 0);
+  const assigned = assignments.reduce((sum, assignment) => sum + Math.max(0, assignment.amount), 0);
+  const total = state.window?.kind === "archery" ? state.window.total : assigned;
+  const offered = archeryRecipients(state, ctx.cards, seat);
   const allies = state.modifiers.length > 0 && flagged(state, "table", "archeryToAllies");
   let next = state;
   let dealt = 0;
@@ -91,7 +113,7 @@ export function assignArchery(
   const bySeat = new Map<number, number>();
   for (const assignment of assignments) {
     if (assignment.amount <= 0) continue;
-    if (stopped || (dealt > 0 && !canTakeArchery(next, ctx.cards, assignment.cardId, seat))) {
+    if (stopped || (dealt > 0 && !archeryRecipients(next, ctx.cards, seat).includes(assignment.cardId))) {
       stopped = true;
       continue;
     }
@@ -106,15 +128,7 @@ export function assignArchery(
   }
   const left = total - dealt;
   if (state.mirror) next = archeryAssigned(next, bySeat);
-  if (left > 0 && archeryRecipients(next, ctx.cards, seat).length > 0) return { ...next, window: { kind: "archery", total: left, ...(seat != null ? { seat } : {}) } };
+  const others = archeryRecipients(next, ctx.cards, seat);
+  if (left > 0 && (dealt < assigned ? others.length > 0 : others.some((id) => !offered.includes(id)))) return { ...next, window: { kind: "archery", total: left, ...(seat != null ? { seat } : {}) } };
   return { ...next, window: null };
-}
-
-// Whether archery damage may go on this character now (a seat's own archery window, or the one window of all seats): it is a recipient and its damage is short of its hit points (a lethal wound a Response may still cancel leaves it in play).
-function canTakeArchery(state: ScenarioState, cards: Cards, id: string, seat: number | undefined): boolean {
-  const instance = state.cards[id];
-  if (!instance || !archeryRecipients(state, cards, seat).includes(id)) return false;
-  // A Battleground location has no hit points: it takes archery damage while the flag holds (families/nightmare/heirs.ts).
-  if (printedOf(cards, instance.code).type === "location") return true;
-  return instance.damage < modifiedStat(state, instance, "hitPoints", cards);
 }

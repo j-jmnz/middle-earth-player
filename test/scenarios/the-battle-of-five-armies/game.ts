@@ -1,3 +1,4 @@
+import { archeryAssignment } from "../../harness/combat/archery-kit.ts";
 import type { Difficulty } from "../../../src/catalog/scenario-data.ts";
 import { legalIntents, legalTargets, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../../src/rules/engine/reduce.ts";
 
@@ -93,7 +94,7 @@ export function armiesIntent(state: ScenarioState, ctx: ReduceContext, memory: S
   if (state.window?.kind === "archery") {
     const recipients = legalTargets(state, { type: "Distribute" }, ctx);
     const recipient = notBilbo(state, recipients) ?? recipients[0];
-    if (recipient) return { type: "Distribute", assignments: [{ cardId: recipient, amount: state.window.total }] };
+    if (recipient) return archeryAssignment(state, ctx, [recipient])!;
   }
   // A defender that must defend (Ravenous Warg, 132059:A:1) leaves no undefended attack.
   if (state.window?.kind === "defense" && !legalIntents(state, ctx).some((intent) => intent.type === "Undefended")) {

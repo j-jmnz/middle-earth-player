@@ -1,6 +1,7 @@
 // Test helper. The intents a choice sheet can send without the player building anything further: each option of a pick
 // (and of the sheet it opens next), the primary and the alternative, an empty and a one-card multi choice, one whole share
 // of a distribute sheet, Pass and each free trigger. The sheet tests send each one to the reducer.
+import { firstShares } from "../../src/play/choice/pay.ts";
 import { distributeIntent, multiIntent } from "../../src/play/choice/bar-sheets.ts";
 import type { Sheet } from "../../src/play/choice/sheet-types.ts";
 import type { PlayerIntent, ScenarioState } from "../../src/rules/engine/reduce.ts";
@@ -27,7 +28,9 @@ export function intentsOf(state: ScenarioState, sheet: Sheet): PlayerIntent[] {
     }
     case "distribute": {
       const first = sheet.options[0];
-      return first ? [distributeIntent(sheet, [{ id: first.id, amount: sheet.total }])] : [];
+      // Archery fills the characters in order, none past what it can hold.
+      const shares = sheet.purpose.kind === "archery" ? firstShares({ total: sheet.total, exact: true, pools: sheet.options.map((item) => ({ heroId: item.id, max: item.max })) }) : first ? [{ id: first.id, amount: sheet.total }] : [];
+      return first ? [distributeIntent(sheet, shares)] : [];
     }
     case "trigger":
       return [

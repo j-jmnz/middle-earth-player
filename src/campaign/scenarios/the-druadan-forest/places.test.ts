@@ -150,20 +150,15 @@ describe("06043:B:1 An Untimely End", () => {
 
 describe("06043:B:1 archery damage after an ally dies", () => {
   // The points an ally's death leaves are the players' to assign again (docs/scenarios/against-the-shadow/the-druadan-forest.md, 06043:B:1).
-  it("06043:B:1 the points left after an ally is destroyed are assigned again, to the other ally, and to a hero when none is left", () => {
+  it("06043:B:1 the points the allies have no room for are assigned next, to a hero, and no ally takes more than it has (ruling 3.088)", () => {
     const made = table({ stage: STAGE_2, staging: [ELITE], play: ["ally", "ally"] });
     const [first, second] = archeryRecipients(made.state, made.ctx.cards);
     const health = modifiedStat(made.state, made.state.cards[first!]!, "hitPoints", made.ctx.cards);
     const weak = updateCard(made.state, first!, { damage: health - 1 });
     const open = { ...weak, window: { kind: "archery" as const, total: 4 } };
-    const dealt = assignArchery(open, [{ cardId: first!, amount: 3 }, { cardId: second!, amount: 1 }], made.ctx, []);
-    expect(dealt.cards[first!]?.zone).toBe("discard");
-    expect(dealt.cards[second!]?.damage).toBe(0);
-    expect(dealt.window).toEqual({ kind: "archery", total: 3 });
-    expect(archeryRecipients(dealt, made.ctx.cards)).toEqual([second]);
-    // The second ally has 2 hit points: it takes 2 of the 3, and the last point goes to a hero, the only characters left.
-    const killed = assignArchery(dealt, [{ cardId: second!, amount: 3 }], made.ctx, []);
-    expect(killed.cards[second!]?.zone).toBe("discard");
+    // The two allies have 1 and 2 hit points left: they take 3 of the 4, and the last point goes to a hero, the only characters left.
+    const killed = assignArchery(open, [{ cardId: first!, amount: 1 }, { cardId: second!, amount: 2 }], made.ctx, []);
+    expect([killed.cards[first!]?.zone, killed.cards[second!]?.zone]).toEqual(["discard", "discard"]);
     expect(killed.window).toEqual({ kind: "archery", total: 1 });
     const hero = archeryRecipients(killed, made.ctx.cards)[0]!;
     expect(killed.cards[hero]?.zone).toBe("heroes");

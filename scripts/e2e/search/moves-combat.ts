@@ -1,4 +1,5 @@
 import { characters, legalAttackEnemies } from "../../../src/rules/combat/combat.ts";
+import { archeryAssignment } from "../../../test/harness/combat/archery-kit.ts";
 import { modifiedStat } from "../../../src/rules/core/keywords.ts";
 import { flagged } from "../../../src/rules/core/state.ts";
 import type { LegalIntent, PlayerIntent } from "../../../src/rules/core/intents.ts";
@@ -80,16 +81,15 @@ export function defenseOptions(state: ScenarioState, ctx: ReduceContext, legal: 
   return [...defended, ...undefended].sort((left, right) => left.loss - right.loss).map((option) => option.intent);
 }
 
-/** The archery damage: all of it on one character, the one with the most hit points left first, never the card the game is lost with while another can take it. */
+/** The archery damage: as much as it can hold on one character, the one with the most hit points left first, never the card the game is lost with while another can take it. */
 export function archeryOptions(state: ScenarioState, ctx: ReduceContext): PlayerIntent[] {
-  const window = state.window;
-  if (window?.kind !== "archery") return [];
+  if (state.window?.kind !== "archery") return [];
   const left = (id: string) => {
     const card = state.cards[id];
     return card ? modifiedStat(state, card, "hitPoints", ctx.cards) - card.damage : 0;
   };
   const recipients = [...legalTargets(state, { type: "Distribute" }, ctx)].sort((a, b) => Number(mustSurvive(state, ctx, a)) - Number(mustSurvive(state, ctx, b)) || left(b) - left(a));
-  return recipients.slice(0, 3).map((cardId) => ({ type: "Distribute", assignments: [{ cardId, amount: window.total }] }));
+  return recipients.slice(0, 3).flatMap((cardId) => archeryAssignment(state, ctx, [cardId, ...recipients]) ?? []);
 }
 
 /** The attackers that bring `enemy` down together: the fewest that deal enough (the strongest first), or null when none do or all are needed. */

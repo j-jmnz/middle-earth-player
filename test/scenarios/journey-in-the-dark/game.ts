@@ -1,3 +1,4 @@
+import { archeryAssignment } from "../../harness/combat/archery-kit.ts";
 import type { LoadoutSeat } from "../../../src/campaign/loadout.ts";
 import type { Difficulty } from "../../../src/catalog/scenario-data.ts";
 import type { PrintedCard } from "../../../src/rules/core/printed.ts";
@@ -70,7 +71,7 @@ export function moriaIntent(state: ScenarioState, ctx: ReduceContext, memory: Se
   // Archery damage goes on a strong hero, never the Ring-bearer.
   if (state.window?.kind === "archery") {
     const recipient = legalTargets(state, { type: "Distribute" }, ctx).find((id) => STRONG_HEROES.includes(state.cards[id]?.code ?? ""));
-    if (recipient) return { type: "Distribute", assignments: [{ cardId: recipient, amount: state.window.total }] };
+    if (recipient) return archeryAssignment(state, ctx, [recipient])!;
   }
   // A choice among cards (the locations the Setup finds, the damage a treachery assigns): never the Ring-bearer.
   if (state.window?.kind === "choose") {

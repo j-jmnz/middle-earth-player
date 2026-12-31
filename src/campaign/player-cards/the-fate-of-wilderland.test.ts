@@ -162,6 +162,23 @@ describe("Loyal Hound (19148:A:1)", () => {
   });
 });
 
+describe("Loyal Hound and archery (19148:A:2, ruling 3.326)", () => {
+  // Archery is assigned first, no more than a character's hit points to each, and the Hound's Response cancels damage already assigned to a hero.
+  it("3.326 takes no more on the hero than its hit points, then the Hound cancels 2 of them", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: ARAGORN, seat: 0 }], allies: [{ code: HOUND, seat: 0 }] });
+    const [hero, hound] = [idsOf(tab, ARAGORN), idsOf(tab, HOUND)];
+    const hurt = updateCard(tab.state, hero, { damage: stat(tab.state, tab, hero, "hitPoints") - 2 });
+    // The engine holds a lethal wound while a card can answer damage (`holdLethal`), as it does between two intents of a game.
+    const open = { ...hurt, holdLethal: true as const, window: { kind: "archery" as const, total: 3 } };
+    expect(refusal(open, { type: "Distribute", assignments: [{ cardId: hero, amount: 3 }] }, tab.ctx)).not.toBeNull();
+    let run = sendUnledgered(begin(open), { type: "Distribute", assignments: [{ cardId: hero, amount: 2 }, { cardId: hound, amount: 1 }] }, tab.ctx);
+    expect(triggers(run.state, tab)).toContain("19148:response:1");
+    run = sendUnledgered(run, { type: "Trigger", cardId: hound, effectId: "19148:response:1" }, tab.ctx);
+    expect(run.state.cards[hound]?.zone).toBe("discard");
+    expect(run.state.cards[hero]).toMatchObject({ zone: "heroes", damage: stat(tab.state, tab, hero, "hitPoints") - 2 });
+  });
+});
+
 describe("Bywater Shirriff (19150:A:1)", () => {
   // "Bywater Shirriff gets +1 Willpower, +1 Attack, and +1 Defense while you are engaged with an enemy with engagement cost higher than
   // your threat.": with the Dear enemy (50) engaged with you; not with the Cheap one (2), nor with the Dear enemy engaged with the other

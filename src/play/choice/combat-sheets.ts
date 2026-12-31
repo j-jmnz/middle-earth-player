@@ -4,6 +4,8 @@
 // The combat sheets: the defender pick (several with Stand Together), the hero an undefended attack hits, archery, and the
 // players' attack. Each option carries what the engine says it would do (foresight.ts), and a choice that loses the game
 // asks twice.
+import { archeryShares } from "../../rules/combat/archery.ts";
+import { assignableDamage } from "../../rules/core/damage.ts";
 import { defenseAsDefender, modifiedStat } from "../../rules/core/keywords.ts";
 import { hasType } from "../../rules/core/printed.ts";
 import { alsoLocationOf } from "../readouts/fell-summer/oldforest.ts";
@@ -192,21 +194,23 @@ export function extraDefender(game: ScenarioState, ctx: ReduceContext, id: strin
   };
 }
 
-/** Archery: its total spread over the player's characters (mec109.archery). */
+/** Archery: its total spread over the player's characters, no one past its hit points (mec109.archery, ruling 3.088). */
 export function archerySheet(game: ScenarioState, ctx: ReduceContext, names: SheetNames, total: number): Sheet {
   const recipients = legalTargets(game, { type: "Distribute" }, ctx);
+  const { due, later, lost } = archeryShares(game, ctx.cards, total, game.window?.kind === "archery" ? game.window.seat : undefined);
+  const more = `${later > 0 ? ` The other ${later} damage is assigned after this.` : ""}${lost > 0 ? ` No character can take ${lost} of the damage. It is lost.` : ""}`;
   return {
     kind: "distribute",
     key: `archery:${game.round}:${total}`,
     step: "Combat",
     title: `Archery ${total}`,
-    note: `Assign ${total} damage among your characters. Defense does not stop it.${alliesArchery(game, ctx) ? ` ${ALLIES_ARCHERY_WORDS}` : ""}`,
-    total: total,
+    note: `Assign ${due} damage among your characters. Defense does not stop it.${alliesArchery(game, ctx) ? ` ${ALLIES_ARCHERY_WORDS}` : ""}${more}`,
+    total: due,
     exact: true,
     options: recipients.map((id) => {
       const card = game.cards[id];
       const health = card ? modifiedStat(game, card, "hitPoints", ctx.cards) - card.damage : 0;
-      return { ...option(game, names, id), stats: [{ icon: "hitPoints" as const, value: health, word: "Hit points left" }], max: total };
+      return { ...option(game, names, id), stats: [{ icon: "hitPoints" as const, value: health, word: "Hit points left" }], max: Math.min(due, assignableDamage(game, id, ctx.cards)) };
     }),
     purpose: { kind: "archery" },
   };
