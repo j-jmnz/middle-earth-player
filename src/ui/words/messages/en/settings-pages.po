@@ -394,7 +394,7 @@ msgstr "Italian card pictures: by Nickfilth (Discord), served from the Italian L
 
 #. js-lingui-explicit-id
 msgid "spanishCredits"
-msgstr "Spanish card pictures: scans from Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), served from ringsplayer.app."
+msgstr "Spanish card pictures: scans from Susurros del Bosque Viejo (susurrosdelbosqueviejo.com) and A Long-extended Party's own pictures (alongextendedparty.com), served from ringsplayer.app."
 
 #. js-lingui-explicit-id
 msgid "germanCredits"

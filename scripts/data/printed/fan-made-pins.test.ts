@@ -16,7 +16,7 @@ const sources = { alep: { files: [pin(`${uuid}.A.png`), pin(`${uuid}.B.png`), pi
 
 describe("a fan-made publisher's picture pins", () => {
   it("names the sources of a publisher, and its pictures by uuid and side", () => {
-    expect(sourcesOf("alep")).toEqual(["alep"]);
+    expect(sourcesOf("alep")).toEqual(["alep", "alep-spanish"]);
     expect([...publisherPins(sources, "alep").keys()]).toEqual([`${uuid}.A`, `${uuid}.B`, `${other}.A`]);
     expect(publisherPins(sources, "nobody").size).toBe(0);
   });
