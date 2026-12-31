@@ -98,8 +98,11 @@ export function targetCandidates(state: ScenarioState, instruction: TargetVerb, 
       // An enemy in the staging area, or an active location that is also an enemy, counts while it is considered engaged with one of those players (Durin's Bane for Feint, FAQ 1.50; docs/brief.md, Considered to be engaged).
       const inPlace = [...state.staging, state.activeLocation, state.secondActiveLocation].filter((id): id is string => id != null);
       const considered = inPlace.filter((id) => consideredEngagedSeats(state, id, seats).length > 0);
+      // A shadow card that attacks as an enemy (Wolf Rider, 01081:A:2) is neither engaged nor in the staging area while it does (FAQ 3.066).
+      const shadowAttacker = state.pendingAttack?.shadowAttack === true ? state.pendingAttack.enemyId : null;
       // Every card with this verb is a player's, so an enemy immune to player card effects is never chosen (rr.immune).
       return [...engaged, ...considered].filter((id) => {
+        if (id === shadowAttacker) return false;
         const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
         return printed.type === "enemy" && playerCardEffectCanChoose(printed, state, id);
       });

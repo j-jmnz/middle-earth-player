@@ -329,6 +329,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 118, scenarios: "all", note: "Widfast's Setup offers every Creature ally, and the one you take costs 2 less in the first round. Aragorn's Setup also offers every Title. A Farthing search no longer offers Grip, Fang or Wolf when you hold one." },
   { version: 119, scenarios: "all", note: "A canceled effect or card can no longer be answered. No second cancel is offered, nothing reacts to the reveal of a canceled card, and Round Shield is not offered once the shadow effect is canceled. Damage can be canceled only as far as it is left. With one Undisturbed Bones on the quest, canceling a second one as it is revealed now discards the one on the quest." },
   { version: 120, scenarios: "all", note: "Feint, Grimbold and the other cards that stop an enemy from attacking no longer end an attack that has started: play them before the attacker is chosen. Mr. Underhill still ends one." },
+  { version: 120, scenarios: "all", note: "An enemy that cannot attack you is dealt no shadow card for an extra attack it would have made." },
 ];
 
 export const ENGINE_VERSION = 120;

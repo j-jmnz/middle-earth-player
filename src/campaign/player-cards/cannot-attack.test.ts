@@ -34,7 +34,7 @@ function started(scene: Scene): { tab: Table; run: Run; enemy: string; hero: str
   let run = begin(settle({ ...withMode(funded, "combatStart"), window: null }, tab.ctx, []));
   if (run.state.pendingAttack == null) run = send(run, { type: "Pass" }, tab.ctx);
   expect(run.state.pendingAttack).toMatchObject({ awaiting: "defense" });
-  return { tab, run, enemy: idsOf(tab, CHEAP), hero: idsOf(tab, SAM) };
+  return { tab, run, enemy: run.state.pendingAttack?.enemyId ?? "", hero: idsOf(tab, SAM) };
 }
 
 const feint = (tab: Table, run: Run): Run => send(run, { type: "PlayCard", cardId: idsOf(tab, FEINT), payments: payFor(run.state, tab.ctx, idsOf(tab, FEINT)) }, tab.ctx);
@@ -85,11 +85,15 @@ describe("01034:A:1 Feint once the attack has started", () => {
     expect(done.state.cards[hero]?.damage).toBe(damage);
   });
 
-  it("01034:A:1 still stops an additional attack of that enemy this phase", () => {
-    const { tab, run, enemy, hero } = started(SCENE);
+  it("01034:A:1 still stops an additional attack of that enemy this phase, which is dealt no shadow card", () => {
+    const { tab, run, enemy, hero } = started({ ...SCENE, deck: [CHEAP, CHEAP, CHEAP] });
     const again = (from: Run) => immediateAttack({ ...from.state, window: null }, enemy, 0, tab.ctx, []);
     const done = finish(tab, feint(tab, run), hero);
-    expect(again(done).pendingAttack).toBeNull();
+    expect(done.state.encounterDeck.length).toBeGreaterThan(0);
+    const barred = again(done);
+    expect(barred.pendingAttack).toBeNull();
+    expect(barred.encounterDeck).toEqual(done.state.encounterDeck);
+    expect(barred.cards[enemy]).toEqual(done.state.cards[enemy]);
     // Without Feint the same effect starts an attack.
     const plain = finish(tab, run, hero);
     expect(again(plain).pendingAttack?.enemyId).toBe(enemy);
@@ -115,26 +119,25 @@ describe("141017:A:3 Mr. Underhill once the attack has started", () => {
   });
 });
 
-// FAQ 3.066: a Wolf Rider that attacks as a shadow card never waited to be Feinted; it is already attacking.
+// FAQ 3.066: a Wolf Rider that attacks as a shadow card is neither engaged nor in the staging area, so Feint cannot choose it.
 describe("01081:A:2 Feint on a Wolf Rider that attacks as a shadow card", () => {
-  it("01081:A:2 cannot choose the shadow card beforehand, and does not end its attack once it has started (FAQ 3.066)", () => {
+  it("01081:A:2 cannot choose it before its attack or while it attacks (FAQ 3.066)", () => {
     const WOLF_RIDER = "01081";
     const made = tableFromLayout("journey-along-the-anduin", { phase: "Encounter", engaged: ["f0"], hand: [FEINT], heroResources: 3, deck: [WOLF_RIDER, "f0", "f0", "f0"] }, { extra: [FEINT, WOLF_RIDER] });
     const tab: Table = { state: made.state, ctx: made.ctx, ids: {} };
-    const targets = (from: Run) => legalIntents(from.state, made.ctx).flatMap((intent) => (intent.type === "Choose" ? [intent.optionId] : []));
+    const candidates = (from: Run) => targetCandidates(from.state, { verb: "BarAttack", scope: "any" }, 0, made.ctx);
     let run = send(begin(made.state), { type: "DeclineEngage" }, made.ctx);
     for (let guard = 0; guard < 20 && run.state.pendingAttack?.shadowAttack !== true; guard += 1) {
-      expect(targetCandidates(run.state, { verb: "BarAttack", scope: "any" }, 0, made.ctx)).not.toContain(idOf(run.state, WOLF_RIDER));
+      expect(candidates(run)).not.toContain(idOf(run.state, WOLF_RIDER));
       const defender = legalIntents(run.state, made.ctx).some((intent) => intent.type === "Undefended");
       run = send(run, (defender ? { type: "Undefended", heroId: made.hero } : { type: "Pass" }) as PlayerIntent, made.ctx);
     }
     const rider = idOf(run.state, WOLF_RIDER);
     expect(run.state.pendingAttack).toMatchObject({ enemyId: rider, shadowAttack: true });
+    expect(candidates(run)).toEqual((run.state.seats[0]?.engaged ?? []).filter((id) => id !== rider));
+    // The other enemy is the one choice, so nobody is asked.
     run = send(run, { type: "PlayCard", cardId: idOf(run.state, FEINT), payments: [{ heroId: made.hero, amount: 1 }] }, made.ctx);
-    if (targets(run).length > 0) run = send(run, { type: "Choose", optionId: rider }, made.ctx);
-    expect(attackBarred(run.state, rider, 0)).toBe(true);
-    expect(run.state.pendingAttack).toMatchObject({ enemyId: rider });
-    expect(run.state.pendingAttack?.defense?.canceled).toBeUndefined();
+    expect(attackBarred(run.state, rider, 0)).toBe(false);
     const before = run.state.cards[made.hero]?.damage ?? 0;
     expect(finish(tab, run, made.hero).state.cards[made.hero]?.damage).toBeGreaterThan(before);
   });
