@@ -28,6 +28,7 @@ export const SAMPLES: Readonly<Record<string, readonly Obj[]>> = {
     { verb: "ModifyStat", stat: "attack", amount: 1, until: "whileSourceInPlay", holders: HERO, eachResource: true, doesNotStack: true },
     { verb: "ModifyStat", stat: "attack", amount: 2, until: "endOfPhase", holders: HERO, per: "hero", trait: "Dwarf", subtract: true },
     { verb: "ModifyStat", stat: "attack", amount: 1, until: "endOfRound", target: "heroes" },
+    { verb: "ModifyStat", stat: "blankText", entering: true, amount: 1, until: "whileSourceInPlay", holders: { type: "attachment", control: "any" } },
     { verb: "ModifyStat", stat: "questPoints", amount: 1, until: "whileSourceInPlay", holders: { type: "location", control: "any" }, eachAttached: { type: "card", control: "any", facedownUnder: true } },
   ],
   Pick: [{ verb: "Pick", pick: HERO }],

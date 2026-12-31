@@ -189,7 +189,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     },
 
     // 12103 Sunken Temple (Underwater side): attachments are blank (except for Traits) while it is the active location. Forced: at the end of the quest phase while it is active, 1 resource is discarded from each objective ally and each hero's pool; then the first player may flip it.
-    { id: "12103:constant:1", cardCode: "12103", lines: ["12103:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "blankText", amount: 1, until: "whileSourceInPlay", holders: { type: "attachment", control: "any" } }] },
+    { id: "12103:constant:1", cardCode: "12103", lines: ["12103:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "blankText", entering: true, amount: 1, until: "whileSourceInPlay", holders: { type: "attachment", control: "any" } }] },
     {
       id: "12103:forced:1",
       cardCode: "12103",
