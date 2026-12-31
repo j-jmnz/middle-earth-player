@@ -168,9 +168,9 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       cost: { kind: "resources", amount: 1, sphere: "baggins" },
       condition: { kind: "all", conditions: [ACTIVE, { kind: "canPick", pick: { type: "card", control: "you", from: "deck" } }] },
       instructions: [
-        { verb: "Pick", pick: { type: "card", control: "you", from: "deck", top: 2 } },
+        { verb: "Pick", pick: { type: "card", control: "you", from: "deck", top: 2, noSearch: true } },
         { verb: "MovePicked", to: "hand" },
-        { verb: "Pick", pick: { type: "card", control: "you", from: "deck", top: 1 } },
+        { verb: "Pick", pick: { type: "card", control: "you", from: "deck", top: 1, noSearch: true } },
         { verb: "DiscardPicked" },
       ],
     },

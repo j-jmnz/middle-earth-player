@@ -657,9 +657,9 @@ export const RECORDS: readonly Effect[] = [
     condition: SIDE_A,
     instructions: [
       { verb: "LookAtTop", count: 2, deck: "own" },
-      { verb: "Pick", pick: { type: "card", control: "you", from: "deck", top: 2 } },
+      { verb: "Pick", pick: { type: "card", control: "you", from: "deck", top: 2, noSearch: true } },
       { verb: "MovePicked", to: "hand" },
-      { verb: "Pick", pick: { type: "card", control: "you", from: "deck", top: 1 } },
+      { verb: "Pick", pick: { type: "card", control: "you", from: "deck", top: 1, noSearch: true } },
       { verb: "MoveCard", card: "picked", to: "deckBottom" },
     ],
   },

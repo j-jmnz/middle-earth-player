@@ -92,10 +92,10 @@ function windowCards(state: ScenarioState): readonly string[] {
  * take it back (docs/brief.md, The engine plays the game): a card that left a deck or turned face up (a draw, a reveal, a shadow card
  * turned), a card in a deck or face down (a Lost Island on its Lost Island side too, turned over or looked at) that the open window names (a Look, a Pick among the top cards, a search), a Grotto location turned to its other side, a new
  * card on top of a player's deck, a card that did not exist before, or a random result (the seed cursor moved: a shuffle, a
- * random discard).
+ * random discard), or a search of a deck, which saw its cards even when it found none and moved nothing.
  */
-export function showedHidden(before: ScenarioState, after: ScenarioState): boolean {
-  if (after.seedCursor !== before.seedCursor) return true;
+export function showedHidden(before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[] = []): boolean {
+  if (after.seedCursor !== before.seedCursor || steps.some((step) => step.kind === "search")) return true;
   for (const [id, card] of Object.entries(after.cards)) {
     const was = before.cards[id];
     if (!was || (unseen(before, was) && !unseen(after, card))) return true;

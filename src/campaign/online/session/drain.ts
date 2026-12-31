@@ -83,7 +83,7 @@ function answersFor(s: Session, now: number): Draft | null {
     if (!intent) break;
     const done = reduce(state, intent, s.config.ctx, online);
     if (!done.ok) break;
-    hidden = showedHidden(state, done.state);
+    hidden = showedHidden(state, done.state, done.steps);
     tried.push({ id: `${s.config.nonce}-${at.toString(36)}`, intent, before: state, state: done.state, steps: done.steps, hidden });
     at += 1;
     state = done.state;

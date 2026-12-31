@@ -9,12 +9,13 @@ import { causeKey, type LogNames } from "../../play/store/log/log";
 import { effectById, playIntoRule, type ScenarioState } from "../../play/store/store";
 import type { OpenedTable } from "./view";
 
-export function useLogNames(session: OpenedTable, game: ScenarioState, names: SheetNames, nameOf: (code: string) => string): LogNames {
+export function useLogNames(session: OpenedTable, game: ScenarioState, names: SheetNames, nameOf: (code: string) => string, searcher: number | undefined): LogNames {
   const ctx = session.ctx;
   const w = useWords();
   return useMemo(
     () => ({
       ...(game.ally != null ? { ally: game.ally } : {}),
+      ...(searcher != null ? { searcher } : {}),
       card: names.card,
       code: nameOf,
       // A cause on the Lost Island side of a double-sided location names a Lost Island, never the location.
@@ -28,6 +29,6 @@ export function useLogNames(session: OpenedTable, game: ScenarioState, names: Sh
       into: (cardId: string) => playIntoRule(ctx, game.cards[cardId]?.code ?? "")?.into,
       typeOf: (cardId: string) => session.world.cards.get(game.cards[cardId]?.code ?? "")?.type ?? null,
     }),
-    [names, nameOf, ctx, session, game, w],
+    [names, nameOf, searcher, ctx, session, game, w],
   );
 }

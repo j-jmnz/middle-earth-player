@@ -42,7 +42,7 @@ export function onIntent(s: Session, intent: PlayerIntent, now: number): Draft {
   const done = reduce(before, intent, s.config.ctx, { sender: s.seat });
   // A refused move goes back to the confirmed table, by reference, and is not sent.
   if (!done.ok) return notice(s, done.reason);
-  const hidden = showedHidden(before, done.state);
+  const hidden = showedHidden(before, done.state, done.steps);
   const made = open(s, now, "intent", hidden ? null : done.state);
   const tried = [{ id: made.id, intent, before, state: done.state, steps: done.steps, hidden }];
   return draft({ ...made.session, pending: { ...made.pending, tried } }, { type: "send", message: { type: "intent", base: made.pending.base, id: made.id, intent: jsonOf(intent) } });

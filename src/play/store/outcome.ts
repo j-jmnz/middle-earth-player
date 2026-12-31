@@ -8,6 +8,7 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 
 import type { LogMark } from "./log/log.ts";
 import { plural } from "../words/list.ts";
+import { mayRead, searchResult, searchTitle } from "../words/search.ts";
 import { raceTestLine, raceTestTitle } from "../words/scenarios/mordor/race-test.ts";
 import { reshuffleWords } from "./pile-ids.ts";
 import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
@@ -55,7 +56,7 @@ export const MOST = 5;
 // stage that say how it is won or held (not its When Revealed effects), or null.
 // `revealed` gives the printed When Revealed lines of a card (the Stormcaller's stage the C side of which was just revealed), or null.
 const SIDE_QUEST_TITLE = "End of the planning phase";
-type Names = { spotlit?: (targetId: string) => boolean; seat?: number; card: (cardId: string) => string; typeOf?: (cardId: string) => string | null; back?: (cardId: string) => { name: string | null; typeName?: string; traits?: readonly string[] } | undefined; questStat?: (before: ScenarioState) => "willpower" | "attack" | "defense"; passes?: (cardId: string) => boolean; shadow?: (cardId: string) => string | null; stage?: (cardId: string) => string | null; revealed?: (cardId: string) => string | null; stageName?: (cardId: string) => string | null; mustBypass?: (cardId: string) => string | null; atStaging?: (cardId: string) => boolean; fate?: FateNames; forestAdvance?: (before: ScenarioState, after: ScenarioState, stageId: string) => string | null; immuneProgress?: (before: ScenarioState, step: Extract<EngineStep, { kind: "progress" }>) => string | null };
+type Names = { searcher?: number; spotlit?: (targetId: string) => boolean; seat?: number; card: (cardId: string) => string; typeOf?: (cardId: string) => string | null; back?: (cardId: string) => { name: string | null; typeName?: string; traits?: readonly string[] } | undefined; questStat?: (before: ScenarioState) => "willpower" | "attack" | "defense"; passes?: (cardId: string) => boolean; shadow?: (cardId: string) => string | null; stage?: (cardId: string) => string | null; revealed?: (cardId: string) => string | null; stageName?: (cardId: string) => string | null; mustBypass?: (cardId: string) => string | null; atStaging?: (cardId: string) => boolean; fate?: FateNames; forestAdvance?: (before: ScenarioState, after: ScenarioState, stageId: string) => string | null; immuneProgress?: (before: ScenarioState, step: Extract<EngineStep, { kind: "progress" }>) => string | null };
 
 // "stage 3 of 4" for the Stormcaller's stage `cardId` (the area's current stage once it has advanced), or "its next stage" for a state that moved on.
 function stormcallerStageWords(state: ScenarioState, cardId: string): string {
@@ -145,6 +146,13 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
         const stat = names.questStat?.(before) ?? "willpower";
         group.lines.push({ text: `${STAT_WORD[stat]} ${step.willpower} against threat ${step.threat}`, mark: stat });
         if (tone === "plain") group.lines.push({ text: "No progress, no threat", mark: null, seen: true });
+        return;
+      }
+      // A search of a deck (rr.search): found or not, the table shows nothing of it, so it is told (words/search.ts).
+      case "search": {
+        open(2, searchTitle(step, after.seatCount > 1 ? seatName(after, step.seat) : null), "plain");
+        line(searchResult(step, true, names.card, mayRead(step.seat, names.searcher)));
+        close();
         return;
       }
       case "push": {

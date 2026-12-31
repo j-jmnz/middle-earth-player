@@ -74,6 +74,8 @@ export const pickSchema = z.strictObject({
   // From the deck: only its top cards are looked at. The cards still in the deck are the ones ArrangeTop puts back in order.
   // From the discard pile: only its top cards, the last put there ("While the top card of your discard pile is an event").
   top: z.number().int().positive().optional(),
+  // From the deck: the printed line looks at or reveals the cards, or takes the bottom card, and searches nothing (rr.search). Without it a pick or an Each from the deck is a search, told by a step of its own (src/rules/families/deck/search.ts).
+  noSearch: z.literal(true).optional(),
   // Only the cards the running effect looked at (LookAtTop) or discarded (DiscardFromDeck), still in a deck or a discard pile
   // ("add 1 of those cards to its owner's hand", "Put up to 2 allies discarded by this effect into play"; src/rules/families/deck/each.ts).
   looked: z.boolean().optional(),
