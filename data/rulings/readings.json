@@ -130,5 +130,11 @@
   "sha256": "b125608b211eebedeb115112ff504bae9944d496daed9e5a7a8c3d01ba48366e",
   "status": "agrees",
   "test": "src/campaign/starter/tactics.test.ts"
+ },
+ {
+  "id": "3.243",
+  "sha256": "f145a15fac01a9c02cc5388c486b57decd419f6eba1029dbcc3e3efd4fb93d7a",
+  "status": "agrees",
+  "test": "src/campaign/scenarios/a-shadow-of-the-past/card-lines-hide.test.ts"
  }
 ]

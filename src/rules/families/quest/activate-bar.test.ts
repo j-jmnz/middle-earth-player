@@ -1,15 +1,17 @@
-// Rules: rr.cannot, rr.the-word-choose, rr.triggered-ability, rr.travel (data/rules/entries.json); ledger lines 310103:A:1, 309073:B:1, 131013:A:2, 02121:A:1, 19034:A:1, 145007:A:2, 02009:A:1.
+// Rules: rr.cannot, rr.the-word-choose, rr.triggered-ability, rr.travel, rr.in-play-and-out-of-play, dwd.caradhras (data/rules/entries.json); ledger lines 310103:A:1, 309073:B:1, 131013:A:2, 02121:A:1, 19034:A:1, 145007:A:2, 02009:A:1, 04015:A:2.
 // A location that cannot become the active location is no target of an ability that would make it so: the ability is not offered for it and its cost is not paid.
 import { describe, expect, it } from "vitest";
 
 import { idOf, legalIntents, opened, send, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import type { EngineStep, PlayerIntent } from "../../core/intents.ts";
+import { travelBlocked } from "../../interpret/restrictions.ts";
 import { startReveal } from "../../windows/frames.ts";
 import { settle } from "../../engine/machine.ts";
 
 const SANDBANK = "310103"; // "Sandbank cannot become the active location."
 const ACTIVE = "310096";
 const OPEN = "01099"; // A location with no bar.
+const CARADHRAS = "04015"; // "Players cannot travel to Caradhras except by quest card effects."
 const TRAP = "309073"; // Caught in the Trap: only Girdley Island can become active.
 const MAP = "131013";
 const TRAVELLER = "02121";
@@ -47,26 +49,40 @@ describe("a location that cannot become the active location is no target (rr.can
     });
   }
 
+  // Only a quest card's effect makes Caradhras active (dwd.caradhras); Snowdrifts doing so is 04012:B:2 in the Redhorn Gate's specs.
+  for (const { name, code, more } of CASES) {
+    it(`${name}: not offered with only Caradhras in the staging area, offered with another location`, () => {
+      const at = (on: string) => ({ active: "04019", ...more(on) });
+      expect(offers(table("the-redhorn-gate", code, [CARADHRAS], at(CARADHRAS)), code)).toEqual([]);
+      expect(offers(table("the-redhorn-gate", code, [OPEN, CARADHRAS], at(OPEN)), code)).not.toEqual([]);
+    });
+  }
+
   it("Thrór's Map: not offered in the third stage of Fangs in the Dark, where only Girdley Island can become active", () => {
     expect(offers(table("fangs-in-the-dark", MAP, ["309064"], { attached: [{ code: MAP, to: "dh1" }], stage: TRAP, active: "309062" }), MAP)).toEqual([]);
   });
 
-  it("West Road Traveller: no Response with only Sandbank in the staging area, and Sandbank is not offered beside another location", () => {
-    const play = (staging: readonly string[]) => {
-      const made = table("the-brandywine-pursuit", TRAVELLER, staging, { phase: "Planning", hand: [TRAVELLER] });
-      const card = idOf(made.state, TRAVELLER);
-      const payments = [{ heroId: idOf(made.state, SPIRIT.code), amount: Number(made.cards.get(TRAVELLER)!.cost) }];
-      let played = send(opened(made), { type: "PlayCard", cardId: card, payments }, made.ctx);
-      while (played.state.window?.kind === "choose") played = send(played, { type: "Choose", optionId: played.state.window.options[0]! }, made.ctx);
-      return { made, played, trigger: legalIntents(played.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === card) };
-    };
-    expect(play([SANDBANK]).trigger).toBeUndefined();
-    const both = play([OPEN, "01095", SANDBANK]);
-    const asked = send(both.played, both.trigger as PlayerIntent, both.made.ctx).state;
-    const options = asked.window?.kind === "choose" ? asked.window.options : [];
-    expect(options).toContain(idOf(asked, OPEN));
-    expect(options).not.toContain(idOf(asked, SANDBANK));
-  });
+  for (const { scenario, barred, title, more } of [
+    { scenario: "the-brandywine-pursuit", barred: SANDBANK, title: "Sandbank", more: {} },
+    { scenario: "the-redhorn-gate", barred: CARADHRAS, title: "Caradhras", more: { active: "04019" } },
+  ]) {
+    it(`West Road Traveller: no Response with only ${title} in the staging area, and ${title} is not offered beside another location`, () => {
+      const play = (staging: readonly string[]) => {
+        const made = table(scenario, TRAVELLER, staging, { phase: "Planning", hand: [TRAVELLER], ...more });
+        const card = idOf(made.state, TRAVELLER);
+        const payments = [{ heroId: idOf(made.state, SPIRIT.code), amount: Number(made.cards.get(TRAVELLER)!.cost) }];
+        let played = send(opened(made), { type: "PlayCard", cardId: card, payments }, made.ctx);
+        while (played.state.window?.kind === "choose") played = send(played, { type: "Choose", optionId: played.state.window.options[0]! }, made.ctx);
+        return { made, played, trigger: legalIntents(played.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === card) };
+      };
+      expect(play([barred]).trigger).toBeUndefined();
+      const both = play([OPEN, "01095", barred]);
+      const asked = send(both.played, both.trigger as PlayerIntent, both.made.ctx).state;
+      const options = asked.window?.kind === "choose" ? asked.window.options : [];
+      expect(options).toContain(idOf(asked, OPEN));
+      expect(options).not.toContain(idOf(asked, barred));
+    });
+  }
 
   it("Strider's Path: not offered for a revealed Sandbank, offered for another revealed location", () => {
     const reveal = (code: string) => {
@@ -78,6 +94,26 @@ describe("a location that cannot become the active location is no target (rr.can
     };
     expect(reveal(SANDBANK)).toEqual([]);
     expect(reveal(OPEN)).not.toEqual([]);
+  });
+
+  it("The Hidden Way: may still find Caradhras in the encounter deck, where its text has no force (rr.in-play-and-out-of-play)", () => {
+    const made = table("the-redhorn-gate", HIDDEN, [], { phase: "Planning", active: undefined, deck: [CARADHRAS], hand: [HIDDEN] });
+    const asked = send(opened(made), { type: "Pass" }, made.ctx);
+    const trigger = legalIntents(asked.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === idOf(asked.state, HIDDEN))!;
+    const payments = [{ heroId: idOf(asked.state, LORE.code), amount: Number(made.cards.get(HIDDEN)!.cost) }];
+    const done = send(asked, { ...trigger, payments } as PlayerIntent, made.ctx).state;
+    expect(done.activeLocation).toBe(idOf(done, CARADHRAS));
+  });
+
+  it("West Road Traveller: may make Rhosgobel active on stage 1, where the players cannot travel to it (02065:A:3 is a Travel line, and a switch is not traveling)", () => {
+    const made = table("a-journey-to-rhosgobel", TRAVELLER, ["02065"], { phase: "Planning", hand: [TRAVELLER], active: "02066" });
+    const card = idOf(made.state, TRAVELLER);
+    const rhosgobel = idOf(made.state, "02065");
+    expect(travelBlocked(made.state, made.ctx, rhosgobel)).toBe(true);
+    const payments = [{ heroId: idOf(made.state, SPIRIT.code), amount: Number(made.cards.get(TRAVELLER)!.cost) }];
+    const played = send(opened(made), { type: "PlayCard", cardId: card, payments }, made.ctx);
+    const trigger = legalIntents(played.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === card) as PlayerIntent;
+    expect(send(played, trigger, made.ctx).state.activeLocation).toBe(rhosgobel);
   });
 
   it("The Hidden Way: in the third stage of Fangs in the Dark it finds no location to make active and reveals no card fewer", () => {

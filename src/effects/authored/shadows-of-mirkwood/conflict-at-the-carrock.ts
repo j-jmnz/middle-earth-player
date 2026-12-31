@@ -78,8 +78,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 02042 Muck Adder. Forced: a character its attack damaged is discarded from play (damage that was canceled is not damage). Shadow: the defending character gets -1 Defense for the attack.
   { id: "02042:forced:1", cardCode: "02042", lines: ["02042:A:1"], timing: "forced", trigger: "attackDamagedCharacter", subject: "self", instructions: [{ verb: "Discard", target: { kind: "other" } }] },
   { id: "02042:shadow:1", cardCode: "02042", lines: ["02042:A:2"], timing: "shadow", instructions: [{ verb: "ModifyStat", stat: "defense", amount: -1, until: "endOfAttack", target: "defender" }] },
-  // 02043 The Carrock (Immune to player card effects is a keyword). The players cannot travel to it; while it is the active location Troll enemies get +1 Attack and +1 Defense.
-  { id: "02043:constant:1", cardCode: "02043", lines: ["02043:A:2"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", location: "02043" }] },
+  // 02043 The Carrock (Immune to player card effects is a keyword). The players cannot travel to it, and no effect but a quest card's can make it the active location (the reading dwd.caradhras gives the same words); while it is the active location Troll enemies get +1 Attack and +1 Defense.
+  { id: "02043:constant:1", cardCode: "02043", lines: ["02043:A:2"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", location: "02043" }, { verb: "Restrict", what: "makeActive", location: "02043" }] },
   { id: "02043:constant:2", cardCode: "02043", lines: ["02043:A:3"], timing: "constant", condition: ACTIVE, instructions: [...THREAT_STAT("attack"), ...THREAT_STAT("defense")] },
   // 02044 River Langflood. In the staging area it gets +1 Threat for each Troll enemy in play.
   { id: "02044:constant:1", cardCode: "02044", lines: ["02044:A:1"], timing: "constant", condition: IN_STAGING, instructions: [{ verb: "ModifyStat", stat: "threat", amount: { count: TROLL }, until: "whileSourceInPlay", target: "self" }] },
