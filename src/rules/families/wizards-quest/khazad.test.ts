@@ -187,6 +187,22 @@ describe("Undisturbed Bones (51320:A:2, reading 20)", () => {
     expect(answered?.cards[bones]?.zone).toBe("encounterDiscard");
   });
 
+  // The card being revealed is not attached yet, so it cannot answer the cancel of its own effect. A second copy of a cancel is not legal then; another Bones on the quest still answers, and the second copy stays (reading 20).
+  it("a Bones that is being revealed does not answer the cancel of its own effect, one attached to the quest does", () => {
+    const made = table({ stage: "51303", phase: "Quest", staging: ["51320"] });
+    const reveal = { frame: "whenRevealed", cardId: idOf(made.state, "51320"), seat: 0, peril: false, data: { kind: "event", event: { trigger: "revealed", seat: 0 } } };
+    const revealing = { ...made.state, window: null, stack: [reveal] } as unknown as ScenarioState;
+    expect(bonesCancel(revealing, made.ctx, [])).toBeNull();
+
+    const two = table({ stage: "51303", phase: "Quest", staging: ["51320", "51320"] });
+    const [first = "", second = ""] = idsOf(two.state, "51320");
+    const attached = resolveRecords(two.state, two.ctx, "51320", "whenRevealed", first);
+    const both = { ...attached.state, window: null, stack: [{ ...reveal, cardId: second }] } as unknown as ScenarioState;
+    const answered = bonesCancel(both, two.ctx, []);
+    expect(answered?.cards[first]?.zone).toBe("encounterDiscard");
+    expect(answered?.cards[second]?.zone).toBe("staging");
+  });
+
   it("a cancel of a shadow effect is not replaced", () => {
     const made = table({ stage: "51303", phase: "Quest" });
     const attached = resolveRecords(made.state, made.ctx, "51320", "whenRevealed");
