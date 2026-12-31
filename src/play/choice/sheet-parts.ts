@@ -13,6 +13,10 @@ import { STEP_WORDS } from "../phases/rail.ts";
 import type { SheetNames, SheetOption, SheetStat } from "./sheet-types.ts";
 import { pseudoHostWords } from "../cards/host-words.ts";
 import { seatInText, seatName, seatOwns } from "../words/seat.ts";
+import { effectsOf } from "../../rules/windows/listen.ts";
+import { unblanked } from "../../rules/families/attachments/hold.ts";
+import { recordsOfFace } from "../../rules/families/dreamchaser/faces.ts";
+import type { Effect } from "../../catalog/boundary.ts";
 
 export function step(game: ScenarioState): string {
   return STEP_WORDS[game.mode] ?? game.phase;
@@ -214,3 +218,10 @@ export function beforeActiveLabel(game: ScenarioState, names: SheetNames, id: st
 
 // The Brandywine Pursuit's rows that say whose Raft (readouts/fell-summer/brandywine.ts).
 export { brandywineRowLabel } from "../readouts/fell-summer/brandywine.ts";
+
+// The Travel record of a location's faceup side, none while its text box is blank (rr.blank).
+export function travelRecord(game: ScenarioState, ctx: ReduceContext, id: string): Effect | undefined {
+  const location = game.cards[id];
+  return location ? unblanked(game, id, recordsOfFace(location, effectsOf(ctx, location.code)), ctx.cards).find((effect) => effect.timing === "travel") : undefined;
+}
+

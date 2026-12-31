@@ -1,4 +1,5 @@
 // Rules: rr.constant-ability, rr.step-6-4-1, rr.travel, rr.first-player (data/rules/entries.json).
+import { unblanked } from "../families/attachments/hold.ts";
 import { artifactBound } from "../families/fellsummer/bound.ts";
 import { regionTravelRule } from "../families/alep-standalone/regions/hooks.ts";
 import type { Instruction, PickSpec } from "../../catalog/boundary.ts";
@@ -167,7 +168,8 @@ export function travelCostUnpayable(state: ScenarioState, ctx: ReduceContext, lo
   const code = location?.code;
   if (code == null) return false;
   // Only the Travel effect of the side the location shows counts: the Temple of the Deceived side of a map location prints one that its other side does not (12068:B:3).
-  const instructions = [...(location ? recordsOfFace(location, ctx.effects.filter((effect) => effect.cardCode === code)) : []).filter((effect) => effect.timing === "travel").flatMap((effect) => effect.instructions), ...grantedTravel(state, locationId, ctx)];
+  // A location whose text box is blank asks no Travel cost (rr.blank; quest/travel.ts runs none).
+  const instructions = [...(location ? unblanked(state, locationId, recordsOfFace(location, ctx.effects.filter((effect) => effect.cardCode === code)), ctx.cards) : []).filter((effect) => effect.timing === "travel").flatMap((effect) => effect.instructions), ...grantedTravel(state, locationId, ctx)];
   return instructions.some((instruction) => {
       // A cost line that is gated (`when`) is owed only while its condition holds: Fisherman's Dock's exhaust is owed with 1 active location (50223:A:2).
       if ("when" in instruction && instruction.when != null && !holds(state, instruction.when, { actor: payer, sourceId: locationId, returned: 0 }, ctx)) return false;

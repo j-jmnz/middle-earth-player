@@ -1,6 +1,7 @@
 // Rules: rr.engaged, rr.attachment-cards (data/rules/entries.json); ledger line 07025:A:1.
 // Mugash's Guard: "While a player controls a hero with Mugash attached, Mugash's Guard engages that player." A Guard in the staging area whose constant record holds `EngageCaptiveHolder` (family ring-maker; the record names the captive) engages the seat that controls a hero with that
 // captive attached at once, whatever its engagement cost, as the settle sweep sees it (not at the engagement check). The sweep runs only in a game with such a record. Pure.
+import { unblanked } from "../attachments/hold.ts";
 import type { Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 import { gameReads } from "../../core/game-reads.ts";
@@ -17,7 +18,7 @@ import { engageEnemies } from "./engage.ts";
 /** The title a card's `EngageCaptiveHolder` record names, or null for a card without one (a card that shows no such text, or any card of another game). */
 function captiveOf(state: ScenarioState, ctx: ReduceContext, card: CardInstance): string | null {
   const scope = { actor: card.controller ?? 0, sourceId: card.id, returned: 0 };
-  for (const effect of effectsOfCard(state, ctx, card)) {
+  for (const effect of unblanked(state, card.id, effectsOfCard(state, ctx, card), ctx.cards)) {
     // The record's own condition says where the Guard works (staging or engaged).
     if (effect.condition && !holds(state, effect.condition, scope, ctx)) continue;
     for (const instruction of effect.instructions) if (instruction.verb === "EngageCaptiveHolder") return instruction.captive;

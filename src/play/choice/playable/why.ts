@@ -8,6 +8,7 @@ import { fewestHeroesIn } from "../../../rules/player/cost-rules.ts";
 import { playsOntoHost, printedOf } from "../../../rules/core/printed.ts";
 import { reduce, type ReduceContext, type ScenarioState } from "../../../rules/engine/reduce.ts";
 
+import { blankingSource } from "../../../rules/families/attachments/entering.ts";
 import { valeRefusal } from "../../readouts/against-the-shadow/vale.ts";
 
 import { eventWhy } from "./event-why.ts";
@@ -75,7 +76,7 @@ export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: 
       case "That card's play restriction is not met":
         return eventWhy(game, ctx, cardId) ?? "Its condition isn't met right now.";
       case "That card has no legal target":
-        return `It has no legal target now.${valeRefusal(game, ctx, cardId, printed.type === "attachment")}`;
+        return `It has no legal target now.${valeRefusal(game, ctx, cardId, printed.type === "attachment")}${blankRefusal(game, ctx, card.code)}`;
       default:
         // A family's own words may end their sentence already.
         return refused.endsWith(".") ? refused : `${refused}.`;
@@ -83,7 +84,13 @@ export function whyNotPlayable(game: ScenarioState, ctx: ReduceContext, cardId: 
   }
   const stop = playStop(game, ctx, cardId);
   if (stop == null) return null;
-  return stop.kind === "host" ? `No card can take it now.${valeRefusal(game, ctx, cardId, true)}` : costWords(stop.total, stop.have, printed.sphere);
+  return stop.kind === "host" ? `No card can take it now.${valeRefusal(game, ctx, cardId, true)}${blankRefusal(game, ctx, card.code)}` : costWords(stop.total, stop.have, printed.sphere);
+}
+
+// Why no card takes an attachment that would enter play blank: the location that blanks it (02084, 12103 and 907104 all say "While ~ is the active location").
+function blankRefusal(game: ScenarioState, ctx: ReduceContext, code: string): string {
+  const source = blankingSource(game, code, ctx);
+  return source ? ` Attachments are blank while ${printedOf(ctx.cards, source.code).name} is active.` : "";
 }
 
 // "It costs 3. Your Spirit heroes have 1 resource."
