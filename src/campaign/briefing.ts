@@ -58,6 +58,7 @@ export type BriefingInput = {
   // The optional boons each seat leaves out of its deck, and whether the deal was stored before that choice (ChecklistInput).
   leftOut?: readonly string[];
   legacyPool?: boolean;
+  legacyBoonDeal?: boolean;
 };
 
 export type Problem = { rule: string; message: string };
@@ -266,6 +267,7 @@ function checklistInput(input: BriefingInput, loadout: ChecklistInput["seats"]):
     ...(input.choices ? { choices: input.choices } : {}),
     ...(input.leftOut ? { leftOut: input.leftOut } : {}),
     ...(input.legacyPool ? { legacyPool: true } : {}),
+    ...(input.legacyBoonDeal ? { legacyBoonDeal: true } : {}),
   };
 }
 
@@ -305,6 +307,12 @@ export function briefing(input: BriefingInput): Briefing {
     problems: unaccepted ? [{ rule: "Hero change", message: `Changing heroes adds ${penaltyAdded} to the threat penalty for the rest of the campaign. Accept it to deal.` }] : [],
     dealable: !unaccepted,
   };
+}
+
+/** The Setup answers a Restart of a deal older than BOON_DEAL_VERSION stores: the old ones fitted to the searches as they now stand (ChecklistInput `restartsOldDeal`). */
+export function restartedChoices(input: BriefingInput): string[] {
+  const plan = checklist({ ...checklistInput(input, check(input).loadout), restartsOldDeal: true });
+  return plan.ok ? plan.answers : [...(input.choices ?? [])];
 }
 
 // The checklist plan of a briefing that is dealable. Throws when it is not, so a caller cannot deal a refused loadout.

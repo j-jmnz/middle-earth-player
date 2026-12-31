@@ -407,11 +407,11 @@ export function applyResolution(state: ScenarioState, optionId: string, ctx: Red
     const [code = "", heroId] = optionId.split(">");
     const hero = heroId ? state.cards[heroId] : undefined;
     // A hero chosen from the whole table is earned for the seat that controls it.
-    // A card for a player goes into the pool for the seat that controls the hero chosen, to be shuffled into that player's deck after the starting hand; the copies of one code are numbered.
+    // A card for a player goes into the pool for the seat that controls the hero chosen (`afterHand`: its deck takes it after the starting hand); the copies of one code are numbered.
     const copy = log.earned.filter((item) => item.code === code).length;
     const entry: Earned =
       instruction.to === "player"
-        ? { code, to: "pool", seat: hero?.controller ?? seat, hero: null, step, afterHand: true, copy }
+        ? { code, to: "pool", seat: hero?.controller ?? seat, hero: null, step, ...(instruction.afterHand ? { afterHand: true } : {}), copy }
         : { code, to: instruction.to, seat: instruction.anyHero && hero?.controller != null ? hero.controller : seat, hero: hero?.code ?? null, step };
     log = { ...log, earned: [...log.earned, entry] };
   }

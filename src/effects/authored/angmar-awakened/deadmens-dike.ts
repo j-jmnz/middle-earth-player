@@ -322,14 +322,14 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       instructions: [{ verb: "MoveDamageTo", from: "self", to: "other", amount: 1 }],
     },
 
-    // 10167 Amarthiúl's Courage (boon; Setup when it is in the pool at a later scenario). Attached character: +1 Willpower and +1 hit point. Action: ready attached hero (limit once per game).
+    // 10167 Amarthiúl's Courage (boon; Setup when it is in the pool at a later scenario). It attaches only to Amarthiúl, who gets +1 Willpower and +1 hit point. Action: ready attached hero (limit once per game).
     { id: "10167:setup:1", cardCode: "10167", lines: ["10167:A:1"], timing: "setup", instructions: [{ verb: "AttachSelfToNamed", name: "Amarthiúl" }] },
     {
       id: "10167:constant:1",
       cardCode: "10167",
       lines: ["10167:A:2"],
       timing: "constant",
-      instructions: [{ verb: "ModifyStat", stat: "willpower", amount: 1, until: "whileSourceInPlay", target: "host" }, { verb: "ModifyStat", stat: "hitPoints", amount: 1, until: "whileSourceInPlay", target: "host" }],
+      instructions: [{ verb: "AttachesTo", host: { kind: "character", name: "Amarthiúl" } }, { verb: "ModifyStat", stat: "willpower", amount: 1, until: "whileSourceInPlay", target: "host" }, { verb: "ModifyStat", stat: "hitPoints", amount: 1, until: "whileSourceInPlay", target: "host" }],
     },
     { id: "10167:action:1", cardCode: "10167", lines: ["10167:A:3"], timing: "action", limit: "oncePerGame", instructions: [{ verb: "Ready", target: "host" }] },
 
