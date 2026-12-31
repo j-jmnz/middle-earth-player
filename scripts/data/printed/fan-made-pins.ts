@@ -19,9 +19,9 @@ export function publisherPins(sources: SourcesFile, publisher: string, publisher
   return pins;
 }
 
-/** `publisherPins` keyed by `<code>.<side>` of the cards whose printing names a pinned uuid. */
-export function pinsByCode(pins: ReadonlyMap<string, PinnedFile>, cards: readonly Pick<Card, "code" | "printings">[]): Map<string, PinnedFile> {
-  const out = new Map<string, PinnedFile>();
+/** A map by `<uuid>.<side>` (`publisherPins`, say) keyed by `<code>.<side>` of the cards whose printing names a uuid it holds. */
+export function pinsByCode<T>(pins: ReadonlyMap<string, T>, cards: readonly Pick<Card, "code" | "printings">[]): Map<string, T> {
+  const out = new Map<string, T>();
   for (const card of cards) {
     const uuids = card.printings.flatMap((printing) => (printing.octgnGuid ? [printing.octgnGuid.toLowerCase()] : []));
     for (const side of ["A", "B"] as const) {

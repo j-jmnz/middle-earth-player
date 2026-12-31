@@ -16,7 +16,7 @@ export function boonKey(seat: number, code: string): string {
 }
 
 /** The first engine version whose deals read the boons as below (rules/engine/version.ts, ENGINE_CHANGES). */
-export const BOON_DEAL_VERSION = 118;
+export const BOON_DEAL_VERSION = 121;
 
 // Deadmen's Dike's Resolution once logged its two boons `afterHand`, which neither card prints (10166:B:1): a log written so is dealt as any boon of the pool.
 const LOGGED_AFTER_HAND_IN_ERROR = new Set(["10157", "10167"]);
