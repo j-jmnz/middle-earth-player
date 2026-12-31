@@ -18,6 +18,11 @@ const THAURDIR = "09033";
 const BURDENS = ["10168", "10169", "10170"];
 const HERO = "dh1";
 const at = (layout: Layout = {}) => tableFromLayout(ID, { stage: "09073", phase: "Refresh", ...layout });
+// 10167 goes on Amarthiúl only: the stand-in hero is given his name.
+const asAmarthiul = (t: ReturnType<typeof at>): ReturnType<typeof at> => {
+  t.cards.set(HERO, { ...t.cards.get(HERO)!, name: "Amarthiúl" });
+  return t;
+};
 type Table = ReturnType<typeof at>;
 
 describe("10166:A:3 attaches one of Thaurdir's burdens to him when he enters play", () => {
@@ -239,14 +244,14 @@ describe("the cards of the Resolution and the Setup", () => {
 
   it("10167:A:2 gives the attached hero +1 Willpower and +1 hit point", () => {
     const bare = at({ phase: "Planning" });
-    const boosted = at({ phase: "Planning", attached: [{ code: "10167", to: HERO }] });
+    const boosted = asAmarthiul(at({ phase: "Planning", attached: [{ code: "10167", to: HERO }] }));
     const stat = (t: Table, name: "willpower" | "hitPoints") => modifiedStat(t.state, t.state.cards[idOf(t.state, HERO)]!, name, t.cards);
     expect(stat(boosted, "willpower")).toBe(stat(bare, "willpower") + 1);
     expect(stat(boosted, "hitPoints")).toBe(stat(bare, "hitPoints") + 1);
   });
 
   it("10167:A:3 readies the attached hero with its Action, once in the game", () => {
-    const t = at({ phase: "Planning", attached: [{ code: "10167", to: HERO }], deckOf: ["filler", "filler", "filler"] });
+    const t = asAmarthiul(at({ phase: "Planning", attached: [{ code: "10167", to: HERO }], deckOf: ["filler", "filler", "filler"] }));
     const tired = { ...t.state, cards: { ...t.state.cards, [idOf(t.state, HERO)]: { ...t.state.cards[idOf(t.state, HERO)]!, exhausted: true } } } as ScenarioState;
     const intent = legalIntents(tired, t.ctx).find((one) => one.type === "Trigger" && one.cardId === idOf(tired, "10167"));
     expect(intent).toBeTruthy();

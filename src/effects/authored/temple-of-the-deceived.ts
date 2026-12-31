@@ -353,8 +353,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
     lines: ["11197:B:1"],
     timing: "resolution",
     instructions: [
-      { verb: "ChooseCards", codes: ["11199"], who: "firstPlayer", to: "player", when: { kind: "island", revealed: { code: "11199", min: 1 } } },
-      { verb: "ChooseCards", codes: ["11199"], who: "firstPlayer", to: "player", when: { kind: "island", revealed: { code: "11199", min: 2 } } },
+      { verb: "ChooseCards", codes: ["11199"], who: "firstPlayer", to: "player", afterHand: true, when: { kind: "island", revealed: { code: "11199", min: 1 } } },
+      { verb: "ChooseCards", codes: ["11199"], who: "firstPlayer", to: "player", afterHand: true, when: { kind: "island", revealed: { code: "11199", min: 2 } } },
     ],
   },
   { id: "11197:resolution:4", cardCode: "11197", lines: ["11197:B:4"], timing: "resolution", instructions: [{ verb: "GainXp", amount: 1, each: { kind: "tokens", code: "11197" }, max: 3 }] },

@@ -42,7 +42,7 @@ export function pastShowcase(): Partial<Record<PastShowcaseName, PastShowcase>> 
     const game = playSeed(spec, seed);
     if (!atBoard(game.state)) continue;
     say.info(`past-showcase-board: seed ${seed}, ${game.intents.length} intents, round ${game.state.round}`);
-    return { "past-showcase-board": { seatCount: 2, loadout: base, seed, intents: game.intents } };
+    return { "past-showcase-board": { seatCount: 2, loadout: game.loadout, seed, intents: game.intents } };
   }
   say.warn(`no past-showcase-board game found in ${SEEDS} seeds`);
   return {};

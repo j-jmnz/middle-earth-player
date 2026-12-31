@@ -163,11 +163,11 @@ export function writeActive<TRun>(user: UserDb<TRun>, save: Pick<Save, "id" | "a
 }
 
 // The open scenario replaced whole: Continue (rebased or cut back) and Restart. Its rebase is written with it and the checkpoint is cleared, since the
-// intents it counted are not these. One statement, so a kill leaves the old game or the new one.
-export function writeReplaced<TRun>(user: UserDb<TRun>, save: Pick<Save, "id" | "active">, now: number = Date.now()): void {
+// intents it counted are not these, and so is the loadout, which a Restart's deal marks (session.ts, deal). One statement, so a kill leaves the old game or the new one.
+export function writeReplaced<TRun>(user: UserDb<TRun>, save: Pick<Save, "id" | "active" | "loadout">, now: number = Date.now()): void {
   user
     .update(saves)
-    .set({ activeScenario: save.active ? activeJson(save.active) : null, rebase: save.active?.from ? stored(save.active.from) : null, checkpoint: null, updatedAt: now })
+    .set({ activeScenario: save.active ? activeJson(save.active) : null, loadout: save.loadout ? stored(save.loadout) : null, rebase: save.active?.from ? stored(save.active.from) : null, checkpoint: null, updatedAt: now })
     .where(eq(saves.id, save.id))
     .run();
 }

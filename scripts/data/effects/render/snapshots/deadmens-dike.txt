@@ -379,7 +379,7 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
     - note the damage on the card with code 10158 in the Campaign Log (replacing the previous number)
     - Resolution: each card with code 10158 leaves the Campaign Pool, once (nothing for a code the pool does not hold)
     - Resolution: the cards with codes 100158 are earned, with no choice
-    - the first player takes "10157" or "10167" for a player (shuffled into their deck) (the first player chooses one of the named cards for the group, and the others do not join the pool)
+    - the first player takes "10157" or "10167" for a player's deck (the first player chooses one of the named cards for the group, and the others do not join the pool)
     - each copy of code 10161, code 10162, code 10163, code 10164 and code 10165 attached to a hero in play joins the Campaign Pool attached to that hero
     - Resolution: every burden in play, in the encounter deck and in the encounter discard pile is earned
 
@@ -392,6 +392,7 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
 10167:A:2 (front): Amarthiúl gets +1 Willpower and +1 hit point.
   10167:constant:1: Constant
     (steps run in order; a step depends on an earlier one only through its own condition)
+    - this attachment may be attached to a character named "Amarthiúl"
     - its host: stat willpower 1, while this card is in play
     - its host: stat hitPoints 1, while this card is in play
 
@@ -616,4 +617,4 @@ Scenario piles that place cards with no record (staging: 09038 Fornost Square; q
     who acts: the acting player is the player who revealed the side quest
     - each card facedown under this card goes into its owner's deck, and each of those decks is shuffled (this card may lie in the discard pile already)
 
-(rendered pieces: 332 by template, 0 as JSON)
+(rendered pieces: 333 by template, 0 as JSON)
