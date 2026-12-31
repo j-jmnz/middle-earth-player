@@ -11,7 +11,7 @@ import { extensionOf } from "./scans.ts";
 // publisher's Printing Guides and Downloads page and its errata page:
 //   - "Individual Images [300 dpi]", a Google Drive folder with one folder for each set and language, `ALeP - <Set>.<Language>`. A file is
 //     `<number>-<Name>[ <copies>]----<uuid>[-2].png`: the uuid is the card's id (DragnCards' `databaseId`, RingsDB's `octgnid`, `Card.printings[].octgnGuid`),
-//     and a `-2` before the extension is side B. Only the `.English` folders are read.
+//     and a `-2` before the extension is side B. This source reads the `.English` folders, and `alep-spanish` the `.Spanish` ones (alep-spanish.ts).
 //   - "Card-size Rules PDFs", the same folders with one `Rules.ALeP - <Set>.<Language>.pdf` each.
 //   - the Errata & FAQ page, an HTML page, snapshotted under data/raw. Its spans are built from it later; this adapter only pins it.
 // The pictures are pinned like the `nightmare` source's, by sha256 under their own source id, and cached in .cache/pictures: `pictures/<uuid>.<side>.png`.
@@ -38,15 +38,15 @@ export function setOfFolder(folder: string, language: string = ALEP_LANGUAGE): s
 export type AlepPicture = { set: string; number: string; name: string; uuid: string; side: "A" | "B"; file: DriveFile };
 
 /**
- * The pictures of the English folders: a file straight under `ALeP - <Set>.English`. A file elsewhere (the other languages, the one stray nested folder
- * of another language) is left out; a file in an English folder that is not named `<name>----<uuid>[-2].png` is reported in `unmatched`, not dropped.
+ * The pictures of one language's folders: a file straight under `ALeP - <Set>.<Language>`. A file elsewhere (the other languages, the one stray nested folder
+ * of another language) is left out; a file in such a folder that is not named `<name>----<uuid>[-2].png` is reported in `unmatched`, not dropped.
  */
-export function englishPictures(listing: readonly DriveFile[]): { pictures: AlepPicture[]; unmatched: string[] } {
+export function languagePictures(listing: readonly DriveFile[], language: string): { pictures: AlepPicture[]; unmatched: string[] } {
   const pictures: AlepPicture[] = [];
   const unmatched: string[] = [];
   for (const file of listing) {
     const parts = file.path.split("/");
-    const set = setOfFolder(parts[0] ?? "");
+    const set = setOfFolder(parts[0] ?? "", language);
     if (set === null || parts.length !== 2) continue;
     const match = PICTURE.exec(parts[1] ?? "");
     if (!match) {
@@ -60,11 +60,14 @@ export function englishPictures(listing: readonly DriveFile[]): { pictures: Alep
   for (const picture of pictures) {
     const key = alepKey(picture);
     const other = seen.get(key);
-    if (other !== undefined) throw new Error(`Two English files hold ${key}: ${other} and ${picture.file.path}`);
+    if (other !== undefined) throw new Error(`Two ${language} files hold ${key}: ${other} and ${picture.file.path}`);
     seen.set(key, picture.file.path);
   }
   return { pictures: pictures.sort((left, right) => left.file.path.localeCompare(right.file.path)), unmatched };
 }
+
+/** The pictures of the English folders. */
+export const englishPictures = (listing: readonly DriveFile[]): { pictures: AlepPicture[]; unmatched: string[] } => languagePictures(listing, ALEP_LANGUAGE);
 
 /** The pin key of a picture: its card's uuid and side, `c2411ac7-....A`. */
 export const alepKey = (picture: Pick<AlepPicture, "uuid" | "side">): string => `${picture.uuid}.${picture.side}`;
