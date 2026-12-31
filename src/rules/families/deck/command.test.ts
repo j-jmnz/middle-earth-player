@@ -222,6 +222,17 @@ describe("Command (Spirit) 11203 (A:2 to A:5)", () => {
     }
   });
 
+  // rr.search: with no Spyglass in the deck and one elsewhere, nothing was looked for in vain: no search is told and Undo stays open.
+  it("tells no search while the Spyglass is in the hand or the discard pile (A:5)", () => {
+    for (const from of ["hand", "discard"] as const) {
+      const made = table(CODES.command11203, 1);
+      const state = spawn(made.state, SPYGLASS, { zone: from, seat: 0 }, "up").state;
+      const run = finish(play({ ...made, state: syncConstants(state, made.ctx) }), made.ctx, script("spyglass", `spyglass${from.charAt(0).toUpperCase()}${from.slice(1)}`, made.hero2));
+      expect(run.state.cards[idOf(run.state, SPYGLASS)]).toMatchObject({ zone: "play" });
+      expect(run.steps.filter((step) => step.kind === "search" || step.kind === "searching")).toEqual([]);
+    }
+  });
+
   it("offers Spyglass only when a copy is out of play", () => {
     const made = table(CODES.command11203, 1);
     expect(options(play(made).state)).not.toContain("spyglass");

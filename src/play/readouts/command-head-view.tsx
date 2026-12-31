@@ -32,7 +32,7 @@ export function CommandHead({ scale, mode, room, bare, move, moveKey, onMeter, o
           <LastMove key={moveKey} moment={move} mode={line.mode} onPress={onMove} />
         </View>
       ) : null}
-      {mode === "hidden" ? null : <QuestMeterView scale={scale} compact={mode === "compact"} height={Math.min(METER_MOST * s, meterRoom)} onPress={onMeter} />}
+      {mode === "hidden" ? null : <QuestMeterView scale={scale} compact={mode === "compact" || line.compact === true} height={Math.min(METER_MOST * s, meterRoom)} onPress={onMeter} />}
     </View>
   );
 }

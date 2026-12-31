@@ -14,7 +14,7 @@ export const RECORDS: readonly Effect[] = [
   // 132015 Black Arrow
   {"id":"132015:constant:1","cardCode":"132015","lines":["132015:A:1"],"timing":"constant","instructions":[{"verb":"DeckLimit","copies":1},{"verb":"AttachesTo","host":{"kind":"hero"},"hosts":[{"type":"hero","control":"any","keyword":"ranged"}]}]},
   // 132018 King Under the Mountain: once one card is in the hand, the other of the two is the top card.
-  {"id":"132018:action:1","cardCode":"132018","lines":["132018:A:2"],"timing":"action","cost":{"kind":"exhaustSelf"},"instructions":[{"verb":"Pick","pick":{"type":"card","control":"you","from":"deck","top":2}},{"verb":"MovePicked","to":"hand"},{"verb":"Pick","pick":{"type":"card","control":"you","from":"deck","top":1}},{"verb":"DiscardPicked"}]},
+  {"id":"132018:action:1","cardCode":"132018","lines":["132018:A:2"],"timing":"action","cost":{"kind":"exhaustSelf"},"instructions":[{"verb":"Pick","pick":{"type":"card","control":"you","from":"deck","top":2,"noSearch":true}},{"verb":"MovePicked","to":"hand"},{"verb":"Pick","pick":{"type":"card","control":"you","from":"deck","top":1,"noSearch":true}},{"verb":"DiscardPicked"}]},
 ];
 
 export const REPLACES: readonly string[] = [];

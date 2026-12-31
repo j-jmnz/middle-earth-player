@@ -174,7 +174,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   usePausesBridge(pausesOpen, setReading);
   const w = useWords();
   const stopAhead = useMemo(() => stopAheadOf(game, { stopsOn, stops }), [game, stopsOn, stops]);
-  const log = useLog(session, game, names, nameOf, difficulty);
+  const log = useLog(store, session, game, names, nameOf, difficulty);
 
   // A menu row closes the menu and then acts (use-menu-row.ts).
   const [resigning, setResigning] = useState(false);

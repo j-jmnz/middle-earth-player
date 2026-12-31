@@ -16,6 +16,10 @@ export type EngineStep =
   | { kind: "destroy"; targetId: string; under?: true; asEnemy?: true }
   | { kind: "eliminate"; seat: number }
   | { kind: "reveal"; seat: number; cardId: string; cause: Cause }
+  // A search of the seat's deck (rr.search; families/deck/search.ts). `top`: the X of "the top X cards", absent for the whole deck. `seen`: the cards searched, top first; only that seat may read their names. `wanted`: what a search that found nothing looked for, when the filter can be named. `offered`: `taken` holds the cards found, each chosen or left afterwards.
+  | { kind: "search"; seat: number; sourceId: string | null; top?: number; seen: readonly string[]; taken: readonly string[]; matched: boolean; wanted?: { traits: readonly string[]; type?: string }; offered?: true; cause: Cause }
+  // A search of a deck waits for an answer and has shown the deck: Undo cannot take it back; the table tells nothing of it.
+  | { kind: "searching"; seat: number; sourceId: string | null; cause: Cause }
   // `boarding`: the ship-enemy whose Boarding keyword revealed this enemy from the Corsair deck (dcce.boarding); absent on every other engagement.
   | { kind: "engage"; seat: number; enemyId: string; boarding?: string }
   // An engaged enemy went back to the staging area by an effect (a shadow card, a location, an ability): `cause` is the effect that returned it.

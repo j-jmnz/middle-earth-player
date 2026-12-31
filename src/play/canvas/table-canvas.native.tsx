@@ -70,6 +70,7 @@ import { HOLD_W, PANEL_LEAST, PANEL_W, RevealHoldEach, RevealPanel } from "../mo
 import { asideOf } from "../motion/reveal-aside.ts";
 import { captionOf } from "../motion/reveal-run.ts";
 import { revealCaption, revealLines } from "../store/reveal-words.ts";
+import { searcherOf } from "../store/log/search-words.ts";
 import type { TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
 import { drawBody, TablePiece } from "./table-piece.native.tsx";
@@ -120,6 +121,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   // lifted or dropped, and the hand carries a veil: a tap only opens a preview (use-table-choice.ts).
   const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat, state.mySeat));
   const acting = useStore(store, (state) => actingSeat(state.game));
+  const searcher = useStore(store, searcherOf);
   const peeking = useStore(store, (state) => state.viewedSeat != null || state.watching);
   const highlight = peeking ? NO_HIGHLIGHT : marked;
   // The cards the last move's line names are ringed; this canvas alone reads them, so a beat draws it and not the screen (beat-store.ts).
@@ -304,8 +306,8 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - (CAPTION_H + 4) * s) };
   const lines = useMemo(() => {
     const card = (cardId: string) => nameOf(game.cards[cardId]?.code ?? "");
-    return moves.visits.map((visit) => revealLines(visit.reveal, card, revealFacts?.(visit.slot.code) ?? null));
-  }, [moves, game, nameOf, revealFacts]);
+    return moves.visits.map((visit) => revealLines({ ...visit.reveal, searcher }, card, revealFacts?.(visit.slot.code) ?? null));
+  }, [moves, game, nameOf, revealFacts, searcher]);
   const captions = useMemo(() => {
     // The pill is at most the card's width as drawn large plus 40 pt on each side, so it reads as the card's (its 12 pt padding inside).
     return moves.visits.map((visit, index) => {

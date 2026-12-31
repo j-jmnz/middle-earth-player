@@ -29,6 +29,7 @@ import { limitSpent, payUsage, usable } from "../../player/usage.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 import { moveCard } from "../../core/zones.ts";
 import { shuffleSeatDeck } from "./moves.ts";
+import { noteSearch, noteSearching } from "./search.ts";
 import { playPlaces } from "../attachments/play.ts";
 import { afterPlay, eventPlayReason } from "../costs/play.ts";
 import { allyPools, payerOk } from "../costs/pay.ts";
@@ -117,17 +118,25 @@ export function playFrom(state: ScenarioState, instruction: PlayFrom, focus: Foc
   }
   const data = topFrame(state)?.data;
   const frame = data?.kind === "effect" ? data : undefined;
-  const found = pickCandidates(state, instruction.pick, seat, frame?.picked ?? [], focus.sourceId, ctx, frame?.x, frame?.participants).filter((id) => playableFrom(state, id, instruction, seat, ctx));
+  const matching = pickCandidates(state, instruction.pick, seat, frame?.picked ?? [], focus.sourceId, ctx, frame?.x, frame?.participants);
+  const found = matching.filter((id) => playableFrom(state, id, instruction, seat, ctx));
   const options = distinctChoices(state, found);
   const chosen = focus.chosen && found.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
-  if (!chosen) return options.length > 1 ? askTarget(state, { instruction, seat, chosen: null }, options) : state;
+  if (!chosen && options.length > 1) {
+    noteSearching(instruction.pick, seat, focus.sourceId, steps);
+    return askTarget(state, { instruction, seat, chosen: null }, options);
+  }
+  // A card that fits and cannot be played now was found, and not taken.
+  const noted = noteSearch(state, { spec: instruction.pick, seat, sourceId: focus.sourceId, taken: chosen ? [chosen] : [], matched: matching.length > 0 }, ctx, steps);
+  if (!chosen) return noted;
   // `shuffleFirst`: the card waits as if in the hand while the deck is shuffled, and is played after.
-  const ready = instruction.shuffleFirst ? shuffleSeatDeck(intoHand(state, chosen, seat), seat) : state;
+  const ready = instruction.shuffleFirst ? shuffleSeatDeck(intoHand(noted, chosen, seat), seat) : noted;
   const printed = printedOf(ctx.cards, ready.cards[chosen]?.code ?? "");
   if (printed.type === "attachment") return playFrom(ready, { ...instruction, card: chosen }, { seat, sourceId: focus.sourceId }, ctx, steps);
   if (printed.type === "ally") return playForFree(ready, chosen, undefined, seat, ctx, steps);
   // The event is the picked card, for the instructions that follow the play (Book of Eldacar puts it on the bottom of the deck).
-  const marked = frame ? patchTop(ready, { data: { ...frame, picked: [...(frame.picked ?? []), chosen] } }) : ready;
+  const current = topFrame(ready)?.data;
+  const marked = current?.kind === "effect" ? patchTop(ready, { data: { ...current, picked: [...(current.picked ?? []), chosen] } }) : ready;
   return queueFront(intoHand(marked, chosen, seat), seat, [{ verb: "PayToPlay", card: chosen, ...(instruction.free ? { free: true } : {}), paid: [] }]);
 }
 

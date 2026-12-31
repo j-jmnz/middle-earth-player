@@ -139,9 +139,9 @@ Scenario piles that place cards with no record (quest: 131026 A Short Rest; ques
     only if all of: (this card is the active location) and (there is a card (you control) in the deck to choose)
     who acts: any player may trigger it; the acting player is the one who does
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - choose card (you control) in the deck, among the top 2
+    - choose card (you control) in the deck, among the top 2, (looked at or revealed, not searched)
     - move the picked card to hand
-    - choose card (you control) in the deck, among the top 1
+    - choose card (you control) in the deck, among the top 1, (looked at or revealed, not searched)
     - discard the picked card
 
 ## 131069 The High Pass

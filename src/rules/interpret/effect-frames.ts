@@ -14,7 +14,7 @@ import { pushHide } from "../quest/hide.ts";
 import type { EngineStep } from "../core/intents.ts";
 import { runInstruction, type ReduceContext } from "./interpret.ts";
 import { runEncounterItem } from "../families/encounter/items.ts";
-import { chooseEach } from "../families/deck/each.ts";
+import { boundPick, chooseEach } from "../families/deck/each.ts";
 import { lookedDeckSeat } from "../families/deck/rules.ts";
 import { feedsDiscard, pickCandidates } from "./pick.ts";
 import { placesPicked } from "../families/pelargir/progress-bar.ts";
@@ -29,6 +29,7 @@ import { firstPlayerFor, isolatedAreas, seatsAtStage, sharing } from "../familie
 import { guardianSeats, otherThanGuardian } from "../families/guardian/seats.ts";
 import { offerResponses } from "../windows/responses.ts";
 import { holdsNow } from "./verbs.ts";
+import { noteSearch, noteSearching, searchesDeck, skippedSearch } from "../families/deck/search.ts";
 import { releaseLooks } from "../families/encounter/looked.ts";
 import { patchTop, popFrame, pushFrame, topFrame } from "../windows/windows.ts";
 import { announceEventResolved } from "../windows/queue.ts";
@@ -248,7 +249,11 @@ function runItem(
   // A card named by code is the Nightmare card of its title when the recipe replaced it (families/nightmare/guards.ts).
   const instruction = withTwin(state, item.instruction, ctx.cards);
   const twinned = instruction === item.instruction ? item : { ...item, instruction };
-  if (!holdsNow(state, instruction, { actor: item.seat, sourceId: frame.cardId, returned }, ctx)) return state;
+  if (!holdsNow(state, instruction, { actor: item.seat, sourceId: frame.cardId, returned }, ctx)) {
+    // A search with nothing to pick is skipped, and is still a search that found nothing.
+    const spec = skippedSearch(instruction);
+    return spec ? inCause(steps, item.cause, () => noteSearch(state, { spec, seat: item.seat, sourceId: frame.cardId, taken: [], matched: false }, ctx, steps)) : state;
+  }
   return inCause(steps, item.cause, () => runItemNow(state, twinned, frame, returned, ctx, steps));
 }
 
@@ -269,11 +274,11 @@ function runItemNow(
   if (asked) return asked;
   switch (instruction.verb) {
     case "Choose":
-      return openBranch(state, item, returned, ctx);
+      return openBranch(state, item, returned, ctx, steps);
     case "ForEachPlayer":
       return expandPlayers(state, item, instruction, item.cause, ctx);
     case "Each":
-      return expandEach(state, item, frame, ctx);
+      return expandEach(state, item, frame, ctx, steps);
     case "Repeat":
       return expandRepeat(state, item, frame, ctx);
     case "DiscardFromHand":
@@ -294,7 +299,7 @@ function runItemNow(
     case "ShuffleOutOfPlayIntoEncounterDeck":
       return targeted(state, item, frame, ctx, steps);
     case "Pick":
-      return pick(state, item, frame, ctx);
+      return pick(state, item, frame, ctx, steps);
     case "ArrangeTop":
       return arrangeTop(state, item);
     // Stage 2B deals the shared staging area out to the seats (families/breaking/deal.ts).
@@ -335,19 +340,22 @@ function expandPlayers(
 
 // "Each Dwarf character": the cards that match now, each in turn the picked card for the instructions (a Pick with its choice
 // already made), and nobody chooses.
-function expandEach(state: ScenarioState, item: QueueItem, frame: Frame, ctx: ReduceContext): ScenarioState {
+function expandEach(state: ScenarioState, item: QueueItem, frame: Frame, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const instruction = item.instruction;
   const data = topFrame(state)?.data;
   if (instruction.verb !== "Each" || data?.kind !== "effect") return state;
   // "Up to 4 Rohan allies", "any number of Gondor allies": the actor chooses them (families/deck/each.ts).
-  if (instruction.upTo != null) return chooseEach(state, item, frame, ctx);
+  if (instruction.upTo != null) return chooseEach(state, item, frame, ctx, steps);
   const ids = pickCandidates(state, instruction.pick, item.seat, [], frame.cardId, ctx, data.x, data.participants, false, { subject: data.subject ?? null, other: data.other ?? null, discards: feedsDiscard(instruction.instructions), leaves: leavesPlayPickedInEach(instruction.instructions) });
   const cause = item.cause ? { cause: item.cause } : {};
+  // Each card of a deck in turn, then a choice for it (143011:A:2): one search, which found these.
+  const noted = noteSearch(state, { spec: instruction.pick, seat: item.seat, sourceId: frame.cardId, taken: ids, matched: ids.length > 0, offered: true }, ctx, steps);
   const expanded = ids.flatMap((id) => [
-    { instruction: { verb: "Pick" as const, pick: instruction.pick }, seat: item.seat, chosen: id, ...cause },
+    { instruction: { verb: "Pick" as const, pick: boundPick(instruction.pick) }, seat: item.seat, chosen: id, ...cause },
     ...instruction.instructions.map((entry): QueueItem => ({ instruction: entry, seat: item.seat, chosen: null, ...cause })),
   ]);
-  return patchTop(state, { data: { ...data, queue: [...expanded, ...data.queue] } });
+  const current = topFrame(noted)?.data;
+  return current?.kind === "effect" ? patchTop(noted, { data: { ...current, queue: [...expanded, ...current.queue] } }) : noted;
 }
 
 // "Resolve that effect again for each copy of ~ in your discard pile": the instructions, that many times (read once, now).
@@ -358,7 +366,9 @@ function expandRepeat(state: ScenarioState, item: QueueItem, frame: Frame, ctx: 
   const times = resolveAmount(state, instruction.times, frameScope(state, item.seat, frame.cardId), ctx);
   const cause = item.cause ? { cause: item.cause } : {};
   const expanded = Array.from({ length: times }, () => instruction.instructions.map((entry): QueueItem => ({ instruction: entry, seat: item.seat, chosen: null, ...cause }))).flat();
-  return patchTop(state, { data: { ...data, queue: [...expanded, ...data.queue] } });
+  // Several picks of one deck in a Repeat are one search, told when the deck is shuffled (deck/search.ts).
+  const gathering = searchesDeck(instruction.instructions) ? { gathered: data.gathered ?? {} } : {};
+  return patchTop(state, { data: { ...data, ...gathering, queue: [...expanded, ...data.queue] } });
 }
 
 // The actor chooses a card in their hand and discards it, that many times.
@@ -417,7 +427,7 @@ export function immediateAttack(state: ScenarioState, sourceId: string | null, s
 }
 
 // A Pick records its choice on the frame: nothing to choose records "", one candidate is taken, several ask the player.
-function pick(state: ScenarioState, item: QueueItem, frame: Frame, ctx: ReduceContext): ScenarioState {
+function pick(state: ScenarioState, item: QueueItem, frame: Frame, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const instruction = item.instruction;
   const data = topFrame(state)?.data;
   if (instruction.verb !== "Pick" || data?.kind !== "effect") return state;
@@ -430,12 +440,17 @@ function pick(state: ScenarioState, item: QueueItem, frame: Frame, ctx: ReduceCo
   if (item.chosen === DONE && stoppable) return patchTop(state, { data: { ...data, queue: [] } });
   let chosen = item.chosen;
   if (!chosen) {
-    if (options.length > 1 || (stoppable && options.length > 0)) return askTarget(state, { ...item, seat: chooser }, stoppable ? [...options, DONE] : options);
+    if (options.length > 1 || (stoppable && options.length > 0)) {
+      noteSearching(instruction.pick, chooser, frame.cardId, steps);
+      return askTarget(state, { ...item, seat: chooser }, stoppable ? [...options, DONE] : options);
+    }
     chosen = options[0] ?? "";
   }
+  const noted = noteSearch(state, { spec: instruction.pick, seat: chooser, sourceId: frame.cardId, taken: chosen ? [chosen] : [], matched: found.length > 0 }, ctx, steps);
   // A look at the top of a deck: the cards seen are put back by ArrangeTop.
   const looked = instruction.pick.top != null ? { looked: (state.seats[chooser]?.deck ?? []).slice(0, instruction.pick.top) } : {};
-  return patchTop(state, { data: { ...data, ...looked, picked: [...(data.picked ?? []), chosen] } });
+  const current = topFrame(noted)?.data;
+  return current?.kind === "effect" ? patchTop(noted, { data: { ...current, ...looked, picked: [...(current.picked ?? []), chosen] } }) : noted;
 }
 
 // Puts the cards a Pick looked at, those still in the deck, back on top in the order the actor chooses: the card for the
