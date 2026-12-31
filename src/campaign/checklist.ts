@@ -6,7 +6,7 @@ import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
 import { AFTER_HAND, type StartSeat } from "../rules/setup/setup.ts";
 
 import { poolCard, type CampaignLog, type PoolCard } from "./log.ts";
-import { attachPoolSetupCards, hasSetupLine, leftOutCards, poolSeat, withoutStrayAfterHand } from "./pool-cards/boon-choices.ts";
+import { attachPoolSetupCards, fitOldAnswer, hasSetupLine, leftOutCards, poolSeat, wasMarkedInError, withoutStrayAfterHand } from "./pool-cards/boon-choices.ts";
 import { carriedIntoPlay } from "./carry-over.ts";
 import { fallenWithoutAragorn, freedBy, sagaOf, sagaSeat } from "./checklist-saga.ts";
 import { heroChangeErrors, leavesUnfilled, type HeroChange } from "./heroes/hero-changes.ts";
@@ -45,13 +45,15 @@ export type ChecklistInput = {
   legacyPool?: boolean;
   // A deal made before BOON_DEAL_VERSION (rules/engine/version.ts) replays as it was dealt: a stray `afterHand` stays, and a search may take a card with a Setup line.
   legacyBoonDeal?: boolean;
+  // A Restart of such a deal: its stored answers were given to the searches as they then stood (boon-choices.ts, fitOldAnswer). Never set for a briefing's deal.
+  restartsOldDeal?: boolean;
 };
 
 // An encounter-deck copy the campaign pool recorded for a seat: the seat its Setup line acts for (the start sets the copy's controller).
 export type PoolEncounterOwner = { code: string; seat: number };
 
 export type ChecklistPlan =
-  | { ok: true; steps: ChecklistStep[]; threatModifier: number; forcedPenalty: number; seats: StartSeat[]; poolEncounterCards: string[]; poolEncounterOwners: PoolEncounterOwner[]; poolIntoPlay: string[]; removedFromEncounter: string[]; removedFromCaves: string[]; log: CampaignLog }
+  | { ok: true; steps: ChecklistStep[]; threatModifier: number; forcedPenalty: number; seats: StartSeat[]; poolEncounterCards: string[]; poolEncounterOwners: PoolEncounterOwner[]; poolIntoPlay: string[]; removedFromEncounter: string[]; removedFromCaves: string[]; answers: string[]; log: CampaignLog }
   | { ok: false; errors: string[]; needs: Need | null };
 
 const TEXT: Readonly<Record<number, string>> = {
@@ -71,7 +73,7 @@ type Dealing = { did: string[]; errors: string[]; needs: Need | null };
 // What a verb works on: the seats, the pool, the answers still unused and the names.
 // `deck` is the encounter deck a Setup search looks through as it stands (the campaign card's own shuffles so far, and the pool's encounter cards), `removed` the codes searched out of it; `caves` and `removedCaves` are the Caves deck's.
 // `omitted` holds the boons the players left out of their decks: no search finds them in a deck.
-type Table = { input: ChecklistInput; seats: Working[]; pool: PoolCard[]; fresh: Set<PoolCard>; aside: Set<PoolCard>; omitted: ReadonlySet<PoolCard>; answers: string[]; name: (code: string) => string; out: Dealing; deck: string[]; removed: string[]; caves: string[]; removedCaves: string[]; burdens: BurdenRemoval[] };
+type Table = { input: ChecklistInput; seats: Working[]; pool: PoolCard[]; fresh: Set<PoolCard>; aside: Set<PoolCard>; omitted: ReadonlySet<PoolCard>; answers: string[]; taken: string[]; name: (code: string) => string; out: Dealing; deck: string[]; removed: string[]; caves: string[]; removedCaves: string[]; burdens: BurdenRemoval[] };
 
 // The next answer for `seat`, if it is one of `legal`. With none left the step needs one; a wrong one is an error.
 function takeAnswer(table: Table, legal: readonly string[], seat: number, note?: string, words?: Readonly<Record<string, string>>): string | null {
@@ -84,6 +86,7 @@ function takeAnswer(table: Table, legal: readonly string[], seat: number, note?:
     table.out.errors.push(`Seat ${seat + 1}: ${answer} is not one of ${legal.join(", ")}`);
     return null;
   }
+  table.taken.push(answer);
   return answer;
 }
 
@@ -116,6 +119,12 @@ function searchToHand(table: Table, search: HandSearch): void {
   for (const [index, seat] of (search.firstOnly ? seats.slice(0, 1) : seats).entries()) {
     const pooled = pool.filter((card) => card.attachedTo == null && card.back === "player" && !card.afterHand && !fresh.has(card) && !table.omitted.has(card) && poolSeat(card, seats.length) === index && isEligible(card.code));
     const options = [...new Set([...seat.deck.filter(isEligible), ...pooled.map((card) => card.code)])];
+    if (input.restartsOldDeal) {
+      // What an older deal offered this seat: cards with a Setup line too, and no boon the log marked `afterHand` in error.
+      const inPool = pool.filter((card) => card.attachedTo == null && card.back === "player" && !card.afterHand && !fresh.has(card) && !table.omitted.has(card) && poolSeat(card, seats.length) === index && !wasMarkedInError(input.log.campaignPool, card.code, index, seats.length));
+      const before = [...seat.deck, ...inPool.map((card) => card.code)].filter((code) => { const printed = input.cards.get(code); return printed != null && search.eligible(printed); });
+      fitOldAnswer(table.answers, before, options);
+    }
     if (options.length === 0) continue;
     const cost = search.raise != null ? `Raise each player's threat by ${search.raise} to search your deck for ${search.looksFor} and add it to your hand, or skip.` : `Search your deck for ${search.looksFor} to add to your hand, or skip.`;
     const answer = takeAnswer(table, [...options, "skip"], index, `${cost} It joins your hand after the mulligan${search.untilFirst ? ", and if you take one no other player does" : ""}.`);
@@ -247,8 +256,8 @@ function chooseCards(table: Table, instruction: Extract<Instruction, { verb: "Ch
 }
 
 // Step 6: the campaign card's Setup instructions that deal a card to a player, in the order the card lists them.
-function campaignSetupSteps(campaignSetup: readonly Instruction[], input: ChecklistInput, seats: Working[], pool: PoolCard[], fresh: Set<PoolCard>, omitted: ReadonlySet<PoolCard>, name: (code: string) => string): Dealing & { removed: string[]; removedCaves: string[]; leftOut: (card: PoolCard) => boolean; aside: ReadonlySet<PoolCard> } {
-  const table: Table = { input, seats, pool, fresh, aside: new Set(), omitted, answers: [...(input.choices ?? [])], name, out: { did: [], errors: [], needs: null }, deck: searchableDeck(input.scenario, input.difficulty, input.seats.length, [...encounterDeal(pool, input.effects, campaignSetup, input.cards, () => false).map((card) => card.code), ...poolEncounterCopies(input.log.encounterPool)]), removed: [], caves: searchableCaves(input.scenario, input.difficulty), removedCaves: [], burdens: [] };
+function campaignSetupSteps(campaignSetup: readonly Instruction[], input: ChecklistInput, seats: Working[], pool: PoolCard[], fresh: Set<PoolCard>, omitted: ReadonlySet<PoolCard>, name: (code: string) => string): Dealing & { taken: string[]; removed: string[]; removedCaves: string[]; leftOut: (card: PoolCard) => boolean; aside: ReadonlySet<PoolCard> } {
+  const table: Table = { input, seats, pool, fresh, aside: new Set(), omitted, answers: [...(input.choices ?? [])], taken: [], name, out: { did: [], errors: [], needs: null }, deck: searchableDeck(input.scenario, input.difficulty, input.seats.length, [...encounterDeal(pool, input.effects, campaignSetup, input.cards, () => false).map((card) => card.code), ...poolEncounterCopies(input.log.encounterPool)]), removed: [], caves: searchableCaves(input.scenario, input.difficulty), removedCaves: [], burdens: [] };
   for (const instruction of campaignSetup) {
     // A line that shuffles a card into the encounter deck puts it where the searches after it look (the Setup lines run in print order).
     if (instruction.verb === "ShuffleIntoEncounterDeck" && logConditionHolds(instruction.when, input.log)) table.deck.push(instruction.code);
@@ -276,7 +285,7 @@ function campaignSetupSteps(campaignSetup: readonly Instruction[], input: Checkl
     const dealable = pool.filter((card) => card.attachedTo == null && !fresh.has(card) && !table.aside.has(card) && !omitted.has(card) && !burdenLeftOut(table.burdens, card));
     table.out.did.push(...attachPoolSetupCards({ seats, pool: dealable, effects: input.effects, cards: input.cards, name, take: (legal, seat, note) => takeAnswer(table, legal, seat, note) }));
   }
-  return { ...table.out, removed: table.removed, removedCaves: table.removedCaves, leftOut: (card) => burdenLeftOut(table.burdens, card), aside: table.aside };
+  return { ...table.out, taken: table.taken, removed: table.removed, removedCaves: table.removedCaves, leftOut: (card) => burdenLeftOut(table.burdens, card), aside: table.aside };
 }
 
 // The pool card's own campaignSetup record puts it into play ("Put Mendor into play at the start of each scenario").
@@ -477,6 +486,7 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
     poolIntoPlay,
     removedFromEncounter: six.removed,
     removedFromCaves: six.removedCaves,
+    answers: six.taken,
     log: { ...log, heroesBySeat, fallenHeroesBySeat: fallenLists, threatPenalty, campaignPool: pool, carryIn: [] },
   };
 }

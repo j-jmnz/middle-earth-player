@@ -309,6 +309,12 @@ export function briefing(input: BriefingInput): Briefing {
   };
 }
 
+/** The Setup answers a Restart of a deal older than BOON_DEAL_VERSION stores: the old ones fitted to the searches as they now stand (ChecklistInput `restartsOldDeal`). */
+export function restartedChoices(input: BriefingInput): string[] {
+  const plan = checklist({ ...checklistInput(input, check(input).loadout), restartsOldDeal: true });
+  return plan.ok ? plan.answers : [...(input.choices ?? [])];
+}
+
 // The checklist plan of a briefing that is dealable. Throws when it is not, so a caller cannot deal a refused loadout.
 export function checklistPlan(input: BriefingInput): Extract<ChecklistPlan, { ok: true }> {
   const { problems, loadout } = check(input);

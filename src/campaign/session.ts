@@ -9,7 +9,7 @@ import type { StartScenario } from "../rules/setup/setup.ts";
 import { checkState, restoredState, STATE_VERSION, migrateState } from "../rules/engine/state-version.ts";
 import { BOON_DEAL_VERSION } from "../rules/engine/version.ts";
 
-import { briefing, checklistPlan, startFor, type Briefing, type BriefingInput, type BriefingSeat } from "./briefing.ts";
+import { briefing, checklistPlan, startFor, type Briefing, type BriefingInput, type BriefingSeat, restartedChoices } from "./briefing.ts";
 import { applyResolution } from "./log.ts";
 import { usableCheckpoint, type Checkpoint } from "./checkpoint.ts";
 import { tableDigest } from "./digest.ts";
@@ -165,7 +165,12 @@ export function continueSave(save: Save, world: World, checkpoint: Checkpoint | 
 
 // Restart: deals the scenario again with the stored loadout and a new seed. The log and the decks stay, as they do on a drop.
 export function restartSave(save: Save, world: World, seed: number, startedAt?: number): DealResult | { ok: false; briefing: null } {
-  return save.loadout ? deal(save, world, save.loadout, seed, startedAt) : { ok: false, briefing: null };
+  const { loadout } = save;
+  if (!loadout) return { ok: false, briefing: null };
+  // A deal older than the boon rules answered other searches: its answers are fitted to these before it is dealt.
+  const old = (loadout.engine ?? 0) < BOON_DEAL_VERSION;
+  const fitted = old ? { ...loadout, choices: restartedChoices(inputOf(save, world, { ...loadout, engine: ENGINE_VERSION })) } : loadout;
+  return deal(save, world, fitted, seed, startedAt);
 }
 
 // Drops the open scenario and keeps everything else.

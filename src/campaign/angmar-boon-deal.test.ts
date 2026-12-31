@@ -10,20 +10,23 @@ import { settle } from "../rules/engine/machine.ts";
 import { AFTER_HAND, type StartScenario } from "../rules/setup/setup.ts";
 import { attachmentHostIds } from "../rules/player/attach.ts";
 import { ENGINE_VERSION } from "../rules/engine/version.ts";
-import { worldFor } from "../../test/harness/fixture-world.ts";
+import { catalog, worldFor } from "../../test/harness/fixture-world.ts";
+import { loadCampaign, loadScenario } from "../../scripts/data/load-scenarios.ts";
 import { tableFromLayout } from "../../test/harness/scene-kit.ts";
 import { realmLoadout, realmPlan, realmStart, realmWorld } from "../../test/scenarios/the-dread-realm/game.ts";
 import { eriadorStart, eriadorWorld } from "../../test/scenarios/the-wastes-of-eriador/game.ts";
 
 import { fixture, fixtureSave } from "./fixtures.ts";
-import { applyResolution, emptyLog, poolCard, type CampaignLog } from "./log.ts";
+import { applyResolution, emptyLog, poolCard, type CampaignLog, type PoolCard } from "./log.ts";
 import { choiceSentence, resolutionView } from "./resolution-view.ts";
-import { deal, startOfSave } from "./session.ts";
+import { deal, restartSave, startOfSave } from "./session.ts";
 import { NO_COPY_LIMITS } from "./wilderland.ts";
-import type { World } from "./world.ts";
+import { loadWorld, logCodes, type World } from "./world.ts";
 
 const PENDANT = "10157";
 const COURAGE = "10167";
+// Lore of Ancient Arnor, a boon event of The Battle of Carn Dûm.
+const LORE = "10190";
 const AMARTHIUL = "Amarthiúl";
 // The seeds The Wastes of Eriador's goldens win on.
 const SEED = { 1: 2, 2: 10 } as const;
@@ -162,14 +165,37 @@ describe("Deadmen's Dike's boons in the scenarios after it", () => {
     expect(choices.map((instruction) => instruction.verb === "ChooseCards" && instruction.afterHand)).toEqual([true, true]);
   });
 
+  it("10193:A:2 restarts an older two-handed deal whose player was not asked for the boon search", async () => {
+    const found = fixture("realm-lost");
+    const { engine: _engine, ...stored } = found.loadout;
+    const scenarioWorld = async (codes: readonly string[]) => loadWorld(catalog, loadCampaign("angmar-awakened"), loadScenario("the-dread-realm"), EFFECTS, codes);
+    const codes = [LORE, PENDANT, ...stored.seats.flatMap((seat) => [...seat.heroes, ...seat.deck]), ...logCodes(found.log)];
+    const world = await scenarioWorld(codes);
+    const pendant: PoolCard = { ...poolCard(world.cards.get(PENDANT)!, PENDANT, null, 1), afterHand: true };
+    const lore = poolCard(world.cards.get(LORE)!, LORE, null, 0);
+    // The old deal asked player 1 alone, and no one when the Pendant was the only boon.
+    for (const [boons, choices] of [[[pendant, lore], ["skip"]], [[pendant, lore], [LORE]], [[pendant], []]] as const) {
+      const pool = [...found.log.campaignPool.filter((card) => card.back !== "player"), ...boons];
+      const save = { ...fixtureSave("realm-lost", "boons", 0), log: { ...found.log, campaignPool: pool }, loadout: { ...stored, choices: [...choices], pool: { leftOut: [] } } };
+      expect(deal(save, world, save.loadout, found.seed).ok, "a new deal asks player 2").toBe(false);
+      const restarted = restartSave(save, world, found.seed);
+      if (!restarted.ok) throw new Error("the restart was refused");
+      expect(restarted.save.loadout?.choices).toEqual([...choices, "skip"]);
+      expect(startOfSave(restarted.save, world)!(found.seed).seats).toHaveLength(2);
+      expect(restartSave(restarted.save, world, found.seed).ok).toBe(true);
+    }
+  }, 120_000);
+
   it("replays a deal made before the boon rules as it was dealt, and marks a new one", async () => {
     const found = fixture("eriador-lost");
     const save = fixtureSave("eriador-lost", "boons", 0);
     const world = await worldFor("eriador-lost");
-    const old = { ...save, loadout: { ...found.loadout, pool: { leftOut: [] } } };
+    // A deal of an older app stored no engine version, also once the fixture's own loadout does.
+    const { engine: _engine, ...stored } = found.loadout;
+    const old = { ...save, loadout: { ...stored, pool: { leftOut: [] } } };
     expect(afterMulligan(startOfSave(old, world)!(found.seed))).toContain(`${AFTER_HAND}${PENDANT}`);
     // A restart is a new deal, also for a loadout stored before boons could be left out.
-    for (const loadout of [old.loadout, found.loadout]) {
+    for (const loadout of [old.loadout, stored]) {
       const dealt = deal(save, world, loadout, found.seed);
       if (!dealt.ok) throw new Error("the deal was refused");
       expect(dealt.save.loadout?.engine).toBe(ENGINE_VERSION);
