@@ -45,6 +45,17 @@ describe("Responses to one commit", () => {
     expect(run.state.cards[aragorn]?.resources).toBe(0);
   });
 
+  // Ruling 2.01 (data/rulings): the Responses of one commit are "triggered in the order of that player's choice".
+  it("are both offered when both can be used, and either may go first", () => {
+    const tab = buildTable(base, { ring: "none", start: "quest", heroes: [{ code: ARAGORN, seat: 0 }, { code: THEODRED, seat: 0 }] });
+    const aragorn = idsOf(tab, ARAGORN);
+    const funded = { ...tab.state, cards: { ...tab.state.cards, [aragorn]: { ...tab.state.cards[aragorn]!, resources: 1 } } };
+    const run = send(begin(funded), { type: "Commit", cardIds: [aragorn, idsOf(tab, THEODRED)] }, tab.ctx);
+    expect(offered(run.state, tab).sort()).toEqual(["01001:response:1", "01002:response:1"]);
+    const after = send(run, { type: "Trigger", cardId: aragorn, effectId: "01001:response:1", payments: [{ heroId: aragorn, amount: 1 }] }, tab.ctx);
+    expect(offered(after.state, tab)).toEqual(["01002:response:1"]);
+  });
+
   it("closes when nothing can be used, and a pass gives up the rest", () => {
     const tab = buildTable(base, { ring: "none", start: "quest", heroes: [{ code: ARAGORN, seat: 0 }, { code: THEODRED, seat: 0 }] });
     const run = send(begin(tab.state), { type: "Commit", cardIds: [idsOf(tab, ARAGORN), idsOf(tab, THEODRED)] }, tab.ctx);

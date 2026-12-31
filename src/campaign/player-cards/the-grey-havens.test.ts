@@ -173,8 +173,8 @@ describe("Sailor of Lune (11012:A:1)", () => {
 });
 
 describe("Lindon Navigator (11009:A:1)", () => {
-  // "Lindon Navigator does not exhaust to commit to a quest, and can commit to quests while exhausted.": nothing in the line readies him.
-  it("commits as he stands: a ready one stays ready, an exhausted one stays exhausted", () => {
+  // "Lindon Navigator does not exhaust to commit to a quest, and can commit to quests while exhausted.": nothing in the line readies it.
+  it("commits as it stands: a ready one stays ready, an exhausted one stays exhausted", () => {
     const tab = table(EFFECTS, { start: "quest", heroes: [{ code: DENETHOR, seat: 0 }], allies: [{ code: NAVIGATOR, seat: 0 }] });
     const navigator = idsOf(tab, NAVIGATOR);
     for (const exhausted of [false, true]) {

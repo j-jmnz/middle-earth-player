@@ -14,6 +14,7 @@ import { nextIntent } from "../../../test/harness/auto-player.ts";
 import { RING_BEARER, starterStart, starterWorld } from "../../../test/scenarios/a-shadow-of-the-past/game.ts";
 import { fund, payFor, starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
 import { loadPrinted } from "../../../test/harness/catalog.ts";
+import { idOf, opened, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { begin, buildTable, FRODO, idsOf, MERRY, passWindows, RIDER, SAM, sceneCards, send } from "../../../test/harness/scene.ts";
 
 import { noOneQuests, windowSheet } from "../choice/bar-sheets.ts";
@@ -177,6 +178,18 @@ describe("the commit and travel", () => {
       const run = send(begin(quest), { type: "Commit", cardIds: [glorfindel, theodred] }, table.ctx);
       expect(run.state.cards[glorfindel]).toMatchObject({ committed: true, exhausted: false });
       expect(ready(run.state, table.ctx)).toBe(says(1));
+    });
+
+    it("an objective ally a player controls counts as an ally does (Haldan, 18070:A:2, with an active location)", () => {
+      const table = tableFromLayout("journey-up-the-anduin", { phase: "Quest", active: "01113", play: ["18070"] }, { extra: ["01113"], round: 1 });
+      const haldan = idOf(table.state, "18070");
+      const { state } = opened(table);
+      // Haldan and the two stand-in heroes; the active location keeps him ready while he quests.
+      expect(ready(state, table.ctx)).toBe(says(3));
+      expect(ready(state, table.ctx, [haldan])).toBe(says(3));
+      const run = send(begin(state), { type: "Commit", cardIds: [haldan] }, table.ctx);
+      expect(run.state.cards[haldan]).toMatchObject({ committed: true, exhausted: false });
+      expect(ready(run.state, table.ctx)).toBe(says(3));
     });
   });
 
