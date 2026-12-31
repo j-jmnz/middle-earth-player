@@ -142,11 +142,11 @@ export function applyTargetVerb(
       const barred = instruction.scope === "any" && instruction.enemy == null ? (protectableSeats(state, id)[0] ?? seat) : seat;
       if (!sourceId) return state;
       const next: ScenarioState = { ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId, stat: "cannotAttack", amount: 1, until: instruction.until ?? "endOfRound", seat: barred }] };
-      // Every "cannot attack" bar (Mr. Underhill after a failed Hide test, 141017:A:3; Feint): used once the enemy is declared as an attacker
-      // against that player and before its damage is dealt, the attack ends there, as a canceled one does (user decision, 2026-10-31; brief,
-      // Keywords implemented once). After the damage the attack has happened, and its end (readies, "after ~ defends") goes on.
+      // The bar stops an attack that has not started: one under way (rr.step-6-4b) goes on (FAQ 2.08), and the bar holds for a later or additional one.
+      // Mr. Underhill alone (`endsAttack`, 141017:A:3) also ends an attack under way before its damage is dealt, as a canceled one ends: after a
+      // failed Hide test it is his only window (user decision, 2026-12-31; brief, Keywords implemented once).
       const attack = state.pendingAttack;
-      return attack?.enemyId === id && attack.seat === barred && !attack.damaged ? cancelAttack(next) : next;
+      return instruction.endsAttack === true && attack?.enemyId === id && attack.seat === barred && !attack.damaged ? cancelAttack(next) : next;
     }
     case "PlaceProgressOnLocation":
       return placeProgress(state, id, instruction.perPlayer * livingSeats(state).length, ctx, steps, undefined, false, playerSource(state, sourceId, ctx));

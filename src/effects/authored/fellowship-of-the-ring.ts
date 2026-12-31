@@ -31,7 +31,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   // 141001 Frodo Baggins: the cost is 1 Fellowship resource and exhausting The One Ring, so the Ring must be ready.
   {"id":"141001:response:1","cardCode":"141001","lines":["141001:A:1"],"timing":"response","trigger":"encounterRevealed","cost":{"kind":"resources","amount":1,"sphere":"fellowship"},"condition":{"kind":"exhaustedNamed","name":"The One Ring","is":false},"instructions":[{"verb":"Exhaust","target":{"kind":"byName","name":"The One Ring"}},{"verb":"CancelEffect"}]},
   // 141017 Mr. Underhill
-  {"id":"141017:action:1","cardCode":"141017","lines":["141017:A:3"],"timing":"action","cost":{"kind":"addSelfToVictory"},"condition":{"kind":"hasEngaged"},"instructions":[{"verb":"BarAttack"}]},
+  {"id":"141017:action:1","cardCode":"141017","lines":["141017:A:3"],"timing":"action","cost":{"kind":"addSelfToVictory"},"condition":{"kind":"hasEngaged"},"instructions":[{"verb":"BarAttack","endsAttack":true}]},
   // 141077 Gildor Inglorion
   {"id":"141077:whenRevealed:1","cardCode":"141077","lines":["141077:A:1"],"timing":"whenRevealed","instructions":[{"verb":"TakeControl","who":"firstPlayer"}]},
   {"id":"141077:forced:1","cardCode":"141077","lines":["141077:A:2"],"timing":"forced","trigger":"endOfRound","cancel":{"cost":1,"sphere":"fellowship"},"instructions":[{"verb":"Discard","target":{"kind":"self"}}]},
