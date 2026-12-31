@@ -135,7 +135,7 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
     let result = false;
     for (const moment of moments) {
       const said = tell(moment);
-      line = heldLine(line, { seq: moment.seq, undone: moment.kind === "undone", lean: said.lean });
+      line = heldLine(line, { seq: moment.seq, undone: moment.kind === "undone", lean: said.lean }, line !== held);
       result = result || (moment.kind === "sent" && said.full != null && reportsResult(moment.steps));
       // The phone's reader never sees the spotlight, so it hears the title and then each line as its own announcement, in order, through the
       // queue (banner-speech.ts); every other listener hears each telling as one sentence.

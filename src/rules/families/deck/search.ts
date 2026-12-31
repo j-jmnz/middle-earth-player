@@ -1,17 +1,23 @@
 // Rules: rr.search (data/rules/entries.json).
 //
 // A search of a player's deck resolves with a step of its own, found or not: the seat, the source card, how far it looked,
-// the cards it saw and the cards it took. It is what the last move's line and the Log tell (the table's words for it), and
-// what keeps Undo from taking back a look at the deck (engine/undo.ts). A Pick or an Each from the deck is a search unless
-// its record says `noSearch`, a printed line that looks at or reveals cards without searching them.
-import type { PickSpec } from "../../../catalog/boundary.ts";
+// the cards it saw and the cards it took. It is what the last move's line and the Log tell (the table's words for it). A
+// search that waits for an answer first (which card, which kind of card) has shown the deck already, so it pushes a
+// `searching` step then, which tells nothing. Either step keeps Undo from taking back the look (engine/undo.ts). The search
+// starts where the record first needs a card of the deck: a Pick, an Each or a PlayFrom from it, the `when` that skips such
+// a Pick with nothing to pick, or a Choose whose options require a card of it. A pick that says `noSearch` is none: its
+// printed line looks at or reveals cards without searching them. Several picks of one Repeat are one search, told when the
+// deck is shuffled (Fulfil Your Oath, 309049:B:1).
+import type { Condition, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
-import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
+import { currentCause, inCause, UNATTRIBUTED } from "../../core/cause.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ScenarioState } from "../../core/state.ts";
+import type { Cause } from "../../core/cause.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { traitsOf } from "../misc/traits.ts";
-import { deckPool } from "../uncharted/pick.ts";
+import { patchTop, topFrame } from "../../windows/windows.ts";
+import { deckBarred, deckPool } from "../uncharted/pick.ts";
 
 // The fields of a filter that the words of an empty search can name (a Trait, a card type). With any other field the cards
 // named could be in the deck and not fit, so the words say less.
@@ -44,12 +50,101 @@ export type Searched = {
   offered?: boolean;
 };
 
-/** Pushes the search step, when the pick is a search of a deck that had a card to see. Called before the cards move. */
-export function noteSearch(state: ScenarioState, { spec, seat, sourceId, taken, matched, limited, offered }: Searched, ctx: ReduceContext, steps: EngineStep[]): void {
-  if (spec.from !== "deck" || spec.looked === true || spec.noSearch === true) return;
+/** A search under way or done, as its step tells it. */
+export type FoundSearch = Omit<Extract<EngineStep, { kind: "search" }>, "kind" | "cause">;
+
+/** Whether a pick searches a deck. */
+export const isSearch = (spec: PickSpec): boolean => spec.from === "deck" && spec.looked !== true && spec.noSearch !== true;
+
+/** The search has shown the deck and waits for an answer. */
+export function noteSearching(spec: PickSpec, seat: number, sourceId: string | null, steps: EngineStep[]): void {
+  if (isSearch(spec)) steps.push({ kind: "searching", seat, sourceId, cause: currentCause(steps, UNATTRIBUTED) });
+}
+
+// The picks of one Repeat so far, with the next one. The first pick's look holds the deck as it was.
+function together(first: FoundSearch, next: FoundSearch): FoundSearch {
+  const { wanted, ...found } = first;
+  const matched = first.matched || next.matched;
+  return { ...found, taken: [...first.taken, ...next.taken], matched, ...(wanted && !matched ? { wanted } : {}) };
+}
+
+/** Tells the search, when the pick is one. Called before the cards move. */
+export function noteSearch(state: ScenarioState, { spec, seat, sourceId, taken, matched, limited, offered }: Searched, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  // "Cannot be searched" (deckBarred) stops the search itself: there is nothing to tell.
+  if (!isSearch(spec) || (spec.bottom == null && deckBarred(state, seat))) return state;
   const top = topOf(state, spec, sourceId, ctx);
   const seen = deckPool(state, seat, spec).slice(0, top ?? Number.MAX_SAFE_INTEGER);
-  if (seen.length === 0) return;
+  // "The top X cards" with X 0 looks at nothing of a deck that has cards.
+  if (top === 0 && (state.seats[seat]?.deck.length ?? 0) > 0) return state;
   const wanted = matched || limited ? null : wantedOf(spec);
-  steps.push({ kind: "search", seat, sourceId, ...(top != null ? { top } : {}), seen: [...seen], taken: [...taken], matched, ...(wanted ? { wanted } : {}), ...(offered ? { offered: true as const } : {}), cause: currentCause(steps, UNATTRIBUTED) });
+  const found: FoundSearch = { seat, sourceId, ...(top != null ? { top } : {}), seen: [...seen], taken: [...taken], matched, ...(wanted ? { wanted } : {}), ...(offered ? { offered: true as const } : {}) };
+  const data = topFrame(state)?.data;
+  if (data?.kind !== "effect" || !data.gathered) {
+    steps.push({ kind: "search", ...found, cause: currentCause(steps, UNATTRIBUTED) });
+    return state;
+  }
+  noteSearching(spec, seat, sourceId, steps);
+  return patchTop(state, { data: { ...data, gathered: { search: data.gathered.search ? together(data.gathered.search, found) : found } } });
+}
+
+/** Whether any of the instructions, or of their options, searches a deck. */
+export function searchesDeck(instructions: readonly Instruction[]): boolean {
+  return instructions.some((instruction) => {
+    if ((instruction.verb === "Pick" || instruction.verb === "Each" || instruction.verb === "PlayFrom") && isSearch(instruction.pick)) return true;
+    return instruction.verb === "Choose" && instruction.options.some((option) => searchesDeck(option.instructions));
+  });
+}
+
+/** The end of a gathered search: its one step, pushed as the deck is shuffled. */
+export function flushSearch(state: ScenarioState, steps: EngineStep[], cause?: Cause): ScenarioState {
+  const data = topFrame(state)?.data;
+  if (data?.kind !== "effect" || !data.gathered?.search) return state;
+  steps.push({ kind: "search", ...data.gathered.search, cause: cause ?? currentCause(steps, UNATTRIBUTED) });
+  return patchTop(state, { data: { ...data, gathered: {} } });
+}
+
+/** The pick of a deck an instruction is skipped for, when its `when` is that there is nothing to pick (303074:A:1). */
+export function skippedSearch(instruction: Instruction): PickSpec | null {
+  if (instruction.verb !== "Pick" || !isSearch(instruction.pick)) return null;
+  const when: Condition | undefined = instruction.when;
+  return when?.kind === "canPick" && isSearch(when.pick) ? instruction.pick : null;
+}
+
+type ChooseInstruction = Extract<Instruction, { verb: "Choose" }>;
+
+// The options of a Choose that require a card of a deck, each with that pick.
+function needsOfDeck(instruction: ChooseInstruction): { id: string; pick: PickSpec }[] {
+  return instruction.options.flatMap((option) => (option.requires?.kind === "canPick" && isSearch(option.requires.pick) ? [{ id: option.id, pick: option.requires.pick }] : []));
+}
+
+export type Offered = { instruction: ChooseInstruction; legal: readonly string[]; seat: number; sourceId: string | null; canFind: (pick: PickSpec) => boolean };
+
+/** A Choose is offered: where an option needs a card of the deck, the search starts here. With no card for any of them it
+ * is over, and found nothing. */
+export function noteSearchOffer(state: ScenarioState, { instruction, legal, seat, sourceId, canFind }: Offered, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const needs = needsOfDeck(instruction);
+  const first = needs[0];
+  if (!first) return state;
+  const spec = first.pick;
+  if (needs.some((need) => legal.includes(need.id))) {
+    const data = topFrame(state)?.data;
+    if (data?.kind === "effect" && data.gathered) return noteSearch(state, { spec, seat, sourceId, taken: [], matched: true }, ctx, steps);
+    if (legal.length > 1) noteSearching(spec, seat, sourceId, steps);
+    return state;
+  }
+  if (needs.some((need) => canFind(need.pick))) return state;
+  return noteSearch(state, { spec, seat, sourceId, taken: [], matched: false, limited: needs.length > 1 }, ctx, steps);
+}
+
+/** A Choose between two searches or more ("a side quest or Spell card", 308007:A:2) answered with none of them, while one
+ * could have found a card: the search is over with no card taken. */
+export function noteSearchAnswer(state: ScenarioState, optionId: string, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
+  const frame = topFrame(state);
+  const wait = frame?.data.kind === "effect" ? frame.data.wait : null;
+  if (state.window?.kind !== "choose" || !wait || wait.kind === "cancel" || wait.kind === "target" || wait.item.instruction.verb !== "Choose") return state;
+  const needs = needsOfDeck(wait.item.instruction);
+  const offered = state.window.options;
+  const first = needs[0];
+  if (!first || needs.length < 2 || needs.some((need) => need.id === optionId) || !needs.some((need) => offered.includes(need.id))) return state;
+  return inCause(steps, wait.item.cause, () => noteSearch(state, { spec: first.pick, seat: wait.item.seat, sourceId: frame?.cardId ?? null, taken: [], matched: true }, ctx, steps));
 }

@@ -48,7 +48,7 @@ import { seatInText, seatName, seatOwns } from "../words/seat.ts";
 // `cards`: the cards a line touches (the shadow card, the card damaged or destroyed), ringed on the table while the last move's line shows it.
 export type MomentLine = { text: string; mark: LogMark; cards?: readonly string[] };
 export type MomentTone = "good" | "bad" | "plain";
-export type Moment = { title: string; tone: MomentTone; lines: readonly MomentLine[] };
+export type Moment = { title: string; tone: MomentTone; lines: readonly MomentLine[]; search?: string }; // `search`: a deck search's result, kept across a tap (last-move-time.ts).
 
 export const MOST = 5;
 
@@ -70,7 +70,7 @@ const seatWord = (state: ScenarioState, seat: number): string => (state.seatCoun
 // `early`: the group is told right after the lead, ahead of the other groups (the villager tokens of Encounter at Amon Dîn, which the quest result moved).
 // `seen` on a line or a group: the table shows that fact once the intent is resolved (the card in its row, the tokens, the dial, the spotlight), so the last-move line leaves it out; a reader still hears it.
 type Told = MomentLine & { seen?: boolean; lead?: boolean };
-type Group = { rank: number; title: string; tone: MomentTone; lines: Told[]; whole?: boolean; early?: true; firm?: true; seen?: true };
+type Group = { rank: number; title: string; tone: MomentTone; lines: Told[]; whole?: boolean; early?: true; firm?: true; seen?: true; brief?: string };
 
 /**
  * The banner for one accepted intent, or null when it changed nothing worth one (a draw, a resource, a pass that only moved
@@ -148,10 +148,12 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
         if (tone === "plain") group.lines.push({ text: "No progress, no threat", mark: null, seen: true });
         return;
       }
-      // A search of a deck (rr.search): found or not, the table shows nothing of it, so it is told (log/search-words.ts).
+      // A search of a deck (rr.search) shows nothing on the table (log/search-words.ts). The result is the title, so a cut never takes it.
       case "search": {
-        open(2, searchTitle(step, after.seatCount > 1 ? seatName(after, step.seat) : null), "plain");
-        line(searchResult(step, true, names.card, mayRead(step.seat, names.searcher)));
+        const who = after.seatCount > 1 ? seatName(after, step.seat) : null;
+        const result = searchResult(step, true, names.card, mayRead(step.seat, names.searcher));
+        open(2, result, "plain").brief = who ? `${who}: ${result}` : result;
+        line(searchTitle(step, who));
         close();
         return;
       }
@@ -464,12 +466,12 @@ function compose(groups: readonly Group[], most: number | null): Moment | null {
   const firm = ordered.filter((group) => group.firm).flatMap(told);
   const loose = ordered.filter((group) => !group.firm).flatMap(told);
   // The lean telling, never cut, leads with the lines marked `lead`; a title that became a line keeps its place among the rest.
-  const flowLines: Told[] = ordered.filter((group) => !group.firm).flatMap((group) => (group === lead || !group.title ? group.lines : [{ text: group.title, mark: null }, ...group.lines]));
+  const flowLines: Told[] = ordered.filter((group) => !group.firm).flatMap((group) => (group === lead || !group.title ? group.lines : group.brief && most == null ? [{ text: group.brief, mark: null }] : [{ text: group.title, mark: null }, ...group.lines]));
   const kept = most == null ? [...flowLines.filter((told) => told.lead), ...flowLines.filter((told) => !told.lead)].map(plainLine) : loose.slice(0, Math.max(most - firm.length, 1));
   kept.push(...firm);
-  const cut = loose.length - (kept.length - firm.length);
+  const cut = most == null ? 0 : loose.length - (kept.length - firm.length);
   if (cut > 0) kept.push({ text: `And ${cut} more in the log`, mark: null });
-  return { title: lead.title || "This turn", tone: lead.tone, lines: [...kept, ...shown.filter((group) => group.whole).flatMap(told)] };
+  return { title: lead.title || "This turn", tone: lead.tone, lines: [...kept, ...shown.filter((group) => group.whole).flatMap(told)], search: shown.find((group) => group.brief)?.brief };
 }
 
 /**

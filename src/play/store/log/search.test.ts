@@ -67,7 +67,7 @@ describe("The Eagles Are Coming! (02005:A:1)", () => {
     const [step] = searches(run);
     expect(step).toMatchObject({ seat: 0, sourceId: idsOf(tab, EAGLES), top: 5, taken: [], matched: false, wanted: { traits: ["Eagle"] } });
     expect(step?.seen).toEqual(tab.state.seats[0]?.deck.slice(0, 5));
-    expect(told(tab, run)).toEqual({ line: "Searched the top 5 cards · No Eagle card", log: "Player 1 searches the top 5 cards. Seen: Card, Card, Card, Card and Card. No Eagle card" });
+    expect(told(tab, run)).toEqual({ line: "No Eagle card · Searched the top 5 cards", log: "Player 1 searches the top 5 cards. Seen: Card, Card, Card, Card and Card. No Eagle card" });
     // It is a search that saw hidden cards: Undo cannot take it back.
     expect(showedHidden(tab.state, run.state, run.steps)).toBe(true);
   });
@@ -78,7 +78,7 @@ describe("The Eagles Are Coming! (02005:A:1)", () => {
     expect(searches(asked)).toEqual([]);
     const run = answerFirst(asked, tab);
     expect(searches(run)).toMatchObject([{ top: 5, taken: [idsOf(tab, GUARDIAN)], matched: true }]);
-    expect(told(tab, run).line).toBe("Searched the top 5 cards · Took Winged Guardian");
+    expect(told(tab, run).line).toBe("Took Winged Guardian · Searched the top 5 cards");
   });
 
   it("with an Eagle left: says that no card was taken", () => {
@@ -86,13 +86,13 @@ describe("The Eagles Are Coming! (02005:A:1)", () => {
     let run = play(begin(tab.state), tab, idsOf(tab, EAGLES));
     expect(choices(run.state, tab)).toContain(DONE);
     run = sendUnledgered(run, { type: "Choose", optionId: DONE }, tab.ctx);
-    expect(told(tab, run).line).toBe("Searched the top 5 cards · No card taken");
+    expect(told(tab, run).line).toBe("No card taken · Searched the top 5 cards");
   });
 
   it("tells another online seat and a spectator the result and no card's name", () => {
     const tab = eagles([GUARDIAN, ...fillers(CARD, 4).map((one) => one.code)], 2);
     const run = answerFirst(play(begin(tab.state), tab, idsOf(tab, EAGLES)), tab);
-    const open = { line: "Player 1 searched the top 5 cards · Took 1 card", log: "Player 1 searches the top 5 cards. Takes 1 card" };
+    const open = { line: "Took 1 card · Player 1 searched the top 5 cards", log: "Player 1 searches the top 5 cards. Takes 1 card" };
     expect(told(tab, run, 1)).toEqual(open);
     expect(told(tab, run, searcherOf({ mySeat: 0, spectating: true }))).toEqual(open);
     // The seat that searched, and two players at one device, read the names.
@@ -105,7 +105,7 @@ describe("other searches", () => {
     const tab = table(EFFECTS, { heroes: [{ code: LORE, seat: 0 }], allies: [{ code: FORGE, seat: 0 }], playerDeck: deckOf([...fillers(CARD, 5).map((one) => one.code), GEAR]) });
     const run = sendUnledgered(begin(tab.state), { type: "Trigger", cardId: idsOf(tab, FORGE), effectId: "04134:action:1" }, tab.ctx);
     expect(searches(run)).toMatchObject([{ top: 5, taken: [], matched: false }]);
-    expect(told(tab, run).line).toBe("Searched the top 5 cards · No attachment card");
+    expect(told(tab, run).line).toBe("No attachment card · Searched the top 5 cards");
   });
 
   it("10056:A:1 Dúnedain Message: a search of the whole deck tells the result and lists no card of it", () => {
@@ -113,14 +113,14 @@ describe("other searches", () => {
     const run = play(begin(tab.state), tab, idsOf(tab, MESSAGE));
     const [step] = searches(run);
     expect(step?.top).toBeUndefined();
-    expect(told(tab, run)).toEqual({ line: "Searched the deck · No side quest card", log: "Player 1 searches the deck. No side quest card" });
+    expect(told(tab, run)).toEqual({ line: "No side quest card · Searched the deck", log: "Player 1 searches the deck. No side quest card" });
   });
 
   it("143011:A:2 Entmoot: one search, which tells the cards found before each is taken or left", () => {
     const tab = table(EFFECTS, { heroes: [{ code: LEAD, seat: 0 }, { code: LORE, seat: 0 }, { code: HERO, seat: 0 }], allies: [{ code: ENT, seat: 0 }], hand: [{ code: ENTMOOT, seat: 0 }], playerDeck: deckOf([ENT, ENT, ...fillers(CARD, 4).map((one) => one.code)]) });
     const run = answerFirst(play(begin(tab.state), tab, idsOf(tab, ENTMOOT)), tab);
     expect(searches(run)).toMatchObject([{ top: 5, matched: true, offered: true }]);
-    expect(told(tab, run).line).toBe("Searched the top 5 cards · Found Ent and Ent");
+    expect(told(tab, run).line).toBe("Found Ent and Ent · Searched the top 5 cards");
   });
 
   it("132018:A:2 King Under the Mountain looks at the top 2 cards and searches nothing", () => {

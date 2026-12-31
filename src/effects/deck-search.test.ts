@@ -1,5 +1,6 @@
 // Rules: rr.search (data/rules/entries.json). A pick or an Each from a player's deck is told as a search (src/rules/families/deck/search.ts) unless its record says
 // `noSearch`: this holds each record to its printed lines, so a new record that only looks at or reveals cards does not say that it searched.
+// That each record that searches ends with a step is checked by running it (src/play/store/log/search-records.test.ts).
 import { describe, expect, it } from "vitest";
 
 import { loadCards } from "../../scripts/data/load-cards.ts";
@@ -18,7 +19,7 @@ function deckPicks(value: unknown): { noSearch?: true }[] {
   if (Array.isArray(value)) return value.flatMap(deckPicks);
   if (value == null || typeof value !== "object") return [];
   const record = value as { verb?: string; pick?: { from?: string; looked?: boolean; noSearch?: true } };
-  const own = (record.verb === "Pick" || record.verb === "Each") && record.pick?.from === "deck" && record.pick.looked !== true ? [record.pick] : [];
+  const own = (record.verb === "Pick" || record.verb === "Each" || record.verb === "PlayFrom") && record.pick?.from === "deck" && record.pick.looked !== true ? [record.pick] : [];
   return [...own, ...Object.values(record).flatMap(deckPicks)];
 }
 

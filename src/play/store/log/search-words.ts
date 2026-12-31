@@ -11,7 +11,8 @@ type Search = Extract<EngineStep, { kind: "search" }>;
 
 const TYPE_WORDS: Readonly<Record<string, string>> = { "player-side-quest": "side quest", "encounter-side-quest": "side quest" };
 
-const depth = (step: Search): string => (step.top == null ? "the deck" : step.top === 1 ? "the top card" : `the top ${step.top} cards`);
+// An empty deck has no top cards to count.
+const depth = (step: Search): string => (step.top == null || step.seen.length === 0 ? "the deck" : step.top === 1 ? "the top card" : `the top ${step.top} cards`);
 
 /** "Searched the top 5 cards", named by its player in two-handed play ("Player 2 searched the deck"). */
 export function searchTitle(step: Search, who: string | null): string {
@@ -23,11 +24,14 @@ function nothing(step: Search): string {
   const wanted = step.wanted;
   if (!wanted) return "No matching card";
   const type = wanted.type ? (TYPE_WORDS[wanted.type] ?? wanted.type) : "";
-  return ["No", wanted.traits.join(" or "), type, "card"].filter(Boolean).join(" ");
+  const last = wanted.traits.at(-1) ?? "";
+  const traits = wanted.traits.length > 1 ? `${wanted.traits.slice(0, -1).join(", ")} or ${last}` : last;
+  return ["No", traits, type, "card"].filter(Boolean).join(" ");
 }
 
 /** What came of the search: the cards taken, or found where each is chosen afterwards, or why there is none. `past`: the last move's line says "Took", the Log "Takes". */
 export function searchResult(step: Search, past: boolean, card: (cardId: string) => string, reads: boolean): string {
+  if (step.seen.length === 0) return "The deck is empty";
   if (!step.matched) return nothing(step);
   if (step.taken.length === 0) return "No card taken";
   const verb = step.offered ? (past ? "Found" : "Finds") : past ? "Took" : "Takes";
@@ -36,7 +40,7 @@ export function searchResult(step: Search, past: boolean, card: (cardId: string)
 
 /** The Log's line: who searched how far, the top cards seen when this device may name them (a whole deck is never listed), and the result. */
 export function searchLogLine(step: Search, who: string, many: boolean, card: (cardId: string) => string, reads: boolean): string {
-  const seen = reads && step.top != null ? `. Seen: ${listAnd(step.seen.map(card))}` : "";
+  const seen = reads && step.top != null && step.seen.length > 0 ? `. Seen: ${listAnd(step.seen.map(card))}` : "";
   return `${who} ${many ? "search" : "searches"} ${depth(step)}${seen}. ${searchResult(step, false, card, reads)}`;
 }
 

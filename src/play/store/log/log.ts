@@ -113,6 +113,7 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
   switch (step.kind) {
     case "push":
     case "pop":
+    case "searching":
       return null;
     case "search":
       return searchLogLine(step, seatSubject(seatsOf(names), step.seat), names.ally === step.seat, names.card, mayRead(step.seat, names.searcher));

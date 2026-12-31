@@ -1,4 +1,5 @@
-import type { LegalIntent, PlayerIntent } from "../core/intents.ts";
+import { noteSearchOffer } from "../families/deck/search.ts";
+import type { EngineStep, LegalIntent, PlayerIntent } from "../core/intents.ts";
 import { firstPlayerFor } from "../families/breaking/areas.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { holds } from "../interpret/conditions.ts";
@@ -30,7 +31,7 @@ function ask(state: ScenarioState, wait: NonNullable<EffectData["wait"]>, seat: 
 }
 
 // Choose verb. One legal option runs without asking. No legal option runs nothing and marks the effect short.
-export function openBranch(state: ScenarioState, item: QueueItem, returned: number, ctx: ReduceContext): ScenarioState {
+export function openBranch(state: ScenarioState, item: QueueItem, returned: number, ctx: ReduceContext, steps: EngineStep[] = []): ScenarioState {
   const instruction = item.instruction;
   if (instruction.verb !== "Choose") return state;
   // `guardian`: the player guarding Gollum chooses (02134:A:1, 900904:A:1); the actor when nobody does.
@@ -40,15 +41,17 @@ export function openBranch(state: ScenarioState, item: QueueItem, returned: numb
   // discard it").
   const scope = { actor: seat, sourceId: topFrame(state)?.cardId ?? null, returned, ...(data?.picked ? { picked: data.picked } : {}), ...(data?.subject ? { subject: data.subject } : {}), ...(data?.other ? { other: data.other } : {}), ...(data && dealtOf(state, data) != null ? { dealt: dealtOf(state, data) } : {}), ...(data?.participants ? { participants: data.participants } : {}), ...(data?.x != null ? { x: data.x } : {}) };
   const legal = limitReached(state, instruction, seat, scope.sourceId, ctx) ? [] : untakenOptions(state, instruction, instruction.options.filter((option) => (!option.requires || holds(state, option.requires, scope, ctx)) && !unpayableUnderLock(state, option.instructions, seat, ctx)));
+  const ids = legal.map((option) => option.id);
+  const searched = noteSearchOffer(state, { instruction, legal: ids, seat, sourceId: scope.sourceId, canFind: (pick) => holds(state, { kind: "canPick", pick }, scope, ctx) }, ctx, steps);
   // A choice with no option left is not resolved in full, so what follows "then" is not attempted (the `thenResolves` condition, rr.then).
-  if (legal.length === 0) return markShort(state, ctx);
+  if (legal.length === 0) return markShort(searched, ctx);
   // A Choose with `upTo` is always asked while an option is left: the actor may stop.
   // The Ring-lord player answers, and the option resolves for the acting player (505047:A:1, "the Ring-lord player may exhaust The One Ring to have you ...").
   const runner = instruction.who === "ringLord" ? item.seat : seat;
-  if (instruction.upTo != null) return ask(state, { kind: "branch", item: { ...item, seat: runner } }, seat, [...legal.map((option) => option.id), DONE]);
+  if (instruction.upTo != null) return ask(searched, { kind: "branch", item: { ...item, seat: runner } }, seat, [...legal.map((option) => option.id), DONE]);
   const only = legal[0];
-  if (legal.length === 1 && only) return runBranch(noteOption(state, instruction, only.id), only.instructions, runner, item.cause);
-  return ask(state, { kind: "branch", item: { ...item, seat: runner } }, seat, legal.map((option) => option.id));
+  if (legal.length === 1 && only) return runBranch(noteOption(searched, instruction, only.id), only.instructions, runner, item.cause);
+  return ask(searched, { kind: "branch", item: { ...item, seat: runner } }, seat, legal.map((option) => option.id));
 }
 
 export function askTarget(state: ScenarioState, item: QueueItem, options: readonly string[]): ScenarioState {

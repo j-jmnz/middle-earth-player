@@ -111,7 +111,8 @@ export const RESOLVING = "Resolving: answer the question shown";
 export const CHANGED_NOTHING = "Resolved, no change";
 
 /** What the line reads of a reveal (motion/reveal.ts, Reveal): the card, the state before the intent that revealed it, the state that intent left and its own steps. */
-export type Revealed = { cardId: string; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[] };
+// `searcher`: the seat whose searched cards may be named (log/search-words.ts, searcherOf).
+export type Revealed = { cardId: string; before: ScenarioState; after: ScenarioState; steps: readonly EngineStep[]; searcher?: number };
 
 // Where the card is once the intent is resolved, for a reveal whose steps have no words of their own.
 function placeWords(reveal: Revealed): string {
@@ -136,7 +137,7 @@ function placeWords(reveal: Revealed): string {
 // The telling of the reveal's own steps. Both states are the one before the intent, so no fact the telling reads from the change of
 // state (a skipped phase, a quest that went back: state-beats.ts) is told under each card; the log holds the whole intent's telling.
 function tellOwn(reveal: Revealed, card: (cardId: string) => string): string[] {
-  return (momentOf(reveal.before, reveal.before, reveal.steps, { card })?.lines ?? []).map((line) => line.text);
+  return (momentOf(reveal.before, reveal.before, reveal.steps, { card, searcher: reveal.searcher })?.lines ?? []).map((line) => line.text);
 }
 
 // Whether the card's When Revealed resolved in the intent (its frame was pushed), and whether it still waits on the stack after it.

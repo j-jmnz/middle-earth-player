@@ -95,7 +95,7 @@ function windowCards(state: ScenarioState): readonly string[] {
  * random discard), or a search of a deck, which saw its cards even when it found none and moved nothing.
  */
 export function showedHidden(before: ScenarioState, after: ScenarioState, steps: readonly EngineStep[] = []): boolean {
-  if (after.seedCursor !== before.seedCursor || steps.some((step) => step.kind === "search")) return true;
+  if (after.seedCursor !== before.seedCursor || steps.some((step) => step.kind === "search" || step.kind === "searching")) return true;
   for (const [id, card] of Object.entries(after.cards)) {
     const was = before.cards[id];
     if (!was || (unseen(before, was) && !unseen(after, card))) return true;

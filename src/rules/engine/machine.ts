@@ -1,5 +1,6 @@
 // Rules: rr.framework-steps, ltp.playing-the-game, ltp.phase-1-resource, ltp.gain-resources, ltp.draw-cards,
 // ltp.phase-6-combat, mec109.archery, rr.hit-points, rr.player-elimination (data/rules/entries.json).
+import { noteSearchAnswer } from "../families/deck/search.ts";
 import { applyTrigger } from "../player/actions.ts";
 import { applyDefense, applyPlayerAttack, applyUndefended, beginEnemyAttack, continueStrike, dealShadows, hasLegalAttack, undefendedTargets, nextEnemyGroup, openDefense } from "../combat/combat.ts";
 import { archeryRecipients, archeryTotal, assignArchery } from "../combat/archery.ts";
@@ -181,7 +182,7 @@ export function applyIntent(
       return applyTrigger(state, intent, ctx, steps);
     case "Choose":
       if (askingToLook(state)) return chooseLookDone(state, ctx);
-      return askingToShift(state) ? chooseShift(state, intent.optionId, ctx) : applyChoice(state, intent.optionId);
+      return askingToShift(state) ? chooseShift(state, intent.optionId, ctx) : applyChoice(noteSearchAnswer(state, intent.optionId, ctx, steps), intent.optionId);
     case "ChooseResolution":
       return applyResolution(state, intent.optionId, ctx);
     case "Travel":
