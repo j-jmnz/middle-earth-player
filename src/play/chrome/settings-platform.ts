@@ -6,7 +6,7 @@ import { Dimensions, Platform } from "react-native";
 import type { SettingsPlatform } from "./settings-catalog.ts";
 import { tableListLine } from "./settings-words.ts";
 import { MUSIC_BUNDLED } from "../../ui/sound/music.ts";
-import { canHoldOrientation } from "../../ui/screen-orientation.ts";
+import { canHoldOrientation } from "../../ui/orientation/screen-orientation.ts";
 import { isHalvesScreen, isTabletScreen } from "../../ui/size-class.ts";
 import { SOUNDS_BUNDLED } from "../../ui/sound/sound.ts";
 import type { Words } from "../../ui/words/index.ts";

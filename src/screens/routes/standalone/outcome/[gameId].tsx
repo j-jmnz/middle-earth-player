@@ -18,7 +18,7 @@ import { gameIsOn } from "../../../../campaign/resolution-view";
 import { ActionBar, BodyText, Label, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, StatTile, TextButton, TwoPane } from "../../../kit/chrome";
 import { useSizeClass } from "../../../../ui/use-size-class";
 import { useMovedFocus } from "../../../../ui/use-open-focus";
-import { useTurning } from "../../../../ui/use-turning";
+import { useTurning } from "../../../../ui/orientation/use-turning";
 import { useOutcomeSting } from "../../../kit/outcome-sting";
 import { GameReportView } from "../../../campaign/game-report";
 import { FeatsEarned } from "../../../feats/earned-group";

@@ -14,8 +14,8 @@ vi.mock("react", () => ({
 }));
 vi.mock("react-native", () => ({ Platform: { OS: "android", Version: 35 }, useWindowDimensions: () => ({ width: screen.width, height: screen.height }) }));
 vi.mock("zustand", () => ({ useStore: () => screen.option }));
-vi.mock("./table-settings.ts", () => ({ tableSettings: {} }));
-vi.mock("./use-size-class.ts", () => ({ useIsTablet: () => false }));
+vi.mock("../table-settings.ts", () => ({ tableSettings: {} }));
+vi.mock("../use-size-class.ts", () => ({ useIsTablet: () => false }));
 
 const { useTurning, TURN_CAP_MS } = await import("./use-turning.ts");
 

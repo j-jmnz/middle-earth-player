@@ -1,6 +1,6 @@
 // Which way a screen stands (docs/design-system.md, Tablets, Orientation): the root stack's `orientation` for each kind of route and the ways up an
 // iOS Modal allows, from the Screen orientation setting and whether the screen is a tablet. The table is not here: it is always in landscape. Pure, so a test reads it.
-import type { OrientationOption } from "./table-settings.ts";
+import type { OrientationOption } from "../table-settings.ts";
 
 export type RouteOrientation = "all" | "portrait" | "landscape";
 

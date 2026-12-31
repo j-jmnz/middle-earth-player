@@ -5,8 +5,8 @@ import { Platform, useWindowDimensions } from "react-native";
 import { useStore } from "zustand";
 
 import { waitsForTurn } from "./screen-orientation.ts";
-import { tableSettings } from "./table-settings.ts";
-import { useIsTablet } from "./use-size-class.ts";
+import { tableSettings } from "../table-settings.ts";
+import { useIsTablet } from "../use-size-class.ts";
 
 /** The longest a screen waits: a split screen may never turn, and the player must always get the buttons. */
 export const TURN_CAP_MS = 500;

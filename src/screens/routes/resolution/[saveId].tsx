@@ -23,7 +23,7 @@ import { heroOfWorld } from "../../data/feat-store";
 import { goBack } from "../../nav/go-back";
 import { resolutionSting, useOutcomeSting } from "../../kit/outcome-sting";
 import { useMovedFocus } from "../../../ui/use-open-focus";
-import { useTurning } from "../../../ui/use-turning";
+import { useTurning } from "../../../ui/orientation/use-turning";
 import { GameReportView } from "../../campaign/game-report";
 import { FeatsEarned } from "../../feats/earned-group";
 import { GameShare } from "../../feats/share/game-share";

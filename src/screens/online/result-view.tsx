@@ -41,7 +41,7 @@ import { againOffered } from "./words";
 import { worldForCatalog } from "./world-for";
 import { useWords } from "../../ui/words";
 import { useMovedFocus } from "../../ui/use-open-focus";
-import { useTurning } from "../../ui/use-turning";
+import { useTurning } from "../../ui/orientation/use-turning";
 import { leaveToTab } from "../nav/to-tab";
 
 export function OnlineResult({ store, code }: { store: OnlineStore; code: string }) {
