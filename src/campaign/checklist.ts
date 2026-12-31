@@ -6,7 +6,7 @@ import { printedOf, type PrintedCard } from "../rules/core/printed.ts";
 import { AFTER_HAND, type StartSeat } from "../rules/setup/setup.ts";
 
 import { poolCard, type CampaignLog, type PoolCard } from "./log.ts";
-import { attachPoolSetupCards, leftOutCards, poolSeat } from "./pool-cards/boon-choices.ts";
+import { attachPoolSetupCards, hasSetupLine, leftOutCards, poolSeat, withoutStrayAfterHand } from "./pool-cards/boon-choices.ts";
 import { carriedIntoPlay } from "./carry-over.ts";
 import { fallenWithoutAragorn, freedBy, sagaOf, sagaSeat } from "./checklist-saga.ts";
 import { heroChangeErrors, leavesUnfilled, type HeroChange } from "./heroes/hero-changes.ts";
@@ -43,6 +43,8 @@ export type ChecklistInput = {
   // A deal stored before the players chose these (save.ts, StoredLoadout `pool` absent): every boon joins its deck, none is left out, and a pool
   // card whose Setup attaches it to a hero is found in the deck instead of being asked for. It keeps an older game replaying as it was dealt.
   legacyPool?: boolean;
+  // A deal made before BOON_DEAL_VERSION (pool-cards/boon-choices.ts) replays as it was dealt: a stray `afterHand` stays, and a search may take a card with a Setup line.
+  legacyBoonDeal?: boolean;
 };
 
 // An encounter-deck copy the campaign pool recorded for a seat: the seat its Setup line acts for (the start sets the copy's controller).
@@ -102,13 +104,14 @@ function searchCaves(table: Table, instruction: Extract<Instruction, { verb: "Re
 // SearchBoonAllyToHand (12175:A), SearchBoonOrTreasureToHand (12195:A), SearchBoonToHand (10193:A:2) and SearchDeckForCard (145066:A:1): each player in turn, first player first, may take a card of their deck that `eligible` names (a pool card that step 7 would shuffle into it, or one the deck holds) into their hand, or skip. `untilFirst`: the offer ends
 // with the first who takes one ("a player may search"); otherwise every player is asked ("each player may search"). `firstOnly`: only the first player is asked ("The first player may ... search his deck"). `raise`: the search costs each player's threat that much for this game ("raise each player's threat by 1"), added to every seat's starting threat when the first player takes it.
 // Setup follows the opening hand and any mulligan (rr.setup step 7), so the card joins the hand after the mulligan, as AddToHandAfterMulligan's cards do; a pool card stays in the pool but is not shuffled into the deck.
-type HandSearch = { eligible: (printed: PrintedCard) => boolean; looksFor: string; untilFirst: boolean; skipped: (seat: number, seatCount: number) => string; firstOnly?: boolean; raise?: number };
+type HandSearch = { eligible: (printed: PrintedCard) => boolean; looksFor: string; untilFirst: boolean; skipped: (seat: number, seatCount: number) => string; firstOnly?: boolean; raise?: number; noSetupCards?: boolean };
 
 function searchToHand(table: Table, search: HandSearch): void {
   const { seats, pool, fresh, input, name } = table;
   const isEligible = (code: string): boolean => {
     const printed = input.cards.get(code);
-    return printed != null && search.eligible(printed);
+    // A card with a Setup line has left the deck before the hands are drawn, so a search that says `noSetupCards` does not find it (mec109.setup).
+    return printed != null && search.eligible(printed) && !(search.noSetupCards && !input.legacyBoonDeal && hasSetupLine(input.effects, code));
   };
   for (const [index, seat] of (search.firstOnly ? seats.slice(0, 1) : seats).entries()) {
     const pooled = pool.filter((card) => card.attachedTo == null && card.back === "player" && !card.afterHand && !fresh.has(card) && !table.omitted.has(card) && poolSeat(card, seats.length) === index && isEligible(card.code));
@@ -141,7 +144,7 @@ const searchBoonAlly = (table: Table): void => searchToHand(table, { eligible: (
 // SearchDeckForCard: the first player alone may pay the threat to search for the named card.
 const searchDeckForCard = (table: Table, instruction: Extract<Instruction, { verb: "SearchDeckForCard" }>): void =>
   searchToHand(table, { eligible: (printed) => printed.code === instruction.code, looksFor: table.name(instruction.code), untilFirst: true, firstOnly: true, raise: instruction.raiseThreat, skipped: () => `The first player does not search for ${table.name(instruction.code)}.` });
-const searchBoon = (table: Table): void => searchToHand(table, { eligible: (printed) => printed.campaignKind === "boon", looksFor: "a boon card", untilFirst: false, skipped: (seat, seatCount) => `${seatCount === 1 ? "You do" : `Player ${seat + 1} does`} not search for a boon card.` });
+const searchBoon = (table: Table): void => searchToHand(table, { eligible: (printed) => printed.campaignKind === "boon", looksFor: "a boon card", untilFirst: false, noSetupCards: true, skipped: (seat, seatCount) => `${seatCount === 1 ? "You do" : `Player ${seat + 1} does`} not search for a boon card.` });
 const searchBoonOrTreasure = (table: Table): void => searchToHand(table, { eligible: (printed) => printed.campaignKind === "boon" || printed.campaignKind === "treasure", looksFor: "a boon or treasure card", untilFirst: false, skipped: (seat, seatCount) => `${seatCount === 1 ? "You do" : `Player ${seat + 1} does`} not search for a boon or treasure card.` });
 
 // SetAsideBoon (146069:A:1): each player in turn, first player first, chooses a boon of the whole campaign pool with the trait, other than `except`, and sets it aside, out of play (the card says "from the campaign pool", not from their own boons). The set-aside boon is the chooser's:
@@ -310,7 +313,8 @@ export function checklist(input: ChecklistInput): ChecklistPlan {
   const waived = campaignSetup.some((instruction) => instruction.verb === "WaiveThreatPenalty");
 
   // The pool this checklist works on. A new save's first checklist takes in the cards a finished campaign carried over.
-  const pool: PoolCard[] = [...log.campaignPool, ...log.carryIn];
+  const listed = [...log.campaignPool, ...log.carryIn];
+  const pool: PoolCard[] = input.legacyBoonDeal ? listed : withoutStrayAfterHand(listed);
   // Entries the campaign card's own Setup adds (AddToPool): recorded, but not dealt again by steps 7 and 8.
   const fresh = new Set<PoolCard>();
 

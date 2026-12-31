@@ -326,9 +326,11 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 116, scenarios: "all", note: "Merry (Tactics) can ready any other character that took part in the attack, also a ranged character of another player. Pallando can ready an Istari hero of any player." },
   { version: 116, scenarios: "all", note: "Thicket of Spears, Shadows Give Way, Reinforcements and The Great Hunt cost at least 3 resources, 1 from each of 3 heroes, also when another card lowers their cost or plays them. Before, Good Meal made it impossible to pay for them, and Silent Mist or Book of Eldacar let one hero pay it all. Played at no cost, they need no hero's resources." },
   { version: 117, scenarios: ["the-passage-of-the-marshes"], note: "The Shadow effect of A Fell Light returns the topmost Undead enemy in the encounter discard pile to the staging area. Before, the enemy stayed in the discard pile." },
+  { version: 118, scenarios: ["the-wastes-of-eriador", "escape-from-mount-gram", "across-the-ettenmoors", "the-treachery-of-rhudaur", "the-battle-of-carn-dum", "the-dread-realm"], note: "Amarthiúl's Courage goes on Amarthiúl at the start of a game, or leaves the game when he is not in play, and can go on no other character. Iârion's Pendant is in your deck before you draw your starting hand. The Dread Realm's boon search does not offer Amarthiúl's Courage." },
+  { version: 118, scenarios: ["the-oath", "the-caves-of-nibin-dum", "breaking-of-the-fellowship"], note: "The boons of The Oath and the gifts of Lórien can be attached only to a hero, as printed." },
 ];
 
-export const ENGINE_VERSION = 117;
+export const ENGINE_VERSION = 118;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

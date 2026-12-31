@@ -329,7 +329,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       cardCode: "10167",
       lines: ["10167:A:2"],
       timing: "constant",
-      instructions: [{ verb: "ModifyStat", stat: "willpower", amount: 1, until: "whileSourceInPlay", target: "host" }, { verb: "ModifyStat", stat: "hitPoints", amount: 1, until: "whileSourceInPlay", target: "host" }],
+      instructions: [{ verb: "AttachesTo", host: { kind: "character", name: "Amarthiúl" } }, { verb: "ModifyStat", stat: "willpower", amount: 1, until: "whileSourceInPlay", target: "host" }, { verb: "ModifyStat", stat: "hitPoints", amount: 1, until: "whileSourceInPlay", target: "host" }],
     },
     { id: "10167:action:1", cardCode: "10167", lines: ["10167:A:3"], timing: "action", limit: "oncePerGame", instructions: [{ verb: "Ready", target: "host" }] },
 

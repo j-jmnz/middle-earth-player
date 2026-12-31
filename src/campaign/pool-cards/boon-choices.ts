@@ -15,6 +15,26 @@ export function boonKey(seat: number, code: string): string {
   return `${seat}:${code}`;
 }
 
+/** The first engine version whose deals read the boons as below (rules/engine/version.ts, ENGINE_CHANGES). */
+export const BOON_DEAL_VERSION = 118;
+
+// Deadmen's Dike's Resolution once logged its two boons `afterHand`, which neither card prints (10166:B:1): a log written so is dealt as any boon of the pool.
+const LOGGED_AFTER_HAND_IN_ERROR = new Set(["10157", "10167"]);
+
+/** The pool as it is dealt: the two boons without the mark. */
+export function withoutStrayAfterHand(pool: readonly PoolCard[]): PoolCard[] {
+  return pool.map((card) => {
+    if (!card.afterHand || !LOGGED_AFTER_HAND_IN_ERROR.has(card.code)) return card;
+    const { afterHand: _stray, ...rest } = card;
+    return rest;
+  });
+}
+
+/** Whether the card has a Setup line of its own, which takes it out of the deck before the starting hand (mec109.setup). */
+export function hasSetupLine(effects: readonly Effect[], code: string): boolean {
+  return effects.some((effect) => effect.cardCode === code && effect.timing === "setup");
+}
+
 // The seat a pool card is dealt to: the seat it was recorded for, or the last seat when the game has fewer.
 export function poolSeat(card: PoolCard, seatCount: number): number {
   return Math.min(card.seat ?? 0, seatCount - 1);

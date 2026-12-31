@@ -58,6 +58,7 @@ export type BriefingInput = {
   // The optional boons each seat leaves out of its deck, and whether the deal was stored before that choice (ChecklistInput).
   leftOut?: readonly string[];
   legacyPool?: boolean;
+  legacyBoonDeal?: boolean;
 };
 
 export type Problem = { rule: string; message: string };
@@ -266,6 +267,7 @@ function checklistInput(input: BriefingInput, loadout: ChecklistInput["seats"]):
     ...(input.choices ? { choices: input.choices } : {}),
     ...(input.leftOut ? { leftOut: input.leftOut } : {}),
     ...(input.legacyPool ? { legacyPool: true } : {}),
+    ...(input.legacyBoonDeal ? { legacyBoonDeal: true } : {}),
   };
 }
 

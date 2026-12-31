@@ -110,8 +110,9 @@ export type StoredLoadout = {
   // The Hard/Expert Mode card the briefing chose (dcce.hard-expert); absent for none and in a campaign without one.
   modeCard?: ModeCard | undefined;
   // The boons each seat left out of its deck (pool-cards/boon-choices.ts keys). A new deal always carries it; a loadout stored before boons could be
-  // left out has none, and replays as it was dealt (ChecklistInput `legacyPool`).
-  pool?: { leftOut: string[] } | undefined;
+  // left out has none, and replays as it was dealt (ChecklistInput `legacyPool`). `engine`: the engine version the deal was made on (session.ts, deal);
+  // absent before it was stored (ChecklistInput `legacyBoonDeal`).
+  pool?: { leftOut: string[]; engine?: number | undefined } | undefined;
   // The resources each hero was dealt with (the starting resources house rule); absent is the difficulty's printed number, and on a save written before it.
   startingResources?: StartingResources | undefined;
 };
@@ -130,7 +131,7 @@ export const storedLoadoutSchema = dealtLoadoutSchema.extend({
   choices: z.array(z.string()),
   acceptPenalty: z.boolean(),
   modeCard: z.enum(MODE_CARDS).optional(),
-  pool: z.strictObject({ leftOut: z.array(z.string()) }).optional(),
+  pool: z.strictObject({ leftOut: z.array(z.string()), engine: z.number().int().optional() }).optional(),
 });
 
 export type Save = {

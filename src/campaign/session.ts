@@ -10,9 +10,10 @@ import { checkState, restoredState, STATE_VERSION, migrateState } from "../rules
 
 import { briefing, checklistPlan, startFor, type Briefing, type BriefingInput, type BriefingSeat } from "./briefing.ts";
 import { applyResolution } from "./log.ts";
+import { BOON_DEAL_VERSION } from "./pool-cards/boon-choices.ts";
 import { usableCheckpoint, type Checkpoint } from "./checkpoint.ts";
 import { tableDigest } from "./digest.ts";
-import { beginActive, dropLastIntent, fullChecks, oldBase, openingOf, rebased, recordIntent, replay, replayAccepted, restamped, stampedWorld, staleReason, type ActiveScenario, type Rebase, type ReplayObserver } from "./replay.ts";
+import { beginActive, dropLastIntent, ENGINE_VERSION, fullChecks, oldBase, openingOf, rebased, recordIntent, replay, replayAccepted, restamped, stampedWorld, staleReason, type ActiveScenario, type Rebase, type ReplayObserver } from "./replay.ts";
 import type { Save, StoredLoadout } from "./save.ts";
 import { NO_COPY_LIMITS } from "./wilderland.ts";
 import { dealtCodes, logCodes, worldHash, type World } from "./world.ts";
@@ -40,6 +41,7 @@ function inputOf(save: Save, world: World, loadout: StoredLoadout): BriefingInpu
     acceptPenalty: loadout.acceptPenalty,
     modeCard: loadout.modeCard,
     ...poolChoicesOf(loadout),
+    ...((loadout.pool?.engine ?? 0) < BOON_DEAL_VERSION ? { legacyBoonDeal: true } : {}),
   };
 }
 
@@ -53,11 +55,13 @@ export type DealResult = { ok: true; save: Save } | { ok: false; briefing: Brief
 // Deals the scenario: the briefing must be dealable. The save gets the loadout and an open scenario with no intents; the
 // log is not touched until the scenario is won. The caller keeps the result with a write.
 export function deal(save: Save, world: World, loadout: StoredLoadout, seed: number, startedAt?: number): DealResult {
-  const input = inputOf(save, world, loadout);
+  // The deal is marked with its engine version, so it replays by the same boon rules after an update.
+  const marked: StoredLoadout = loadout.pool ? { ...loadout, pool: { ...loadout.pool, engine: ENGINE_VERSION } } : loadout;
+  const input = inputOf(save, world, marked);
   const result = briefing(input);
   if (!result.dealable) return { ok: false, briefing: result };
   const start = startFor(input, seed);
-  return { ok: true, save: { ...save, loadout, active: beginActive(start, worldHash(world, savedCodes(save, loadout)), startedAt) } };
+  return { ok: true, save: { ...save, loadout: marked, active: beginActive(start, worldHash(world, savedCodes(save, marked)), startedAt) } };
 }
 
 // `stamp` is the game to write once when the replay left it different from what was stored: a stale one that every move matched,
