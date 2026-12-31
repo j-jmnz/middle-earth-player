@@ -326,7 +326,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 116, scenarios: "all", note: "Merry (Tactics) can ready any other character that took part in the attack, also a ranged character of another player. Pallando can ready an Istari hero of any player." },
   { version: 116, scenarios: "all", note: "Thicket of Spears, Shadows Give Way, Reinforcements and The Great Hunt cost at least 3 resources, 1 from each of 3 heroes, also when another card lowers their cost or plays them. Before, Good Meal made it impossible to pay for them, and Silent Mist or Book of Eldacar let one hero pay it all. Played at no cost, they need no hero's resources." },
   { version: 117, scenarios: ["the-passage-of-the-marshes"], note: "The Shadow effect of A Fell Light returns the topmost Undead enemy in the encounter discard pile to the staging area. Before, the enemy stayed in the discard pile." },
-  { version: 118, scenarios: "all", note: "Once one card has canceled a card's When Revealed effects, or the whole revealed card, no second cancel is offered for it. Damage can be canceled only as far as it is left: a second Honour Guard no longer heals damage from before." },
+  { version: 118, scenarios: "all", note: "A canceled effect or card can no longer be answered. No second cancel is offered, nothing reacts to the reveal of a canceled card, and Round Shield is not offered once the shadow effect is canceled. Damage can be canceled only as far as it is left." },
 ];
 
 export const ENGINE_VERSION = 118;
