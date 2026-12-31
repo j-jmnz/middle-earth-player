@@ -1,5 +1,6 @@
-// The card preview's horizontal swipe (card-preview.tsx; docs/design-system-table.md, Cards): a swipe to the left shows the next card
-// with it, to the right the one before, one card a swipe and never past either end. Pure, so a test reads it.
+// The card preview's swipes (card-preview.tsx; docs/design-system-table.md, Gestures): a swipe to the left shows the next card
+// (of the hand, or of those with it), to the right the one before, one card a swipe and never past either end; on a hand card a swipe up
+// does what a tap on it does at the table (user request, issue #786). Pure, so a test reads it.
 
 // How far a finger moves sideways before the swipe counts, and the flick speed that counts without the distance, in points (times
 // the UI scale).
@@ -17,4 +18,9 @@ export function swipeStep(at: number, count: number, dx: number, vx: number, s: 
   if (!far || count <= 1) return at;
   const direction = Math.sign(dx === 0 ? vx : dx);
   return clampStep(at, count, -direction);
+}
+
+/** Whether a swipe that moved `dx`, `dy` points and ended at `vy` points a second is a swipe up: more up than sideways, and as far or as fast as a sideways one. */
+export function swipedUp(dx: number, dy: number, vy: number, s: number): boolean {
+  return dy < 0 && -dy > Math.abs(dx) && (-dy >= SWIPE_DISTANCE * s || -vy >= SWIPE_FLICK * s);
 }

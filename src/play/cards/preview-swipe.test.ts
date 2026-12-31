@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clampStep, swipeStep } from "./preview-swipe.ts";
+import { clampStep, swipedUp, swipeStep } from "./preview-swipe.ts";
 
 describe("swipeStep", () => {
   it("steps to the next card on a swipe to the left and back on a swipe to the right", () => {
@@ -30,5 +30,20 @@ describe("clampStep", () => {
     expect(clampStep(1, 3, 1)).toBe(2);
     expect(clampStep(2, 3, 1)).toBe(2);
     expect(clampStep(0, 3, -1)).toBe(0);
+  });
+});
+
+describe("swipedUp", () => {
+  it("counts a clear swipe or a flick upward", () => {
+    expect(swipedUp(0, -60, 0, 1)).toBe(true);
+    expect(swipedUp(10, -20, -900, 1)).toBe(true);
+  });
+
+  it("takes no short, sideways or downward move", () => {
+    expect(swipedUp(0, -30, -100, 1)).toBe(false);
+    expect(swipedUp(80, -60, -900, 1)).toBe(false);
+    expect(swipedUp(0, 60, 900, 1)).toBe(false);
+    // At a larger UI scale the distance grows with it.
+    expect(swipedUp(0, -60, 0, 1.5)).toBe(false);
   });
 });

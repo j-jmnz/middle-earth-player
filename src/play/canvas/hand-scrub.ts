@@ -2,9 +2,9 @@
 // canvas, and a finger sliding along it lifts one card at a time; letting go on a card opens its preview, and pushing forward
 // (up, toward the table) picks the lifted card up into the drag, which plays it only when dropped on its target. Pure geometry:
 // the canvas animates between the hand layout.ts gives (the peeking, fanned strip) and the spread this works out, and the
-// gesture's worklets ask `cardAt`, `cancelled`, `pick`, `pushMove` and `pushed` on the UI thread. Nothing here sends an intent.
+// gesture's worklets ask `cardAt`, `cancelled`, `pick`, `heldPick`, `pushMove` and `pushed` on the UI thread. Nothing here sends an intent.
 //
-// The hold (150 ms), the slop (6 pt) and the push (0.3 of the touch reach) are gesture thresholds, not motion: they stay out of
+// The hold (150 ms), the drift (10 pt), the slop (6 pt) and the push (0.3 of the touch reach) are gesture thresholds, not motion: they stay out of
 // motionScale, as the dock's ARM_MS does.
 import { MIN_TARGET, type CardSlot, type Rect, type TableLayout } from "../layout/layout.ts";
 import { contains, hitSlot } from "../layout/hits.ts";
@@ -16,7 +16,10 @@ import { touch } from "../../ui/ui-scale.ts";
 /** How long a press on the hand is held still before the scrub starts, in ms. */
 export const SCRUB_HOLD_MS = 150;
 
-/** How far the finger may move in that time, in pt; a move before it is a drag, which plays a card as always. */
+/** How far the finger may drift from its press, in pt, and still hold: the platform's own (10 pt). A longer move before the hold is a drag, which plays a card as always. */
+export const HOLD_DRIFT = 10;
+
+/** A jitter, in pt: a forward push starts again only on a longer move, and a mouse's press stays a click within it. */
 export const SCRUB_SLOP = 6;
 
 /** How far a forward push picks the card up, as a share of the touch reach (13 pt at Medium). */
@@ -155,6 +158,26 @@ export function pick(spread: Spread, x: number, y: number): number {
   const margin = (spread.reach ?? MIN_TARGET) / 2;
   if (spread.ids.length === 0 || cancelled(spread, y) || x < spread.left - margin || x > spread.right + margin) return -1;
   return cardAt(spread, x);
+}
+
+/** The card the scrub started on, held under a finger that has not left for a neighbour: the x of its press, and the card (-1 once the finger has left). */
+export type Held = { x: number; card: number };
+export const NOT_HELD: Held = { x: 0, card: -1 };
+
+/** Whether the finger has clearly moved toward a neighbour: sideways from its press by more than half the slice a card is guaranteed (22 pt at Medium). */
+export function slidOff(spread: Spread, held: Held, x: number): boolean {
+  "worklet";
+  return Math.abs(x - held.x) > (spread.reach ?? MIN_TARGET) / 2;
+}
+
+/**
+ * The card a move or a release of the scrub lands on. The pressed card stays, whatever the risen hand has put under the finger, until the finger slides off it
+ * (`slidOff`; the caller then lets it go for good), and above the hand it still cancels. After that the nearest center picks (`pick`).
+ */
+export function heldPick(spread: Spread, held: Held, x: number, y: number): number {
+  "worklet";
+  if (held.card < 0 || slidOff(spread, held, x)) return pick(spread, x, y);
+  return cancelled(spread, y) ? -1 : held.card;
 }
 
 /** Whether a press at a point starts a scrub: on a hand card, or on the hand strip between cards, and not on another card. */

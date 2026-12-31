@@ -70,7 +70,7 @@ msgstr "Active les autres boutons de la barre d’actions, comptés depuis la ga
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
-msgstr "Lève la main et parcourt ses cartes."
+msgstr "Lève la main et parcourt ses cartes. Quand une carte de la main est affichée en grand, montre la suivante ou la précédente."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.moveCard"

@@ -72,7 +72,7 @@ msgstr "Preme gli altri pulsanti della barra, contando da sinistra, come Salta a
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
-msgstr "Alza la mano e scorre le sue carte."
+msgstr "Alza la mano e scorre le sue carte. Con una carta della mano ingrandita, mostra la successiva o la precedente."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.moveCard"

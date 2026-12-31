@@ -168,7 +168,7 @@ export const MOTION = {
   spotlight: tween(3200, "linear"),
   // The hand scrub (phase 25): the held hand rises (and grows and turns its fan) over `scrubRise` and spreads sideways over `scrubSpread`,
   // together; the card under the finger lifts over `scrubLift`; the hand settles back over `scrubFall`. The table's 35% night
-  // rides the rise. The 150 ms hold and the 6 pt slop that start it are gesture thresholds (hand-scrub.ts), not tokens.
+  // rides the rise. The 150 ms hold and the 10 pt drift it allows are gesture thresholds (hand-scrub.ts), not tokens.
   scrubRise: tween(220, "outCubic"),
   scrubSpread: tween(220, "outCubic"),
   scrubLift: tween(120, "outCubic"),

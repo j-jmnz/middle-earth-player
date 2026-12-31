@@ -14,8 +14,8 @@ import { headingReadout } from "../readouts/widgets.ts";
 import { islandReadout, type IslandReadout } from "../dream-chaser/island-table.ts";
 import { zoneFactsOf } from "../store/zone-facts.ts";
 
-/** A card shown large, and the cards listed with it that are not on the table (the Look window's). */
-export type PreviewTarget = { id: string; extra: readonly string[] };
+/** A card shown large, and the cards listed with it that are not on the table (the Look window's). `key`: the preview that stays open while it steps through the hand, so it does not grow in again for each card. */
+export type PreviewTarget = { id: string; extra: readonly string[]; key?: string };
 
 /** The Heading dial the top bar draws: the engine's step, and a tap that opens the Heading card's preview. Null while no Heading card is in play. */
 export type HeadingDialProps = { step: HeadingStep; onPress: () => void };
