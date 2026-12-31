@@ -334,10 +334,12 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 120, scenarios: "all", note: "A card whose text box is treated as blank gives nothing from it: under Amon Lhaw, Song of Wisdom, Steward of Gondor and Thorongil give no icon, Trait or hero text, and Isolated or Fire-filled Trench with a blank text box does nothing. No attachment can be played or put into play while Amon Lhaw, Sunken Temple or Wooded Glade would blank it. You can now travel to a location with Thrór's Key when you could not pay its Travel cost." },
   { version: BOON_DEAL_VERSION, scenarios: ["the-wastes-of-eriador", "escape-from-mount-gram", "across-the-ettenmoors", "the-treachery-of-rhudaur", "the-battle-of-carn-dum", "the-dread-realm"], note: "Amarthiúl's Courage goes on Amarthiúl at the start of a game, or leaves the game when he is not in play, and can go on no other character. Iârion's Pendant is in your deck before you draw your starting hand. The Dread Realm's boon search does not offer Amarthiúl's Courage." },
   { version: BOON_DEAL_VERSION, scenarios: ["the-oath", "the-caves-of-nibin-dum", "breaking-of-the-fellowship", "the-uruk-hai", "helms-deep", "the-road-to-isengard", "the-passage-of-the-marshes", "journey-to-the-cross-roads", "shelobs-lair", "the-passing-of-the-grey-company", "the-siege-of-gondor", "the-battle-of-the-pelennor-fields", "the-tower-of-cirith-ungol", "the-black-gate-opens", "mount-doom"], note: "The boons of The Oath and the gifts of Lórien can be attached only to a hero, as printed." },
-  { version: 122, scenarios: ["the-redhorn-gate"], note: "Only a quest card can make Caradhras the active location. Before, West Road Traveller, Thrór's Map, South Away! and The Hidden Way could do it as well." },
+  { version: 122, scenarios: "all", note: "Feint, Grimbold and the other cards that stop an enemy from attacking no longer end an attack that has started: play them before the attacker is chosen. Mr. Underhill still ends one." },
+  { version: 122, scenarios: "all", note: "An enemy that cannot attack you is dealt no shadow card for an extra attack it would have made." },
+  { version: 123, scenarios: ["the-redhorn-gate"], note: "Only a quest card can make Caradhras the active location. Before, West Road Traveller, Thrór's Map, South Away! and The Hidden Way could do it as well." },
 ];
 
-export const ENGINE_VERSION = 122;
+export const ENGINE_VERSION = 123;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
