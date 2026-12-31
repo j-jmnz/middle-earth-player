@@ -98,8 +98,11 @@ export function targetCandidates(state: ScenarioState, instruction: TargetVerb, 
       // An enemy in the staging area, or an active location that is also an enemy, counts while it is considered engaged with one of those players (Durin's Bane for Feint, FAQ 1.50; docs/brief.md, Considered to be engaged).
       const inPlace = [...state.staging, state.activeLocation, state.secondActiveLocation].filter((id): id is string => id != null);
       const considered = inPlace.filter((id) => consideredEngagedSeats(state, id, seats).length > 0);
+      // A shadow card that attacks as an enemy (Wolf Rider, 01081:A:2) is neither engaged nor in the staging area while it does (FAQ 3.066).
+      const shadowAttacker = state.pendingAttack?.shadowAttack === true ? state.pendingAttack.enemyId : null;
       // Every card with this verb is a player's, so an enemy immune to player card effects is never chosen (rr.immune).
       return [...engaged, ...considered].filter((id) => {
+        if (id === shadowAttacker) return false;
         const printed = printedOf(ctx.cards, state.cards[id]?.code ?? "");
         return printed.type === "enemy" && playerCardEffectCanChoose(printed, state, id);
       });
@@ -142,11 +145,11 @@ export function applyTargetVerb(
       const barred = instruction.scope === "any" && instruction.enemy == null ? (protectableSeats(state, id)[0] ?? seat) : seat;
       if (!sourceId) return state;
       const next: ScenarioState = { ...state, modifiers: [...state.modifiers, { instanceId: id, sourceId, stat: "cannotAttack", amount: 1, until: instruction.until ?? "endOfRound", seat: barred }] };
-      // Every "cannot attack" bar (Mr. Underhill after a failed Hide test, 141017:A:3; Feint): used once the enemy is declared as an attacker
-      // against that player and before its damage is dealt, the attack ends there, as a canceled one does (user decision, 2026-10-31; brief,
-      // Keywords implemented once). After the damage the attack has happened, and its end (readies, "after ~ defends") goes on.
+      // The bar stops an attack that has not started: one under way (rr.step-6-4b) goes on (FAQ 2.08), and the bar holds for a later or additional one.
+      // Mr. Underhill alone (`endsAttack`, 141017:A:3) also ends an attack under way before its damage is dealt, as a canceled one ends: after a
+      // failed Hide test it is his only window (user decision, 2026-12-31; brief, Keywords implemented once).
       const attack = state.pendingAttack;
-      return attack?.enemyId === id && attack.seat === barred && !attack.damaged ? cancelAttack(next) : next;
+      return instruction.endsAttack === true && attack?.enemyId === id && attack.seat === barred && !attack.damaged ? cancelAttack(next) : next;
     }
     case "PlaceProgressOnLocation":
       return placeProgress(state, id, instruction.perPlayer * livingSeats(state).length, ctx, steps, undefined, false, playerSource(state, sourceId, ctx));

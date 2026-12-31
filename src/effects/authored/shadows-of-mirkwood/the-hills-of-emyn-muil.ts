@@ -48,7 +48,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies([
     timing: "constant",
     condition: ACTIVE,
     instructions: [
-      { verb: "ModifyStat", stat: "blankText", amount: 1, until: "whileSourceInPlay", holders: ANY_ATTACHMENT },
+      { verb: "ModifyStat", stat: "blankText", entering: true, amount: 1, until: "whileSourceInPlay", holders: ANY_ATTACHMENT },
       { verb: "ModifyStat", stat: "blanksTraits", amount: 1, until: "whileSourceInPlay", holders: ANY_ATTACHMENT },
     ],
   },

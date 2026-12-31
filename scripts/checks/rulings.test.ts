@@ -17,7 +17,6 @@ import { NAME, ROOT, testFiles } from "./tracked.ts";
 // write the test from the printed words and read the reading beside it. The readings below name something no test title names today, at their count per file: a count
 // may not grow, and one that is back to what the tests hold fails as stale, so lower it or remove the entry.
 const MISSES: Readonly<Record<string, number>> = {
-  "docs/brief.md": 1, // 141017:A:3
   "docs/scenarios/ered-mithrin.md": 1, // 12168:B:1
   "docs/scenarios/the-two-towers/the-uruk-hai.md": 1, // 143071:B:1
 };

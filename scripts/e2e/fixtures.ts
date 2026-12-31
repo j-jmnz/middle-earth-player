@@ -137,6 +137,8 @@ function varied(state: ScenarioState, ctx: ReduceContext, random: () => number, 
 
 function searchWin(): { seed: number; loadout: StoredLoadout; intents: PlayerIntent[] } {
   const loadout: StoredLoadout = {
+    // As `deal` stores it, so the fixture replays by the rules its game was played on.
+    engine: ENGINE_VERSION,
     scenarioId: scenario.id,
     difficulty: "Easy",
     seats: pair,
@@ -200,6 +202,8 @@ function searchWin(): { seed: number; loadout: StoredLoadout; intents: PlayerInt
 
 function playLoss(): { seed: number; loadout: StoredLoadout; intents: PlayerIntent[] } {
   const loadout: StoredLoadout = {
+    // As `deal` stores it, so the fixture replays by the rules its game was played on.
+    engine: ENGINE_VERSION,
     scenarioId: scenario.id,
     difficulty: "Normal",
     seats: [solo],
@@ -225,6 +229,8 @@ function playLoss(): { seed: number; loadout: StoredLoadout; intents: PlayerInte
 
 function playDuo(): { seed: number; loadout: StoredLoadout; intents: PlayerIntent[] } {
   const loadout: StoredLoadout = {
+    // As `deal` stores it, so the fixture replays by the rules its game was played on.
+    engine: ENGINE_VERSION,
     scenarioId: scenario.id,
     difficulty: "Easy",
     seats: pair,
@@ -290,6 +296,8 @@ function playKnifeLoss(log: CampaignLog): { seed: number; loadout: StoredLoadout
     heroes.map((code) => ((log.fallenHeroesBySeat[seat] ?? []).includes(code) ? (REPLACEMENT[code] ?? code) : code));
   const seats = pair.map((seat, index) => replaced(seat.heroes, index));
   const loadout: StoredLoadout = {
+    // As `deal` stores it, so the fixture replays by the rules its game was played on.
+    engine: ENGINE_VERSION,
     scenarioId: knife.id,
     difficulty: "Easy",
     seats: pair.map((seat, index) => ({ ...seat, heroes: seats[index] ?? [] })),

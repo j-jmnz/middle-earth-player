@@ -12,7 +12,7 @@ Scenario piles that place cards with no record (staging: 141039 Black Rider; que
 141017:A:3 (front): Action: Add Mr. Underhill to the victory display to choose an enemy engaged with you. Until the end of the round, that enemy cannot attack you.
   141017:action:1: Action (cost: add this card to the victory display (payable too from its owner's discard pile, when its host just left play))
     only if the actor has an enemy engaged
-    - the acting player picks an enemy engaged with them; it cannot attack them until the end of the round
+    - the acting player picks an enemy engaged with them; it cannot attack them until the end of the round; an attack of it against that player that is under way ends if it has dealt no damage
 
 ## 141022 Three is Company
 (the scenario deals it into the quest pile; the piles place it, no record does)

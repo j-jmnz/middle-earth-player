@@ -265,8 +265,9 @@ export const simpleVerbs = [
   z.strictObject({ verb: z.literal("PlaceProgressOnLocation"), perPlayer: z.number().int().positive(), ...when }),
   // The actor picks an enemy engaged with them. It cannot attack them until the end of the round. With `any` the enemy may be
   // engaged with any player and cannot attack that player until `until` (the end of the phase by default). `enemy` is never in a
-  // record: the engine sets it to the enemy chosen while it asks which of several players that enemy cannot attack.
-  z.strictObject({ verb: z.literal("BarAttack"), scope: z.enum(["own", "any"]).optional(), until: z.enum(["endOfPhase", "endOfRound"]).optional(), target: cardRefSchema.optional(), enemy: z.string().min(1).optional(), ...when }),
+  // record: the engine sets it to the enemy chosen while it asks which of several players that enemy cannot attack. The bar stops
+  // only an attack that has not started (rr.step-6-4b, FAQ 2.08); `endsAttack` also ends the one under way (141017:A:3 alone).
+  z.strictObject({ verb: z.literal("BarAttack"), scope: z.enum(["own", "any"]).optional(), until: z.enum(["endOfPhase", "endOfRound"]).optional(), target: cardRefSchema.optional(), enemy: z.string().min(1).optional(), endsAttack: z.literal(true).optional(), ...when }),
   // Constants: a rule the engine checks while the source is in play. `defend`: characters with willpower at most
   // `maxWillpower` cannot defend the source's attacks (141068:A:3). `travelOnly` (on a location in the staging area): while there is no
   // active location the players must travel to it and nowhere else, if able (01088:A:1).
@@ -453,9 +454,10 @@ export const simpleVerbs = [
     codes: z.array(z.string().min(1)).min(1),
     // `onePlayer`: Campaign Setup only. Each seat in turn may take the card, and the offer ends once one has ("One player may choose one copy of Círdan's Blessing", 11200:A:3).
     who: z.enum(["firstPlayer", "eachSeat", "onePlayer"]),
-    // `player`: a Resolution's card for a player chosen from those at the table, earned for that player and shuffled into their deck after the starting hand in the scenarios that follow ("choose a
-    // player ... that player shuffles that Recurring Nightmare into their deck after they draw their starting hand", 11197:B:1).
+    // `player`: a Resolution's card for a player chosen from those at the table, earned for that player and dealt into their deck in the scenarios that follow ("Any player may add Iârion's Pendant to their deck", 10166:B:1).
     to: z.enum(["pool", "hand", "hero", "player"]),
+    // With `to: player`: that deck takes the card after the starting hand, only where a card prints it ("that player shuffles that Recurring Nightmare into their deck after they draw their starting hand", 11197:B:1).
+    afterHand: z.literal(true).optional(),
     optional: z.boolean().optional(),
     leftover: z.enum(["firstPlayerDeck"]).optional(),
     // The card is dealt where `to` says but not earned: the scenario's Resolution decides whether it joins the pool (11182:A:2, with EarnDealt on 11182:B:2).
@@ -472,7 +474,7 @@ export const simpleVerbs = [
   }),
   // Resolution: these cards are earned, with no choice. `eachPlayer`: one copy for each living player ("Each player earns 1 copy of
   // the Mendor's Support boon", 01129:B:1), the pool holding several copies of the one code.
-  // `afterHand`: the copy goes into its player's deck, shuffled in once the starting hand is drawn ("adds a copy of Misplaced Trust to the campaign pool (and their deck)", 12184:B:3; the card's own Setup, 12186:A:1), as a card a player chooses for the pool does (Recurring Nightmare, 11197:B:1).
+  // `afterHand`: the copy goes into its player's deck, shuffled in once the starting hand is drawn ("adds a copy of Misplaced Trust to the campaign pool (and their deck)", 12184:B:3; the card's own Setup, 12186:A:1), as Recurring Nightmare does (11197:B:1).
   // `forFirstPlayer`: the card is the first player's ("the first player has earned the Palantír of Orthanc boon card", 143081:B:1), a pool entry for that seat.
   z.strictObject({ verb: z.literal("Earn"), codes: z.array(z.string().min(1)).min(1), eachPlayer: z.boolean().optional(), afterHand: z.literal(true).optional(), forFirstPlayer: z.literal(true).optional(), ...when }),
   // Resolution: every burden in play, in the encounter deck and in the encounter discard pile is earned.

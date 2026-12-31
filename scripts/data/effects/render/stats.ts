@@ -139,6 +139,8 @@ export const STAT_TEMPLATES: Readonly<Record<string, Template>> = {
     const sign = i.subtract === true ? "minus " : "";
     const resources = `${i.eachResource === true ? " for each resource on the holder" : ""}${isObj(i.eachAttached) ? ` for each ${pick(i.eachAttached, ctx)} attached to the holder${i.eachAttached.facedownUnder === true ? " (here: each facedown player card under the holder)" : ""}` : ""}`;
     const stacking = i.doesNotStack === true ? " (does not stack: only the oldest copy of this card in play whose condition holds gives it)" : "";
+    // A blank that also reaches a card as it would enter play (families/attachments/entering.ts).
+    const entering = i.entering === true ? " (also while a card enters play: an attachment this blanks has lost its Attach to line, so nothing takes it)" : "";
     // The Long Arm of Mordor's stage rule, said as the card prints it: the table flag's gloss alone reads as a stat.
     if (i.stat === "undefendedToStaged") return { text: `the damage of undefended attacks must be dealt to a hero in the staging area if able: the attacked player names which hero takes it, and with none able it goes to the player's own heroes, ${untilWords(i.until)}`, read: ["stat", "amount", "until", "target"] };
     // A step's amount that reads a stat or a count is read once, when the step resolves (modifyStat, attack-verbs.ts); a constant is read again each time the stat is read. The quest points of a circuit stage are read again (mordor/circuit.ts racePoints), so they carry no such sentence.
@@ -146,7 +148,7 @@ export const STAT_TEMPLATES: Readonly<Record<string, Template>> = {
     const inSentence = AMOUNT_NOTE[str(i.stat)];
     const note = i.stat === "cannotLeavePlay" ? leaveNote(i, ctx) : (STAT_NOTE[str(i.stat)] ?? "");
     const said = inSentence ? inSentence(amount(i.amount, ctx)) : `${note} ${sign}${amount(i.amount, ctx)}`;
-    return { text: `${holders}${trait}: stat ${str(i.stat)}${said}${once}${per}${resources}, ${untilWords(i.until)}${stacking}`, read: ["stat", "amount", "until", "holders", "target", "per", "trait", "subtract", "eachResource", "doesNotStack", "eachAttached"] };
+    return { text: `${holders}${trait}: stat ${str(i.stat)}${said}${once}${per}${resources}, ${untilWords(i.until)}${stacking}${entering}`, read: ["entering", "stat", "amount", "until", "holders", "target", "per", "trait", "subtract", "eachResource", "doesNotStack", "eachAttached"] };
   },
   // A restriction read from the record's own fields; one the template does not word (attach, heroLimit, travelOnly) prints as JSON.
   Restrict: (i, ctx) => {

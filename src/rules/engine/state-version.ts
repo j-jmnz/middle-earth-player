@@ -8,13 +8,13 @@ import { legalIntents } from "./legal.ts";
 import { snapshotOf } from "./undo.ts";
 
 /** The version of the stored state's shape. It changes only when a state field changes shape, not with a rule. */
-export const STATE_VERSION = 3;
+export const STATE_VERSION = 4;
 
 /** A table as stored: the scenario state without its Undo log, which a restored table starts afresh. Plain JSON. */
 export type StoredState = Omit<ScenarioState, "undo">;
 
 /**
- * The migration from each version to the next: entry 0 takes a version-1 state to version 2, entry 1 version 2 to 3. Each is pure and returns a new object.
+ * The migration from each version to the next: entry 0 takes a version-1 state to version 2, and so on. Each is pure and returns a new object.
  * There are `STATE_VERSION - 1` of them.
  */
 export const STATE_MIGRATIONS: readonly ((state: StoredState) => StoredState)[] = [
@@ -33,6 +33,12 @@ export const STATE_MIGRATIONS: readonly ((state: StoredState) => StoredState)[] 
     }
     return { ...state, cards };
   },
+  // 3 to 4: a table holds its Resolution's instructions from the deal, and a card chosen for a player was once shuffled in after the starting hand whether its
+  // card said so or not. It is now the instruction's `afterHand`, so Temple of the Deceived's Recurring Nightmare (11197:B:1) gets it on a table dealt before.
+  (state) => ({
+    ...state,
+    resolution: state.resolution.map((instruction) => (instruction.verb === "ChooseCards" && instruction.to === "player" && instruction.codes.includes("11199") ? { ...instruction, afterHand: true } : instruction)),
+  }),
 ];
 
 /** The state brought to `STATE_VERSION`, or null when it is from a version this build does not know (a newer one, or none). */
