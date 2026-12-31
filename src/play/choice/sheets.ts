@@ -57,7 +57,6 @@ import { armiesOptionLabel } from "../words/scenarios/the-hobbit/armies.ts";
 import { DEFENDERS_FRAME } from "../../rules/families/defense/defenders.ts";
 import { viewOf } from "../../rules/families/breaking/areas.ts";
 import { questSeat } from "../store/selectors.ts";
-import { recordsOfFace } from "../../rules/families/dreamchaser/faces.ts";
 import { hideCommitLimit } from "../../rules/families/nightmare/guards.ts";
 import { eyesStat, fortitudeCommitCheck, fortitudeCommitNote, fortitudeCountNote, fortitudePassCaution } from "../readouts/fortitude.ts";
 import { escapeCommitNote, escapeCountNote, escapePassCaution, escapeStat } from "./escape-notes.ts";
@@ -68,7 +67,7 @@ import { asksCollection, collectionLabel, collectionOrder } from "./collection-s
 import { chooseEnemyNote, hideCommitNote, hideNoneCaution, hideNumbers, lookNote, optionalEngageNote } from "./sheet-notes.ts";
 import { orcsLabel } from "./orcs-label.ts";
 import { gainedSentence } from "./gained-line.ts";
-import { firstOf, captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel, beforeActiveLabel, brandywineRowLabel } from "./sheet-parts.ts";
+import { firstOf, captiveLabel, cardLabel, copyLabel, has, option, ownerTag, seatedLabel, stagedAllyLabel, statOf, statsOf, step, tiedLabel, beforeActiveLabel, brandywineRowLabel, travelRecord } from "./sheet-parts.ts";
 import { lootLabel } from "../readouts/eorl/loot-rows.ts";
 import { sackStat } from "./sack-rows.ts";
 import { nightActionNote } from "../words/scenarios/night.ts";
@@ -433,7 +432,7 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
           const points = location ? questPointsOf(game, location, ctx.cards) : null;
           const stats: SheetStat[] = game.regions ? [] : [...statOf(game, ctx, id, "threat"), ...(points == null ? [] : [{ icon: "questPoints" as const, value: points, word: "Quest points" }])];
           // Its Travel line, when it prints one (a cost the travel pays: Great Forest Web's "exhaust 1 hero").
-          const travel = location ? recordsOfFace(location, effectsOf(ctx, location.code)).find((effect) => effect.timing === "travel") : undefined;
+          const travel = travelRecord(game, ctx, id);
           const line = lineOf(travel, names);
           const base = option(game, names, id);
           // On the Island Map: how far the location is, what a Temple location brings back, who attacks when the players go right (words/scenarios/island.ts).

@@ -82,8 +82,9 @@ export function cardRules<V extends Instruction["verb"]>(state: ScenarioState, c
   const seat = card.controller ?? state.activeSeat;
   const scope = { actor: seat, sourceId: cardId, returned: 0 };
   const found: Rule<V>[] = [];
-  // A card in play whose text box is blank has none of these rules (rr.blank): a blank hero counts no icon of its own text.
-  for (const effect of unblanked(state, cardId, effectsOf(ctx, card.code), ctx.cards)) {
+  // A card in play whose text box is blank has none of these rules (rr.blank): a blank hero counts no icon of its own text. Its printed sphere is not in the text box (alep.faq-305145).
+  const records = verb === "PrintedSphere" ? effectsOf(ctx, card.code) : unblanked(state, cardId, effectsOf(ctx, card.code), ctx.cards);
+  for (const effect of records) {
     if (!ruleRecord(effect) || (effect.condition && !holds(state, effect.condition, scope, ctx))) continue;
     for (const instruction of effect.instructions) {
       if (instruction.verb !== verb || ("when" in instruction && instruction.when && !holds(state, instruction.when, scope, ctx))) continue;

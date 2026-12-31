@@ -8,6 +8,7 @@ import { ruleCause } from "../core/cause.ts";
 import { characters } from "../combat/combat.ts";
 import { hasTrait, holds } from "../interpret/conditions.ts";
 import { pushEffectFrame } from "../interpret/effect-frames.ts";
+import { entersBlank } from "../families/attachments/entering.ts";
 import { widenedPair, widenTrait, widenSpec } from "../families/alliance/widen.ts";
 import { giftedHosts, withoutTraitsAndIcons } from "../families/fellsummer/gifts.ts";
 import { holdsCopy, playIntoRule } from "../families/attachments/play.ts";
@@ -31,7 +32,8 @@ import { deckPlayIcons } from "./deck-play.ts";
 type AttachRule = Extract<Instruction, { verb: "AttachesTo" }>;
 // `cardId`: the card in hand being played, so a Trait word of its "Attach to" line that The Last Alliance widened is read widened (families/alliance/widen.ts),
 // and a host counts the icons it has for that play (playIcons). `deckPlay`: the card is played from the top of the deck by Gandalf's permission (deck-play.ts).
-type HostOptions = { byEffect?: boolean; anySeat?: boolean; cardId?: string; deckPlay?: boolean };
+// `moving`: the card is already in play and goes to another host, so its "Attach to" line is not asked about again as it enters (ruling 2.35).
+type HostOptions = { byEffect?: boolean; anySeat?: boolean; cardId?: string; deckPlay?: boolean; moving?: boolean };
 
 // The "Attach to ..." line of an attachment, as its constant record. A card with no record may go on any character.
 export function attachRule(ctx: ReduceContext, code: string): AttachRule | undefined {
@@ -65,6 +67,7 @@ function widenedWord(state: ScenarioState, trait: string, cardId: string | undef
 function hostsPassing(state: ScenarioState, seat: number, code: string, ctx: ReduceContext, options: HostOptions, relax: boolean): string[] {
   // A card played unattached or onto a threat dial goes on no card (families/attachments/play.ts).
   if (playIntoRule(ctx, code)) return [];
+  if (options.moving !== true && entersBlank(state, code, ctx)) return [];
   const rule = attachRule(ctx, code);
   // "Limit 1 per player": the seat that owns or controls a copy in play takes no other.
   if (rule?.limitPerPlayer && holdsCopy(state, seat, code)) return [];

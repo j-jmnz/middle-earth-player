@@ -148,5 +148,11 @@
   "sha256": "eb6fa10c3593e692065d0b5f3d9d3ec85678b6b8bb64654f1a56230fae609711",
   "status": "agrees",
   "test": "src/rules/families/attachments/blank-readers.test.ts"
+ },
+ {
+  "id": "3.021",
+  "sha256": "2bc76a15c9bd160d69048feb5b8acc27d14854ec572b26b55c340c4187a890c7",
+  "status": "agrees",
+  "test": "src/rules/families/attachments/blank-text.test.ts"
  }
 ]

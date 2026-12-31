@@ -1,6 +1,5 @@
 // Rules: alep.attribute-tokens (data/rules/entries.json); ledger lines 308005:A:1, 308005:A:2.
 // An attribute token is a +1 modifier of its attribute that lasts while the card is in play (the tokens leave with it), kept with a mark `token<Stat>` so that the cap of `AttributeTokenCap` ("cannot have more than 2 of the same attribute token") can count them.
-import { unblanked } from "../attachments/hold.ts";
 import type { Instruction } from "../../../catalog/boundary.ts";
 import { addModifier } from "../../core/modified-stat.ts";
 import type { ScenarioState } from "../../core/state.ts";
@@ -18,7 +17,7 @@ const MARKS = { willpower: "tokenWillpower", attack: "tokenAttack", defense: "to
 function capOf(id: string, state: ScenarioState, ctx: ReduceContext): number | null {
   const card = state.cards[id];
   if (!card) return null;
-  for (const effect of unblanked(state, id, effectsOf(ctx, card.code), ctx.cards)) {
+  for (const effect of effectsOf(ctx, card.code)) {
     for (const instruction of effect.instructions) if (instruction.verb === "AttributeTokenCap") return instruction.max;
   }
   return null;

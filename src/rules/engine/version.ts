@@ -326,7 +326,7 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 116, scenarios: "all", note: "Merry (Tactics) can ready any other character that took part in the attack, also a ranged character of another player. Pallando can ready an Istari hero of any player." },
   { version: 116, scenarios: "all", note: "Thicket of Spears, Shadows Give Way, Reinforcements and The Great Hunt cost at least 3 resources, 1 from each of 3 heroes, also when another card lowers their cost or plays them. Before, Good Meal made it impossible to pay for them, and Silent Mist or Book of Eldacar let one hero pay it all. Played at no cost, they need no hero's resources." },
   { version: 117, scenarios: ["the-passage-of-the-marshes"], note: "The Shadow effect of A Fell Light returns the topmost Undead enemy in the encounter discard pile to the staging area. Before, the enemy stayed in the discard pile." },
-  { version: 118, scenarios: "all", note: "A card whose text box is treated as blank gives nothing from it: an attachment under Amon Lhaw, like Song of Wisdom or Steward of Gondor, no longer gives its icon or Trait, and a location with Thrór's Key has no Travel cost." },
+  { version: 118, scenarios: "all", note: "A card whose text box is treated as blank gives nothing from it: under Amon Lhaw, Song of Wisdom, Steward of Gondor and Thorongil give no icon, Trait or hero text, and Isolated or Fire-filled Trench with a blank text box does nothing. No attachment can be played or put into play while Amon Lhaw, Sunken Temple or Wooded Glade would blank it. You can now travel to a location with Thrór's Key when you could not pay its Travel cost." },
 ];
 
 export const ENGINE_VERSION = 118;

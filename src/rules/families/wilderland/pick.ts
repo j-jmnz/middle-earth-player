@@ -1,6 +1,5 @@
 // Rules: emce.evil-creatures-deck, rr.victory (data/rules/entries.json); ledger lines 12191:A:1, 19098:A:2, 18066:B:3, 18026:A:1, 18074:B:1, 18075:B:2, 18076:B:1, 19049:B:1, 19049:B:3, 19050:B:1. The wilderland family's pick filters: a card dealt into the Evil Creatures deck (`fromDeck`), and a card in a hand that player card effects cannot discard
 // (the constant verb Undiscardable) when the pick feeds a discard.
-import { textBlank } from "../attachments/hold.ts";
 import { artifactBound } from "../fellsummer/bound.ts";
 import type { PickSpec } from "../../../catalog/boundary.ts";
 
@@ -23,7 +22,7 @@ export function barredFromPlayerDiscard(state: ScenarioState, ctx: ReduceContext
   if (heldInHand(state, id)) return true;
   // No card is discarded from a hand while the table holds `noHandDiscard` (Isen River, 902807:A:1), whatever the source.
   if (handDiscardBarred(state)) return true;
-  return card != null && constantVerbCodes(ctx, "Undiscardable").has(card.code) && !textBlank(state, id, ctx.cards) && isPlayerCardEffect(state, ctx.cards, sourceId);
+  return card != null && constantVerbCodes(ctx, "Undiscardable").has(card.code) && isPlayerCardEffect(state, ctx.cards, sourceId);
 }
 
 /** False when the card is not one the filter allows: not from the named deck, or a card in hand a player card cannot discard. True leaves the other filters to decide. */

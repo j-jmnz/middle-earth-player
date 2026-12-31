@@ -234,6 +234,14 @@ describe("Rods of the Five side B (308011:B:1, B:2)", () => {
     expect(run.state.window?.kind).not.toBe("choose");
   });
 
+  // rr.blank: a Staff whose text box is blank has no Action, so Rods of the Five finds no option of it to resolve.
+  it("308011:B:2 Rods of the Five: a blank Staff gives no option to resolve", () => {
+    const { tab, rods, staff } = opened(EFFECTS);
+    const state = { ...tab.state, modifiers: [...tab.state.modifiers, { instanceId: staff, sourceId: staff, stat: "blankText" as const, amount: 1, until: "endOfGame" as const }] };
+    const run = trigger(begin(state), { ...tab, state }, rods, "308011:action:2");
+    expect(run.state.window?.kind).not.toBe("choose");
+  });
+
   // The two Actions need a Staff attachment on an Istari character that is ready: with the Staff exhausted neither is offered.
   it("308011:B:1 Rods of the Five: no Action with every Staff attachment exhausted", () => {
     const base = opened(EFFECTS);

@@ -8,6 +8,7 @@
 import type { Effect, Instruction, InstructionOf } from "../../../catalog/boundary.ts";
 
 import { frameScope, refCard } from "../../interpret/amounts.ts";
+import { entersBlank } from "./entering.ts";
 import { attachmentHostIds, enforceRestricted, hostTakesControl } from "../../player/attach.ts";
 import { effectCause } from "../../core/cause.ts";
 import { askTarget } from "../../windows/choices.ts";
@@ -69,6 +70,8 @@ export function holdsCopy(state: ScenarioState, seat: number, code: string): boo
 // Where a card that does not go on a card's host may be played: "staging", or "seat:N" for a play area or a threat dial.
 // Null for an ordinary attachment.
 export function playTargets(state: ScenarioState, seat: number, code: string, ctx: ReduceContext): string[] | null {
+  // A blank card has lost where it says to go (entering.ts).
+  if (entersBlank(state, code, ctx)) return [];
   const into = playIntoRule(ctx, code);
   if (into?.into === "staging") return [STAGING_HOST];
   if (into?.into === "playArea") return into.limitPerPlayer && holdsCopy(state, seat, code) ? [] : [`seat:${seat}`];
