@@ -1,5 +1,5 @@
 // The Spanish and German pictures (docs/architecture.md, Language pictures on every platform; docs/development.md, Fan-made pictures in a build). Two steps share this file.
-// `pnpm assets language` is the local step before a push: each original that `pnpm data sync spanish german` pinned is scaled to the English pictures' size and format (at most MAX_SIDE on the long
+// `pnpm assets language` is the local step before a push: each original that `pnpm data sync spanish german alep-spanish` pinned is scaled to the English pictures' size and format (at most MAX_SIDE on the long
 // side, JPEG, alpha flattened onto black) and kept under its own SHA-256 in `.cache/language-prepared/<language>/<sha256>`, the folder `pnpm webapp language push` reads, and the rows (key, SHA-256,
 // size, pixels of the prepared file) are written to src/screens/images/language/es.ts and de.ts. A release's pack (`PACK_LANGUAGE=1`) prepares nothing: it reads each language's manifest from the
 // production language bucket (the rows the push wrote last, scripts/webapp/language-data.ts) and writes those rows, so a release lists only a picture the bucket holds. No manifest, or no Cloudflare
@@ -15,7 +15,7 @@ import type { PreparedFile } from "../../src/screens/images/language/files.ts";
 import { mirrorFromEnv, mirrorReader } from "../data/mirror/client.ts";
 import { ROOT } from "../data/paths.ts";
 import { fetchAtPin, sha256 } from "../data/sources/fetch.ts";
-import { eachAtOnce, keyOf, languageCacheDir, languagePinPath, languageRawPath, politeGet, type LanguageFile, type LanguageSource } from "../data/sources/language-pictures.ts";
+import { eachAtOnce, keyOf, languageCacheDir, languagePinPath, politeGet, readLanguageRows, type LanguageFile, type LanguageSource } from "../data/sources/language-pictures.ts";
 import { bytes, isDirectRun, runPack, type Log } from "../log.ts";
 import { aiEntryFor, readReport, upscaledFile } from "./upscale/report.ts";
 
@@ -76,7 +76,7 @@ export async function loadOriginal(row: LanguageFile, options: PrepareOptions): 
       if (answer.status !== 200) throw new Error(`GET ${url} answered ${answer.status}`);
       return answer.body;
     }, options.log as Log, options.retryWaitsMs);
-    if (fetched.hash !== row.sha256) throw new Error(`${row.url} has sha256 ${fetched.hash}, pinned ${row.sha256}. Run pnpm data sync ${options.language} and check the change.`);
+    if (fetched.hash !== row.sha256) throw new Error(`${row.url} has sha256 ${fetched.hash}, pinned ${row.sha256}. Sync its source again (pnpm data sync spanish, german or alep-spanish) and check the change.`);
     body = fetched.body;
   }
   mkdirSync(options.cacheDir, { recursive: true });
@@ -128,10 +128,8 @@ export function upscaledReader(options: { language: LanguageSource; mirror: Prep
   };
 }
 
-const rowsOf = (language: LanguageSource): LanguageFile[] => {
-  const raw = languageRawPath(language);
-  return existsSync(raw) ? (JSON.parse(readFileSync(raw, "utf8")) as { files: LanguageFile[] }).files : [];
-};
+/** The originals of a language: the official cards', and for Spanish A Long-extended Party's own too (`pnpm data sync alep-spanish`). */
+export const rowsOf = (language: LanguageSource): LanguageFile[] => [...readLanguageRows(language), ...(language === "spanish" ? readLanguageRows("alep-spanish") : [])];
 
 /** Writes src/screens/images/language/es.ts and de.ts under `root`, each with the rows it is given. */
 export function writeLists(root: string, rows: Record<LanguageSource, readonly PreparedFile[]>): void {

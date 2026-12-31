@@ -1,4 +1,4 @@
-import { mkdirSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import { PICTURE_CACHE_DIR, RAW_DIR } from "../paths.ts";
@@ -7,9 +7,11 @@ import { combinedPin, sha256, writeRaw, type SourceFile, type SourceRecord } fro
 
 // What the Spanish and German card-picture adapters share (docs/architecture.md, Language pictures on every platform). Unlike the
 // Italian pictures, the project keeps its own copy of each file: it is cached in `.cache/pictures-<language>` under `<code>.<type>`, pinned in data/sources.json like any
-// picture (a side B under `<code>.B.<type>`) and held in the asset mirror (pnpm data mirror push spanish german). The rows are written to data/raw/<language>/files.json.
+// picture (a side B under `<code>.B.<type>`) and held in the asset mirror (pnpm data mirror push spanish german), but for A Long-extended Party's Spanish ones (alep-spanish.ts), which the mirror skips. The rows are written to data/raw/<language>/files.json.
 
 export type LanguageSource = "spanish" | "german";
+/** A source that writes rows of language pictures: a language's own, or A Long-extended Party's Spanish one. */
+export type LanguageRowsSource = LanguageSource | "alep-spanish";
 export type ImageType = "png" | "jpeg" | "webp";
 
 /** One picture a sync kept: the card code, the side, where it came from, its hash, size, pixels and real type (sniffed from the bytes, never taken from the file name) and, when the site lists it, the card's name in that language (Spanish only: the upscale's title check reads it). */
@@ -103,11 +105,17 @@ export function keepOriginals(language: LanguageSource, kept: readonly { row: La
   });
 }
 
-/** The source record of a language: data/raw/<language>/files.json plus a pin for each original. */
-export function languageRecord(language: LanguageSource, site: string, rows: readonly LanguageFile[], originals: readonly SourceFile[]): SourceRecord {
-  const raw = writeRaw(`${language}/files.json`, site, renderLanguageRaw(rows));
+/** The record of a source: data/raw/<source>/files.json plus a pin for each original. */
+export function languageRecord(source: LanguageRowsSource, site: string, rows: readonly LanguageFile[], originals: readonly SourceFile[]): SourceRecord {
+  const raw = writeRaw(`${source}/files.json`, site, renderLanguageRaw(rows));
   const files = [raw, ...[...originals].sort((a, b) => a.path.localeCompare(b.path))];
-  return { id: language, site, pin: { kind: "sha256", value: combinedPin(files) }, fetchedAt: new Date().toISOString(), files };
+  return { id: source, site, pin: { kind: "sha256", value: combinedPin(files) }, fetchedAt: new Date().toISOString(), files };
 }
 
-export const languageRawPath = (language: LanguageSource): string => path.join(RAW_DIR, language, "files.json");
+export const languageRawPath = (source: LanguageRowsSource): string => path.join(RAW_DIR, source, "files.json");
+
+/** The rows a sync wrote for a source, or none before its first. */
+export function readLanguageRows(source: LanguageRowsSource): LanguageFile[] {
+  const raw = languageRawPath(source);
+  return existsSync(raw) ? (JSON.parse(readFileSync(raw, "utf8")) as { files: LanguageFile[] }).files : [];
+}
