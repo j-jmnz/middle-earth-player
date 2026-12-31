@@ -17,6 +17,7 @@ import { GameReportView } from "../campaign/game-report";
 import { FeatsEarned } from "../feats/earned-group";
 import { GameShare } from "../feats/share/game-share";
 import { scenarioName } from "../data/campaign-data";
+import { useOutcomeSting } from "../kit/outcome-sting";
 import { useDatabases } from "../data/databases";
 import { heroOfWorld } from "../data/feat-store";
 import { onlineRunId, onlineRunOf, recordOnlineRun, type OnlineRunInput } from "../data/online-run";
@@ -65,6 +66,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
   const blocked = useBlocked(io, other?.publicId);
   const choices = useMemo(() => (dealt ? againChoicesOf(room?.scenarioId ?? dealt.world.scenario.id, dealt.difficulty) : []), [dealt, room?.scenarioId]);
   const settled = useRef(false);
+  useOutcomeSting(result?.outcome ?? null);
 
   // The run of this game as this device writes it, built when asked (never in a render).
   const runInput = (): OnlineRunInput | null => {

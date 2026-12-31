@@ -17,6 +17,7 @@ import { standaloneRunId } from "../../../../campaign/runs";
 import { gameIsOn } from "../../../../campaign/resolution-view";
 import { ActionBar, BodyText, Label, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, StatTile, TextButton, TwoPane } from "../../../kit/chrome";
 import { useSizeClass } from "../../../../ui/use-size-class";
+import { useOutcomeSting } from "../../../kit/outcome-sting";
 import { GameReportView } from "../../../campaign/game-report";
 import { FeatsEarned } from "../../../feats/earned-group";
 import { GameShare } from "../../../feats/share/game-share";
@@ -55,6 +56,7 @@ export default function StandaloneOutcome() {
   const session = useStandaloneSession(gameId);
   const finished = useMemo(() => (session?.ok ? finishStandalone(session.stored, session.world, session.game) : (session?.stored ?? null)), [session]);
   const ended = session?.ok === true && finished?.result != null;
+  useOutcomeSting(finished?.result?.outcome ?? null);
   const pendingRun = () => {
     const run = session?.ok ? unsettledRunOf(user, session) : null;
     return run ? { run, log: null } : null;

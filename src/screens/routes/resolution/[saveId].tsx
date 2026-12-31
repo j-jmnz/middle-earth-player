@@ -21,6 +21,7 @@ import { openRunId, pendingCampaignRun, recordCampaignRun } from "../../data/run
 import { useDatabases } from "../../data/databases";
 import { heroOfWorld } from "../../data/feat-store";
 import { goBack } from "../../nav/go-back";
+import { useOutcomeSting } from "../../kit/outcome-sting";
 import { GameReportView } from "../../campaign/game-report";
 import { FeatsEarned } from "../../feats/earned-group";
 import { GameShare } from "../../feats/share/game-share";
@@ -61,6 +62,10 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   useEffect(() => {
     if (lost) recordCampaignRun(user, opened.save(), opened.save(), session.world, game);
   }, [lost, user, opened, session, game]);
+  // The scenario ended (The Black Gate Opens) or the ring was kept, which loses the campaign (Mount Doom): neither a win nor a defeat, so the scene is calm and the title muted, with no glow, no red and no sting.
+  const keptRing = view.kind === "settled" && view.campaignEnd === "lost";
+  const calm = (view.kind === "settled" && view.ended === true) || keptRing;
+  useOutcomeSting(lost ? "lost" : view.kind === "playing" || calm ? null : "won");
   // The run of this game, and the run the screen will write when it is a win: the Feats earned group tells what they earn.
   const runId = useMemo(() => openRunId(session.save, game.scenarioId), [session, game.scenarioId]);
   const pendingRun = () => pendingCampaignRun(opened.save(), session.world, game);
@@ -151,9 +156,6 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   const completes = !done && at >= 0 && nextId == null ? (campaign?.name ?? null) : null;
   // The words of the campaign's end: the campaign card's printed line, and where the campaign stands.
   const end = completes && campaign ? campaignEnd(campaign, scenarioOf(game.scenarioId)?.campaignCard ?? null, view.kind === "settled" ? (view.campaignEnd ?? null) : null, w) : null;
-  // The scenario ended (The Black Gate Opens) or the ring was kept, which loses the campaign (Mount Doom): neither a win nor a defeat, so the scene is calm and the title muted, with no glow and no red.
-  const keptRing = view.kind === "settled" && view.campaignEnd === "lost";
-  const calm = (view.kind === "settled" && view.ended === true) || keptRing;
   const picked = view.kind === "choosing" ? (view.tiles.find((tile) => tile.optionId === chosen) ?? null) : null;
   const declined = view.kind === "choosing" && view.decline != null && chosen === view.decline.optionId;
   const answer = picked?.optionId ?? (declined && view.kind === "choosing" ? (view.decline?.optionId ?? null) : null);
