@@ -5,9 +5,9 @@
 // search that waits for an answer first (which card, which kind of card) has shown the deck already, so it pushes a
 // `searching` step then, which tells nothing. Either step keeps Undo from taking back the look (engine/undo.ts). The search
 // starts where the record first needs a card of the deck: a Pick, an Each or a PlayFrom from it, the `when` that skips such
-// a Pick with nothing to pick, or a Choose whose options require a card of it. A pick that says `noSearch` is none: its
-// printed line looks at or reveals cards without searching them. Several picks of one Repeat are one search, told when the
-// deck is shuffled (Fulfil Your Oath, 309049:B:1).
+// a Pick with nothing to pick, or a Choose whose options search it and require a card of it. A pick that says `noSearch` is
+// none: its printed line looks at or reveals cards without searching them. Several picks of one Repeat are one search, told
+// when the deck is shuffled (Fulfil Your Oath, 309049:B:1).
 import type { Condition, Instruction, PickSpec } from "../../../catalog/boundary.ts";
 
 import { currentCause, inCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -87,12 +87,16 @@ export function noteSearch(state: ScenarioState, { spec, seat, sourceId, taken, 
   return patchTop(state, { data: { ...data, gathered: { search: data.gathered.search ? together(data.gathered.search, found) : found } } });
 }
 
+// The deck an instruction of its own searches: a Pick, an Each or a PlayFrom from it. A condition that asks for a card of a
+// deck is no search by itself ("discard the top card", 22098:A:2).
+function searchPickOf(instruction: Instruction): PickSpec | null {
+  if (instruction.verb !== "Pick" && instruction.verb !== "Each" && instruction.verb !== "PlayFrom") return null;
+  return isSearch(instruction.pick) ? instruction.pick : null;
+}
+
 /** Whether any of the instructions, or of their options, searches a deck. */
 export function searchesDeck(instructions: readonly Instruction[]): boolean {
-  return instructions.some((instruction) => {
-    if ((instruction.verb === "Pick" || instruction.verb === "Each" || instruction.verb === "PlayFrom") && isSearch(instruction.pick)) return true;
-    return instruction.verb === "Choose" && instruction.options.some((option) => searchesDeck(option.instructions));
-  });
+  return instructions.some((instruction) => searchPickOf(instruction) != null || (instruction.verb === "Choose" && instruction.options.some((option) => searchesDeck(option.instructions))));
 }
 
 /** The end of a gathered search: its one step, pushed as the deck is shuffled. */
@@ -103,24 +107,27 @@ export function flushSearch(state: ScenarioState, steps: EngineStep[], cause?: C
   return patchTop(state, { data: { ...data, gathered: {} } });
 }
 
-/** The pick of a deck an instruction is skipped for, when its `when` is that there is nothing to pick (303074:A:1). */
+/** The search an instruction is skipped for, when its `when` is that there is nothing to pick (303074:A:1). */
 export function skippedSearch(instruction: Instruction): PickSpec | null {
-  if (instruction.verb !== "Pick" || !isSearch(instruction.pick)) return null;
-  const when: Condition | undefined = instruction.when;
-  return when?.kind === "canPick" && isSearch(when.pick) ? instruction.pick : null;
+  const spec = searchPickOf(instruction);
+  const when: Condition | undefined = "when" in instruction ? instruction.when : undefined;
+  return spec && when?.kind === "canPick" && isSearch(when.pick) ? spec : null;
 }
 
 type ChooseInstruction = Extract<Instruction, { verb: "Choose" }>;
 
-// The options of a Choose that require a card of a deck, each with that pick.
+// The options of a Choose that search a deck and require a card of it, each with the pick it requires.
 function needsOfDeck(instruction: ChooseInstruction): { id: string; pick: PickSpec }[] {
-  return instruction.options.flatMap((option) => (option.requires?.kind === "canPick" && isSearch(option.requires.pick) ? [{ id: option.id, pick: option.requires.pick }] : []));
+  return instruction.options.flatMap((option) =>
+    option.requires?.kind === "canPick" && isSearch(option.requires.pick) && option.instructions.some((entry) => searchPickOf(entry) != null) ? [{ id: option.id, pick: option.requires.pick }] : [],
+  );
 }
 
 export type Offered = { instruction: ChooseInstruction; legal: readonly string[]; seat: number; sourceId: string | null; canFind: (pick: PickSpec) => boolean };
 
-/** A Choose is offered: where an option needs a card of the deck, the search starts here. With no card for any of them it
- * is over, and found nothing. */
+/** A Choose is offered: where an option searches the deck for a card it requires, the search starts here. With no card for
+ * any of them, and no other option that does something, it is over and found nothing. While another option finds the card
+ * elsewhere (Spyglass in the hand, 11203:A:5), an empty search is not told. */
 export function noteSearchOffer(state: ScenarioState, { instruction, legal, seat, sourceId, canFind }: Offered, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const needs = needsOfDeck(instruction);
   const first = needs[0];
@@ -132,7 +139,8 @@ export function noteSearchOffer(state: ScenarioState, { instruction, legal, seat
     if (legal.length > 1) noteSearching(spec, seat, sourceId, steps);
     return state;
   }
-  if (needs.some((need) => canFind(need.pick))) return state;
+  const elsewhere = instruction.options.some((option) => legal.includes(option.id) && option.instructions.length > 0);
+  if (elsewhere || needs.some((need) => canFind(need.pick))) return state;
   return noteSearch(state, { spec, seat, sourceId, taken: [], matched: false, limited: needs.length > 1 }, ctx, steps);
 }
 

@@ -1,5 +1,5 @@
 // Rules: rr.search (data/rules/entries.json). A record that searches a deck cannot end without a step (src/rules/families/deck/search.ts): each one is
-// run with every deck empty, so its search finds nothing. Which records say `noSearch` is checked against the printed lines (src/effects/deck-search.test.ts).
+// run with every deck empty, so its search finds nothing. And a record that searches no deck pushes neither step, empty deck or not. Which records say `noSearch` is checked against the printed lines (src/effects/deck-search.test.ts).
 import { describe, expect, it } from "vitest";
 
 import { EFFECTS } from "../../../effects/index.ts";
@@ -29,13 +29,15 @@ const BEHIND: Readonly<Record<string, string>> = {
   "505047:travel:1": RING,
   "505049:travel:1": RING,
   "505051:travel:1": RING,
-  "506079:travel:1": RING,
+  "506079:travel:1": "three ready attachments to exhaust (the option wants X of 3 or more)",
 };
 
-/** The steps of the record's instructions, resolved for seat 0 with every deck empty, each question answered with its first or its last answer. */
-function stepsOf(effect: Effect, last: boolean): EngineStep[] {
-  // Progress on the stage, for the records that remove some to search (50904:B:2).
-  const table = tableFromLayout("passage-through-mirkwood", { progress: 20 }, { effects: EFFECTS });
+// Progress on the stage, for the records that remove some to search (50904:B:2).
+const emptyDecks = tableFromLayout("passage-through-mirkwood", { progress: 20 }, { effects: EFFECTS });
+const cardsInDeck = tableFromLayout("passage-through-mirkwood", { progress: 20, deckOf: ["01029", "01041", "01033"].map((code) => ({ code, seat: 0 })) }, { effects: EFFECTS, extra: ["01029", "01041", "01033"] });
+
+/** The steps of the record's instructions, resolved for seat 0 on the table, each question answered with its first or its last answer. */
+function stepsOf(effect: Effect, last: boolean, table = emptyDecks): EngineStep[] {
   const sourceId = Object.values(table.state.cards).find((card) => card.zone === "heroes")?.id ?? "";
   const steps: EngineStep[] = [];
   let state = pushEffectFrame({ ...table.state, window: null }, { frame: "ResolveEffect", sourceId, actor: 0, peril: false, effectId: effect.id, instructions: effect.instructions, cancel: null, blockCancel: null, cause: effectCause(effect) }, steps);
@@ -55,5 +57,16 @@ describe("the records that search a deck", () => {
       .filter((effect) => ![false, true].some((last) => stepsOf(effect, last).some((step) => step.kind === "search")))
       .map((effect) => effect.id);
     expect(silent.sort()).toEqual(Object.keys(BEHIND).sort());
+  });
+});
+
+// A step comes only from a pick of a deck, so the records at risk are the ones that name a deck.
+const NAMING = EFFECTS.filter((effect) => !searches(effect.instructions) && JSON.stringify(effect).includes('"from":"deck"'));
+
+describe("the records that name a deck and search none", () => {
+  it.each([["every deck empty", emptyDecks], ["cards in the deck", cardsInDeck]] as const)("push no search step, with %s", (_name, table) => {
+    expect(NAMING.length).toBeGreaterThan(20);
+    const telling = NAMING.filter((effect) => [false, true].some((last) => stepsOf(effect, last, table).some((step) => step.kind === "search" || step.kind === "searching"))).map((effect) => effect.id);
+    expect(telling).toEqual([]);
   });
 });

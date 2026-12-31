@@ -36,4 +36,11 @@ describe("a search's line in one tap", () => {
     // A later tap's line starts clean.
     expect(heldLine(first, { seq: 3, undone: false, lean: moment("Quest failed") })?.move).toEqual(moment("Quest failed"));
   });
+
+  it("keeps each search of the tap", () => {
+    const first = heldLine(null, { seq: 1, undone: false, lean: searched });
+    const second = heldLine(first, { seq: 2, undone: false, lean: { ...moment("No ally card"), search: "No ally card" } }, true);
+    const last = heldLine(second, { seq: 3, undone: false, lean: moment("Quest failed") }, true);
+    expect(last?.move.lines).toEqual([{ text: "No Eagle card · No ally card", mark: null }]);
+  });
 });

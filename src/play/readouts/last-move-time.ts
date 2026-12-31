@@ -14,8 +14,11 @@ export type HeldLine = { seq: number; move: Moment };
 export function heldLine(held: HeldLine | null, told: { seq: number; undone: boolean; lean: Moment | null }, sameTap?: boolean): HeldLine | null {
   if (told.undone) return null;
   if (!told.lean) return held;
-  const search = sameTap === true ? held?.move.search : undefined;
-  return { seq: told.seq, move: search ? { ...told.lean, lines: [{ text: search, mark: null }, ...told.lean.lines], search } : told.lean };
+  const found = sameTap === true ? held?.move.search : undefined;
+  if (!found) return { seq: told.seq, move: told.lean };
+  // Every search of the tap is kept, in one line of short texts.
+  const search = [found, told.lean.search].filter(Boolean).join(" · ");
+  return { seq: told.seq, move: { ...told.lean, lines: [{ text: found, mark: null }, ...told.lean.lines], search } };
 }
 
 // How long a look strip lies over the play area once its line is up.

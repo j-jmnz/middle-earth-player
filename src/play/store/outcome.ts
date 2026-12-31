@@ -471,7 +471,7 @@ function compose(groups: readonly Group[], most: number | null): Moment | null {
   kept.push(...firm);
   const cut = most == null ? 0 : loose.length - (kept.length - firm.length);
   if (cut > 0) kept.push({ text: `And ${cut} more in the log`, mark: null });
-  return { title: lead.title || "This turn", tone: lead.tone, lines: [...kept, ...shown.filter((group) => group.whole).flatMap(told)], search: shown.find((group) => group.brief)?.brief };
+  return { title: lead.title || "This turn", tone: lead.tone, lines: [...kept, ...shown.filter((group) => group.whole).flatMap(told)], search: shown.flatMap((group) => group.brief ?? []).join(" · ") || undefined };
 }
 
 /**

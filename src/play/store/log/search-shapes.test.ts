@@ -23,15 +23,17 @@ const DEAD = ["309039", "309040", "309041"];
 const AXE = "01041";
 const SPEARMAN = "01029";
 
-function resolve(effectId: string, deck: readonly string[], seats: 1 | 2 = 1) {
+function resolve(effectId: string, deck: readonly string[]) {
   const effect = EFFECTS.find((one) => one.id === effectId);
   if (!effect) throw new Error(`no record ${effectId}`);
-  const table = tableFromLayout("passage-through-mirkwood", { seats, deckOf: deck.map((code) => ({ code, seat: 0 })) }, { effects: EFFECTS, extra: [...new Set([...deck, effect.cardCode])] });
+  const table = tableFromLayout("passage-through-mirkwood", { deckOf: deck.map((code) => ({ code, seat: 0 })) }, { effects: EFFECTS, extra: [...new Set([...deck, effect.cardCode])] });
   const sourceId = Object.values(table.state.cards).find((card) => card.zone === "heroes")?.id ?? "";
   const steps: EngineStep[] = [];
   const before: ScenarioState = { ...table.state, window: null };
   const pushed = pushEffectFrame(before, { frame: "ResolveEffect", sourceId, actor: 0, peril: false, effectId, instructions: effect.instructions, cancel: null, blockCancel: null, cause: effectCause(effect) }, steps);
   let state = settle(pushed, table.ctx, steps);
+  // Whether Undo could take back what led to the first question.
+  const opened = !showedHidden(before, state, steps);
   const idOf = (code: string) => Object.values(state.cards).find((card) => card.code === code)?.id ?? "";
   // One answer: the option named, or the card of that code; the steps of that intent alone.
   const answer = (option: string) => {
@@ -46,7 +48,7 @@ function resolve(effectId: string, deck: readonly string[], seats: 1 | 2 = 1) {
   const found = () => steps.flatMap((step) => (step.kind === "search" ? [step] : []));
   const searching = () => steps.filter((step) => step.kind === "searching").length;
   const words = () => found().map((step) => searchResult(step, true, (id) => state.cards[id]?.code ?? "", true));
-  return { answer, found, searching, words, options: () => (state.window?.kind === "choose" ? state.window.options : []), idOf };
+  return { opened, answer, found, searching, words, options: () => (state.window?.kind === "choose" ? state.window.options : []), idOf };
 }
 
 describe("a search that finds nothing", () => {
@@ -76,6 +78,22 @@ describe("a search that finds nothing", () => {
     expect(run.options()).toContain("decline");
     run.answer("decline");
     expect(run.found()).toEqual([]);
+  });
+});
+
+// The option of these requires a card in the deck to discard or put into play: nothing is looked through.
+describe("a condition on the deck is no search", () => {
+  it.each(["09074:forced:1", "10154:forced:1", "22098:forced:1", "22104:shadow:1", "903924:shadow:1"])("%s tells none, with an empty deck or not", (effectId) => {
+    for (const deck of [[], [SPEARMAN, AXE]]) {
+      const run = resolve(effectId, deck);
+      expect([run.found().length, run.searching()]).toEqual([0, 0]);
+    }
+  });
+
+  it("22098:A:2: Undo stays open at the question", () => {
+    const run = resolve("22098:forced:1", [SPEARMAN]);
+    expect(run.options()).toEqual(["discard", "attack"]);
+    expect(run.opened).toBe(true);
   });
 });
 
@@ -132,7 +150,7 @@ describe("how the table tells a search", () => {
 
   it("puts the result first, and tells a second search of the move in one short text", () => {
     const { lean, full } = momentsOf(table.state, table.state, [found(0, [], "event"), found(1, [], "ally")], { card: (id) => id });
-    expect(lean).toEqual({ title: "No event card", tone: "plain", lines: [{ text: "Player 1 searched the deck", mark: null }, { text: "Player 2: No ally card", mark: null }], search: "Player 1: No event card" });
+    expect(lean).toEqual({ title: "No event card", tone: "plain", lines: [{ text: "Player 1 searched the deck", mark: null }, { text: "Player 2: No ally card", mark: null }], search: "Player 1: No event card · Player 2: No ally card" });
     expect(full?.lines.map((line) => line.text)).toEqual(["Player 1 searched the deck", "No ally card", "Player 2 searched the deck"]);
   });
 
