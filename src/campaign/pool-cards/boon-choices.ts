@@ -15,6 +15,42 @@ export function boonKey(seat: number, code: string): string {
   return `${seat}:${code}`;
 }
 
+// Deadmen's Dike's Resolution once logged its two boons `afterHand`, which neither card prints (10166:B:1): a log written so is dealt as any boon of the pool.
+const LOGGED_AFTER_HAND_IN_ERROR = new Set(["10157", "10167"]);
+
+const isStrayMark = (card: PoolCard): boolean => card.afterHand === true && LOGGED_AFTER_HAND_IN_ERROR.has(card.code);
+
+/** The pool as it is dealt: the two boons without the mark. */
+export function withoutStrayAfterHand(pool: readonly PoolCard[]): PoolCard[] {
+  return pool.map((card) => {
+    if (!isStrayMark(card)) return card;
+    const { afterHand: _stray, ...rest } = card;
+    return rest;
+  });
+}
+
+/** Whether a deal before BOON_DEAL_VERSION kept this boon out of its seat's search: the log marks it `afterHand` in error. */
+export function wasMarkedInError(listed: readonly PoolCard[], code: string, seat: number, seatCount: number): boolean {
+  return listed.some((card) => card.code === code && isStrayMark(card) && poolSeat(card, seatCount) === seat);
+}
+
+/**
+ * Fits the stored answers of an older deal to a search as it now stands, for its Restart: a seat that was not asked then answers "skip", the answer of a
+ * seat that is not asked now is dropped, and a card the search no longer offers reads as "skip". `before` and `now` are the cards offered then and now.
+ */
+export function fitOldAnswer(answers: string[], before: readonly string[], now: readonly string[]): void {
+  const [next] = answers;
+  if (now.length === 0) {
+    if (before.length > 0) answers.shift();
+  } else if (before.length === 0) answers.unshift("skip");
+  else if (next != null && !now.includes(next) && before.includes(next)) answers[0] = "skip";
+}
+
+/** Whether the card has a Setup line of its own, which takes it out of the deck before the starting hand (mec109.setup). */
+export function hasSetupLine(effects: readonly Effect[], code: string): boolean {
+  return effects.some((effect) => effect.cardCode === code && effect.timing === "setup");
+}
+
 // The seat a pool card is dealt to: the seat it was recorded for, or the last seat when the game has fewer.
 export function poolSeat(card: PoolCard, seatCount: number): number {
   return Math.min(card.seat ?? 0, seatCount - 1);

@@ -21,6 +21,11 @@ const ID = "deadmens-dike";
 const THAURDIR = "09033";
 const HERO = "dh1";
 const at = (layout: Layout = {}) => tableFromLayout(ID, { stage: "09073", phase: "Refresh", ...layout });
+// 10167 goes on Amarthiúl only: the stand-in hero is given his name.
+const asAmarthiul = (t: ReturnType<typeof at>): ReturnType<typeof at> => {
+  t.cards.set(HERO, { ...t.cards.get(HERO)!, name: "Amarthiúl" });
+  return t;
+};
 type Table = ReturnType<typeof at>;
 const rest = (state: ScenarioState, ctx: Table["ctx"]): ScenarioState => settle({ ...state, window: null, mode: "stopped" }, ctx, []);
 // A seat's deck, emptied: the cards stay in the state, out of the deck list.
@@ -126,7 +131,7 @@ describe("09040:A:1 hears the Actions and Responses a player triggers", () => {
   const trigger = (state: ScenarioState, t: Table, code: string) => legalIntents(state, t.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === idOf(state, code));
 
   it("09040:A:1 discards the top card of the deck of the player who triggers an Action, once", () => {
-    const t = gate({ attached: [{ code: "10167", to: HERO }] });
+    const t = asAmarthiul(gate({ attached: [{ code: "10167", to: HERO }] }));
     // The Action readies its hero, so it is offered only while the hero is exhausted (rr.triggered-ability).
     const tired = updateCard(t.state, idOf(t.state, HERO), { exhausted: true });
     const intent = trigger(tired, t, "10167");
@@ -158,7 +163,7 @@ describe("09040:A:1 hears the Actions and Responses a player triggers", () => {
   });
 
   it("09040:A:1 is not in force while Deadmen's Gate is in the staging area, not active", () => {
-    const t = at({ phase: "Planning", staging: ["09040"], heroResources: 3, deckOf: ["filler", "filler"], attached: [{ code: "10167", to: HERO }] });
+    const t = asAmarthiul(at({ phase: "Planning", staging: ["09040"], heroResources: 3, deckOf: ["filler", "filler"], attached: [{ code: "10167", to: HERO }] }));
     const tired = updateCard(t.state, idOf(t.state, HERO), { exhausted: true });
     const intent = trigger(tired, t, "10167");
     expect(intent).toBeTruthy();

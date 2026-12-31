@@ -7,12 +7,13 @@ import type { PlayerIntent } from "../rules/core/intents.ts";
 import type { StartScenario } from "../rules/setup/setup.ts";
 
 import { checkState, restoredState, STATE_VERSION, migrateState } from "../rules/engine/state-version.ts";
+import { BOON_DEAL_VERSION } from "../rules/engine/version.ts";
 
-import { briefing, checklistPlan, startFor, type Briefing, type BriefingInput, type BriefingSeat } from "./briefing.ts";
+import { briefing, checklistPlan, startFor, type Briefing, type BriefingInput, type BriefingSeat, restartedChoices } from "./briefing.ts";
 import { applyResolution } from "./log.ts";
 import { usableCheckpoint, type Checkpoint } from "./checkpoint.ts";
 import { tableDigest } from "./digest.ts";
-import { beginActive, dropLastIntent, fullChecks, oldBase, openingOf, rebased, recordIntent, replay, replayAccepted, restamped, stampedWorld, staleReason, type ActiveScenario, type Rebase, type ReplayObserver } from "./replay.ts";
+import { beginActive, dropLastIntent, ENGINE_VERSION, fullChecks, oldBase, openingOf, rebased, recordIntent, replay, replayAccepted, restamped, stampedWorld, staleReason, type ActiveScenario, type Rebase, type ReplayObserver } from "./replay.ts";
 import type { Save, StoredLoadout } from "./save.ts";
 import { NO_COPY_LIMITS } from "./wilderland.ts";
 import { dealtCodes, logCodes, worldHash, type World } from "./world.ts";
@@ -40,6 +41,7 @@ function inputOf(save: Save, world: World, loadout: StoredLoadout): BriefingInpu
     acceptPenalty: loadout.acceptPenalty,
     modeCard: loadout.modeCard,
     ...poolChoicesOf(loadout),
+    ...((loadout.engine ?? 0) < BOON_DEAL_VERSION ? { legacyBoonDeal: true } : {}),
   };
 }
 
@@ -53,11 +55,13 @@ export type DealResult = { ok: true; save: Save } | { ok: false; briefing: Brief
 // Deals the scenario: the briefing must be dealable. The save gets the loadout and an open scenario with no intents; the
 // log is not touched until the scenario is won. The caller keeps the result with a write.
 export function deal(save: Save, world: World, loadout: StoredLoadout, seed: number, startedAt?: number): DealResult {
-  const input = inputOf(save, world, loadout);
+  // The deal is marked with its engine version, so it replays by the same boon rules after an update.
+  const marked: StoredLoadout = { ...loadout, engine: ENGINE_VERSION };
+  const input = inputOf(save, world, marked);
   const result = briefing(input);
   if (!result.dealable) return { ok: false, briefing: result };
   const start = startFor(input, seed);
-  return { ok: true, save: { ...save, loadout, active: beginActive(start, worldHash(world, savedCodes(save, loadout)), startedAt) } };
+  return { ok: true, save: { ...save, loadout: marked, active: beginActive(start, worldHash(world, savedCodes(save, marked)), startedAt) } };
 }
 
 // `stamp` is the game to write once when the replay left it different from what was stored: a stale one that every move matched,
@@ -161,7 +165,12 @@ export function continueSave(save: Save, world: World, checkpoint: Checkpoint | 
 
 // Restart: deals the scenario again with the stored loadout and a new seed. The log and the decks stay, as they do on a drop.
 export function restartSave(save: Save, world: World, seed: number, startedAt?: number): DealResult | { ok: false; briefing: null } {
-  return save.loadout ? deal(save, world, save.loadout, seed, startedAt) : { ok: false, briefing: null };
+  const { loadout } = save;
+  if (!loadout) return { ok: false, briefing: null };
+  // A deal older than the boon rules answered other searches: its answers are fitted to these before it is dealt.
+  const old = (loadout.engine ?? 0) < BOON_DEAL_VERSION;
+  const fitted = old ? { ...loadout, choices: restartedChoices(inputOf(save, world, { ...loadout, engine: ENGINE_VERSION })) } : loadout;
+  return deal(save, world, fitted, seed, startedAt);
 }
 
 // Drops the open scenario and keeps everything else.

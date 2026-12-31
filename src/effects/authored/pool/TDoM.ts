@@ -32,16 +32,16 @@ export const RECORDS: readonly Effect[] = [
   {"id":"41049:action:2","cardCode":"41049","lines":["41049:A:3"],"timing":"action","instructions":[{"verb":"Draw","amount":1}]},
   // The Adaptations (boons): the attached hero gains a resource icon; an Action usable once per campaign (the use goes to the Campaign Log's `usedOnce`).
   // 41044 The Fervor of Lore: 3 cards discarded from hand heal all damage from a hero.
-  {"id":"41044:constant:1","cardCode":"41044","lines":["41044:A:2"],"timing":"constant","instructions":[{"verb":"GrantIcon","sphere":"lore"}]},
+  {"id":"41044:constant:1","cardCode":"41044","lines":["41044:A:2"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"}},{"verb":"GrantIcon","sphere":"lore"}]},
   {"id":"41044:action:1","cardCode":"41044","lines":["41044:A:3"],"timing":"action","limit":ONCE_PER_CAMPAIGN,"condition":{"kind":"all","conditions":[{"kind":"count","pick":{"type":"card","control":"you","from":"hand"},"min":3},{"kind":"canPick","pick":DAMAGED_HERO}]},"instructions":[{"verb":"DiscardFromHand","amount":3},{"verb":"Pick","pick":DAMAGED_HERO},{"verb":"Heal","all":true,"target":"picked"}]},
   // 41045 The Might of Tactics: 1 damage to the attached hero deals 3 damage to an enemy engaged with the player.
-  {"id":"41045:constant:1","cardCode":"41045","lines":["41045:A:2"],"timing":"constant","instructions":[{"verb":"GrantIcon","sphere":"tactics"}]},
+  {"id":"41045:constant:1","cardCode":"41045","lines":["41045:A:2"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"}},{"verb":"GrantIcon","sphere":"tactics"}]},
   {"id":"41045:action:1","cardCode":"41045","lines":["41045:A:3"],"timing":"action","limit":ONCE_PER_CAMPAIGN,"condition":{"kind":"canPick","pick":ENGAGED_ENEMY},"instructions":[{"verb":"DamageCard","amount":1,"target":"host"},{"verb":"Pick","pick":ENGAGED_ENEMY},{"verb":"DamageCard","amount":3,"target":"picked"}]},
   // 41046 The Power of Spirit: exhausting the attached hero places 3 progress on a location.
-  {"id":"41046:constant:1","cardCode":"41046","lines":["41046:A:2"],"timing":"constant","instructions":[{"verb":"GrantIcon","sphere":"spirit"}]},
+  {"id":"41046:constant:1","cardCode":"41046","lines":["41046:A:2"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"}},{"verb":"GrantIcon","sphere":"spirit"}]},
   {"id":"41046:action:1","cardCode":"41046","lines":["41046:A:3"],"timing":"action","limit":ONCE_PER_CAMPAIGN,"cost":{"kind":"exhaustHost"},"condition":{"kind":"canPick","pick":{"type":"location","control":"any"}},"instructions":[{"verb":"Pick","pick":{"type":"location","control":"any"}},{"verb":"PlaceProgressOn","amount":3,"target":"picked"}]},
   // 41047 The Secret of Leadership: 1 resource from the attached hero's pool readies a hero.
-  {"id":"41047:constant:1","cardCode":"41047","lines":["41047:A:2"],"timing":"constant","instructions":[{"verb":"GrantIcon","sphere":"leadership"}]},
+  {"id":"41047:constant:1","cardCode":"41047","lines":["41047:A:2"],"timing":"constant","instructions":[{"verb":"AttachesTo","host":{"kind":"hero"}},{"verb":"GrantIcon","sphere":"leadership"}]},
   {"id":"41047:action:1","cardCode":"41047","lines":["41047:A:3"],"timing":"action","limit":ONCE_PER_CAMPAIGN,"cost":{"kind":"resources","amount":1,"from":"host"},"condition":{"kind":"canPick","pick":EXHAUSTED_HERO},"instructions":[{"verb":"Pick","pick":EXHAUSTED_HERO},{"verb":"Ready","target":"picked"}]},
 ];
 

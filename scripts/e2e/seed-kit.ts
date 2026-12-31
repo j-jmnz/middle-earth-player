@@ -56,12 +56,13 @@ export function playDealt(
 }
 
 /** Deals `save` with `loadout` and `seed` as the briefing does and resumes it as the table does: the opening state and its context, before any intent. Throws when the deal or the resume is refused. */
-function dealOpen(world: World, save: Save, loadout: StoredLoadout, seed: number): { state: ScenarioState; ctx: ReduceContext } {
+function dealOpen(world: World, save: Save, loadout: StoredLoadout, seed: number): { loadout: StoredLoadout; state: ScenarioState; ctx: ReduceContext } {
   const dealt = deal(save, world, loadout, seed);
   if (!dealt.ok) throw new Error(dealt.briefing.problems.map((problem) => problem.message).join(" "));
   const resumed = resume(dealt.save, world);
   if (!resumed.ok) throw new Error(resumed.reason);
-  return { state: resumed.state, ctx: contextOf(world) };
+  // The loadout as the deal stored it: a fixture keeps the engine version its game was dealt on.
+  return { loadout: dealt.save.loadout ?? loadout, state: resumed.state, ctx: contextOf(world) };
 }
 
 /** Plays `from` with `answer` until the scenario is lost or its stage is cleared, `stop` says so, or `limit` intents; throws when the reducer refuses an answer. */
@@ -135,7 +136,7 @@ export function dealSeed<S extends 1 | 2>(spec: SeedSpec<S>, seed: number): Deal
   const world = loadWorld(catalog, campaign, scenario, EFFECTS, [...dealt.flatMap((seat) => [...seat.heroes, ...seat.deck]), ...logCodes(log), ...(spec.codes ?? [])]);
   // The Campaign Setup's offers are declined as many times as it asks (test/harness/setup-answers.ts), unless the spec gives its own answers or a loadout.
   const loadout: StoredLoadout = spec.loadout ?? { scenarioId: scenario.id, difficulty: "Easy", seats, ringBearer: null, choices: [...(spec.choices ?? skippedSetupAnswersOf(world, seats, log))], acceptPenalty: false };
-  return { loadout, ...dealOpen(world, spec.log ? { ...save, log: spec.log } : save, loadout, seed) };
+  return dealOpen(world, spec.log ? { ...save, log: spec.log } : save, loadout, seed);
 }
 
 /** Plays seed `seed` of the saved decklists, Easy, from a blank save (or the save carrying `log`), until the game ends or `stop` says so. */
