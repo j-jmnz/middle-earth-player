@@ -150,7 +150,7 @@ export type PrintedCard = {
   doomedWord: boolean;
   // The printed type line ("Objective Ally", "Ship-objective"), empty where the source gives none; the table's preview names an objective by it.
   typeName: string;
-  // The copies the card allows in a deck, when the catalog states it (rr.deckbuilding; read by AddEventsToHand, 40009:B:2). Absent where the engine never needs it.
+  // The copies the card allows in a deck, when the catalog states it (rr.deckbuilding). The searches of the collection that add a card read it (40009:B:2, 301002:A:1, 506078:A:1). Carried by events, and by allies limited to fewer than three; absent elsewhere.
   deckLimit?: number | null;
   // Null for a card that is not a ship.
   ship: ShipKind | null;

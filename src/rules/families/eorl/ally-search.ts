@@ -14,6 +14,8 @@ import { choose } from "../misc/collection.ts";
 import { markPicked } from "../play/refs.ts";
 
 const MOST_COPIES = 3;
+// A Setup resolves before round 1 begins (rr.setup), where the state still counts round 0: a cost cut taken there is for the first round.
+const FIRST_ROUND = 1;
 
 type TakeAlly = Extract<Instruction, { verb: "TakeAllyFromCollection" }>;
 
@@ -41,5 +43,5 @@ export function takeAllyFromCollection(state: ScenarioState, instruction: TakeAl
   if (instruction.picked === true) return markPicked(moveCard(picked.state, picked.chosen, { zone: "setAside" }), picked.chosen);
   const next = moveCard(picked.state, picked.chosen, { zone: "hand", seat });
   if (instruction.reduceCost == null) return next;
-  return addDiscount(next, stackingDiscount(seat, focus.sourceId, { amount: instruction.reduceCost, until: "used", round: next.round, cardId: picked.chosen }));
+  return addDiscount(next, stackingDiscount(seat, focus.sourceId, { amount: instruction.reduceCost, until: "used", round: Math.max(FIRST_ROUND, next.round), cardId: picked.chosen }));
 }
