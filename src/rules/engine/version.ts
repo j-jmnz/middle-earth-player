@@ -326,10 +326,11 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 116, scenarios: "all", note: "Merry (Tactics) can ready any other character that took part in the attack, also a ranged character of another player. Pallando can ready an Istari hero of any player." },
   { version: 116, scenarios: "all", note: "Thicket of Spears, Shadows Give Way, Reinforcements and The Great Hunt cost at least 3 resources, 1 from each of 3 heroes, also when another card lowers their cost or plays them. Before, Good Meal made it impossible to pay for them, and Silent Mist or Book of Eldacar let one hero pay it all. Played at no cost, they need no hero's resources." },
   { version: 117, scenarios: ["the-passage-of-the-marshes"], note: "The Shadow effect of A Fell Light returns the topmost Undead enemy in the encounter discard pile to the staging area. Before, the enemy stayed in the discard pile." },
-  { version: 118, scenarios: ["the-redhorn-gate"], note: "Only a quest card can make Caradhras the active location. Before, West Road Traveller, Thrór's Map, South Away! and The Hidden Way could do it as well." },
+  { version: 118, scenarios: "all", note: "Widfast's Setup offers every Creature ally, and the one you take costs 2 less in the first round. Aragorn's Setup also offers every Title. A Farthing search no longer offers Grip, Fang or Wolf when you hold one." },
+  { version: 119, scenarios: ["the-redhorn-gate"], note: "Only a quest card can make Caradhras the active location. Before, West Road Traveller, Thrór's Map, South Away! and The Hidden Way could do it as well." },
 ];
 
-export const ENGINE_VERSION = 118;
+export const ENGINE_VERSION = 119;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
