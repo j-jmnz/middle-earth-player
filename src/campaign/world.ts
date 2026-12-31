@@ -5,6 +5,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { collectionVerbs, type Effect } from "../catalog/boundary.ts";
 import { contentVersion } from "../catalog/content-hash.ts";
+import { traitTokens } from "../catalog/deck-rules.ts";
 import type { DeckSaveCard } from "../catalog/deck-save.ts";
 import { cards } from "../catalog/schema.ts";
 import { campaignGameCodes, recordInstructions, scenarioCards, type AnyScenarioData, type CampaignData } from "../catalog/scenario-data.ts";
@@ -37,8 +38,25 @@ const sortedEntries = <V>(map: ReadonlyMap<string, V> | undefined): [string, V][
 // The last hash computed for a world: its key (the codes it covered) and the number. A world is hashed for one set of codes in practice (the game's).
 const HASHES = new WeakMap<World, { key: string; hash: number }>();
 
+// The loaded cards the records of these codes can take without naming a code (the treasures, the heroes, and by type or Trait): loadWorld loads all of them, so a
+// world loaded for more decks holds the same ones.
+function sweptCodes(world: World, codes: ReadonlySet<string>): string[] {
+  const treasures = namesTreasures(world.effects, codes);
+  const heroes = namesCollection(world.effects, codes);
+  const searches = { event: searched(world.effects, codes, "event"), ally: searched(world.effects, codes, "ally"), attachment: searched(world.effects, codes, "attachment") };
+  const swept = (card: PrintedCard): boolean => {
+    if (treasures && card.campaignKind === "treasure") return true;
+    if (!world.deckFacts?.get(card.code)?.deckLegal) return false;
+    if (card.type === "hero") return heroes;
+    if (card.type !== "event" && card.type !== "ally" && card.type !== "attachment") return false;
+    const { any, traits } = searches[card.type];
+    return any || card.traits.some((trait) => traits.has(trait));
+  };
+  return [...world.cards.values()].filter(swept).map((card) => card.code);
+}
+
 // What a replay of a game reads, as a number: the printed rows of the codes the game can reach (gameCodes: the scenario's, plus `extra`, the
-// codes of the loadout and the log, which is what the table's open loads and what a deal stamps), the scenario and the campaign data, and the effect
+// codes of the loadout and the log, which is what the table's open loads and what a deal stamps; and the cards its records search the collection for, sweptCodes), the scenario and the campaign data, and the effect
 // records of those codes. A save stamps it (ActiveScenario.world) and the table compares it on open, so a card, a scenario or a record that is not in
 // this game never moves it, and a world loaded for a briefing (every saved deck) gives the number the table's world gives. The codes are sorted, so it does
 // not depend on the order a Map was filled in. Computed once for a world and a set of codes.
@@ -47,6 +65,8 @@ export function worldHash(world: World, extra: Iterable<string> = []): number {
   const key = [...codes].sort().join("\0");
   const known = HASHES.get(world);
   if (known?.key === key) return known.hash;
+  // A new card among those a search can take moves the ids a saved Choose names.
+  for (const code of sweptCodes(world, codes)) codes.add(code);
   const within = <V>(map: ReadonlyMap<string, V> | undefined) => sortedEntries(map).filter(([code]) => codes.has(code));
   const effects = world.effects.filter((effect) => codes.has(effect.cardCode));
   const hash = contentVersion([world.campaign, world.scenario, within(world.cards), within(world.sets), within(world.deckFacts), within(world.copies), effects]);
@@ -153,9 +173,8 @@ function namesCollection(effects: readonly Effect[], codes: ReadonlySet<string>)
   });
 }
 
-// The deck-legal cards of one type that the records of these cards search the collection for (`collection: "event" | "ally" | "attachment"`, src/catalog/verb-flags.ts): the app tracks no collection, so that is the pool.
-// A verb with a `trait` takes the cards with that Trait (Widfast's Creature allies, Aragorn's Title); one without takes every card of the type (Silent Mist, Without My Hat). Rows already loaded are left out.
-function collectionRows<TRun>(catalog: BaseSQLiteDatabase<"sync", TRun>, effects: readonly Effect[], codes: ReadonlySet<string>, type: "event" | "ally" | "attachment", loaded: readonly { code: string }[]): CatalogRow[] {
+// What the records of these cards search the collection for in one card type: every card of it (`any`), or those with one of the Traits.
+function searched(effects: readonly Effect[], codes: ReadonlySet<string>, type: "event" | "ally" | "attachment"): { any: boolean; traits: ReadonlySet<string> } {
   const verbs = collectionVerbs(type);
   const traits = new Set<string>();
   let any = false;
@@ -167,9 +186,16 @@ function collectionRows<TRun>(catalog: BaseSQLiteDatabase<"sync", TRun>, effects
       else any = true;
     });
   }
+  return { any, traits };
+}
+
+// The deck-legal cards of one type that the records of these cards search the collection for (`collection: "event" | "ally" | "attachment"`, src/catalog/verb-flags.ts): the app tracks no collection, so that is the pool.
+// A verb with a `trait` takes the cards with that Trait (Widfast's Creature allies, Aragorn's Title); one without takes every card of the type (Silent Mist, Without My Hat). Rows already loaded are left out.
+function collectionRows<TRun>(catalog: BaseSQLiteDatabase<"sync", TRun>, effects: readonly Effect[], codes: ReadonlySet<string>, type: "event" | "ally" | "attachment", loaded: readonly { code: string }[]): CatalogRow[] {
+  const { any, traits } = searched(effects, codes, type);
   if (!any && traits.size === 0) return [];
   const have = new Set(loaded.map((row) => row.code));
-  return catalog.select().from(cards).where(and(eq(cards.typeCode, type), eq(cards.deckLegal, true))).all().filter((row) => !have.has(row.code) && (any || [...traits].some((trait) => (row.traits ?? "").includes(`"${trait}"`))));
+  return catalog.select().from(cards).where(and(eq(cards.typeCode, type), eq(cards.deckLegal, true))).all().filter((row) => !have.has(row.code) && (any || traitTokens(row.traits).some((trait) => traits.has(trait))));
 }
 
 // Whether a card among these codes has a record, at any depth, with a verb that draws from the treasures of the catalog (`collection: "treasure"`, src/catalog/verb-flags.ts).
