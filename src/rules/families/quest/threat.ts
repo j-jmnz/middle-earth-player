@@ -4,6 +4,7 @@
 // a failed quest raises (waived by Doom Hangs Still and Ever Onward, and held back while a Response to the failed quest could
 // still waive it), threat raised by encounter and quest cards (Elfhelm), the starting threat level (Aragorn) and a card that
 // keeps its player in the game at the threat elimination level (Favor of the Valar).
+import { unblanked } from "../attachments/hold.ts";
 import { questThreatCut } from "../fellsummer/quest-threat.ts";
 import type { Cause } from "../../core/cause.ts";
 import { currentCause, ruleCause, UNATTRIBUTED } from "../../core/cause.ts";
@@ -130,7 +131,7 @@ function savingSeats(state: ScenarioState, ctx: ReduceContext): number[] {
       (card) =>
         card.controller === seat &&
         inPlay(card.zone) &&
-        effectsOf(ctx, card.code).some((effect) => effect.timing === "forced" && effect.trigger === "wouldBeEliminated" && (!effect.condition || holds(state, effect.condition, { actor: seat, sourceId: card.id, returned: 0 }, ctx))),
+        unblanked(state, card.id, effectsOf(ctx, card.code), ctx.cards).some((effect) => effect.timing === "forced" && effect.trigger === "wouldBeEliminated" && (!effect.condition || holds(state, effect.condition, { actor: seat, sourceId: card.id, returned: 0 }, ctx))),
     ),
   );
 }

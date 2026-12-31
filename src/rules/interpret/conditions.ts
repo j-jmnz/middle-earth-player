@@ -1,5 +1,6 @@
 // Rules: bts.valour (data/rules/entries.json): the `threat` condition marked `valour` holds from 40 threat, from 80 while the main quest has Dire (mec113.dire).
 // `holds` is the dispatcher: a family's hook is asked first, then the handler of the condition's kind. The handlers are module-level tables by what they read (condition-kinds/: a new kind goes in the file that reads what it reads, and the type checks that every kind has one). The handlers that read a card's Traits or call `holds` are here, since the Trait readers below call `holds` too.
+import { textBlank, unblanked } from "../families/attachments/hold.ts";
 import type { Condition } from "../../catalog/boundary.ts";
 import { headOf, inAreaOf, isolatedAreas } from "../families/breaking/areas.ts";
 import { withTwin } from "../families/nightmare/guards.ts";
@@ -116,10 +117,11 @@ function grants(state: ScenarioState, id: string, ctx: ReduceContext): { trait?:
     const attachment = state.cards[attachmentId];
     if (!attachment) continue;
     // A hero card attached to Thorongil lends its host its resource icon (families/misc/text.ts).
-    const lent = attachment.lends ? state.cards[attachment.lends] : undefined;
+    // A blank text box gives its host nothing (rr.blank): no Trait, no icon, no lent icon.
+    const lent = attachment.lends && !textBlank(state, attachmentId, ctx.cards) ? state.cards[attachment.lends] : undefined;
     const lentSphere = lent ? printedOf(ctx.cards, lent.code).sphere : null;
     if (lentSphere && lentSphere !== "neutral" && lentSphere !== "fellowship" && lentSphere !== "baggins") found.push({ sphere: lentSphere });
-    for (const effect of effectsOf(ctx, attachment.code)) {
+    for (const effect of unblanked(state, attachmentId, effectsOf(ctx, attachment.code), ctx.cards)) {
       if (effect.timing !== "constant") continue;
       // Only a record that grants a trait or an icon is read here: another record's condition may itself ask for a trait (Esquire of Gondor, 145015:A:4), which would read this one again.
       if (!effect.instructions.some((instruction) => instruction.verb === "GrantTrait" || instruction.verb === "GrantIcon")) continue;

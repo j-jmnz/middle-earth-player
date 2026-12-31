@@ -1,5 +1,6 @@
 // Rules: rr.attachment-cards, alep.faq-309037, alep.faq-309046 (data/rules/entries.json); ledger lines 309039:A:1, 309046:A:1.
 // What bars a card from entering play: `CannotEnterUnless` ("Cannot enter play unless Fulfil Your Oath is in the victory display", the Oathbreaker allies), and the cap on Wall cards one player controls ("You cannot control more than 2 Wall cards", Ring Wall A: `ControlLimit`).
+import { textBlank } from "../attachments/hold.ts";
 import type { ScenarioState } from "../../core/state.ts";
 import { inPlay } from "../../core/state.ts";
 import { hasTrait, holds } from "../../interpret/conditions.ts";
@@ -10,7 +11,9 @@ import { effectsOf } from "../../windows/listen.ts";
 /** The ControlLimit rules a seat is under: those of the entering card and of every card the seat controls in play. */
 function limitsOf(state: ScenarioState, cardId: string, seat: number, ctx: ReduceContext): { trait: string; max: number }[] {
   const found: { trait: string; max: number }[] = [];
-  const codes = new Set([state.cards[cardId]?.code ?? "", ...Object.values(state.cards).filter((other) => inPlay(other.zone) && other.controller === seat).map((other) => other.code)]);
+  // The card entering, and each card the seat controls in play whose text box is not blank (rr.blank).
+  const held = Object.values(state.cards).filter((other) => inPlay(other.zone) && other.controller === seat && !textBlank(state, other.id, ctx.cards));
+  const codes = new Set([state.cards[cardId]?.code ?? "", ...held.map((other) => other.code)]);
   for (const code of codes) {
     for (const effect of effectsOf(ctx, code)) {
       if (effect.timing !== "constant") continue;
