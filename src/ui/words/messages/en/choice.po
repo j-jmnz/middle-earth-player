@@ -200,6 +200,18 @@ msgid "chChooseHost"
 msgstr "Choose where to play it."
 
 #. js-lingui-explicit-id
+msgid "chIntoStaging"
+msgstr "It goes into the staging area."
+
+#. js-lingui-explicit-id
+msgid "chIntoPlayArea"
+msgstr "It goes into your play area."
+
+#. js-lingui-explicit-id
+msgid "chOnThreatDial"
+msgstr "It goes on your threat dial. Your play area stands for it."
+
+#. js-lingui-explicit-id
 msgid "chCostsNothing"
 msgstr "It costs nothing."
 

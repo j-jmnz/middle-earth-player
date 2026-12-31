@@ -15,10 +15,10 @@ import { shortcutSheet } from "../../ui/web/shortcut-sheet-store";
 import { stopsAskOpen, stopsPanel, tableAdvance } from "../../ui/web/stops-store";
 import { tableKey, type TableKey } from "../../ui/web/table-shortcuts";
 import { playLayers } from "../../play/chrome/back-steps";
-import { coverDocks, pressDock } from "../../play/choice/dock/web/dock-slots";
+import { coverDocks, pressDock, type DockSlot } from "../../play/choice/dock/web/dock-slots";
 import { relayed } from "../../play/canvas/table-keys";
 import { endConfirm, handState, registerHandGate, runHand } from "../../play/canvas/web/hand-keys";
-import { registerPadRoute, type PadFront } from "../../play/canvas/web/pad-table";
+import { pickLoneZone, registerPadRoute, type PadFront } from "../../play/canvas/web/pad-table";
 import type { BackLayers } from "../../play/chrome/back";
 import { routeKey, tableOpen } from "./web/table-key-route";
 import { revealWaitStore } from "../../play/motion/reveal-wait-store";
@@ -59,6 +59,11 @@ function frontOf(a: TableBackArgs): PadFront {
   return revealWaitStore.getState().next != null && tableOpen({ advance, layers }) ? "reveal" : null;
 }
 
+// A button of the dock by its key. While the primary waits for the one zone a card can go into, its key picks that zone, so Enter, Enter goes on to the payment.
+function pressAnswer(slot: DockSlot): void {
+  if (!pressDock(slot) && slot === "primary") pickLoneZone();
+}
+
 function run(a: TableBackArgs, key: TableKey | null, isRelayed: boolean, itself: () => void, phone: Phone): void {
   // Enter's confirm is used once, whether it pressed the primary or found the sheet gone.
   if (key?.kind === "confirm") endConfirm();
@@ -79,8 +84,7 @@ function run(a: TableBackArgs, key: TableKey | null, isRelayed: boolean, itself:
   else if (route.kind === "progress") a.advance.close();
   else if (route.kind === "reveal") revealWaitStore.getState().next?.();
   else if (route.kind === "hand") runHand(route.act);
-  else if (route.kind === "confirm") pressDock("primary");
-  else pressDock(route.slot);
+  else pressAnswer(route.kind === "confirm" ? "primary" : route.slot);
 }
 
 /** Registers the hardware Back and returns the root's `onKeyDown`, with the computer's keys. */

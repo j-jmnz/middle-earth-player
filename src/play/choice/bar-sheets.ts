@@ -6,7 +6,7 @@ import { playsOntoHost, printedOf } from "../../rules/core/printed.ts";
 import { flagged } from "../../rules/core/state.ts";
 import { flagStandingWords } from "../words/scenarios/ring-maker/fords-table.ts";
 import { hostTarget } from "../store/selection.ts";
-import { questSeat } from "../store/selectors.ts";
+import { questSeat, type ZoneId } from "../store/selectors.ts";
 import { questStatOf, stagingThreat } from "../../rules/quest/quest.ts";
 import type { PlayerIntent, LegalIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { legalTargets, mustCommitMissing } from "../../rules/engine/reduce.ts";
@@ -259,18 +259,21 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
     return asked ? { next: pay(id, asked) } : { intent: at(id) };
   };
   // A host that is a zone is picked by a tap in it, as a drop there picks it.
-  const zoned = (id: string) => {
+  const zoned = (id: string): { zone?: ZoneId } => {
     const target = hostTarget(game, id);
     return target?.kind === "zone" ? { zone: target.zone } : {};
   };
   if (playsOntoHost(printed) && hostId == null) {
     const hosts = legalTargets(game, { type: "PlayCard", cardId }, ctx);
+    // The one place it can go, when that place is a zone of this table: the note names it, as the row in List does.
+    const only = hosts.length === 1 && hosts[0] ? zoned(hosts[0]).zone : undefined;
+    const into = only === "staging" ? w.chIntoStaging : only && playIntoRule(ctx, instance.code)?.into === "threatDial" ? w.chOnThreatDial : only ? w.chIntoPlayArea : null;
     return {
       kind: "pick",
       key: `play:${cardId}`,
       step: step(game),
       title: w.chPlay({ name }),
-      note: said(hosts.length === 0 ? w.chNoHost : hosts.every((id) => game.cards[id] != null) ? w.chTapHost : w.chChooseHost),
+      note: said(hosts.length === 0 ? w.chNoHost : hosts.every((id) => game.cards[id] != null) ? w.chTapHost : (into ?? w.chChooseHost)),
       verb: w.chAttachTo,
       options: hosts.map((id) => ({ ...option(game, names, id), ...zoned(id), ...onto(id) })),
       primary: null,

@@ -12,7 +12,7 @@ import type { SlotNumbers } from "../cards/card-effects.ts";
 import type { Clock } from "../motion/card-motion.native.tsx";
 import type { BackImages, Fonts, TokenImages } from "./pieces.native.tsx";
 import type { CardSlot } from "../layout/layout.ts";
-import { shownBounds } from "../layout/hits.ts";
+import { inZone, shownBounds } from "../layout/hits.ts";
 import type { AvatarStats } from "../cards/avatar/avatar-stats.ts";
 import { besideBand, litStat } from "./band/stat-band.ts";
 import { footStop } from "./badge-room.ts";
@@ -126,7 +126,7 @@ export const pickedCount = (slot: CardSlot, ctx: PieceContext) => ctx.highlight.
 // A look (a Sailing test's, or Discover's) veils staging, the engagement area and the play area under the strip (docs/design-system-table.md, The Sailing test); the cards the banner's beat rings stand above the veil.
 const veiledByLook = (slot: CardSlot, ctx: PieceContext) => ctx.looking && slot.success == null && slot.kind !== "pile" && !ctx.beating.has(slot.id) && (slot.zone === "staging" || slot.zone === "engaged" || slot.zone === "play");
 // A card in a zone the open moment asks about stays lit: it is part of the zone, and a tap on it picks the zone (layout/hits.ts, hitZone).
-const inAskedZone = (slot: CardSlot, ctx: PieceContext) => ctx.highlight.zones.some((item) => item.zone === slot.zone);
+const inAskedZone = (slot: CardSlot, ctx: PieceContext) => ctx.highlight.zones.some((item) => inZone(slot, item.zone));
 export const isDimmed = (slot: CardSlot, ctx: PieceContext) =>
   (ctx.highlight.dimOthers && !isTappable(slot, ctx) && !inAskedZone(slot, ctx) && pickedCount(slot, ctx) === 0) || ctx.highlight.muted.has(slot.id) || veiledByLook(slot, ctx);
 
@@ -271,6 +271,7 @@ const SLOT_FIELDS = Object.keys({
   points: true,
   faded: true,
   covered: true,
+  onDeck: true,
   underRow: true,
   bare: true,
   statBand: true,

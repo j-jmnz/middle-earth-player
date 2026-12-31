@@ -26,7 +26,7 @@ import { sphereIcon } from "../../ui/icon-map.ts";
 import { HandScrub } from "./hand-scrub.native.tsx";
 import { useTableGestures } from "./hand-gestures.native.ts";
 import { tableLayout, type CardSlot, type Rect } from "../layout/layout.ts";
-import { slotBounds } from "../layout/hits.ts";
+import { slotBounds, zoneRect } from "../layout/hits.ts";
 import { inHand } from "../layout/slots.ts";
 import type { HalfViews } from "../layout/halves.ts";
 import { bothLayout, engagedZones, halfTally } from "./both/both-layout.ts";
@@ -95,6 +95,11 @@ function heldOf(host: AvatarStats | null, hostId: string, id: string): { encount
   if (id === hostId) return { encounter: host?.kind === "enemy" || host?.kind === "location", sphere: host?.sphere ?? null };
   const held = host?.attachments.find((candidate) => candidate.id === id);
   return { encounter: held?.encounter ?? false, sphere: held?.sphere ?? null };
+}
+
+// A zone that takes the open moment's tap or the dragged card's drop; `picked`: it is the answer picked and not confirmed yet.
+function ZoneOutline({ rect, picked, t, s }: { rect: Rect; picked: boolean; t: TableTokens; s: number }) {
+  return <RoundedRect x={rect.x - 4 * s} y={rect.y - 4 * s} width={rect.w + 8 * s} height={rect.h + 8 * s} r={RADIUS * s * 2} color={t.accent} style="stroke" strokeWidth={(picked ? 3 : 1.5) * s} />;
 }
 
 // A faint word in an empty zone, so the player knows what the space is for. `foot`: the y a card above the zone reaches into it (the staging row's peeks over an empty engagement row); the word stands under it.
@@ -281,7 +286,8 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
 
   // Whose area the staging row is once the table is split between players: the tag at the row's left end, the empty row's word, and the quest strip's seat.
   const owner = seatTag(game, seat);
-  const targetZones = useMemo(() => targets.flatMap((target) => (target.kind === "zone" ? [layout.zones[target.zone]] : [])), [targets, layout]);
+  // The zones outlined, once each: those the open moment asks about, and those the dragged card may be dropped in.
+  const outlined = useMemo(() => [...new Set([...highlight.zones.map((item) => item.zone), ...targets.flatMap((target) => (target.kind === "zone" ? [target.zone] : []))])], [highlight, targets]);
 
   // The Stormcaller's stage wears its number and, while the players are at another stage, the Apart plate.
   const stageFacts = areaFacts(game);
@@ -355,11 +361,8 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           {emptyWords.map(([rect, text, foot]) => (
             <ZoneWord key={`${text}:${rect.x}`} rect={rect} text={text} font={fonts.small} t={t} s={s} {...(foot != null ? { foot } : {})} />
           ))}
-          {asked.map((zone) => (
-            <RoundedRect key={`a${zone.id}`} x={zone.x - 4 * s} y={zone.y - 4 * s} width={zone.w + 8 * s} height={zone.h + 8 * s} r={RADIUS * s * 2} color={t.accent} style="stroke" strokeWidth={(highlight.picked.has(zone.id) ? 3 : 1.5) * s} />
-          ))}
-          {targetZones.map((rect, index) => (
-            <RoundedRect key={`z${index}`} x={rect.x - 4 * s} y={rect.y - 4 * s} width={rect.w + 8 * s} height={rect.h + 8 * s} r={RADIUS * s * 2} color={t.accent} style="stroke" strokeWidth={1.5 * s} />
+          {outlined.map((zone) => (
+            <ZoneOutline key={zone} rect={zoneRect(reachable, zone)} picked={highlight.zones.some((item) => item.zone === zone && highlight.picked.has(item.id))} t={t} s={s} />
           ))}
           {ghosts.map((ghost) => (
             <Leaving key={`ghost:${ghost.slot.id}:${moves.at}`} ghost={ghost} clock={clock}>

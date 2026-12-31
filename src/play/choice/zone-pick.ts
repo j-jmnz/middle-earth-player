@@ -1,6 +1,6 @@
 // The options of a sheet that name a zone of the table and not a card: the staging area a Trap or a Guarded card is played into, or the player's own play area
 // (docs/design-system-table.md, A zone as the answer). The canvas outlines the zone and a tap in it picks the option (layout/hits.ts, hitZone).
-import type { ZoneRect } from "../layout/hits.ts";
+import { zoneRect, type ZoneRect } from "../layout/hits.ts";
 import type { TableLayout } from "../layout/layout.ts";
 import type { Sheet } from "./sheet-types.ts";
 import type { ZoneId } from "../store/selectors.ts";
@@ -20,5 +20,5 @@ export function withZones(sheet: Sheet, onTable: (cardId: string) => boolean): (
 
 /** Where the zones lie on the drawn table, for the outline and the tap. */
 export function zoneRects(layout: TableLayout, picks: readonly ZonePick[]): readonly ZoneRect[] {
-  return picks.map((item) => ({ ...item, ...layout.zones[item.zone] }));
+  return picks.map((item) => ({ ...item, ...zoneRect(layout, item.zone) }));
 }

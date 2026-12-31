@@ -9,7 +9,7 @@ import { playsOntoHost, printedOf } from "../../rules/core/printed.ts";
 import { legalTargets, type LegalIntent, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
 
 import type { TableLayout } from "../layout/layout.ts";
-import type { DropRect } from "../layout/hits.ts";
+import { zoneRect, type DropRect } from "../layout/hits.ts";
 import { TABLE_ZONES, type ZoneId } from "./selectors.ts";
 
 export type DropTarget = { kind: "zone"; zone: ZoneId } | { kind: "card"; cardId: string };
@@ -118,7 +118,7 @@ export function dropRects(layout: TableLayout, targets: readonly DropTarget[]): 
       const slot = layout.slots.find((candidate) => candidate.id === target.cardId && candidate.kind === "card");
       if (slot) cards.push({ x: slot.x, y: slot.y, w: slot.w, h: slot.h, target: targetKey(target) });
     } else {
-      const rect = layout.zones[target.zone];
+      const rect = zoneRect(layout, target.zone);
       if (rect.w > 0 && rect.h > 0) zones.push({ ...rect, target: targetKey(target) });
     }
   }

@@ -4,7 +4,7 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { TableKey } from "../../../ui/web/table-shortcuts.ts";
 import type { CardSlot } from "../../layout/layout.ts";
 import { registerHand, registerHandGate, runHand } from "./hand-keys.ts";
-import { followPad, padCursor, padTable, registerPadCanvas, registerPadRoute, setPadGlow, type PadFront } from "./pad-table.ts";
+import { followPad, padCursor, padTable, pickLoneZone, registerPadCanvas, registerPadRoute, setPadGlow, type PadFront } from "./pad-table.ts";
 import { setPadActive } from "../../../ui/web/gamepad/pad-store.ts";
 
 const slot = (id: string, over: Partial<CardSlot> = {}): CardSlot => ({ id, code: id, zone: "stagingArea", kind: "card", x: 0, y: 0, w: 60, h: 84, exhausted: false, faceDown: false, landscape: false, resources: 0, damage: 0, progress: 0, tilt: 0, count: 0, committed: false, ...over }) as CardSlot;
@@ -62,6 +62,32 @@ describe("the table on a gamepad", () => {
     expect(padCursor.getState()).toEqual({ id: "staging", box: { x: 100, y: 0, w: 400, h: 100 } });
     padTable.press("a");
     expect(ran).toEqual(["tap staging"]);
+  });
+
+  it("picks the zone with A on a card that stands in it, as a click does, and nothing where a click cannot reach", () => {
+    const slots = [slot("orc", { zone: "staging" }), slot("ally", { zone: "play", y: 200 })];
+    let covered = false;
+    offs.push(registerPadCanvas({ slots, asked: [{ id: "staging", zone: "staging", x: 0, y: 0, w: 400, h: 100 }], width: 800, height: 400, shut: () => covered, onTap: (id) => ran.push(`tap ${id}`), onPreview: () => undefined }));
+    padTable.spots().find((spot) => spot.box.y === 0 && spot.box.w === 60)?.enter();
+    padTable.press("a");
+    padTable.spots().find((spot) => spot.box.y === 200)?.enter();
+    padTable.press("a");
+    expect(ran).toEqual(["tap staging", "tap ally"]);
+    setPadGlow(new Set(["staging"]));
+    expect(padCursor.getState().id).toBe("staging");
+    covered = true;
+    expect(padTable.press("a")).toBe(false);
+    expect(pickLoneZone()).toBe(false);
+    expect(ran).toHaveLength(2);
+  });
+
+  it("picks a lone zone for a key, and leaves a moment with another answer alone", () => {
+    offs.push(registerPadCanvas({ slots: SLOTS, asked: [{ id: "seat:0", zone: "play", x: 0, y: 0, w: 400, h: 100 }], width: 800, height: 400, shut: () => false, onTap: (id) => ran.push(`tap ${id}`), onPreview: () => undefined }));
+    setPadGlow(new Set(["seat:0", "seat:1"]));
+    expect(pickLoneZone()).toBe(false);
+    setPadGlow(new Set(["seat:0"]));
+    expect(pickLoneZone()).toBe(true);
+    expect(ran).toEqual(["tap seat:0"]);
   });
 
   it("runs X, View and B through the keys' route, and leaves Menu to the page", () => {

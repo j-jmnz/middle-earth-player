@@ -177,6 +177,18 @@ msgid "chChooseHost"
 msgstr "Elige dónde jugarla."
 
 #. js-lingui-explicit-id
+msgid "chIntoStaging"
+msgstr "Va al área de preparación."
+
+#. js-lingui-explicit-id
+msgid "chIntoPlayArea"
+msgstr "Va a tu área de juego."
+
+#. js-lingui-explicit-id
+msgid "chOnThreatDial"
+msgstr "Va en tu indicador de Amenaza. Tu área de juego lo representa."
+
+#. js-lingui-explicit-id
 msgid "chCostsNothing"
 msgstr "No cuesta nada."
 

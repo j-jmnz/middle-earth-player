@@ -6,13 +6,15 @@ import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
 import { boardUnlit, highlightKeys, highlightOf } from "../canvas/highlight-of.ts";
 import { cursorSpots } from "../canvas/web/pad-cursor.ts";
-import { hitZone, type ZoneRect } from "../layout/hits.ts";
-import type { CardSlot } from "../layout/layout.ts";
+import { isDimmed, type PieceContext } from "../canvas/table-piece.ts";
+import { crowdedTable } from "../layout/crowded-table.ts";
+import { hitZone, inZone, type ZoneRect } from "../layout/hits.ts";
+import { tableLayout, type CardSlot } from "../layout/layout.ts";
 import { onTableFor } from "../store/selectors.ts";
 import { playSheet } from "./bar-sheets.ts";
 import type { SheetNames } from "./sheet-types.ts";
 import { choiceFor, dockFor, onTheTable, tap } from "./table-choice.ts";
-import { withZones, zonePicks } from "./zone-pick.ts";
+import { withZones, zonePicks, zoneRects } from "./zone-pick.ts";
 
 const names: SheetNames = { card: (id) => id, line: () => null, text: () => null };
 
@@ -52,6 +54,13 @@ describe("a zone as the answer", () => {
     expect(boardUnlit(true, sheet, onTable)).toBe(false);
   });
 
+  it("names the place in the note when it is the only one", () => {
+    expect(playing("05017", 2).sheet.note).toBe("It goes into the staging area.");
+    expect(playing("19062").sheet.note).toBe("It goes into your play area.");
+    expect(playing("10124").sheet.note).toBe("It goes on your threat dial. Your play area stands for it.");
+    expect(playing("10124", 2).sheet.note).toBe("Choose where to play it.");
+  });
+
   it("asks an attachment's cards as before", () => {
     const { sheet, table } = playing("01041");
     expect(sheet.options.length).toBeGreaterThan(0);
@@ -67,6 +76,29 @@ describe("a tap in an asked zone", () => {
   it("picks the zone on its empty ground and on a card that stands in it", () => {
     expect(hitZone([staging], undefined, 300, 50)).toBe("staging");
     expect(hitZone([staging], slot({}), 120, 50)).toBe("staging");
+  });
+
+  it("picks it on every card of a crowded row, and outlines the part that runs on under the command column", () => {
+    const { views, piles } = crowdedTable();
+    const layout = tableLayout(760, 700, views, piles, { column: 300, reach: 1 });
+    const zones = zoneRects(layout, [{ id: "staging", zone: "staging" }]);
+    const row = layout.slots.filter((item) => inZone(item, "staging"));
+    expect(row.some((item) => item.kind === "card" && item.x + item.w > layout.zones.staging.x + layout.zones.staging.w)).toBe(true);
+    for (const item of row) {
+      expect(hitZone(zones, item, item.x + item.w / 2, item.y + item.h - 2), item.id).toBe("staging");
+      if (item.kind === "card") expect(item.x + item.w, item.id).toBeLessThanOrEqual((zones[0]?.x ?? 0) + (zones[0]?.w ?? 0) + 0.01);
+    }
+  });
+
+  it("counts no card of the other player's half and none attached to a deck, which dim and keep their own tap", () => {
+    const highlight = { tappable: new Set(), muted: new Set(), picked: new Map(), dimOthers: true, zones: [{ id: "seat:0", zone: "play" }] };
+    const ctx = { highlight, targetIds: new Set(), beating: new Set(), looking: false } as unknown as PieceContext;
+    const play: ZoneRect = { id: "seat:0", zone: "play", x: 0, y: 0, w: 400, h: 100 };
+    for (const [over, mine] of [[{}, true], [{ other: true }, false], [{ onDeck: true }, false]] as const) {
+      const item = slot({ zone: "play", ...over });
+      expect(isDimmed(item, ctx)).toBe(!mine);
+      expect(hitZone([play], item, 120, 50)).toBe(mine ? "seat:0" : "");
+    }
   });
 
   it("leaves a pile, a card of another zone and a point outside to their own tap", () => {
