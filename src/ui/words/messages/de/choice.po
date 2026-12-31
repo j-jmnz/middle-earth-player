@@ -321,6 +321,10 @@ msgid "dockPickGlow"
 msgstr "Tippe auf eine leuchtende Karte."
 
 #. js-lingui-explicit-id
+msgid "dockPickZone"
+msgstr "Tippe auf den umrandeten Bereich."
+
+#. js-lingui-explicit-id
 msgid "dockPickGlowOne"
 msgstr "Tippe auf eine leuchtende Karte, um sie zu wählen."
 

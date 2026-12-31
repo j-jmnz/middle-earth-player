@@ -58,7 +58,7 @@ function unlook() {
 const commandLeft = () => document.querySelector('[data-testid="command"]')?.getBoundingClientRect().left ?? null;
 
 // The hover's state and its page events. Returns the lift the canvas draws (hand-scrub.canvaskit.tsx), on values of its own: the phone's scrub values stay the finger's.
-function useMouse({ layout, canvas, k, live, draggable, row, onOrder, onTap, onPreview, onHoldAt }: Args): MouseLift {
+function useMouse({ layout, canvas, k, live, draggable, asked, row, onOrder, onTap, onPreview, onHoldAt }: Args): MouseLift {
   const riseTiming = useMemo(() => timing(MOTION.scrubRise, k), [k]);
   const fallTiming = useMemo(() => timing(MOTION.scrubFall, k), [k]);
   // The lifted card (-1 for none) and its clock, the card the lift left and its way back down.
@@ -237,13 +237,13 @@ function useMouse({ layout, canvas, k, live, draggable, row, onOrder, onTap, onP
   useEffect(() => rig.dispose, [rig]);
 
   // The table as a gamepad's cursor finds it (web/pad-table.ts): the same slots, and the same click and right click.
-  useEffect(() => registerPadCanvas({ slots: layout.slots, width: canvasWidth, height: canvasHeight, shut: () => live.get(), onTap, onPreview, ...(onHoldAt ? { onHoldAt } : {}) }), [layout, canvasWidth, canvasHeight, live, onTap, onPreview, onHoldAt]);
+  useEffect(() => registerPadCanvas({ slots: layout.slots, asked, width: canvasWidth, height: canvasHeight, shut: () => live.get(), onTap, onPreview, ...(onHoldAt ? { onHoldAt } : {}) }), [layout, asked, canvasWidth, canvasHeight, live, onTap, onPreview, onHoldAt]);
 
   // The page's own events. Removed when the table goes, and bound again when it shows (an Activity) and when the layout changes.
   useEffect(() => {
     if (typeof window === "undefined") return;
     const here = { width: canvasWidth, height: canvasHeight };
-    const unbindHand = bindHandEvents({ layout, hand: handNow, here, draggable: grabbable, rig, live, index, held, rest, stepped, pointer, pressed, grab, tapped, lastPress, touch, close, lifting, onTap, onPreview, onHoldAt });
+    const unbindHand = bindHandEvents({ layout, hand: handNow, here, asked, draggable: grabbable, rig, live, index, held, rest, stepped, pointer, pressed, grab, tapped, lastPress, touch, close, lifting, onTap, onPreview, onHoldAt });
     // After the hand's events, so the hand has answered a move when the look reads where it stands.
     const unbindLook = bindAltLookEvents({
       layout,
@@ -265,7 +265,7 @@ function useMouse({ layout, canvas, k, live, draggable, row, onOrder, onTap, onP
       unbindLook();
       unbindHand();
     };
-  }, [layout, canvasWidth, canvasHeight, live, grabbable, onTap, onPreview, onHoldAt, held, pressed, touch, rest, index, rig, lifting, close]);
+  }, [layout, asked, canvasWidth, canvasHeight, live, grabbable, onTap, onPreview, onHoldAt, held, pressed, touch, rest, index, rig, lifting, close]);
   return useMemo(() => ({ places: hand.places, index, lift, left, drop }), [hand, index, lift, left, drop]);
 }
 

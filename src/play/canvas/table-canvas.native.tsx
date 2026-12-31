@@ -37,6 +37,7 @@ import { rowFeet } from "../layout/column-reach.ts";
 import { areaFacts } from "../store/stormcaller-table.ts";
 import { areaWordsOf } from "../words/area-words.ts";
 import { NO_DRAG, NO_HIGHLIGHT, NO_TARGETS } from "../store/peek.ts";
+import { zoneRects } from "../choice/zone-pick.ts";
 import { seenTop } from "../store/seen-top.ts";
 import { actingSeat, lookedOf, shownSeat, stacksUnder } from "../store/selectors.ts";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
@@ -271,7 +272,9 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   }, [online, store, reachable]);
   // The places a Point can name (zones and piles of the seat shown), made again only when the layout changes.
   const spots = online ? spotRects(reachable, seat) : null;
-  const { gesture, liftTransform, scrub } = useTableGestures({ layout: reachable, canvas: { width, height, bottom: bottomInset }, draggable, targets, row, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed, onPlaced, onOrder, ...(attention ? { onRest: attention.rest, onDragAt: attention.drag, onHoldAt: attention.hold } : {}) });
+  // The zones the open moment asks about, where the gestures test a tap and the outline is drawn.
+  const asked = useMemo(() => zoneRects(reachable, highlight.zones), [reachable, highlight]);
+  const { gesture, liftTransform, scrub } = useTableGestures({ layout: reachable, canvas: { width, height, bottom: bottomInset }, draggable, targets, asked, row, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed, onPlaced, onOrder, ...(attention ? { onRest: attention.rest, onDragAt: attention.drag, onHoldAt: attention.hold } : {}) });
   // The lifted copy: the selected card's, or the copy of one let go on a target on its way home, while the card still stands where it was let go from.
   const homing = letGo ? (layout.slots.find((slot) => slot.id === letGo.cardId && slot.kind === "card" && slot.x === letGo.from.x && slot.y === letGo.from.y) ?? null) : null;
   const lifted = (selected ? (layout.slots.find((slot) => slot.id === selected && slot.kind === "card") ?? null) : null) ?? homing;
@@ -351,6 +354,9 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           })}
           {emptyWords.map(([rect, text, foot]) => (
             <ZoneWord key={`${text}:${rect.x}`} rect={rect} text={text} font={fonts.small} t={t} s={s} {...(foot != null ? { foot } : {})} />
+          ))}
+          {asked.map((zone) => (
+            <RoundedRect key={`a${zone.id}`} x={zone.x - 4 * s} y={zone.y - 4 * s} width={zone.w + 8 * s} height={zone.h + 8 * s} r={RADIUS * s * 2} color={t.accent} style="stroke" strokeWidth={(highlight.picked.has(zone.id) ? 3 : 1.5) * s} />
           ))}
           {targetZones.map((rect, index) => (
             <RoundedRect key={`z${index}`} x={rect.x - 4 * s} y={rect.y - 4 * s} width={rect.w + 8 * s} height={rect.h + 8 * s} r={RADIUS * s * 2} color={t.accent} style="stroke" strokeWidth={1.5 * s} />

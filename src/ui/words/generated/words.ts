@@ -531,6 +531,7 @@ export function makeWords(i18n: I18n) {
     dockSkipArmed: (values: { end: string }): string => i18n._("dockSkipArmed", values),
     dockPickAbove: text("dockPickAbove"),
     dockPickGlow: text("dockPickGlow"),
+    dockPickZone: text("dockPickZone"),
     dockPickGlowOne: text("dockPickGlowOne"),
     dockPickRow: text("dockPickRow"),
     dockNoCharacter: text("dockNoCharacter"),

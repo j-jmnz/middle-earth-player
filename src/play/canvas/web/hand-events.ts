@@ -10,7 +10,7 @@ import { hoverAct, holdsHover, leavesCanvas, underPointer } from "./hand-pointer
 import type { Rig } from "./hand-rig.ts";
 import { onTable } from "./on-table.ts";
 import { menuByTouch, moveByTouch, touchMarkAfter, type TouchMark } from "./touch-press.ts";
-import { hitSlot } from "../../layout/hits.ts";
+import { hitSlot, hitZone, type ZoneRect } from "../../layout/hits.ts";
 import type { CardSlot, TableLayout } from "../../layout/layout.ts";
 
 // A shared value, or the part of one the events use.
@@ -22,6 +22,8 @@ export type HandEvents = {
   // The hand the pointer is tested against (hand-hover.ts).
   hand: Ref<MouseHand>;
   here: { width: number; height: number };
+  // The zones the open moment asks about: a click in one picks it (hand-gestures.native.ts).
+  asked: readonly ZoneRect[];
   // The cards a press can lift: the ones that can be played and the hand's own, which can be ordered.
   draggable: readonly string[];
   rig: Rig;
@@ -64,11 +66,11 @@ const isCanvas = (node: unknown): boolean => node instanceof HTMLCanvasElement;
 
 /** Binds the page's pointer, wheel and context-menu events; returns their removal. */
 export function bindHandEvents(d: HandEvents): () => void {
-  const { layout, hand, here, draggable, rig, live, index, held, rest, stepped, pointer, pressed, grab, tapped, lastPress, touch, close, lifting, onTap, onPreview, onHoldAt } = d;
+  const { layout, hand, here, asked, draggable, rig, live, index, held, rest, stepped, pointer, pressed, grab, tapped, lastPress, touch, close, lifting, onTap, onPreview, onHoldAt } = d;
   const { grace } = rig;
   const pointed = (x: number, y: number) => pointedCard(hand.current, stepped.current, x, y, index.get());
-  // Whether a left click at a point of the table acts on something the pointer is over: a hand card, a card or a pile of the table.
-  const overSomething = (x: number, y: number) => !live.get() && (pointed(x, y) >= 0 || hitSlot(layout.slots, x, y) >= 0);
+  // Whether a left click at a point of the table acts on something the pointer is over: a hand card, a card or a pile of the table, or an asked zone.
+  const overSomething = (x: number, y: number) => !live.get() && (pointed(x, y) >= 0 || hitSlot(layout.slots, x, y) >= 0 || hitZone(asked, undefined, x, y) !== "");
   // The cursor after a press ends (a drop or a click): where the pointer is now, not a drag's.
   const paintAt = (event: PointerEvent) => {
     const where = onTable(event.target, event.clientX, event.clientY, here);

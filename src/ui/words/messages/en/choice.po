@@ -361,6 +361,10 @@ msgid "dockPickGlow"
 msgstr "Tap a glowing card."
 
 #. js-lingui-explicit-id
+msgid "dockPickZone"
+msgstr "Tap the outlined area."
+
+#. js-lingui-explicit-id
 msgid "dockPickGlowOne"
 msgstr "Tap a glowing card to choose it."
 

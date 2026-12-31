@@ -1,6 +1,7 @@
 import { unturn } from "../canvas/frame.ts";
 import type { CardSlot, Rect } from "./layout.ts";
 import { MIN_TARGET, PEEK } from "./slots.ts";
+import type { ZoneId } from "../store/selectors.ts";
 
 // Where a tap or a drag lands on the table: the rectangle a slot is drawn in (turned when exhausted, narrowed where the
 // Stormcaller's area covers it) and the slot or drop target under a point. Worklets: the gestures test on the UI thread.
@@ -79,6 +80,23 @@ export function holdsPlace(slot: CardSlot | undefined): boolean {
   if (!slot) return true;
   if (slot.kind === "pile") return true;
   return slot.faceDown === true && slot.opens === undefined && !slot.held && !slot.dead;
+}
+
+// A zone the open moment asks about: the id a pick of it names, and the rectangle it occupies.
+export type ZoneRect = Rect & { id: string; zone: ZoneId };
+
+/**
+ * The asked zone a tap at a point picks, or "" when there is none. `slot` is what the tap hit (undefined: empty ground): a card that stands in the zone is part of
+ * it, so a full row still takes the tap; a pile, a fold stack and a card of another zone (a raised hand card over the play area) keep their own tap.
+ */
+export function hitZone(zones: readonly ZoneRect[], slot: CardSlot | undefined, x: number, y: number): string {
+  "worklet";
+  if (slot?.kind === "pile") return "";
+  for (let index = 0; index < zones.length; index += 1) {
+    const zone = zones[index];
+    if (zone && (!slot || slot.zone === zone.zone) && contains(zone, x, y)) return zone.id;
+  }
+  return "";
 }
 
 // A drop target with the rectangle it occupies, so the worklet can test it without the layout.

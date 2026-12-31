@@ -56,6 +56,14 @@ describe("the table on a gamepad", () => {
     expect(ran).toEqual(["tap troll", "look troll", "tap pile"]);
   });
 
+  it("goes to a zone the moment asks about, and A picks it", () => {
+    offs.push(registerPadCanvas({ slots: SLOTS, asked: [{ id: "staging", zone: "staging", x: 0, y: 0, w: 400, h: 100 }], width: 800, height: 400, shut: () => false, onTap: (id) => ran.push(`tap ${id}`), onPreview: () => undefined }));
+    setPadGlow(new Set(["staging"]));
+    expect(padCursor.getState()).toEqual({ id: "staging", box: { x: 100, y: 0, w: 400, h: 100 } });
+    padTable.press("a");
+    expect(ran).toEqual(["tap staging"]);
+  });
+
   it("runs X, View and B through the keys' route, and leaves Menu to the page", () => {
     padTable.press("x");
     padTable.press("view");

@@ -5,6 +5,7 @@ import type { PlayerIntent } from "../../rules/engine/reduce.ts";
 
 import type { IconName } from "../../ui/icon-map.ts";
 import type { PlaceMark } from "../store/island-place.ts";
+import type { ZoneId } from "../store/selectors.ts";
 import type { PayRequest } from "./pay.ts";
 
 export type SheetNames = {
@@ -29,7 +30,8 @@ export type OptionMark = { icon: IconName; value: number; danger: boolean };
 
 // `place`: a location of the Island Map where the marker stands, drawn as a small 5 × 3 glyph with the location lit (island-place.ts).
 // `detail`: the printed words under the row's name (the Forced effects a card brings to the order window, with what each order does).
-export type SheetOption = { id: string; label: string; code: string | null; detail?: string; stats?: readonly SheetStat[]; mark?: OptionMark; place?: PlaceMark };
+// `zone`: the option is this zone of the table, not a card (zone-pick.ts).
+export type SheetOption = { id: string; label: string; code: string | null; detail?: string; stats?: readonly SheetStat[]; mark?: OptionMark; place?: PlaceMark; zone?: ZoneId };
 
 // `caution`: what confirming this option costs that the player may not expect (a hero destroyed and the game lost). The
 // confirm then arms on its first tap and the line above it says this (docs/design-system-table.md, Two taps). `confirm`: the primary's word while this option is the one picked ("Pass" over "Swap").

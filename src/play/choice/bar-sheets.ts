@@ -5,6 +5,7 @@ import { legalAttackEnemies } from "../../rules/combat/combat.ts";
 import { playsOntoHost, printedOf } from "../../rules/core/printed.ts";
 import { flagged } from "../../rules/core/state.ts";
 import { flagStandingWords } from "../words/scenarios/ring-maker/fords-table.ts";
+import { hostTarget } from "../store/selection.ts";
 import { questSeat } from "../store/selectors.ts";
 import { questStatOf, stagingThreat } from "../../rules/quest/quest.ts";
 import type { PlayerIntent, LegalIntent, ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
@@ -257,6 +258,11 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
     const asked = playRequest(game, ctx, cardId, id);
     return asked ? { next: pay(id, asked) } : { intent: at(id) };
   };
+  // A host that is a zone is picked by a tap in it, as a drop there picks it.
+  const zoned = (id: string) => {
+    const target = hostTarget(game, id);
+    return target?.kind === "zone" ? { zone: target.zone } : {};
+  };
   if (playsOntoHost(printed) && hostId == null) {
     const hosts = legalTargets(game, { type: "PlayCard", cardId }, ctx);
     return {
@@ -266,7 +272,7 @@ export function playSheet(game: ScenarioState, ctx: ReduceContext, legal: readon
       title: w.chPlay({ name }),
       note: said(hosts.length === 0 ? w.chNoHost : hosts.every((id) => game.cards[id] != null) ? w.chTapHost : w.chChooseHost),
       verb: w.chAttachTo,
-      options: hosts.map((id) => ({ ...option(game, names, id), ...onto(id) })),
+      options: hosts.map((id) => ({ ...option(game, names, id), ...zoned(id), ...onto(id) })),
       primary: null,
       alternative: null,
       about: [cardId],

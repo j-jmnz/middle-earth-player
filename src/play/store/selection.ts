@@ -32,8 +32,8 @@ function playable(legal: readonly LegalIntent[], cardId: string): boolean {
 }
 
 // An attachment's host as a drop target: the staging area and the acting seat's own play area (`seat:N`, a Trap played into your play area unattached, 19062:A:1) are zones, any other host is a card.
-// Another seat's play area is not drawn as a zone of this table: that host is picked in the play sheet instead.
-function hostTarget(game: ScenarioState, id: string): DropTarget | null {
+// Another seat's play area is not drawn as a zone of this table: that host is picked in the play sheet instead. The play sheet's own zones (choice/bar-sheets.ts, playSheet) are read from it too.
+export function hostTarget(game: ScenarioState, id: string): DropTarget | null {
   if (id === "staging") return { kind: "zone", zone: "staging" };
   if (id.startsWith("seat:")) return id === `seat:${game.activeSeat}` ? { kind: "zone", zone: "play" } : null;
   return { kind: "card", cardId: id };

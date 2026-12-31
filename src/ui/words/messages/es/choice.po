@@ -321,6 +321,10 @@ msgid "dockPickGlow"
 msgstr "Toca una carta resplandeciente."
 
 #. js-lingui-explicit-id
+msgid "dockPickZone"
+msgstr "Toca el área enmarcada."
+
+#. js-lingui-explicit-id
 msgid "dockPickGlowOne"
 msgstr "Toca una carta resplandeciente para elegirla."
 

@@ -10,6 +10,7 @@ import { padActive } from "../../../ui/web/gamepad/pad-store.ts";
 import type { Spot, TablePort } from "../../../ui/web/gamepad/table-port.ts";
 import { shown } from "../../../ui/web/shown.ts";
 import type { TableKey } from "../../../ui/web/table-shortcuts.ts";
+import type { ZoneRect } from "../../layout/hits.ts";
 import type { CardSlot, Rect } from "../../layout/layout.ts";
 import { endConfirm, handState } from "./hand-keys.ts";
 import { contextTarget } from "./hand-pointer.ts";
@@ -18,6 +19,8 @@ import { cursorFor, cursorSpots, HAND_SPOT, type CursorSpot } from "./pad-cursor
 /** The drawn canvas: its slots, its size and what a click, a right click and an online hold do. `shut` while a spotlight plays or a revealed card waits. */
 export type PadCanvas = {
   slots: readonly CardSlot[];
+  // The zones the open moment asks about: A on one picks it.
+  asked?: readonly ZoneRect[];
   width: number;
   height: number;
   shut: () => boolean;
@@ -55,7 +58,7 @@ function placesNow(): readonly CursorSpot[] {
   if (element === null) return [];
   const { left, top } = element.getBoundingClientRect();
   const onPage = (rect: Rect) => ({ x: rect.x + left, y: rect.y + top, w: rect.w, h: rect.h });
-  return cursorSpots(canvas.slots, glow)
+  return cursorSpots(canvas.slots, glow, canvas.asked)
     .map(({ id, rect }) => ({ id, rect: onPage(rect) }))
     .filter(({ rect }) => document.elementFromPoint(rect.x + rect.w / 2, Math.min(window.innerHeight - 1, rect.y + rect.h / 2)) === element);
 }
@@ -137,9 +140,9 @@ function pressA(): boolean {
   if (keyed) return hand("play");
   // The A after the one that opened a hand card's sheet confirms it, as Enter, Enter does.
   if (confirms) return run({ kind: "confirm" });
-  const slot = standing();
-  if (slot) {
-    canvas?.onTap(slot.id);
+  const at = standing()?.id ?? canvas?.asked?.find((zone) => zone.id === padCursor.getState().id)?.id;
+  if (at !== undefined) {
+    canvas?.onTap(at);
     return true;
   }
   return front === "advance" && current() === null ? run({ kind: "primary" }) : false;
