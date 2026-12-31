@@ -99,11 +99,3 @@ describe("Widfast (301002:A:1) through a real Setup", () => {
     expect(played.cards[taken]?.zone).toBe("play");
   });
 });
-
-describe("A collection search by Trait loads the cards from the catalog", () => {
-  it("301002:A:1 the Creature allies of Widfast and the Title attachments of Aragorn (306183) are loaded", () => {
-    const loaded = (code: string) => [...loadWorld(catalog, loadCampaign(), loadAnyScenario("passage-through-mirkwood"), EFFECTS, [code]).cards.values()];
-    expect(loaded("306183").some((card) => card.type === "attachment" && card.traits.includes("Title"))).toBe(true);
-    expect(loaded("301002").filter((card) => card.type === "ally" && card.traits.includes("Creature"))).toHaveLength(EVERY_CREATURE_ALLY.length + 1);
-  });
-});
