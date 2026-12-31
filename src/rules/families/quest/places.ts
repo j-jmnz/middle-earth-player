@@ -11,7 +11,7 @@ import { placeProgress, progressPlacer } from "../../interpret/effect-verbs.ts";
 import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { addModifier, modifiedStat } from "../../core/keywords.ts";
-import { playerMakeActiveBarred } from "../../interpret/restrictions.ts";
+import { makeActiveBarred } from "../../interpret/restrictions.ts";
 import { pickedList } from "../../interpret/player-verbs.ts";
 import { pickCandidates } from "../../interpret/pick.ts";
 import { isLocationId } from "../../core/printed.ts";
@@ -39,7 +39,7 @@ export function makeActive(state: ScenarioState, instruction: Verb<"MakeActive">
   const staged = instruction.random === true ? state.staging.filter((candidate) => isLocationId(state, candidate, ctx.cards)) : [];
   const rolled = staged.length > 0 ? shuffleIds(staged, state.seed, state.seedCursor) : null;
   const id = instruction.random === true ? rolled?.ids[0] : refCard(state, instruction.target ?? "picked", frameScope(state, focus.seat, focus.sourceId));
-  if (!id || !isLocationId(state, id, ctx.cards) || state.cards[id]?.zone !== "staging" || cannotBecomeActive(state, id) || playerMakeActiveBarred(state, ctx, focus.sourceId)) return state;
+  if (!id || !isLocationId(state, id, ctx.cards) || state.cards[id]?.zone !== "staging" || cannotBecomeActive(state, id) || makeActiveBarred(state, ctx, focus.sourceId, id)) return state;
   const next = makeActiveIn(rolled ? { ...state, seedCursor: rolled.cursor } : state, id);
   return fireForced(next, { trigger: "becameActive", seat: null, cardId: id }, ctx, steps);
 }
