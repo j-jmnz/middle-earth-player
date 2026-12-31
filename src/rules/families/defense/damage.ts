@@ -52,7 +52,26 @@ export function cancelDealt(state: ScenarioState, id: string, amount: number, de
   const removed = canceled ? lowerLanded(lowered, id, amount) : lowered;
   const data = topFrame(removed)?.data;
   const patched = data?.kind === "effect" ? patchTop(removed, { data: { ...data, dealt: dealt - amount } }) : removed;
-  return afterCancel(patched, id, amount, dealt - amount, ctx);
+  return afterCancel(lowerAnswered(patched, id, amount), id, amount, dealt - amount, ctx);
+}
+
+// The Responses still waiting on the same damage read what is left of it: a second cancel takes no more than that, and none is offered once nothing is left (rr.cancel).
+// The waiting frame is the innermost response window on damage to this card: it lies under the Forced effect or the Response that cancels.
+function lowerAnswered(state: ScenarioState, id: string, amount: number): ScenarioState {
+  const answers = (event: GameEvent | undefined): event is GameEvent => event?.trigger === "damageDealt" && event.cardId === id;
+  const at = state.stack.findLastIndex((frame) => frame.data.kind === "responses" && (answers(frame.data.event) || frame.data.offers.some((offer) => answers(offer.event))));
+  const frame = state.stack[at];
+  if (frame?.data.kind !== "responses") return state;
+  // The offers of one event share it, and go on sharing it.
+  const lowered = new Map<GameEvent, GameEvent>();
+  const less = (event: GameEvent): GameEvent => {
+    if (!answers(event)) return event;
+    const made = lowered.get(event) ?? { ...event, amount: Math.max(0, (event.amount ?? 0) - amount) };
+    lowered.set(event, made);
+    return made;
+  };
+  const data = { ...frame.data, event: less(frame.data.event), offers: frame.data.offers.map((offer) => (offer.event ? { ...offer, event: less(offer.event) } : offer)) };
+  return { ...state, stack: state.stack.map((entry, index) => (index === at ? { ...entry, data } : entry)) };
 }
 
 // The attack in progress keeps the damage it landed only while a shadow effect reads it (noteLanded): the cancel takes its share off.
