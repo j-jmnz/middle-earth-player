@@ -124,6 +124,13 @@ describe("errata spans", () => {
     expect(unlisted).toEqual([]);
   });
 
+  // The picture sync takes a card's corrected picture only when the card is marked (sources/jvzijp.ts, jvzijpFile); Hall of Beorn leaves some unmarked, and
+  // the app showed their first printing (issue #764). A publisher's own cards have one picture each, so only the FAQ's errata are read.
+  it("marks every card the FAQ rewords as a card with errata", () => {
+    const unmarked = compared.filter(({ entry, card }) => entry.id.startsWith("faq.errata.") && !card.hasErrata).map(({ card }) => `${card.code} ${card.name}`);
+    expect(unmarked, "add hasErrata to data/overrides.json").toEqual([]);
+  });
+
   it("lists in DIFFERENCES only cards that still differ", () => {
     expect(Object.keys(DIFFERENCES).filter((code) => !found.has(code)), "remove the entry").toEqual([]);
   });
