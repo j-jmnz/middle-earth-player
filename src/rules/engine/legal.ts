@@ -1,7 +1,6 @@
 import { triggerIntents, triggerReason } from "../player/actions.ts";
 import { attackDeclared, canAttack, canDefend, characters, declarableEnemies, defenderIds, hasLegalAttack, undefendedTargets } from "../combat/combat.ts";
-import { archeryRecipients, archeryShares } from "../combat/archery.ts";
-import { assignableDamage } from "../core/damage.ts";
+import { archeryRecipients, archeryRoom, archeryShares } from "../combat/archery.ts";
 import { optionIntents, optionReason } from "../windows/choices.ts";
 import { mulliganTriggers } from "../families/deck/play.ts";
 import { hideCommitReason, hideCommitters } from "../quest/hide.ts";
@@ -437,7 +436,7 @@ function distributeReason(
   for (const assignment of intent.assignments) {
     if (!Number.isInteger(assignment.amount) || assignment.amount < 0) return "That assignment is not a share of the total";
     if (seen.has(assignment.cardId) || !legal.has(assignment.cardId)) return "That character cannot take archery damage";
-    if (assignment.amount > assignableDamage(state, assignment.cardId, ctx.cards)) return "A character cannot be assigned more archery damage than it has hit points left";
+    if (assignment.amount > archeryRoom(state, ctx.cards, assignment.cardId)) return "A character cannot be assigned more archery damage than it has hit points left";
     seen.add(assignment.cardId);
     sum += assignment.amount;
   }

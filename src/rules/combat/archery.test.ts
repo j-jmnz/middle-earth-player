@@ -43,13 +43,39 @@ describe("mec109.archery: no over-assignment (rulings 3.088 and 3.326)", () => {
     expect(refused(made, state, [{ cardId: low, amount: 1 }, { cardId: other, amount: 5 }])).toBe("That character cannot take archery damage");
   });
 
+  const TO_ALLIES = { instanceId: "table", sourceId: "table", stat: "archeryToAllies", amount: 1, until: "endOfRound" } as const;
+  const shield = (id: string) => ({ instanceId: id, sourceId: id, stat: "damageShield", amount: 1, until: "endOfRound" }) as const;
+
+  it("3.088 places nothing until the whole total is divided, so a cancel on the ally sends nothing back and loses nothing for the heroes (12166:A:2)", () => {
+    const flagged = table({ staging: [ARCHER], play: ["ally"] });
+    const [ally] = idsOf(flagged.state, "ally") as [string];
+    const [hero] = flagged.state.seats[0]!.heroes as [string];
+    const state: ScenarioState = { ...archery(flagged, 5, {}), modifiers: [TO_ALLIES, shield(ally)] };
+    const first = send({ state, steps: [] }, { type: "Distribute", assignments: [{ cardId: ally, amount: 2 }] }, flagged.ctx).state;
+    expect(first.window).toEqual({ kind: "archery", total: 3, assigned: [{ cardId: ally, amount: 2 }] });
+    expect(first.cards[ally]?.damage).toBe(0);
+    // A game saved between the two assignments goes on from there, and the ally has no room for more.
+    const loaded = JSON.parse(JSON.stringify(first)) as ScenarioState;
+    expect(refused(flagged, loaded, [{ cardId: ally, amount: 1 }, { cardId: hero, amount: 2 }])).toBe("That character cannot take archery damage");
+    const done = send({ state: loaded, steps: [] }, { type: "Distribute", assignments: [{ cardId: hero, amount: 3 }] }, flagged.ctx).state;
+    expect(done.window?.kind).not.toBe("archery");
+    expect([done.cards[ally]?.damage, done.cards[hero]?.damage]).toEqual([1, 3]);
+  });
+
+  it("3.088 a cancel on a single assignment takes its damage off and asks for nothing again", () => {
+    const state: ScenarioState = { ...archery(made, 5, {}), modifiers: [shield(low)] };
+    const done = send({ state, steps: [] }, { type: "Distribute", assignments: [{ cardId: low, amount: 2 }, { cardId: other, amount: 3 }] }, made.ctx).state;
+    expect(done.window?.kind).not.toBe("archery");
+    expect([done.cards[low]?.damage, done.cards[other]?.damage]).toEqual([1, 3]);
+  });
+
   it("143058:A:2 with the allies full the rest is assigned to the heroes", () => {
     const flagged = table({ staging: [ARCHER], play: ["ally"] });
     const [ally] = idsOf(flagged.state, "ally") as [string];
     const state: ScenarioState = { ...archery(flagged, 5, {}), modifiers: [{ instanceId: "table", sourceId: "table", stat: "archeryToAllies", amount: 1, until: "endOfRound" }] };
     expect(due(flagged, state)).toEqual({ type: "Distribute", total: 2 });
     const after = send({ state, steps: [] }, { type: "Distribute", assignments: [{ cardId: ally, amount: 2 }] }, flagged.ctx).state;
-    expect(after.window).toEqual({ kind: "archery", total: 3 });
+    expect(after.window).toEqual({ kind: "archery", total: 3, assigned: [{ cardId: ally, amount: 2 }] });
     expect(due(flagged, after)).toEqual({ type: "Distribute", total: 3 });
   });
 });

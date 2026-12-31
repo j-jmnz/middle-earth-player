@@ -149,7 +149,7 @@ describe("06043:B:1 An Untimely End", () => {
 });
 
 describe("06043:B:1 archery damage after an ally dies", () => {
-  // The points an ally's death leaves are the players' to assign again (docs/scenarios/against-the-shadow/the-druadan-forest.md, 06043:B:1).
+  // The allies' shares are named first and nothing is placed until the heroes' are too (docs/scenarios/against-the-shadow/the-druadan-forest.md, 06043:B:1).
   it("06043:B:1 the points the allies have no room for are assigned next, to a hero, and no ally takes more than it has (ruling 3.088)", () => {
     const made = table({ stage: STAGE_2, staging: [ELITE], play: ["ally", "ally"] });
     const [first, second] = archeryRecipients(made.state, made.ctx.cards);
@@ -157,12 +157,13 @@ describe("06043:B:1 archery damage after an ally dies", () => {
     const weak = updateCard(made.state, first!, { damage: health - 1 });
     const open = { ...weak, window: { kind: "archery" as const, total: 4 } };
     // The two allies have 1 and 2 hit points left: they take 3 of the 4, and the last point goes to a hero, the only characters left.
-    const killed = assignArchery(open, [{ cardId: first!, amount: 1 }, { cardId: second!, amount: 2 }], made.ctx, []);
-    expect([killed.cards[first!]?.zone, killed.cards[second!]?.zone]).toEqual(["discard", "discard"]);
-    expect(killed.window).toEqual({ kind: "archery", total: 1 });
-    const hero = archeryRecipients(killed, made.ctx.cards)[0]!;
-    expect(killed.cards[hero]?.zone).toBe("heroes");
-    const done = assignArchery(killed, [{ cardId: hero, amount: 1 }], made.ctx, []);
+    const full = assignArchery(open, [{ cardId: first!, amount: 1 }, { cardId: second!, amount: 2 }], made.ctx, []);
+    expect([full.cards[first!]?.zone, full.cards[second!]?.damage]).toEqual(["play", 0]);
+    expect(full.window).toMatchObject({ kind: "archery", total: 1 });
+    const hero = archeryRecipients(full, made.ctx.cards)[0]!;
+    expect(full.cards[hero]?.zone).toBe("heroes");
+    const done = assignArchery(full, [{ cardId: hero, amount: 1 }], made.ctx, []);
+    expect([done.cards[first!]?.zone, done.cards[second!]?.zone]).toEqual(["discard", "discard"]);
     expect(done.cards[hero]?.damage).toBe(1);
     expect(done.window).toBeNull();
   });
