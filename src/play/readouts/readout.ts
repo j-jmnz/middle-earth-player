@@ -18,7 +18,7 @@ import { viewOf } from "../../rules/families/breaking/areas.ts";
 import { committedWillpower, failQuest, questPointsOf, questStatOf, stagingThreat } from "../../rules/quest/quest.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { NO_SEATS_REMAIN } from "../../rules/core/eliminate.ts";
-import { livingSeats } from "../../rules/core/state.ts";
+import { flagged, livingSeats } from "../../rules/core/state.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
@@ -288,7 +288,8 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
 }
 
 // While committing: what staging reveals next, and what the commit leaves for combat (the video's "hold back some heroes"):
-// the seat's characters still ready after the commit against the enemies it will face this round.
+// the seat's characters still ready after the commit against the enemies it will face this round. A committed character counts while it
+// stands ready (Aragorn's Response readied it, 01001:A:2), and so does a picked one that does not exhaust to commit (Light of Valinor).
 function commitWords(game: ScenarioState, ctx: ReduceContext, picked: readonly string[], cardName: (cardId: string) => string): string {
   const seat = game.activeSeat;
   const reveals = game.seatCount > 1 ? "Staging reveals 1 card per player next" : "Staging reveals 1 card next";
@@ -297,7 +298,7 @@ function commitWords(game: ScenarioState, ctx: ReduceContext, picked: readonly s
   const ready = [...owner.heroes, ...owner.play].filter((id) => {
     const card = game.cards[id];
     const type = card ? ctx.cards.get(card.code)?.type : undefined;
-    return card != null && (type === "hero" || type === "ally") && !card.exhausted && !card.committed && !picked.includes(id);
+    return card != null && (type === "hero" || type === "ally") && !card.exhausted && (!picked.includes(id) || flagged(game, id, "noExhaustQuest"));
   }).length;
   // An enemy considered engaged whose Threat a player card took out (Radagast's Cunning) is said before the enemies to face, so a narrow dock still reads it.
   const quiet = addsNoThreatNotes(game, seat, cardName);

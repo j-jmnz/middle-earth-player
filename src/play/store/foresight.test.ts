@@ -142,6 +142,44 @@ describe("the commit and travel", () => {
     expect(noOneQuests(0)).toBe("Tap again: no one quests");
   });
 
+  describe("counts the characters that stand ready, committed or not", () => {
+    const ARAGORN = "01001";
+    const THEODRED = "01002";
+    const GLORFINDEL = "04101";
+    const LIGHT = "04107";
+    const ready = (state: ScenarioState, ctx: ReduceContext, picked: readonly string[] = []): string | null | undefined => {
+      const sheet = windowSheet(state, ctx, legalIntents(state, ctx), names);
+      return readoutFor(state, ctx, sheet, { key: sheet.key, ids: [...picked], shares: [] }, (id) => id)?.result;
+    };
+    const says = (count: number) => `Staging reveals 1 card next. Ready after this: ${count}`;
+
+    it("Aragorn counts again once his Response readies him (01001:A:2)", async () => {
+      const cards = new Map([...base.cards, ...(await loadPrinted([ARAGORN, THEODRED]))]);
+      const table = buildTable({ ...base, cards }, { ring: "none", start: "quest", heroes: [{ code: ARAGORN, seat: 0 }, { code: THEODRED, seat: 0 }] });
+      const aragorn = idsOf(table, ARAGORN);
+      const funded = fund(table.state, 0, 1);
+      expect(ready(funded, table.ctx)).toBe(says(2));
+      expect(ready(funded, table.ctx, [aragorn])).toBe(says(1));
+      let run = send(begin(funded), { type: "Commit", cardIds: [aragorn] }, table.ctx);
+      expect(ready(run.state, table.ctx)).toBe(says(1));
+      run = send(run, { type: "Trigger", cardId: aragorn, effectId: "01001:response:1", payments: [{ heroId: aragorn, amount: 1 }] }, table.ctx);
+      expect(run.state.cards[aragorn]).toMatchObject({ committed: true, exhausted: false });
+      expect(ready(run.state, table.ctx)).toBe(says(2));
+    });
+
+    it("a hero with Light of Valinor counts while picked and once committed (04107:A:2)", async () => {
+      const cards = new Map([...base.cards, ...(await loadPrinted([GLORFINDEL, THEODRED, LIGHT]))]);
+      const table = buildTable({ ...base, cards }, { ring: "none", start: "planning", heroes: [{ code: GLORFINDEL, seat: 0 }, { code: THEODRED, seat: 0 }], hand: [{ code: LIGHT, seat: 0 }] });
+      const [glorfindel, theodred, light] = [GLORFINDEL, THEODRED, LIGHT].map((code) => idsOf(table, code)) as [string, string, string];
+      const attached = send(begin(fund(table.state, 0, 6)), { type: "PlayCard", cardId: light, hostId: glorfindel, payments: payFor(fund(table.state, 0, 6), table.ctx, light) }, table.ctx).state;
+      const quest: ScenarioState = { ...withMode(attached, "questCommit"), phase: "Quest", window: { kind: "pass" }, passed: [] };
+      expect(ready(quest, table.ctx, [glorfindel, theodred])).toBe(says(1));
+      const run = send(begin(quest), { type: "Commit", cardIds: [glorfindel, theodred] }, table.ctx);
+      expect(run.state.cards[glorfindel]).toMatchObject({ committed: true, exhausted: false });
+      expect(ready(run.state, table.ctx)).toBe(says(1));
+    });
+  });
+
   it("says when a failed quest takes the threat to 50, as the engine fails it (rr.threat-elimination-level)", () => {
     const table = buildTable(base, { staging: [RIDER], start: "quest" });
     // Nobody committed against the Black Rider's threat 4: at 48 the threat reaches 50 and the only seat is eliminated.
