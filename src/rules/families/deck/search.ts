@@ -1,7 +1,7 @@
 // Rules: rr.search (data/rules/entries.json).
 //
 // A search of a player's deck resolves with a step of its own, found or not: the seat, the source card, how far it looked,
-// the cards it saw and the cards it took. It is what the last move's line and the Log tell (src/play/words/search.ts), and
+// the cards it saw and the cards it took. It is what the last move's line and the Log tell (the table's words for it), and
 // what keeps Undo from taking back a look at the deck (engine/undo.ts). A Pick or an Each from the deck is a search unless
 // its record says `noSearch`, a printed line that looks at or reveals cards without searching them.
 import type { PickSpec } from "../../../catalog/boundary.ts";

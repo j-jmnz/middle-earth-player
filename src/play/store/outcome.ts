@@ -8,7 +8,7 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 
 import type { LogMark } from "./log/log.ts";
 import { plural } from "../words/list.ts";
-import { mayRead, searchResult, searchTitle } from "../words/search.ts";
+import { mayRead, searchResult, searchTitle } from "./log/search-words.ts";
 import { raceTestLine, raceTestTitle } from "../words/scenarios/mordor/race-test.ts";
 import { reshuffleWords } from "./pile-ids.ts";
 import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
@@ -148,7 +148,7 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
         if (tone === "plain") group.lines.push({ text: "No progress, no threat", mark: null, seen: true });
         return;
       }
-      // A search of a deck (rr.search): found or not, the table shows nothing of it, so it is told (words/search.ts).
+      // A search of a deck (rr.search): found or not, the table shows nothing of it, so it is told (log/search-words.ts).
       case "search": {
         open(2, searchTitle(step, after.seatCount > 1 ? seatName(after, step.seat) : null), "plain");
         line(searchResult(step, true, names.card, mayRead(step.seat, names.searcher)));

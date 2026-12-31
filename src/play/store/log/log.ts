@@ -2,7 +2,7 @@
 // its printed line), so a player can check a number against its source. It is text, not a control.
 import type { PlayInto } from "../../cards/host-words.ts";
 import { listAnd, plural } from "../../words/list.ts";
-import { mayRead, searchLogLine } from "../../words/search.ts";
+import { mayRead, searchLogLine } from "./search-words.ts";
 import { countedOf } from "../counted.ts";
 import { nowFirstOf, nowFirstWords } from "../first-player.ts";
 import { isBackStep } from "../../readouts/quest-reset.ts";

@@ -9,7 +9,7 @@ import { intentWords, takenBack } from "../store/intent-words.ts";
 import { heldLine, lookHoldMs, type HeldLine } from "../readouts/last-move-time.ts";
 import { lookIdsOf } from "../words/look-strip.ts";
 import { momentOf, momentsOf, roundSummary, type Moment } from "../store/outcome.ts";
-import { searcherOf } from "../words/search.ts";
+import { searcherOf } from "../store/log/search-words.ts";
 import { actingSeat } from "../store/selectors.ts";
 import { guideLine } from "../phases/reference.ts";
 import { questStatNow, type QuestStat } from "../phases/quest-stat.ts";

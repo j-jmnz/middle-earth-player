@@ -21,6 +21,7 @@ describe("effects render read fields, picks", () => {
     from: "discard",
     top: 3,
     bottom: 2,
+    noSearch: true,
     staging: true,
     stagingOnly: true,
     onCharacter: true,

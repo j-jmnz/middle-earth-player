@@ -1,20 +1,20 @@
-// Rules: rr.search (data/rules/entries.json). A search of a deck resolves with a step of its own (search.ts), found or not, which
-// the last move's line and the Log tell (src/play/words/search.ts) and which Undo does not take back. The Eagles Are Coming!
+// Rules: rr.search (data/rules/entries.json). A search of a deck resolves with a step of its own (src/rules/families/deck/search.ts), found or not, which
+// the last move's line and the Log tell (search-words.ts) and which Undo does not take back. The Eagles Are Coming!
 // 02005:A:1 (top 5, any number), Master of the Forge 04134:A:1 (top 5, one card), Dúnedain Message 10056:A:1 (the whole deck),
 // Entmoot 143011:A:2 (each Ent card found, then taken or left), King Under the Mountain 132018:A:2 (a look, no search).
 import { beforeAll, describe, expect, it } from "vitest";
 
-import { EFFECTS } from "../../effects/index.ts";
-import { logLines, type LogNames } from "../store/log/log.ts";
-import { momentsOf } from "../store/outcome.ts";
-import { searcherOf } from "./search.ts";
-import { loadPrinted } from "../../../test/harness/catalog.ts";
-import { answerFirst, choices, fillers, play, playerTableFor, sendUnledgered } from "../../../test/harness/player-table.ts";
-import { begin, idsOf, type Run } from "../../../test/harness/scene.ts";
-import { starterBase } from "../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
-import { definePrinted } from "../../rules/core/printed.ts";
-import { showedHidden } from "../../rules/engine/undo.ts";
-import { DONE } from "../../rules/families/deck/each.ts";
+import { EFFECTS } from "../../../effects/index.ts";
+import { logLines, type LogNames } from "./log.ts";
+import { momentsOf } from "../outcome.ts";
+import { searcherOf } from "./search-words.ts";
+import { loadPrinted } from "../../../../test/harness/catalog.ts";
+import { answerFirst, choices, fillers, play, playerTableFor, sendUnledgered } from "../../../../test/harness/player-table.ts";
+import { begin, idsOf, type Run } from "../../../../test/harness/scene.ts";
+import { starterBase } from "../../../../test/scenarios/a-shadow-of-the-past/starter-scene.ts";
+import { definePrinted } from "../../../rules/core/printed.ts";
+import { showedHidden } from "../../../rules/engine/undo.ts";
+import { DONE } from "../../../rules/families/deck/each.ts";
 
 const EAGLES = "02005";
 const GUARDIAN = "02004";

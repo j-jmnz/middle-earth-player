@@ -3,9 +3,9 @@
 // A search of a deck in words, for the last move's line and the Log (docs/design-system-table.md, Last move): how far it looked
 // and what came of it. The names of the cards seen and taken are only for the seat that searched (`reads`); the others read
 // the count.
-import type { EngineStep } from "../../rules/core/intents.ts";
+import type { EngineStep } from "../../../rules/core/intents.ts";
 
-import { listAnd, plural } from "./list.ts";
+import { listAnd, plural } from "../../words/list.ts";
 
 type Search = Extract<EngineStep, { kind: "search" }>;
 
