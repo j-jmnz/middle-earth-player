@@ -1,6 +1,6 @@
 // The gamepad's cursor on the drawn table (docs/design-system-table.md, Gamepad): the card or pile it stands on, and the box of each slot it can go to. Pure over the layout's slots, so a test reads it on a
 // layout; web/pad-table.ts holds the table it works on and web/pad-cursor-layer.tsx draws the ring. The hand is one place to the cursor: standing on it raises it, as LB and RB do (web/hand-keys.ts).
-import { bandBounds, hitBounds, hitSlot, shownBounds } from "../../layout/hits.ts";
+import { bandBounds, hitBounds, hitSlot, shownBounds, type ZoneRect } from "../../layout/hits.ts";
 import type { CardSlot, Rect } from "../../layout/layout.ts";
 import { inHand } from "../../layout/slots.ts";
 import { contextTarget } from "./hand-pointer.ts";
@@ -26,8 +26,8 @@ function around(rects: readonly Rect[]): Rect {
   return { x, y, w: Math.max(...rects.map((rect) => rect.x + rect.w)) - x, h: Math.max(...rects.map((rect) => rect.y + rect.h)) - y };
 }
 
-/** Every place the cursor can stand on, those that glow first: a card or a pile a click or a right click does something on, and the hand as one. */
-export function cursorSpots(slots: readonly CardSlot[], glow: ReadonlySet<string>): readonly CursorSpot[] {
+/** Every place the cursor can stand on, those that glow first: a card or a pile a click or a right click does something on, a zone the open moment asks about, and the hand as one. */
+export function cursorSpots(slots: readonly CardSlot[], glow: ReadonlySet<string>, asked: readonly ZoneRect[] = []): readonly CursorSpot[] {
   const spots: CursorSpot[] = [];
   const hand: CardSlot[] = [];
   slots.forEach((slot, index) => {
@@ -39,7 +39,7 @@ export function cursorSpots(slots: readonly CardSlot[], glow: ReadonlySet<string
     const rect = reachOf(slots, index);
     if (rect !== null) spots.push({ id: slot.id, rect });
   });
-  const lit = spots.filter((spot) => glow.has(spot.id));
+  const lit = [...asked.map((zone) => ({ id: zone.id, rect: { x: zone.x, y: zone.y, w: zone.w, h: zone.h } })), ...spots.filter((spot) => glow.has(spot.id))];
   const rest = spots.filter((spot) => !glow.has(spot.id));
   return [...lit, ...rest, ...(hand.length > 0 ? [{ id: HAND_SPOT, rect: around(hand) }] : [])];
 }

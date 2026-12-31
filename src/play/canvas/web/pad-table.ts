@@ -10,6 +10,7 @@ import { padActive } from "../../../ui/web/gamepad/pad-store.ts";
 import type { Spot, TablePort } from "../../../ui/web/gamepad/table-port.ts";
 import { shown } from "../../../ui/web/shown.ts";
 import type { TableKey } from "../../../ui/web/table-shortcuts.ts";
+import { hitZone, type ZoneRect } from "../../layout/hits.ts";
 import type { CardSlot, Rect } from "../../layout/layout.ts";
 import { endConfirm, handState } from "./hand-keys.ts";
 import { contextTarget } from "./hand-pointer.ts";
@@ -18,6 +19,8 @@ import { cursorFor, cursorSpots, HAND_SPOT, type CursorSpot } from "./pad-cursor
 /** The drawn canvas: its slots, its size and what a click, a right click and an online hold do. `shut` while a spotlight plays or a revealed card waits. */
 export type PadCanvas = {
   slots: readonly CardSlot[];
+  // The zones the open moment asks about: A on one picks it.
+  asked?: readonly ZoneRect[];
   width: number;
   height: number;
   shut: () => boolean;
@@ -55,7 +58,7 @@ function placesNow(): readonly CursorSpot[] {
   if (element === null) return [];
   const { left, top } = element.getBoundingClientRect();
   const onPage = (rect: Rect) => ({ x: rect.x + left, y: rect.y + top, w: rect.w, h: rect.h });
-  return cursorSpots(canvas.slots, glow)
+  return cursorSpots(canvas.slots, glow, canvas.asked)
     .map(({ id, rect }) => ({ id, rect: onPage(rect) }))
     .filter(({ rect }) => document.elementFromPoint(rect.x + rect.w / 2, Math.min(window.innerHeight - 1, rect.y + rect.h / 2)) === element);
 }
@@ -128,6 +131,25 @@ function standing(): CardSlot | undefined {
   return canvas?.slots.find((slot) => slot.id === id);
 }
 
+// Whether a click could reach an asked zone.
+const reaches = (zone: ZoneRect) => placesNow().some((spot) => spot.id === zone.id);
+
+// What A taps: the card or pile the ring is on, or the asked zone the ring or that card is in, as a click there does.
+function tapped(): string | undefined {
+  const slot = standing();
+  const zones = canvas?.asked ?? [];
+  if (slot) return hitZone(zones, slot, slot.x, slot.y) || slot.id;
+  return zones.find((zone) => zone.id === padCursor.getState().id && reaches(zone))?.id;
+}
+
+/** Picks the zone the open moment asks about when it is the moment's one answer, for a key pressed before anything is picked (use-table-back.canvaskit.ts). */
+export function pickLoneZone(): boolean {
+  const zone = canvas?.asked?.[0];
+  if (!zone || glow.size !== 1 || !glow.has(zone.id) || !reaches(zone)) return false;
+  canvas?.onTap(zone.id);
+  return true;
+}
+
 function pressA(): boolean {
   const front = route?.front() ?? null;
   if (front === "skip") return run({ kind: "escape" });
@@ -137,9 +159,9 @@ function pressA(): boolean {
   if (keyed) return hand("play");
   // The A after the one that opened a hand card's sheet confirms it, as Enter, Enter does.
   if (confirms) return run({ kind: "confirm" });
-  const slot = standing();
-  if (slot) {
-    canvas?.onTap(slot.id);
+  const at = tapped();
+  if (at !== undefined) {
+    canvas?.onTap(at);
     return true;
   }
   return front === "advance" && current() === null ? run({ kind: "primary" }) : false;

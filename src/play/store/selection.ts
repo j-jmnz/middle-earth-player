@@ -9,7 +9,7 @@ import { playsOntoHost, printedOf } from "../../rules/core/printed.ts";
 import { legalTargets, type LegalIntent, type ReduceContext, type ScenarioState } from "../../rules/engine/reduce.ts";
 
 import type { TableLayout } from "../layout/layout.ts";
-import type { DropRect } from "../layout/hits.ts";
+import { zoneRect, type DropRect } from "../layout/hits.ts";
 import { TABLE_ZONES, type ZoneId } from "./selectors.ts";
 
 export type DropTarget = { kind: "zone"; zone: ZoneId } | { kind: "card"; cardId: string };
@@ -32,8 +32,8 @@ function playable(legal: readonly LegalIntent[], cardId: string): boolean {
 }
 
 // An attachment's host as a drop target: the staging area and the acting seat's own play area (`seat:N`, a Trap played into your play area unattached, 19062:A:1) are zones, any other host is a card.
-// Another seat's play area is not drawn as a zone of this table: that host is picked in the play sheet instead.
-function hostTarget(game: ScenarioState, id: string): DropTarget | null {
+// Another seat's play area is not drawn as a zone of this table: that host is picked in the play sheet instead. The play sheet's own zones (choice/bar-sheets.ts, playSheet) are read from it too.
+export function hostTarget(game: ScenarioState, id: string): DropTarget | null {
   if (id === "staging") return { kind: "zone", zone: "staging" };
   if (id.startsWith("seat:")) return id === `seat:${game.activeSeat}` ? { kind: "zone", zone: "play" } : null;
   return { kind: "card", cardId: id };
@@ -118,7 +118,7 @@ export function dropRects(layout: TableLayout, targets: readonly DropTarget[]): 
       const slot = layout.slots.find((candidate) => candidate.id === target.cardId && candidate.kind === "card");
       if (slot) cards.push({ x: slot.x, y: slot.y, w: slot.w, h: slot.h, target: targetKey(target) });
     } else {
-      const rect = layout.zones[target.zone];
+      const rect = zoneRect(layout, target.zone);
       if (rect.w > 0 && rect.h > 0) zones.push({ ...rect, target: targetKey(target) });
     }
   }

@@ -24,6 +24,7 @@ import { commitTap, stillOffered } from "./commit-limit.ts";
 import { wordsNow, type Words } from "../../ui/words/index.ts";
 import { forAlly, isAllySeat } from "../words/seat.ts";
 import { dockNote, multiLabel, verbOf } from "./dock/words.ts";
+import { zonePicks } from "./zone-pick.ts";
 
 /** What the player has picked for the open sheet. `key` is the sheet's: a new sheet starts a new choice. */
 export type Choice = { key: string; ids: readonly string[]; shares: readonly Share[] };
@@ -339,7 +340,7 @@ export function dockFor(
         // A glow points at a card on the table; rows of words (a sphere, a branch of a Choose) have none, so the sentence points at the rows.
         const glows = sheet.options.some((option) => table.game.cards[option.id] != null);
         if (!item) {
-          why = options.surface === "panel" ? pickWords : glows ? w.dockPickGlowOne : w.dockPickRow;
+          why = options.surface === "panel" ? pickWords : zonePicks(sheet).length > 0 ? w.dockPickZone : glows ? w.dockPickGlowOne : w.dockPickRow;
           howTo = true;
         }
       }
