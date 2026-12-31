@@ -118,8 +118,8 @@ Scenario piles that place cards with no record (quest: 12067 Searching the Islan
     - if the number of ally (any player controls) named "Starla" is at least 1: Resolution: the cards with codes 11198 are earned, with no choice
   11197:resolution:2: Resolution
     (steps run in order; a step depends on an earlier one only through its own condition)
-    - if at least 1 copies of the card with code 11199 are in the game and not secrets under a Temple location: the first player takes "11199" for a player (shuffled into their deck)
-    - then, if at least 2 copies of the card with code 11199 are in the game and not secrets under a Temple location (checked when this step runs, after the steps above; not tied to whether they did anything): the first player takes "11199" for a player (shuffled into their deck)
+    - if at least 1 copies of the card with code 11199 are in the game and not secrets under a Temple location: the first player takes "11199" for a player's deck (shuffled in after the starting hand)
+    - then, if at least 2 copies of the card with code 11199 are in the game and not secrets under a Temple location (checked when this step runs, after the steps above; not tied to whether they did anything): the first player takes "11199" for a player's deck (shuffled in after the starting hand)
 
 11197:B:2 (back): Gain the following:
   11197:resolution:3: Resolution (record also names 11197:B:3)

@@ -112,6 +112,8 @@ export type StoredLoadout = {
   // The boons each seat left out of its deck (pool-cards/boon-choices.ts keys). A new deal always carries it; a loadout stored before boons could be
   // left out has none, and replays as it was dealt (ChecklistInput `legacyPool`).
   pool?: { leftOut: string[] } | undefined;
+  // The engine version the deal was made on (session.ts, deal); absent before it was stored (ChecklistInput `legacyBoonDeal`).
+  engine?: number | undefined;
   // The resources each hero was dealt with (the starting resources house rule); absent is the difficulty's printed number, and on a save written before it.
   startingResources?: StartingResources | undefined;
 };
@@ -131,6 +133,7 @@ export const storedLoadoutSchema = dealtLoadoutSchema.extend({
   acceptPenalty: z.boolean(),
   modeCard: z.enum(MODE_CARDS).optional(),
   pool: z.strictObject({ leftOut: z.array(z.string()) }).optional(),
+  engine: z.number().int().optional(),
 });
 
 export type Save = {

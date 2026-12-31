@@ -6,6 +6,8 @@ import { beforeAll, describe, expect, it } from "vitest";
 
 import { applyResolution, openResolution, resolutionIntents, resolutionResult } from "../../../rules/setup/resolution.ts";
 import type { ScenarioState } from "../../../rules/core/state.ts";
+import { storedState, type StoredState } from "../../../rules/engine/state-version.ts";
+import { openingOf } from "../../replay.ts";
 import { scenarioDefinition } from "../../../catalog/scenario-data.ts";
 import { EFFECTS } from "../../../effects/index.ts";
 import { withoutLine } from "../../../../test/harness/card-spec.ts";
@@ -121,6 +123,18 @@ describe("the cards the Resolution earns (11197:B:1)", () => {
       return options.at(-1) ?? "skip";
     });
     expect(two.map((item) => [item.code, item.seat, item.copy])).toEqual([[CODES.nightmare, 1, 0], [CODES.nightmare, 1, 1]]);
+  });
+
+  it("still shuffles it in after the hand on a table stored before the choice said so (state version 3)", () => {
+    const made = templeTable(world, { ...BASE, engaged: [{ code: CODES.nightmare, seat: 0 }] });
+    // As such a table held its Resolution: no `afterHand` on the choices.
+    const resolution = world.definition.resolution.map((instruction) => (instruction.verb === "ChooseCards" ? (({ afterHand: _none, ...old }) => old)(instruction) : instruction));
+    const stored = storedState({ ...made.state, window: null, stageCleared: true, resolution });
+    const opening = openingOf({ from: { stateVersion: 3, state: JSON.parse(JSON.stringify(stored)) as StoredState }, seed: 1 }, null, made.ctx);
+    if (!("base" in opening)) throw new Error(opening.reason);
+    let state = openResolution(opening.base, made.ctx);
+    state = openResolution(applyResolution(state, `${CODES.nightmare}>${made.hero}`, made.ctx), made.ctx);
+    expect(state.resolutionLog.earned).toEqual([expect.objectContaining({ code: CODES.nightmare, afterHand: true })]);
   });
 
   it("offers one option for each player, named by a hero they control", () => {
