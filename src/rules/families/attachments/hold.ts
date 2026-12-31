@@ -3,6 +3,7 @@
 // The attachments family's hooks in the engine's lowest layers (keywords.ts, quest.ts, listen.ts, constant-records.ts): what
 // happens to the cards attached to a host that is destroyed or defeated, a Guarded attachment whose guard leaves play, and a
 // card whose text box is blank. Kept free of engine imports beyond the state, the card readers of core and the Orcs' raise of the staging area's Threat (haradrim/orcs-values.ts, a reader of the state), so those modules can call it.
+import type { Effect } from "../../../catalog/boundary.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { CHARACTERS_CLASS, DAMAGED_CHARACTERS_CLASS, heldBy } from "../../core/holder-classes.ts";
 import { isLocationCard, printedOf, type PrintedCard } from "../../core/printed.ts";
@@ -79,6 +80,11 @@ export function textBlank(state: ScenarioState, id: string, cards: ReadonlyMap<s
     if (modifier.instanceId === id || (instance != null && cards != null && (modifier.instanceId === CHARACTERS_CLASS || modifier.instanceId === DAMAGED_CHARACTERS_CLASS) && heldBy(modifier, instance, printedOf(cards, instance.code)))) return true;
   }
   return false;
+}
+
+/** The records of a card that apply while its text box may be blank (rr.blank): all of them, or only those marked `unblankable`. For the readers that take a card's records directly, not through the constant scan or the listeners. */
+export function unblanked(state: ScenarioState, id: string, records: readonly Effect[], cards: ReadonlyMap<string, PrintedCard>): readonly Effect[] {
+  return textBlank(state, id, cards) ? records.filter((record) => record.unblankable === true) : records;
 }
 
 /**

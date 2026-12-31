@@ -8,6 +8,7 @@ import { minasTirithId } from "./wall.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { queueEvent } from "../../windows/queue.ts";
 import { effectsOf } from "../../windows/listen.ts";
+import { unblanked } from "../attachments/hold.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
 
 /** "Only the engaged player can declare attackers against The Witch-king" (145080:A:1): any character that does not belong to the seat the enemy is engaged with is barred, ranged or not. */
@@ -38,7 +39,7 @@ function revealedTreachery(state: ScenarioState, cards: ReadonlyMap<string, Prin
 
 /** The card in play with a Forced record that hears `counterCanceled` (Fire-filled Trench), if any: found through the records of each card in play by its code. */
 function counterOf(state: ScenarioState, ctx: ReduceContext): string | undefined {
-  return Object.values(state.cards).find((card) => inPlay(card.zone) && effectsOf(ctx, card.code).some((effect) => effect.timing === "forced" && effect.trigger === "counterCanceled"))?.id;
+  return Object.values(state.cards).find((card) => inPlay(card.zone) && unblanked(state, card.id, effectsOf(ctx, card.code), ctx.cards).some((effect) => effect.timing === "forced" && effect.trigger === "counterCanceled"))?.id;
 }
 
 /** The cancel of a player event that would cancel the effects of a treachery card just revealed, while a card that hears `counterCanceled` is in play (145048:A:1): the event's effects are canceled instead (its remaining instructions do not run) and that card is told, so its Forced record discards it. Null when the cancel is not one. */

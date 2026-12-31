@@ -189,7 +189,7 @@ describe("Tangled Forest, Entwood and Dark Corner of Fangorn (903005:A:1, 903006
   it("903007:A:1 a Huorn loses Hinder while Dark Corner of Fangorn is in the staging area: it is no longer barred from attacking in the combat phase", () => {
     const engaged = (staging: readonly string[]) => tableFromLayout(FANGORN, { engaged: ["903002"], staging, phase: "Combat" });
     const hindered = engaged([]);
-    expect(hindersInCombat(hindered.ctx, "903002")).toBe(true);
+    expect(hindersInCombat(hindered.state, hindered.ctx, idOf(hindered.state, "903002"))).toBe(true);
     const bar = (table: ReturnType<typeof engaged>) => table.state.modifiers.filter((m) => m.stat === "cannotAttack" && m.instanceId === idOf(table.state, "903002")).length;
     expect(bar(hindered)).toBe(1);
     const free = engaged(["903007"]);

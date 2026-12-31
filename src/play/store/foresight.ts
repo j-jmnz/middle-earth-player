@@ -158,7 +158,7 @@ export function engagesAt(game: ScenarioState, ctx: ReduceContext): ReadonlyMap<
 /** The enemies a seat will face this round: those engaged with it, and those in staging the checks would engage with it, less those that will make no attack in the combat phase (Hinder, rm.hinder: its flags exist only then, so the records are read). */
 export function enemiesToFace(game: ScenarioState, ctx: ReduceContext, seat: number): string[] {
   const engaging = [...engagesAt(game, ctx)].filter(([, to]) => to === seat).map(([id]) => id);
-  return [...(game.seats[seat]?.engaged ?? []), ...engaging].filter((id) => !hindersInCombat(ctx, game.cards[id]?.code ?? ""));
+  return [...(game.seats[seat]?.engaged ?? []), ...engaging].filter((id) => !hindersInCombat(game, ctx, id));
 }
 
 /**

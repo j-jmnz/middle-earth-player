@@ -198,7 +198,7 @@ export function reattach(state: ScenarioState, instruction: Extract<Instruction,
   // "Attach to another hero" / "move it to an eligible character" name no player, so a character of any seat may take it.
   // A Trap played unattached prints no "Attach to" line, so its hosts are the enemies it can be on ("move a Lore card ... to another eligible encounter card", 310078:A:1; alep.faq-310078).
   const into = instruction.to === "encounterCard" ? playIntoRule(ctx, source.code)?.into : undefined;
-  const hosts = into === "staging" || into === "playArea" ? trapHosts(state, focus.seat, source.code, source.id, ctx) : attachmentHostIds(state, focus.seat, source.code, ctx, { byEffect: true, anySeat: true });
+  const hosts = into === "staging" || into === "playArea" ? trapHosts(state, focus.seat, source.code, source.id, ctx) : attachmentHostIds(state, focus.seat, source.code, ctx, { byEffect: true, anySeat: true, moving: true });
   const options = hosts.filter((id) => id !== source.host && (instruction.to !== "encounterCard" || isEncounterCardType(printedOf(ctx.cards, state.cards[id]?.code ?? "").type)));
   const target = focus.chosen && options.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
   if (!target) return options.length > 1 ? askTarget(state, { instruction, seat: focus.seat, chosen: null }, options) : state;
