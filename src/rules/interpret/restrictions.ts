@@ -119,13 +119,17 @@ export function travelBlocked(state: ScenarioState, ctx: ReduceContext, location
 
 /**
  * Whether the source card's effect may not make this location the active location. "Player card effects cannot make a location active" (301013:A:1) bars every player card's effect; an encounter card's effect still does it.
- * A record with a `location` bars every card's effect but a quest card's for that location ("Players cannot travel to Caradhras except by quest card effects", 04015:A:2; dwd.caradhras).
+ * A location's own record with its `location` bars every card's effect but a quest card's ("Players cannot travel to Caradhras except by quest card effects", 04015:A:2). It is read off the location in any zone, the encounter
+ * deck too: "no card effect, other than one on a quest card, can make Caradhras the active location" (dwd.caradhras).
  */
 export function makeActiveBarred(state: ScenarioState, ctx: ReduceContext, sourceId: string | null, locationId: string): boolean {
   const source = sourceId ? state.cards[sourceId] : undefined;
   if (!source) return false;
   const printed = printedOf(ctx.cards, source.code);
-  return restricted(state, ctx, "makeActive").some((rule) => (rule.location == null ? isPlayerType(printed) : rule.location === state.cards[locationId]?.code && printed.type !== "quest"));
+  if (isPlayerType(printed) && restricted(state, ctx, "makeActive").some((rule) => rule.location == null)) return true;
+  const location = state.cards[locationId];
+  if (!location || printed.type === "quest") return false;
+  return effectsOfCard(state, ctx, location).some((effect) => effect.timing === "constant" && effect.instructions.some((instruction) => instruction.verb === "Restrict" && instruction.what === "makeActive" && instruction.location === location.code));
 }
 
 /**

@@ -1,10 +1,10 @@
-// Rules: rr.cannot, rr.the-word-choose, rr.triggered-ability, rr.travel, rr.in-play-and-out-of-play, dwd.caradhras (data/rules/entries.json); ledger lines 310103:A:1, 309073:B:1, 131013:A:2, 02121:A:1, 19034:A:1, 145007:A:2, 02009:A:1, 04015:A:2.
+// Rules: rr.cannot, rr.the-word-choose, rr.triggered-ability, rr.travel, dwd.caradhras (data/rules/entries.json); ledger lines 310103:A:1, 309073:B:1, 131013:A:2, 02121:A:1, 19034:A:1, 145007:A:2, 02009:A:1, 04015:A:2, 02043:A:2.
 // A location that cannot become the active location is no target of an ability that would make it so: the ability is not offered for it and its cost is not paid.
 import { describe, expect, it } from "vitest";
 
 import { idOf, legalIntents, opened, send, tableFromLayout, type Layout } from "../../../../test/harness/scene-kit.ts";
 import type { EngineStep, PlayerIntent } from "../../core/intents.ts";
-import { travelBlocked } from "../../interpret/restrictions.ts";
+import { makeActiveBarred, travelBlocked } from "../../interpret/restrictions.ts";
 import { startReveal } from "../../windows/frames.ts";
 import { settle } from "../../engine/machine.ts";
 
@@ -96,14 +96,33 @@ describe("a location that cannot become the active location is no target (rr.can
     expect(reveal(OPEN)).not.toEqual([]);
   });
 
-  it("The Hidden Way: may still find Caradhras in the encounter deck, where its text has no force (rr.in-play-and-out-of-play)", () => {
-    const made = table("the-redhorn-gate", HIDDEN, [], { phase: "Planning", active: undefined, deck: [CARADHRAS], hand: [HIDDEN] });
-    const asked = send(opened(made), { type: "Pass" }, made.ctx);
-    const trigger = legalIntents(asked.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === idOf(asked.state, HIDDEN))!;
-    const payments = [{ heroId: idOf(asked.state, LORE.code), amount: Number(made.cards.get(HIDDEN)!.cost) }];
-    const done = send(asked, { ...trigger, payments } as PlayerIntent, made.ctx).state;
-    expect(done.activeLocation).toBe(idOf(done, CARADHRAS));
+  it("The Hidden Way: does not find Caradhras in the encounter deck, and finds another location beside it (dwd.caradhras names no zone)", () => {
+    const after = (deck: readonly string[]) => {
+      const made = table("the-redhorn-gate", HIDDEN, [], { phase: "Planning", active: undefined, deck: [...deck], hand: [HIDDEN] });
+      const asked = send(opened(made), { type: "Pass" }, made.ctx);
+      const trigger = legalIntents(asked.state, made.ctx).find((intent) => intent.type === "Trigger" && intent.cardId === idOf(asked.state, HIDDEN))!;
+      const payments = [{ heroId: idOf(asked.state, LORE.code), amount: Number(made.cards.get(HIDDEN)!.cost) }];
+      return send(asked, { ...trigger, payments } as PlayerIntent, made.ctx).state;
+    };
+    const alone = after([CARADHRAS]);
+    expect(alone.activeLocation).toBeNull();
+    expect(alone.cards[idOf(alone, CARADHRAS)]?.zone).toBe("encounterDeck");
+    expect(alone.modifiers.filter((modifier) => modifier.stat === "revealFewer")).toEqual([]);
+    const beside = after([CARADHRAS, "04019"]);
+    expect(beside.activeLocation).toBe(idOf(beside, "04019"));
   });
+
+  for (const { scenario, location, quest, encounter } of [
+    { scenario: "the-redhorn-gate", location: CARADHRAS, quest: "04012", encounter: "04025" },
+    { scenario: "conflict-at-the-carrock", location: "02043", quest: "02035", encounter: "02042" },
+  ]) {
+    it(`${location}: an encounter card's effect cannot make it active, a quest card's can`, () => {
+      const made = tableFromLayout(scenario, { stage: quest, staging: [location, encounter] });
+      const id = idOf(made.state, location);
+      expect(makeActiveBarred(made.state, made.ctx, idOf(made.state, encounter), id)).toBe(true);
+      expect(makeActiveBarred(made.state, made.ctx, idOf(made.state, quest), id)).toBe(false);
+    });
+  }
 
   it("West Road Traveller: may make Rhosgobel active on stage 1, where the players cannot travel to it (02065:A:3 is a Travel line, and a switch is not traveling)", () => {
     const made = table("a-journey-to-rhosgobel", TRAVELLER, ["02065"], { phase: "Planning", hand: [TRAVELLER], active: "02066" });
