@@ -3,7 +3,7 @@
 // copy is deleted. Play again opens a sheet of choices (the next scenario, the same one, the same one harder; Keep the same decks), opens a new waiting room with the choice and tells the room its code and the choice; the other
 // player's result then names the choice and offers Join. A room that does not read the choice gets today's Play again: the same scenario, difficulty and deck. Undo is not offered: the room holds the log.
 import { useRouter } from "expo-router";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ComponentRef } from "react";
 import { View } from "react-native";
 
 import { carriedResources, faceOf, onlineConfig, openSpecOf, parseOnlineDeck, type OnlineStore } from "../../campaign/online";
@@ -40,6 +40,8 @@ import { roomOf, seatOfSnapshot, shownOf, useStoreValue } from "./use-store-valu
 import { againOffered } from "./words";
 import { worldForCatalog } from "./world-for";
 import { useWords } from "../../ui/words";
+import { useMovedFocus } from "../../ui/use-open-focus";
+import { useTurning } from "../../ui/use-turning";
 import { leaveToTab } from "../nav/to-tab";
 
 export function OnlineResult({ store, code }: { store: OnlineStore; code: string }) {
@@ -66,7 +68,11 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
   const blocked = useBlocked(io, other?.publicId);
   const choices = useMemo(() => (dealt ? againChoicesOf(room?.scenarioId ?? dealt.world.scenario.id, dealt.difficulty) : []), [dealt, room?.scenarioId]);
   const settled = useRef(false);
-  useOutcomeSting(result?.outcome ?? null);
+  // Out of the table's landscape a phone is still turning: the page is drawn alone until it stands, and the sting comes with the title.
+  const turning = useTurning();
+  const titleRef = useRef<ComponentRef<typeof View>>(null);
+  useMovedFocus(titleRef, String(turning));
+  useOutcomeSting(turning ? null : (result?.outcome ?? null));
 
   // The run of this game as this device writes it, built when asked (never in a render).
   const runInput = (): OnlineRunInput | null => {
@@ -133,6 +139,13 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
   }
 
   const back = <NavBar onBack={() => { settle(); goBack(router, "/scenarios"); }} backTestID="online-result-back" backLabel={w.onResultBack} />;
+  if (turning) {
+    return (
+      <Screen testID="online-result" scene={result?.outcome === "won" ? "victory" : result ? "ember" : "calm"}>
+        {null}
+      </Screen>
+    );
+  }
   if (!shown || !dealt) {
     return (
       <Screen testID="online-result" scene="calm">
@@ -178,7 +191,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
     <Screen testID="online-result" scene={won ? "victory" : "ember"}>
       {back}
       <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
-        <OutcomeTitle won={won} scenario={scenarioName(room?.scenarioId ?? dealt.world.scenario.id)} testID="online-result-title" />
+        <OutcomeTitle won={won} scenario={scenarioName(room?.scenarioId ?? dealt.world.scenario.id)} testID="online-result-title" headerRef={titleRef} />
         {lines}
         <GameShare runId={runId} pending={pendingRun} />
         <FeatsEarned runId={runId} pending={pendingRun} onOpenHistory={() => router.push("/history")} />

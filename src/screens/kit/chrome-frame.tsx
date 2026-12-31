@@ -380,8 +380,9 @@ export function PaperSheet({ step, title, titleLabel, children, footer, maxHeigh
  * Victory or Defeat (The end for a scenario that ends when its last player falls, The Black Gate Opens): the outcome word in Marcellus SC 50 pt (72 on a tablet), tracked wide, inside a glowing ring with the One Ring
  * faint in it, and the scenario's name under it. Silver for a win, threat red for a loss. Resolution and the standalone outcome both
  * say it this way. The screen plays the sting (outcome-sting.ts).
+ * `headerRef` is for a screen that moves a screen reader to the outcome word, when it drew the word after it opened.
  */
-export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; scenario: string; testID: string; ended?: boolean }) {
+export function OutcomeTitle({ won, scenario, testID, ended, headerRef }: { won: boolean; scenario: string; testID: string; ended?: boolean; headerRef?: RefObject<ComponentRef<typeof View> | null> }) {
   const w = useWords();
   const palette = usePalette();
   const t = useTableTokens();
@@ -413,6 +414,7 @@ export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; s
         </View>
       </View>
       <Text
+        {...(headerRef ? { ref: headerRef } : {})}
         testID={testID}
         accessibilityRole="header"
         className={`text-center font-display ${ended === true ? "text-bone" : won ? "text-accentHigh" : "text-danger"}`}

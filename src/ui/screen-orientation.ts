@@ -32,3 +32,12 @@ export function sheetOrientations(option: OrientationOption, tablet: boolean, la
 export function canHoldOrientation(os: string, version: number, tablet: boolean): boolean {
   return !(os === "android" && version >= 36 && tablet);
 }
+
+/**
+ * Whether a screen that follows the setting is about to turn to portrait: a phone's app, a screen the app holds in portrait (and may hold: canHoldOrientation)
+ * and a window still wider than tall, as when the table, which is held in landscape, opens it. Never on the web or the desktop.
+ */
+export function waitsForTurn(window: { os: string; version: number; option: OrientationOption; tablet: boolean; width: number; height: number }): boolean {
+  const { os, version, option, tablet, width, height } = window;
+  return os !== "web" && screenOrientation(option, tablet) === "portrait" && canHoldOrientation(os, version, tablet) && width > height;
+}
