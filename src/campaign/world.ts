@@ -5,6 +5,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { collectionVerbs, type Effect } from "../catalog/boundary.ts";
 import { contentVersion } from "../catalog/content-hash.ts";
+import { traitTokens } from "../catalog/deck-rules.ts";
 import type { DeckSaveCard } from "../catalog/deck-save.ts";
 import { cards } from "../catalog/schema.ts";
 import { campaignGameCodes, recordInstructions, scenarioCards, type AnyScenarioData, type CampaignData } from "../catalog/scenario-data.ts";
@@ -169,7 +170,7 @@ function collectionRows<TRun>(catalog: BaseSQLiteDatabase<"sync", TRun>, effects
   }
   if (!any && traits.size === 0) return [];
   const have = new Set(loaded.map((row) => row.code));
-  return catalog.select().from(cards).where(and(eq(cards.typeCode, type), eq(cards.deckLegal, true))).all().filter((row) => !have.has(row.code) && (any || [...traits].some((trait) => (row.traits ?? "").includes(`"${trait}"`))));
+  return catalog.select().from(cards).where(and(eq(cards.typeCode, type), eq(cards.deckLegal, true))).all().filter((row) => !have.has(row.code) && (any || traitTokens(row.traits).some((trait) => traits.has(trait))));
 }
 
 // Whether a card among these codes has a record, at any depth, with a verb that draws from the treasures of the catalog (`collection: "treasure"`, src/catalog/verb-flags.ts).
