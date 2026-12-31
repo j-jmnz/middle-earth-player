@@ -68,6 +68,22 @@ describe("worldHash", () => {
     expect(worldHash({ ...base, effects: edited }, HEROES)).not.toBe(hash);
   });
 
+  it("covers the cards a search of the collection can take, for the game that has the searching card and no other", () => {
+    // Widfast (301002) searches for a Creature ally: Winged Guardian (02004) is one that no deck and no scenario names.
+    const widfast = [...HEROES, "301002"];
+    const load = (extra: readonly string[]) => loadWorld(catalog, campaign, scenario, EFFECTS, extra);
+    const own = load(widfast);
+    const guardian = own.cards.get("02004")!;
+    const changed: World = { ...own, cards: new Map(own.cards).set("02004", { ...guardian, willpower: (guardian.willpower ?? 0) + 1 }) };
+    expect(worldHash(changed, widfast)).not.toBe(worldHash(own, widfast));
+    const without = new Map(own.cards);
+    without.delete("02004");
+    expect(worldHash({ ...own, cards: without }, widfast)).not.toBe(worldHash({ ...own }, widfast));
+    // A briefing's world also holds what other decks search for, and hashes the same.
+    expect(worldHash(load([...widfast, "306183", "01001"]), widfast)).toBe(worldHash({ ...own }, widfast));
+    expect(worldHash(changed, HEROES)).toBe(worldHash({ ...own }, HEROES));
+  });
+
   it("moves when a row the game loads changes in the catalog", () => {
     const hash = worldHash(base, HEROES);
     sqlite.exec("UPDATE cards SET willpower = willpower + 1 WHERE code = '141001'");

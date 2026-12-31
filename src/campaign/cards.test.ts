@@ -26,7 +26,7 @@ describe("printedFromRow", () => {
       } catch {
         continue;
       }
-      // An event carries its deck limit from the catalog (Silent Mist, 40009:B:2); data/cards does not print it.
+      // An event, and an ally limited to fewer than three, carries its deck limit from the catalog (40009:B:2, 301002:A:1); data/cards does not print it.
       const { deckLimit: _limit, ...fromRow } = printedFromRow(row);
       expect(fromRow, `${row.code} ${row.name}`).toEqual(expected);
     }

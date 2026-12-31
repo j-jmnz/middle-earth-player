@@ -43,8 +43,9 @@ export function printedFromRow(row: CatalogRow): PrintedCard {
     text: row.text,
     encounterSet: row.encounterSet,
   });
-  // An event's own deck limit, which a card that adds events from the collection keeps (Silent Mist, 40009:B:2); only a card that can be added carries it.
-  return row.typeCode === "event" && row.deckLimit != null ? { ...printed, deckLimit: row.deckLimit } : printed;
+  // The deck limit a card keeps when another adds it from the collection (Silent Mist's events, 40009:B:2; Widfast's ally, 301002:A:1). An ally carries it only when it is under the usual three copies.
+  const limited = row.typeCode === "event" || (row.typeCode === "ally" && (row.deckLimit ?? 3) < 3);
+  return limited && row.deckLimit != null ? { ...printed, deckLimit: row.deckLimit } : printed;
 }
 
 // The row the engine cannot print (a nightmare card), with why. Undefined when it prints.
