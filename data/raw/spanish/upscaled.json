@@ -42185,11 +42185,11 @@
       "name": "Disfraz de Orco",
       "aiDistance": 1,
       "plainDistance": 1,
-      "aiRead": "A ) Disrraz DE Orco !",
+      "aiRead": "“ ) Disrraz DE Orco !",
       "plainRead": "MM _ Disrraz de Orco",
       "file": {
-        "sha256": "93982de3720bbaa173339558ab19ded7a4e7e6cc81e12a78789426d89fbe8a5e",
-        "size": 1184590,
+        "sha256": "9d873df19a1a230f0c9990bed053c3cfd10da29d0327d82c1b772ce5b8064a35",
+        "size": 1184678,
         "width": 853,
         "height": 1200,
         "type": "webp"
@@ -42206,8 +42206,8 @@
       "aiRead": "e CADITANES DEL OESTE UN",
       "plainRead": "e CADITANES DEL OESTE UN",
       "file": {
-        "sha256": "fced0e628bce7cf8a9cfeb31318f4da615f27ca7e05868373dc65252941c843a",
-        "size": 1042040,
+        "sha256": "43328e02a8f103f826990669f64ee0d230179169c43c0dc94f1773c1ae2bef90",
+        "size": 1042414,
         "width": 850,
         "height": 1200,
         "type": "webp"
