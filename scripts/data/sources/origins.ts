@@ -6,7 +6,7 @@ import type { SourceRecord } from "./fetch.ts";
 // entry is official (docs/brief.md, Data sources, Fan-made content), and its record carries no origin field.
 
 // A source id to the id of its fan-made publisher. Every source not named is official.
-export const SOURCE_PUBLISHERS: Readonly<Record<string, string>> = { alep: "alep" };
+export const SOURCE_PUBLISHERS: Readonly<Record<string, string>> = { alep: "alep", "alep-spanish": "alep" };
 
 /** The fields sync adds to the record of source `id`: none for an official source. */
 export function declaredOrigin(id: string, publishers: Readonly<Record<string, string>> = SOURCE_PUBLISHERS): Pick<SourceRecord, "origin" | "publisher" | "licence"> {

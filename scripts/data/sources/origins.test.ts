@@ -20,9 +20,9 @@ describe("source origins", () => {
     expect(sourceOriginProblems(sources)).toEqual([]);
   });
 
-  it("makes the alep source ALeP's: the publisher's name and licence in its record", () => {
-    expect(SOURCE_PUBLISHERS).toEqual({ alep: "alep" });
-    expect(sources.alep).toMatchObject({ origin: "fan-made", publisher: "A Long-extended Party", licence: FAN_MADE_PUBLISHERS.alep.licence });
+  it("makes the alep and alep-spanish sources ALeP's: the publisher's name and licence in each record", () => {
+    expect(SOURCE_PUBLISHERS).toEqual({ alep: "alep", "alep-spanish": "alep" });
+    for (const id of ["alep", "alep-spanish"]) expect(sources[id]).toMatchObject({ origin: "fan-made", publisher: "A Long-extended Party", licence: FAN_MADE_PUBLISHERS.alep.licence });
   });
 
   it("fails a fan-made source with no licence, no publisher, or an unknown origin", () => {
