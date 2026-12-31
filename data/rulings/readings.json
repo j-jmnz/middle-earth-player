@@ -172,5 +172,11 @@
   "sha256": "e50a9e9f7b091b7642e29d2a26d0410dc717a0ddebd9613a0d76b04473eb3b1b",
   "status": "agrees",
   "test": "src/campaign/player-cards/cannot-attack.test.ts"
+ },
+ {
+  "id": "3.243",
+  "sha256": "f145a15fac01a9c02cc5388c486b57decd419f6eba1029dbcc3e3efd4fb93d7a",
+  "status": "agrees",
+  "test": "src/campaign/scenarios/a-shadow-of-the-past/card-lines-hide.test.ts"
  }
 ]
