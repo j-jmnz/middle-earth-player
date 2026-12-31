@@ -9,6 +9,7 @@ import { intentWords, takenBack } from "../store/intent-words.ts";
 import { heldLine, lookHoldMs, type HeldLine } from "../readouts/last-move-time.ts";
 import { lookIdsOf } from "../words/look-strip.ts";
 import { momentOf, momentsOf, roundSummary, type Moment } from "../store/outcome.ts";
+import { searcherOf } from "../store/log/search-words.ts";
 import { actingSeat } from "../store/selectors.ts";
 import { guideLine } from "../phases/reference.ts";
 import { questStatNow, type QuestStat } from "../phases/quest-stat.ts";
@@ -103,7 +104,7 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
       const spotlit = (targetId: string) => played.some((clash) => clash.target === targetId);
       // The seat the table draws when no peek is up: a fact about the other seat's area is not on screen.
       const seat = actingSeat(store.getState().game);
-      const set = { card: names.card, back: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).back, typeOf: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).type, questStat: (state: ScenarioState) => questStatNow(state, ctx), passes, shadow, stage, revealed, stageName: stageNamed, mustBypass, atStaging, fate, forestAdvance, immuneProgress, spotlit, seat };
+      const set = { card: names.card, back: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).back, typeOf: (cardId: string) => printedOf(ctx.cards, codeOf(cardId)).type, questStat: (state: ScenarioState) => questStatNow(state, ctx), passes, shadow, stage, revealed, stageName: stageNamed, mustBypass, atStaging, fate, forestAdvance, immuneProgress, spotlit, seat, searcher: searcherOf(store.getState()) };
       // After an undo the game is the state before the intent taken back, and `left` the state it had made: the table shows all of it, so only a reader is told.
       if (moment.kind === "undone") return { full: takenBack(intentWords(moment.intent, names.card, moment.after, playInto), momentOf(moment.after, moment.left, moment.steps, set)), lean: null, summary: null };
       const after = moment.after;
@@ -134,7 +135,7 @@ export function useLastMove(store: TableStore, ctx: ReduceContext, names: SheetN
     let result = false;
     for (const moment of moments) {
       const said = tell(moment);
-      line = heldLine(line, { seq: moment.seq, undone: moment.kind === "undone", lean: said.lean });
+      line = heldLine(line, { seq: moment.seq, undone: moment.kind === "undone", lean: said.lean }, line !== held);
       result = result || (moment.kind === "sent" && said.full != null && reportsResult(moment.steps));
       // The phone's reader never sees the spotlight, so it hears the title and then each line as its own announcement, in order, through the
       // queue (banner-speech.ts); every other listener hears each telling as one sentence.

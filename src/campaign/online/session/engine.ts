@@ -59,7 +59,7 @@ export function applyEntry(s: Session, entry: Entry, live: boolean): Applied {
   let move: Move | null = null;
   const tried = mine ? s.pending?.tried.find((one) => one.id === entry.id && one.before === before) : undefined;
   const fresh = (intent: PlayerIntent, steps: Move["steps"], next: ScenarioState): void => {
-    stack = [...stack, { n: entry.n, seat: entry.seat, before, rounds: s.rounds, hidden: showedHidden(before, next) }];
+    stack = [...stack, { n: entry.n, seat: entry.seat, before, rounds: s.rounds, hidden: showedHidden(before, next, steps) }];
     rounds = told(next, steps, intent);
     active = recordIntent(active, intent, digestsOf(next).table);
     move = live ? { n: entry.n, seat: entry.seat, intent, steps } : null;

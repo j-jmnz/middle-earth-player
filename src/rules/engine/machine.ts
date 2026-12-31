@@ -1,5 +1,6 @@
 // Rules: rr.framework-steps, ltp.playing-the-game, ltp.phase-1-resource, ltp.gain-resources, ltp.draw-cards,
 // ltp.phase-6-combat, mec109.archery, rr.hit-points, rr.player-elimination (data/rules/entries.json).
+import { noteSearchAnswer } from "../families/deck/search.ts";
 import { applyTrigger } from "../player/actions.ts";
 import { applyDefense, applyPlayerAttack, applyUndefended, beginEnemyAttack, continueStrike, dealShadows, hasLegalAttack, undefendedTargets, nextEnemyGroup, openDefense } from "../combat/combat.ts";
 import { archeryRecipients, archeryTotal, assignArchery } from "../combat/archery.ts";
@@ -181,7 +182,7 @@ export function applyIntent(
       return applyTrigger(state, intent, ctx, steps);
     case "Choose":
       if (askingToLook(state)) return chooseLookDone(state, ctx);
-      return askingToShift(state) ? chooseShift(state, intent.optionId, ctx) : applyChoice(state, intent.optionId);
+      return askingToShift(state) ? chooseShift(state, intent.optionId, ctx) : applyChoice(noteSearchAnswer(state, intent.optionId, ctx, steps), intent.optionId);
     case "ChooseResolution":
       return applyResolution(state, intent.optionId, ctx);
     case "Travel":
@@ -470,8 +471,8 @@ function commit(state: ScenarioState, cardIds: readonly string[], ctx: ReduceCon
   // them exhaust ("After ~ exhausts", 12166:A:2) among them.
   const occurrence = `commit:${state.round}:${state.activeSeat}`;
   for (const id of cardIds) {
-    // "Does not exhaust to commit to a quest" (a flag) leaves the character ready.
-    next = flagged(next, id, "noExhaustQuest") ? updateCard(next, id, { committed: true, exhausted: false }) : exhaustAnnounced(next, id, ctx, { committed: true }, { occurrence });
+    // "Does not exhaust to commit to a quest" (a flag) leaves the character as it stands: ready, or exhausted when it can commit while exhausted (11009:A:1).
+    next = flagged(next, id, "noExhaustQuest") ? updateCard(next, id, { committed: true }) : exhaustAnnounced(next, id, ctx, { committed: true }, { occurrence });
     steps.push({ kind: "commit", cardId: id });
     next = queueEvent(next, { trigger: "committed", seat: state.activeSeat, cardId: id, occurrence });
   }

@@ -55,7 +55,7 @@ export type Read = { readonly reach: Reach; readonly ended: boolean } | "hidden"
 function reachFor(game: ScenarioState, ctx: ReduceContext, names: ChoiceNames, id: string): Read {
   const sent = reduce(game, { type: "Choose", optionId: id }, ctx);
   if (!sent.ok) return null;
-  if (showedHidden(game, sent.state)) return "hidden";
+  if (showedHidden(game, sent.state, sent.steps)) return "hidden";
   const where = settledAt(game, sent.state);
   return where ? { reach: reachOf(game, sent.state, names.card), ended: where === "ended" } : null;
 }

@@ -39,7 +39,7 @@ const SPYGLASS_FROM = (from: "hand" | "deck" | "discard"): PickSpec => ({ type: 
 // the option offers the copy from outside the game while none is in play, on its Upgraded side when the Campaign Log marks its boxes (the collection card is dealt as an upgraded card is). A standalone game has no such copy.
 const SPYGLASS_OUTSIDE = { kind: "campaignCopyOutside", code: SPYGLASS } as const;
 const BLESSINGS: PickSpec = { type: "attachment", control: "any", names: [BLESSING] };
-const BOTTOM_CARD = { type: "card", control: "you", from: "deck", bottom: 1 } as const;
+const BOTTOM_CARD = { type: "card", control: "you", from: "deck", bottom: 1, noSearch: true } as const;
 const ANY_LOCATION_NON_UNIQUE = { type: "location", control: "any", nonUnique: true } as const;
 const ANY_ATTACHMENT = { type: "attachment", control: "any" } as const;
 type InnerOptions = Extract<Options[number]["instructions"][number], { verb: "Choose" }>["options"];

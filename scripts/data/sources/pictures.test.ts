@@ -68,6 +68,16 @@ describe("pictures", () => {
     ]);
   });
 
+  it("finds a card that cardgame.tools files under another number than its printing", () => {
+    const rows = new Map([
+      ["MEC55 22", { slug: "EncounterSideQuest-Seek_Shade-Desert_Crossing", front: "seek-shade.jpg", back: null }],
+      ["MEC55 28", { slug: "Treachery-Mirage-Desert_Crossing", front: "mirage.jpg", back: null }],
+    ]);
+    const file = (name: string, number: number) => cardgameToolsFile(rows, new Map([["TSoH", "MEC55"]]), { name, printings: [{ pack: "TSoH", number }] }, "A");
+    expect(file("Mirage", 22)).toBe("mirage.jpg");
+    expect(file("Seek Shade", 23)).toBe("seek-shade.jpg");
+  });
+
   // A two-sided card outside the scan scope had no side B picture, so the Cards tab's Side B showed only its text (user report on A
   // Perilous Voyage, issue #414).
   it("pictures side B of a card whose side B the scan scope does not read, and keeps only the cards `--codes` names", () => {

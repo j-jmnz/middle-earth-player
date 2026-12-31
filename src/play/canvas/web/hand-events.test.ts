@@ -58,6 +58,7 @@ function rig(layout: TableLayout) {
   const calls = { tap: [] as string[], preview: [] as string[], close: 0 };
   const events: HandEvents = {
     layout,
+    asked: [],
     hand: mouse,
     here: { width: layout.width, height: layout.height },
     draggable: [],

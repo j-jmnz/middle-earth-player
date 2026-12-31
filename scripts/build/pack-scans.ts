@@ -329,12 +329,16 @@ const BLEED = { short: 0.038, long: 0.024 };
 // A proxy with its bleed is about 0.733 as wide as tall (1568 × 2140, 2348 × 3200); a cut card is at most about 0.72. A Drive file of a cut
 // card's shape keeps its edges.
 const BLEED_SHAPE = 0.725;
+// JvZijp's remade proxies (scripts/data/sources/jvzijp.ts, REMADE_CODES) are nearer a cut card's shape (0.7206) but carry the same bleed: laid over the
+// scans of six cards (02116, 04079, 12060, 17007, 19145, 19153), the card edge sits 3.5 to 5% in from the sides and 2.5 to 3% from the top.
+const REMADE_SIZE = { short: 1542, long: 2140 };
 
 /** The region of a picture of `media`'s size left once its print bleed is cut, or null for a picture of a cut card's shape. */
 export function bleedCut(media: { width: number; height: number }): { left: number; top: number; width: number; height: number } | null {
   const short = Math.min(media.width, media.height);
   const long = Math.max(media.width, media.height);
-  if (short / long < BLEED_SHAPE) return null;
+  const remade = short === REMADE_SIZE.short && long === REMADE_SIZE.long;
+  if (short / long < BLEED_SHAPE && !remade) return null;
   const across = Math.round((media.width === short ? BLEED.short : BLEED.long) * media.width);
   const down = Math.round((media.height === short ? BLEED.short : BLEED.long) * media.height);
   return { left: across, top: down, width: media.width - 2 * across, height: media.height - 2 * down };

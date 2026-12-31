@@ -1,3 +1,4 @@
+import type { FoundSearch } from "../families/deck/search.ts";
 import type { Cause } from "../core/cause.ts";
 import type { Condition, Instruction, ModifierStat, ModifierUntil, Trigger } from "../../catalog/boundary.ts";
 
@@ -105,6 +106,8 @@ export type EffectData = {
   interrupted?: boolean;
   // The cards a Pick looked at in a deck: the ones still there are put back by ArrangeTop.
   looked?: readonly string[];
+  // The picks from a deck a Repeat makes, gathered into the one search its step tells as the deck is shuffled (families/deck/search.ts).
+  gathered?: { search?: FoundSearch };
   // The seats that looked at cards of the encounter deck in this effect: the look is announced (`lookedAtEncounterDeck`) once the whole effect has resolved (families/encounter/looked.ts).
   lookedBy?: readonly number[];
   // The cards of the Investigation deck this effect showed in a look window: each hears the look (`lookedAtInvestigationDeck`) once the whole effect has resolved (families/investigation/look.ts).

@@ -8,11 +8,17 @@ export type HeldLine = { seq: number; move: Moment };
 /**
  * The line after a moment is told. A moment with a lean telling replaces the line. One with none (a window the table passed for the player, a
  * draw, a change the table shows) leaves the line of the moment before it up, so the player reads it. An Undo takes it down: the table went back.
- * The player's own send takes it down too (table-hooks.ts, `close`), before the moment that send makes is told.
+ * The player's own send takes it down too (table-hooks.ts, `close`), before the moment that send makes is told. `sameTap`: the line that is up
+ * was told in this same tap, so what its search found stays first in the line that replaces it (the table has no other mark of it).
  */
-export function heldLine(held: HeldLine | null, told: { seq: number; undone: boolean; lean: Moment | null }): HeldLine | null {
+export function heldLine(held: HeldLine | null, told: { seq: number; undone: boolean; lean: Moment | null }, sameTap?: boolean): HeldLine | null {
   if (told.undone) return null;
-  return told.lean ? { seq: told.seq, move: told.lean } : held;
+  if (!told.lean) return held;
+  const found = sameTap === true ? held?.move.search : undefined;
+  if (!found) return { seq: told.seq, move: told.lean };
+  // Every search of the tap is kept, in one line of short texts.
+  const search = [found, told.lean.search].filter(Boolean).join(" · ");
+  return { seq: told.seq, move: { ...told.lean, lines: [{ text: found, mark: null }, ...told.lean.lines], search } };
 }
 
 // How long a look strip lies over the play area once its line is up.

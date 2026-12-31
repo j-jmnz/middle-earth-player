@@ -25,7 +25,7 @@ import { tickArmed } from "../../ui/haptics.ts";
 import { refusedFeedback } from "../../ui/sound/feedback.ts";
 import { playSound } from "../../ui/sound/sound.ts";
 import { type CardSlot, type TableLayout } from "../layout/layout.ts";
-import { hitDrop, hitSlot, holdsPlace, type DropRect } from "../layout/hits.ts";
+import { hitDrop, hitSlot, hitZone, holdsPlace, type DropRect, type ZoneRect } from "../layout/hits.ts";
 import { inHand } from "../layout/slots.ts";
 import { timing } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
@@ -43,6 +43,8 @@ type Args = {
   canvas: { width: number; height: number; bottom: number };
   draggable: readonly string[];
   targets: readonly DropTarget[];
+  // The zones the open moment asks about: a tap in one picks it.
+  asked: readonly ZoneRect[];
   // The hand the player may order by dragging, as a row of places (hand-row.ts): NO_ROW while they may not. Its cards are lifted even when they cannot be played.
   row: HandRow;
   // The motion scale (0 under reduced motion).
@@ -82,7 +84,7 @@ function pickedFeedback(): void {
   playSound("card.pick");
 }
 
-export function useTableGestures({ layout, canvas, draggable, targets, row, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onHoldAt, onDrop, onLetGo, onHomed, onPlaced, onRest, onDragAt }: Args) {
+export function useTableGestures({ layout, canvas, draggable, targets, asked, row, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onHoldAt, onDrop, onLetGo, onHomed, onPlaced, onRest, onDragAt }: Args) {
   const { progress: hurryProgress, stepping: hurryStepping, clear: hurryClear } = hurry;
   const liftTiming = useMemo(() => timing(MOTION.dragLift, k), [k]);
   const returnTiming = useMemo(() => timing(MOTION.dragReturn, k), [k]);
@@ -99,6 +101,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
   const lifts = useSharedValue<readonly boolean[]>([]);
   const playable = useSharedValue<readonly boolean[]>([]);
   const drops = useSharedValue<readonly DropRect[]>([]);
+  const zones = useSharedValue<readonly ZoneRect[]>([]);
   const spreadNow = useSharedValue<Spread>(NO_SPREAD);
   const { gap, lifted, over, landing, shut, onHand } = useHandGap(row, k);
   // Where the finger's current forward run started during the scrub.
@@ -138,6 +141,9 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
   useLayoutEffect(() => {
     drops.set(dropRects(layout, targets));
   }, [layout, targets, drops]);
+  useLayoutEffect(() => {
+    zones.set(asked);
+  }, [asked, zones]);
   useLayoutEffect(() => {
     spreadNow.set(spread);
   }, [spread, spreadNow]);
@@ -356,7 +362,9 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
     const tap = Gesture.Tap().onEnd((event) => {
       const slot = slots.get()[hitSlot(slots.get(), event.x, event.y)];
       if (swallow.get() || onShown(event.x, event.y)) return;
-      if (slot) scheduleOnRN(onTap, slot.id);
+      const zone = hitZone(zones.get(), slot, event.x, event.y);
+      if (zone !== "") scheduleOnRN(onTap, zone);
+      else if (slot) scheduleOnRN(onTap, slot.id);
       else if (onEmptyTap) scheduleOnRN(onEmptyTap);
     });
 
@@ -464,7 +472,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, row, k, h
       });
 
     return Gesture.Race(pan, scrub, hold, tap);
-  }, [slots, lifts, drops, lifted, over, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, revealed, swallow, live, settle, lifting, release, reportDrag, endReport, select, onTap, onEmptyTap, onPreview, onHoldAt, onScrub, onRest]);
+  }, [slots, lifts, drops, zones, lifted, over, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, revealed, swallow, live, settle, lifting, release, reportDrag, endReport, select, onTap, onEmptyTap, onPreview, onHoldAt, onScrub, onRest]);
 
   const scrub: Scrub = useMemo(() => ({ rise, apart, lift: scrubLift, index, left, drop, spread, gap }), [rise, apart, scrubLift, index, left, drop, spread, gap]);
   return { gesture, liftTransform, scrub };

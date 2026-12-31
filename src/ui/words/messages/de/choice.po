@@ -177,6 +177,18 @@ msgid "chChooseHost"
 msgstr "Wähle, wo sie gespielt wird."
 
 #. js-lingui-explicit-id
+msgid "chIntoStaging"
+msgstr "Sie kommt in die Aufmarschzone."
+
+#. js-lingui-explicit-id
+msgid "chIntoPlayArea"
+msgstr "Sie kommt in deine Spielzone."
+
+#. js-lingui-explicit-id
+msgid "chOnThreatDial"
+msgstr "Sie kommt an deinen Bedrohungszähler. Deine Spielzone steht für ihn."
+
+#. js-lingui-explicit-id
 msgid "chCostsNothing"
 msgstr "Sie kostet nichts."
 
@@ -319,6 +331,10 @@ msgstr "Wähle oben eine aus."
 #. js-lingui-explicit-id
 msgid "dockPickGlow"
 msgstr "Tippe auf eine leuchtende Karte."
+
+#. js-lingui-explicit-id
+msgid "dockPickZone"
+msgstr "Tippe auf den umrandeten Bereich."
 
 #. js-lingui-explicit-id
 msgid "dockPickGlowOne"

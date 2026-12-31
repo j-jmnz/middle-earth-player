@@ -2,6 +2,36 @@
   "cards": [
     {
       "match": {
+        "code": "01091"
+      },
+      "set": {
+        "hasErrata": true
+      },
+      "reason": "Dol Guldur Beastmaster: The FAQ rewords the card (\"Forced: When Dol Guldur Beastmaster attacks...\", first printed \"After\"), and Hall of Beorn does not mark it as a card with errata, so the picture of its first printing was bundled.",
+      "source": "faq.errata.01091; scan 01091.A"
+    },
+    {
+      "match": {
+        "code": "01102"
+      },
+      "set": {
+        "hasErrata": true
+      },
+      "reason": "Nazgûl of Dol Guldur: The FAQ adds a line to the card (\"No attachments can be played on Nazgûl of Dol Guldur.\"), and Hall of Beorn does not mark it as a card with errata, so the picture of its first printing was bundled.",
+      "source": "faq.errata.01102; scan 01102.A"
+    },
+    {
+      "match": {
+        "code": "01123"
+      },
+      "set": {
+        "hasErrata": true
+      },
+      "reason": "The Necromancer's Tower: The FAQ rewords side 1A (\"... reveal and place them in the staging area.\", first printed \"and place them\"), and Hall of Beorn does not mark it as a card with errata, so the picture of its first printing was bundled.",
+      "source": "faq.errata.01123; scan 01123.A"
+    },
+    {
+      "match": {
         "code": "307065"
       },
       "set": {

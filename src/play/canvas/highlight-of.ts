@@ -5,11 +5,12 @@ import { discardPlays, marked, tappable, type Choice } from "../choice/table-cho
 import type { ScenarioState } from "../store/store.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
 import type { OptionMark, Sheet } from "../choice/sheet-types.ts";
+import { zonePicks, type ZonePick } from "../choice/zone-pick.ts";
 import type { TableHighlight } from "./table-canvas-types.ts";
 import { handCopies } from "./hand-copies.ts";
 import { seatPile } from "../store/pile-ids.ts";
 
-export type HighlightKeys = { glow: string; picked: string; share: TableHighlight["share"]; dim: boolean; marks: string; muted: string; keep: string };
+export type HighlightKeys = { glow: string; picked: string; share: TableHighlight["share"]; dim: boolean; marks: string; muted: string; keep: string; zones: string };
 
 // `elsewhere`: every card the sheet asks about is with the other player (other/other-choice.ts, allElsewhere), so the table has no lit card to dim the rest for.
 // `shown`: the hand copy the player tapped for the offered copy it stands for (hand-copies.ts), which wears the picked mark.
@@ -38,6 +39,7 @@ export function highlightKeys({ game, seat, sheet, choice, panel, elsewhere, bot
     dim: !panel && elsewhere !== true && glow !== "" && sheet.kind !== "window",
     marks,
     muted,
+    zones: panel ? "" : zonePicks(sheet).map((item) => `${item.id}=${item.zone}`).join(","),
   };
 }
 
@@ -67,6 +69,7 @@ export function highlightOf(keys: HighlightKeys): TableHighlight {
     ),
     muted: new Set(ids(keys.muted)),
     keep: new Set(ids(keys.keep)),
+    zones: ids(keys.zones).map((entry): ZonePick => ({ id: entry.split("=")[0] ?? "", zone: entry.split("=")[1] as ZonePick["zone"] })),
   };
 }
 

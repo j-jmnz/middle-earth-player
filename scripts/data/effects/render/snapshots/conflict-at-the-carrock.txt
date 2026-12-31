@@ -133,7 +133,9 @@ Scenario piles that place cards with no record (setAside: 02048 Sacked!; quest: 
 
 02043:A:2 (front): Players cannot travel to The Carrock except through quest card effects.
   02043:constant:1: Constant
+    (steps run in order; a step depends on an earlier one only through its own condition)
     - the players cannot travel to the location with code 02043 while this holds
+    - no effect but a quest card's can make the location with code 02043 the active location while this holds
 
 02043:A:3 (front): While The Carrock is the active location, Troll enemies get +1 Attack and +1 Defense.
   02043:constant:2: Constant
@@ -437,4 +439,4 @@ Scenario piles that place cards with no record (setAside: 02048 Sacked!; quest: 
     who acts: the acting player is the player the event happened to (the first player when the event names no player)
     - the players win the game
 
-(rendered pieces: 233 by template, 0 as JSON)
+(rendered pieces: 234 by template, 0 as JSON)

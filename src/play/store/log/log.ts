@@ -2,6 +2,7 @@
 // its printed line), so a player can check a number against its source. It is text, not a control.
 import type { PlayInto } from "../../cards/host-words.ts";
 import { listAnd, plural } from "../../words/list.ts";
+import { mayRead, searchLogLine } from "./search-words.ts";
 import { countedOf } from "../counted.ts";
 import { nowFirstOf, nowFirstWords } from "../first-player.ts";
 import { isBackStep } from "../../readouts/quest-reset.ts";
@@ -31,6 +32,8 @@ import { seatInText, seatName, seatSubject } from "../../words/seat.ts";
 export type LogNames = {
   // The game's extra seat (ScenarioState.ally), named by its title in place of "Player N".
   ally?: number;
+  // The one seat whose searched cards this device may name (online play; -1 for a spectator); absent, every seat's.
+  searcher?: number;
   // A card instance by id.
   card: (cardId: string) => string;
   // A card code (the card an effect record belongs to).
@@ -110,7 +113,10 @@ function words(step: EngineStep, names: LogNames, questStat: string | null): str
   switch (step.kind) {
     case "push":
     case "pop":
+    case "searching":
       return null;
+    case "search":
+      return searchLogLine(step, seatSubject(seatsOf(names), step.seat), names.ally === step.seat, names.card, mayRead(step.seat, names.searcher));
     case "draw":
       return `${seatName(seatsOf(names), step.seat)} draws a card`;
     case "gainResource":
