@@ -132,6 +132,30 @@
   "test": "src/campaign/starter/tactics.test.ts"
  },
  {
+  "id": "2.35",
+  "sha256": "c0b3db56fee3f748888713ff69e671857892456786b55d0f9d7a537a527e2f09",
+  "status": "agrees",
+  "test": "src/rules/families/attachments/blank-readers.test.ts"
+ },
+ {
+  "id": "3.051",
+  "sha256": "89dd749329f2c35b3b04b19132c6adb4cb2f4940a5300c1dc867bcdf2d18d0a5",
+  "status": "agrees",
+  "test": "src/rules/families/attachments/blank-readers.test.ts"
+ },
+ {
+  "id": "3.065",
+  "sha256": "eb6fa10c3593e692065d0b5f3d9d3ec85678b6b8bb64654f1a56230fae609711",
+  "status": "agrees",
+  "test": "src/rules/families/attachments/blank-readers.test.ts"
+ },
+ {
+  "id": "3.021",
+  "sha256": "2bc76a15c9bd160d69048feb5b8acc27d14854ec572b26b55c340c4187a890c7",
+  "status": "agrees",
+  "test": "src/rules/families/attachments/blank-text.test.ts"
+ },
+ {
   "id": "2.08",
   "sha256": "b61274ea8cbcf4df3e957ef792aba9df04aab1d6aef2beeedb47df0210852898",
   "status": "agrees",
