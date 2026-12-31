@@ -1,6 +1,6 @@
 // The chrome's frame (docs/design-system.md, Components): the page and its scrolling body, rows, panels, stat tiles,
 // the pinned action bar, the paper sheet and the outcome word. Re-exported by chrome.tsx.
-import { useContext, useEffect, useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
+import { useContext, useRef, type ComponentRef, type ReactNode, type RefObject } from "react";
 import { Pressable, ScrollView, View, type DimensionValue, type ViewProps } from "react-native";
 import { SafeAreaView, useSafeAreaInsets } from "react-native-safe-area-context";
 import { vars } from "nativewind";
@@ -16,8 +16,7 @@ import { Eyebrow } from "./chrome-text";
 import { usePalette } from "./palette-hook";
 import { themeVars } from "./palette.js";
 import { GameIcon } from "../../ui/game-icon";
-import { playSound, withSound } from "../../ui/sound/sound";
-import { quietMusic } from "../../ui/sound/music";
+import { withSound } from "../../ui/sound/sound";
 import type { IconName } from "../../ui/icon-map";
 import { longPressA11y } from "../../ui/long-press-action";
 import { useOpenFocus } from "../../ui/use-open-focus";
@@ -33,8 +32,6 @@ import { ThemeContext, useResolvedTheme } from "../../ui/theme";
 import { READING_SCRIM } from "./reading-scrim";
 import { useWords } from "../../ui/words";
 
-// The wait under a win or loss sting before the music fades back in (docs/design-system-table.md, Sound).
-const STING_MS = 5000;
 /**
  * The page: the ground and its fog (the scene), an optional art layer, then the content, inset 24 and starting under the top inset (useTopInset: the status bar is hidden, a notch or cutout is not); in landscape (the card and booklet
  * screens can turn with the phone) it is inset past the side safe areas too. `bleed` drops both, for a screen that opens on a
@@ -382,9 +379,10 @@ export function PaperSheet({ step, title, titleLabel, children, footer, maxHeigh
 /**
  * Victory or Defeat (The end for a scenario that ends when its last player falls, The Black Gate Opens): the outcome word in Marcellus SC 50 pt (72 on a tablet), tracked wide, inside a glowing ring with the One Ring
  * faint in it, and the scenario's name under it. Silver for a win, threat red for a loss. Resolution and the standalone outcome both
- * say it this way.
+ * say it this way. The screen plays the sting (outcome-sting.ts).
+ * `headerRef` is for a screen that moves a screen reader to the outcome word, when it drew the word after it opened.
  */
-export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; scenario: string; testID: string; ended?: boolean }) {
+export function OutcomeTitle({ won, scenario, testID, ended, headerRef }: { won: boolean; scenario: string; testID: string; ended?: boolean; headerRef?: RefObject<ComponentRef<typeof View> | null> }) {
   const w = useWords();
   const palette = usePalette();
   const t = useTableTokens();
@@ -393,14 +391,6 @@ export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; s
   const big = short ? 36 : size === "compact" ? 50 : 72;
   const ring = (short ? 96 : size === "compact" ? 240 : 330) * s;
   const light = t.depth === "light";
-  // The win or loss sting plays once, as the title first shows; an end plays none, nor a screen shown again (docs/design-system-table.md, Sound).
-  const stung = useRef(false);
-  useEffect(() => {
-    if (stung.current || ended === true) return;
-    stung.current = true;
-    quietMusic(STING_MS);
-    playSound(won ? "dread.win" : "dread.loss");
-  }, [won, ended]);
   // An end (The Black Gate Opens) is neither: muted, with no glow or red.
   const tone = ended === true ? palette.muted : won ? (light ? palette.accent : palette.glow) : palette.threat;
   return (
@@ -424,6 +414,7 @@ export function OutcomeTitle({ won, scenario, testID, ended }: { won: boolean; s
         </View>
       </View>
       <Text
+        {...(headerRef ? { ref: headerRef } : {})}
         testID={testID}
         accessibilityRole="header"
         className={`text-center font-display ${ended === true ? "text-bone" : won ? "text-accentHigh" : "text-danger"}`}

@@ -6,7 +6,7 @@
 // with when it was played, its Share button and the feats its run earned. A game dealt for a progression (its loadout's tag) says whether the win counts and what comes next
 // (progression/outcome-panel.tsx): its Done is the next quest of the progression, or the Release order screen, and Play again keeps the progression.
 import { useIsFocused, useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { useEffect, useEffectEvent, useMemo, useRef, useState, type ComponentRef } from "react";
 import { View } from "react-native";
 
 import { gameReport } from "../../../../campaign/report";
@@ -17,6 +17,9 @@ import { standaloneRunId } from "../../../../campaign/runs";
 import { gameIsOn } from "../../../../campaign/resolution-view";
 import { ActionBar, BodyText, Label, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, StatTile, TextButton, TwoPane } from "../../../kit/chrome";
 import { useSizeClass } from "../../../../ui/use-size-class";
+import { useMovedFocus } from "../../../../ui/use-open-focus";
+import { useTurning } from "../../../../ui/orientation/use-turning";
+import { useOutcomeSting } from "../../../kit/outcome-sting";
 import { GameReportView } from "../../../campaign/game-report";
 import { FeatsEarned } from "../../../feats/earned-group";
 import { GameShare } from "../../../feats/share/game-share";
@@ -55,6 +58,11 @@ export default function StandaloneOutcome() {
   const session = useStandaloneSession(gameId);
   const finished = useMemo(() => (session?.ok ? finishStandalone(session.stored, session.world, session.game) : (session?.stored ?? null)), [session]);
   const ended = session?.ok === true && finished?.result != null;
+  // Out of the table's landscape a phone is still turning: the page is drawn alone until it stands, and the sting comes with the title.
+  const turning = useTurning();
+  const titleRef = useRef<ComponentRef<typeof View>>(null);
+  useMovedFocus(titleRef, String(turning));
+  useOutcomeSting(turning ? null : (finished?.result?.outcome ?? null));
   const pendingRun = () => {
     const run = session?.ok ? unsettledRunOf(user, session) : null;
     return run ? { run, log: null } : null;
@@ -125,6 +133,15 @@ export default function StandaloneOutcome() {
   const counts = session?.ok ? (comparisonLossNote(session.game) ?? massingLoss(session.game)) : null;
   const back = <NavBar onBack={() => { settle(); goBack(router, progressionHref ?? "/scenarios"); }} backTestID="outcome-back" backLabel={progressionHref ? w.progReleaseOrder : w.tabScenarios} />;
 
+  if (turning) {
+    const outcome = finished?.result?.outcome;
+    return (
+      <Screen testID="standalone-outcome" scene={outcome === "won" ? "victory" : outcome === "lost" ? "ember" : "calm"}>
+        {null}
+      </Screen>
+    );
+  }
+
   if (!gameId || !finished || (!session?.ok && !finished.result)) {
     return (
       <Screen testID="standalone-outcome" scene="calm">
@@ -177,7 +194,7 @@ export default function StandaloneOutcome() {
 
   const titleBlock = (
     <>
-      <OutcomeTitle won={won} scenario={scenarioName(finished.scenarioId)} testID="outcome-title" />
+      <OutcomeTitle won={won} scenario={scenarioName(finished.scenarioId)} testID="outcome-title" headerRef={titleRef} />
       {played ? (
         <Label className="mt-1 text-center" testID="outcome-played">
           {played}
