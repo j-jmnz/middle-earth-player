@@ -328,10 +328,11 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 117, scenarios: ["the-passage-of-the-marshes"], note: "The Shadow effect of A Fell Light returns the topmost Undead enemy in the encounter discard pile to the staging area. Before, the enemy stayed in the discard pile." },
   { version: 118, scenarios: "all", note: "Widfast's Setup offers every Creature ally, and the one you take costs 2 less in the first round. Aragorn's Setup also offers every Title. A Farthing search no longer offers Grip, Fang or Wolf when you hold one." },
   { version: 119, scenarios: "all", note: "A canceled effect or card can no longer be answered. No second cancel is offered, nothing reacts to the reveal of a canceled card, and Round Shield is not offered once the shadow effect is canceled. Damage can be canceled only as far as it is left. With one Undisturbed Bones on the quest, canceling a second one as it is revealed now discards the one on the quest." },
-  { version: 120, scenarios: ["the-redhorn-gate"], note: "Only a quest card can make Caradhras the active location. Before, West Road Traveller, Thrór's Map, South Away! and The Hidden Way could do it as well." },
+  { version: 120, scenarios: "all", note: "A card whose text box is treated as blank gives nothing from it: under Amon Lhaw, Song of Wisdom, Steward of Gondor and Thorongil give no icon, Trait or hero text, and Isolated or Fire-filled Trench with a blank text box does nothing. No attachment can be played or put into play while Amon Lhaw, Sunken Temple or Wooded Glade would blank it. You can now travel to a location with Thrór's Key when you could not pay its Travel cost." },
+  { version: 121, scenarios: ["the-redhorn-gate"], note: "Only a quest card can make Caradhras the active location. Before, West Road Traveller, Thrór's Map, South Away! and The Hidden Way could do it as well." },
 ];
 
-export const ENGINE_VERSION = 120;
+export const ENGINE_VERSION = 121;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

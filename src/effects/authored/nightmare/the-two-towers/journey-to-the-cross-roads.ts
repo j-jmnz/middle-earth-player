@@ -44,7 +44,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   { id: "907103:shadow:1", cardCode: "907103", lines: ["907103:A:3"], timing: "shadow", instructions: [{ verb: "ReturnToStaging", target: { kind: "attacker" } }] },
 
   // 907104 Wooded Glade. While it is the active location every non-objective attachment has a blank text box. Shadow: the defending player discards a non-objective attachment they control, their choice.
-  { id: "907104:constant:1", cardCode: "907104", lines: ["907104:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "blankText", amount: 1, until: "whileSourceInPlay", holders: { type: "attachment", control: "any", nonObjective: true } }] },
+  { id: "907104:constant:1", cardCode: "907104", lines: ["907104:A:1"], timing: "constant", condition: ACTIVE, instructions: [{ verb: "ModifyStat", stat: "blankText", entering: true, amount: 1, until: "whileSourceInPlay", holders: { type: "attachment", control: "any", nonObjective: true } }] },
   { id: "907104:shadow:1", cardCode: "907104", lines: ["907104:A:2"], timing: "shadow", instructions: [{ verb: "Pick", pick: YOUR_NON_OBJECTIVE_ATTACHMENT }, { verb: "DiscardPicked", when: CAN_PICK(YOUR_NON_OBJECTIVE_ATTACHMENT) }] },
 
   // 907105 Dense Fern-brake. While it is the active location the enemies in the staging area are immune to player card effects. Shadow: the defending player exhausts a ready character they control, their choice.

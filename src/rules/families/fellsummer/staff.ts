@@ -1,5 +1,6 @@
 // Rules: rr.action, rr.exhausted, rr.the-word-choose (data/rules/entries.json); ledger lines 308011:B:1, 308011:B:2.
 // The Staff attachments Rods of the Five reads: the card an attachment is on is readied or exhausted with it, and the Staff's own action runs without its cost, the actor choosing two different options of it.
+import { unblanked } from "../attachments/hold.ts";
 import type { Instruction } from "../../../catalog/boundary.ts";
 import { currentCause, UNATTRIBUTED } from "../../core/cause.ts";
 import { exhaustCard, lastPicked, readyCard } from "../../interpret/player-verbs.ts";
@@ -24,7 +25,7 @@ export function hostOfPicked(state: ScenarioState, instruction: Extract<Instruct
 function staffChoice(state: ScenarioState, id: string, ctx: ReduceContext): Choose | null {
   const card = state.cards[id];
   if (!card) return null;
-  for (const effect of effectsOf(ctx, card.code)) {
+  for (const effect of unblanked(state, id, effectsOf(ctx, card.code), ctx.cards)) {
     if (effect.timing !== "action") continue;
     for (const instruction of effect.instructions) if (instruction.verb === "Choose") return instruction;
   }

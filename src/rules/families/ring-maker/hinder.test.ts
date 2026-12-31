@@ -4,17 +4,22 @@ import { describe, expect, it } from "vitest";
 
 import { tableFromLayout } from "../../../../test/harness/scene-kit.ts";
 import type { Effect } from "../../../catalog/boundary.ts";
+import { spawn } from "../../core/zones.ts";
 import { barsAttack, hindersInCombat } from "./hinder.ts";
 
 describe("hindersInCombat", () => {
   const table = tableFromLayout("into-fangorn", { stage: "07065" });
+  const hindering = (code: string) => {
+    const made = spawn(table.state, code, { zone: "staging" });
+    return hindersInCombat(made.state, table.ctx, made.id);
+  };
 
   it("is true for the three Huorns, which print Hinder", () => {
-    for (const code of ["07033", "07034", "07035"]) expect(hindersInCombat(table.ctx, code), code).toBe(true);
+    for (const code of ["07033", "07034", "07035"]) expect(hindering(code), code).toBe(true);
   });
 
   it("is false for the other cards of the scenario: an enemy without the keyword, a location, a treachery and Mugash", () => {
-    for (const code of ["07031", "07032", "07037", "07050", "07052", "07056"]) expect(hindersInCombat(table.ctx, code), code).toBe(false);
+    for (const code of ["07031", "07032", "07037", "07050", "07052", "07056"]) expect(hindering(code), code).toBe(false);
   });
 });
 

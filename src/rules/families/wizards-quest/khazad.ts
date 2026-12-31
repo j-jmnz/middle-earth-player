@@ -8,7 +8,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
-import { inPlay, updateCard } from "../../core/state.ts";
+import { updateCard } from "../../core/state.ts";
 import { moveCard, shadowCards } from "../../core/zones.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { shadowFace } from "../defense/shadow.ts";

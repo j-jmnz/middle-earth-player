@@ -143,7 +143,7 @@ function swap(state: ScenarioState, oldId: string, newId: string, seat: number, 
     // A Permanent attachment stays with its hero for the campaign: it is removed from the game when that hero leaves play, so it does not move (mec109.permanent).
     if (printedOf(ctx.cards, attachment.code).keywords.permanent) continue;
     const owner = attachment.owner ?? attachment.controller ?? seat;
-    if (!attachmentHostIds(next, owner, attachment.code, ctx, { byEffect: true, anySeat: true }).includes(newId)) continue;
+    if (!attachmentHostIds(next, owner, attachment.code, ctx, { byEffect: true, anySeat: true, moving: true }).includes(newId)) continue;
     next = attachTo(updateCard(next, oldId, { attachments: (next.cards[oldId]?.attachments ?? []).filter((id) => id !== attachmentId) }), attachmentId, newId);
   }
   next = releaseAttachments(next, oldId, ctx.cards, steps);
