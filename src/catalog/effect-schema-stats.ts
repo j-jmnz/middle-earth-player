@@ -64,6 +64,8 @@ export const modifierStatSchema = z.enum([
 export const modifyStatSchema = z.strictObject({
   verb: z.literal("ModifyStat"),
   stat: modifierStatSchema,
+  // On a constant `blankText` over every attachment: it also reaches an attachment as it would enter play (families/attachments/entering.ts, rr.blank).
+  entering: z.literal(true).optional(),
   // A number, or one the engine reads ("+1 Attack for each enemy engaged with you"): when the effect resolves for a lasting
   // effect, each time the constant records are rebuilt for a constant.
   amount: amountSchema,

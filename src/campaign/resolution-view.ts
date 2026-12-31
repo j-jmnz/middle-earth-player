@@ -61,13 +61,13 @@ export type ResolutionView =
       answered: readonly ResolutionAnswer[];
       tiles: readonly ResolutionTile[];
       decline: ResolutionDecline | null;
-      // `player`: the card is for a player, named by one of their heroes, and goes into their deck after the starting hand (11197:B:1).
-      // `ally`: a boon ally for a player, or the log line instead (emce.boon-allies). `removal`: a card of the Campaign Pool a player may remove (12187:B:4). `location`: a location in the staging area a copy of which joins the pool (12184:B:4).
+      // `player`: the card is for a player, named by one of their heroes, and goes into their deck (`afterHand`: after the starting hand, 11197:B:1). `ally`: a boon ally for a player, or the log line instead (emce.boon-allies). `removal`: a card of the Campaign Pool a player may remove (12187:B:4). `location`: a location in the staging area a copy of which joins the pool (12184:B:4).
       to: "pool" | "hand" | "hero" | "captive" | "player" | "ally" | "removal" | "treasure" | "location" | "hazard" | "option";
       // The sentence shown before a tile is chosen, where the choice words it itself (`to: "option"`).
       prompt?: string;
       // The first player chooses one of the cards named for the group and the others do not join the pool (12189:B:5).
       only?: true;
+      afterHand?: true;
       // The choice is of Song boons (The Withered Heath, 12175:B:6): each player takes one, a Song only once.
       songs?: true;
       // What the instructions after this choice do to the campaign pool, in words (12193:B:4, 12193:B:5): told with the choice, since confirming it runs them.
@@ -293,6 +293,7 @@ export function resolutionView(state: ScenarioState, world: World, logged: reado
     // A boon ally's offer is the first player's alone, and a table of several players is told whose (the first player token).
     ...(kingsBurden ? { joins: nameOf(world, "12174") } : {}),
     ...(only ? { only: true as const } : {}),
+    ...(instruction.verb === "ChooseCards" && instruction.afterHand ? { afterHand: true as const } : {}),
     seatLabel: (eachSeat || kingsBurden || instruction.verb === "BoonAllyOrLogLine" || instruction.verb === "ChooseRandomTreasure" || instruction.verb === "ChooseHazardForPool" || only) && state.seatCount > 1 ? `Player ${window.seat + 1}${first} chooses` : null,
     noun,
     ...(noun === "Song boon" ? { songs: true as const } : {}),
@@ -371,7 +372,7 @@ function choiceCore(view: Extract<ResolutionView, { kind: "choosing" }>, tile: R
     case "captive":
       return `${tile.name} is recorded as a captive.`;
     case "player":
-      return `${tile.name} is added to the campaign pool. ${tile.hero ? `The player with ${tile.hero}` : "That player"} shuffles it into their deck after drawing their starting hand, for the rest of the campaign.`;
+      return `${tile.name} is added to the campaign pool. ${tile.hero ? `The player with ${tile.hero}` : "That player"} ${view.afterHand ? "shuffles it into their deck after drawing their starting hand" : "adds it to their deck"}, for the rest of the campaign.`;
     case "ally":
       return tile.code
         ? `${tile.name} is added to the campaign pool. ${tile.hero ? `The player with ${tile.hero}` : "That player"} adds it to their deck for the rest of the campaign. The log line is not recorded, so no card is removed from the encounter deck for it later.`

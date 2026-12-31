@@ -10,23 +10,31 @@ import { effectsOf } from "../../windows/listen.ts";
 import { recordsOfFace } from "../dreamchaser/faces.ts";
 import { unflippedStage } from "../quest/order.ts";
 import { gainedRecords } from "../fellsummer/oldforest/gained.ts";
+import type { PrintedCard } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
+import { textBlank } from "../attachments/hold.ts";
+
+/** The hero card this attachment lends its host, or null: an attachment whose text box is blank lends nothing (rr.blank, 22146:A:2). */
+export function lentBy(state: ScenarioState, attachmentId: string, cards: ReadonlyMap<string, PrintedCard>): CardInstance | null {
+  const lent = state.cards[attachmentId]?.lends;
+  return lent && !textBlank(state, attachmentId, cards) ? (state.cards[lent] ?? null) : null;
+}
 
 // The hero card an attachment of this card lends it, or null.
-export function lentCard(state: ScenarioState, instance: CardInstance): CardInstance | null {
+export function lentCard(state: ScenarioState, instance: CardInstance, cards: ReadonlyMap<string, PrintedCard>): CardInstance | null {
   for (const id of instance.attachments) {
-    const lent = state.cards[id]?.lends;
-    if (lent && state.cards[lent]) return state.cards[lent] ?? null;
+    const lent = lentBy(state, id, cards);
+    if (lent) return lent;
   }
   return null;
 }
 
 // The effect records of a card: those of its own code, and those of a hero card its attachments lend it.
-export function effectsOfCard(state: ScenarioState, ctx: { effects: readonly Effect[] }, instance: CardInstance): readonly Effect[] {
+export function effectsOfCard(state: ScenarioState, ctx: { effects: readonly Effect[]; cards: ReadonlyMap<string, PrintedCard> }, instance: CardInstance): readonly Effect[] {
   // A card shows one side (families/dreamchaser/faces.ts): the records of the side it does not show do not work.
   const own = unflippedStage(state, ctx, instance, recordsOfFace(instance, effectsOf(ctx, instance.code)));
   if (instance.attachments.length === 0) return own;
-  const lent = lentCard(state, instance);
+  const lent = lentCard(state, instance, ctx.cards);
   // A card may also gain the text of the cards attached to it (307080:A:2).
   return gainedRecords(state, ctx, instance, lent ? [...own, ...effectsOf(ctx, lent.code)] : own);
 }

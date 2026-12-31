@@ -44,7 +44,7 @@ beforeAll(async () => {
 
 // The scenario dealt from a campaign log and its Setup played, every question answered with its first option.
 function opened(seats: 1 | 2, log: CampaignLog, standalone = false): ScenarioState {
-  let state = startScenario(ettenmoorsStart(seats, 1, "Normal", undefined, log, undefined, { standalone }), ctx);
+  let state = startScenario(ettenmoorsStart(seats, 2, "Normal", undefined, log, undefined, { standalone }), ctx);
   while (state.window?.kind === "mulligan") state = expectOk(reduce(state, { type: "Keep" }, ctx)).state;
   for (let guard = 0; guard < 40 && state.window?.kind === "choose" && state.phase !== "Planning"; guard += 1) state = expectOk(reduce(state, { type: "Choose", optionId: state.window.options[0] ?? "" }, ctx)).state;
   return state;

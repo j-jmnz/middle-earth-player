@@ -8,7 +8,7 @@ import type { EngineStep } from "../../core/intents.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { printedOf, type PrintedCard } from "../../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../../core/state.ts";
-import { inPlay, updateCard } from "../../core/state.ts";
+import { updateCard } from "../../core/state.ts";
 import { moveCard, shadowCards } from "../../core/zones.ts";
 import { effectsOf } from "../../windows/listen.ts";
 import { shadowFace } from "../defense/shadow.ts";
@@ -62,10 +62,10 @@ function cancelsWhenRevealed(state: ScenarioState): boolean {
   return state.stack.at(-1)?.frame === "whenRevealed";
 }
 
-/** The cancel of a When Revealed effect while a card that says "when a 'when revealed' effect would be canceled, discard ~ instead" is in play (51320:A:2): the cancel does not happen and that card is discarded. Null when the cancel is not one. */
+/** The cancel of a When Revealed effect while a card that says "when a 'when revealed' effect would be canceled, discard ~ instead" is attached (51320:A:2; one that is still being revealed has no such text yet): the cancel does not happen and that card is discarded. Null when the cancel is not one. */
 export function bonesCancel(state: ScenarioState, ctx: ReduceContext, steps: EngineStep[]): ScenarioState | null {
   if (!cancelsWhenRevealed(state)) return null;
-  const bones = Object.values(state.cards).find((card) => inPlay(card.zone) && effectsOf(ctx, card.code).some((effect) => effect.instructions.some((instruction) => instruction.verb === "ReplacesRevealCancel")));
+  const bones = Object.values(state.cards).find((card) => card.zone === "attached" && effectsOf(ctx, card.code).some((effect) => effect.instructions.some((instruction) => instruction.verb === "ReplacesRevealCancel")));
   return bones ? destroyCard(state, bones.id, ctx.cards, steps) : null;
 }
 

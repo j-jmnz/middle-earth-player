@@ -4,7 +4,7 @@
 // group as the tiles. Lost: Defeat and nothing written (docs/design-system.md, Resolution). Under either, the scenario's details
 // (game-report.tsx).
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useEffect, useMemo, useState } from "react";
+import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
 import { View } from "react-native";
 import { useStore } from "zustand";
 
@@ -21,6 +21,9 @@ import { openRunId, pendingCampaignRun, recordCampaignRun } from "../../data/run
 import { useDatabases } from "../../data/databases";
 import { heroOfWorld } from "../../data/feat-store";
 import { goBack } from "../../nav/go-back";
+import { resolutionSting, useOutcomeSting } from "../../kit/outcome-sting";
+import { useMovedFocus } from "../../../ui/use-open-focus";
+import { useTurning } from "../../../ui/orientation/use-turning";
 import { GameReportView } from "../../campaign/game-report";
 import { FeatsEarned } from "../../feats/earned-group";
 import { GameShare } from "../../feats/share/game-share";
@@ -39,7 +42,7 @@ import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { useWords } from "../../../ui/words";
 
-function Resolution({ session, opened, saveId }: { session: Extract<TableSession, { ok: true }>; opened: SessionStore; saveId: string }) {
+function Resolution({ session, opened, saveId, turning }: { session: Extract<TableSession, { ok: true }>; opened: SessionStore; saveId: string; turning: boolean }) {
   const router = useRouter();
   const w = useWords();
   const { size } = useSizeClass();
@@ -61,6 +64,13 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   useEffect(() => {
     if (lost) recordCampaignRun(user, opened.save(), opened.save(), session.world, game);
   }, [lost, user, opened, session, game]);
+  // The scenario ended (The Black Gate Opens) or the ring was kept, which loses the campaign (Mount Doom): neither a win nor a defeat, so the scene is calm and the title muted, with no glow, no red and no sting.
+  const keptRing = view.kind === "settled" && view.campaignEnd === "lost";
+  const sting = resolutionSting(view);
+  const calm = sting === "silent";
+  useOutcomeSting(turning ? null : sting);
+  const titleRef = useRef<ComponentRef<typeof View>>(null);
+  useMovedFocus(titleRef, String(turning));
   // The run of this game, and the run the screen will write when it is a win: the Feats earned group tells what they earn.
   const runId = useMemo(() => openRunId(session.save, game.scenarioId), [session, game.scenarioId]);
   const pendingRun = () => pendingCampaignRun(opened.save(), session.world, game);
@@ -104,12 +114,21 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
     toPath();
   };
 
+  // Out of the table's landscape a phone is still turning: the page is drawn alone until it stands.
+  if (turning) {
+    return (
+      <Screen testID="resolution" scene={sting === "lost" ? "ember" : sting === "won" ? "victory" : "calm"}>
+        {null}
+      </Screen>
+    );
+  }
+
   if (view.kind === "lost") {
     return (
       <Screen testID="resolution" scene="ember">
         {back}
         <ScreenScroll top={16} bottom={24} max="readable" align="center" keepPosition>
-          <OutcomeTitle won={false} scenario={scenarioName(game.scenarioId)} testID="resolution-outcome" />
+          <OutcomeTitle won={false} scenario={scenarioName(game.scenarioId)} testID="resolution-outcome" headerRef={titleRef} />
           {view.reason ? (
             <BodyText className="mt-6 text-center" testID="resolution-reason">
               {/[.!?]$/.test(view.reason) ? view.reason : `${view.reason}.`}
@@ -151,9 +170,6 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   const completes = !done && at >= 0 && nextId == null ? (campaign?.name ?? null) : null;
   // The words of the campaign's end: the campaign card's printed line, and where the campaign stands.
   const end = completes && campaign ? campaignEnd(campaign, scenarioOf(game.scenarioId)?.campaignCard ?? null, view.kind === "settled" ? (view.campaignEnd ?? null) : null, w) : null;
-  // The scenario ended (The Black Gate Opens) or the ring was kept, which loses the campaign (Mount Doom): neither a win nor a defeat, so the scene is calm and the title muted, with no glow and no red.
-  const keptRing = view.kind === "settled" && view.campaignEnd === "lost";
-  const calm = (view.kind === "settled" && view.ended === true) || keptRing;
   const picked = view.kind === "choosing" ? (view.tiles.find((tile) => tile.optionId === chosen) ?? null) : null;
   const declined = view.kind === "choosing" && view.decline != null && chosen === view.decline.optionId;
   const answer = picked?.optionId ?? (declined && view.kind === "choosing" ? (view.decline?.optionId ?? null) : null);
@@ -170,7 +186,7 @@ function Resolution({ session, opened, saveId }: { session: Extract<TableSession
   const parts = scoreParts(game, session.world.cards);
   const titleBlock = (
     <View className={view.kind === "choosing" ? "mt-2" : "mt-8"}>
-      <OutcomeTitle won ended={calm} scenario={scenarioName(game.scenarioId)} testID="resolution-outcome" />
+      <OutcomeTitle won ended={calm} scenario={scenarioName(game.scenarioId)} testID="resolution-outcome" headerRef={titleRef} />
       {view.kind === "settled" && view.ended ? (
         <BodyText className="mt-3 text-center" testID="resolution-ended">
           {w.resEndedAll}
@@ -342,7 +358,15 @@ export default function ResolutionScreen() {
   const { user } = useDatabases();
   const session = useTableSession(saveId);
   const opened = useMemo(() => (session?.ok ? sessionStore(session, user) : null), [session, user]);
+  const turning = useTurning();
   if (!saveId || !session?.ok || !opened) {
+    if (turning) {
+      return (
+        <Screen testID="resolution" scene="calm">
+          {null}
+        </Screen>
+      );
+    }
     return (
       <Screen testID="resolution" scene="calm">
         <NavBar onBack={() => goBack(router, saveId ? { pathname: "/path/[saveId]", params: { saveId } } : "/")} backTestID="resolution-path" backLabel={w.navPath} />
@@ -352,5 +376,5 @@ export default function ResolutionScreen() {
       </Screen>
     );
   }
-  return <Resolution session={session} opened={opened} saveId={saveId} />;
+  return <Resolution session={session} opened={opened} saveId={saveId} turning={turning} />;
 }

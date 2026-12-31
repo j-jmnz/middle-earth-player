@@ -9,6 +9,7 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { runInstruction } from "../../interpret/interpret.ts";
 import { holds } from "../../interpret/conditions.ts";
 import { effectsOf } from "../../windows/listen.ts";
+import { unblanked } from "../attachments/hold.ts";
 import { turnOrder } from "../smaug/cards.ts";
 
 const ASKS: ReadonlySet<string> = new Set(["Pick", "Choose"]);
@@ -24,7 +25,8 @@ export function defeatingRecords(state: ScenarioState, questId: string, ctx: Red
   const code = state.cards[questId]?.code;
   if (!code) return [];
   const scope = { actor: state.firstPlayer, sourceId: questId, returned: 0 };
-  return effectsOf(ctx, code).filter((effect) => effect.timing === "forced" && effect.trigger === "questDefeating" && (effect.condition == null || holds(state, effect.condition, scope, ctx)) && !effect.instructions.some(asks));
+  // A side quest whose text box is blank has none (rr.blank).
+  return unblanked(state, questId, effectsOf(ctx, code), ctx.cards).filter((effect) => effect.timing === "forced" && effect.trigger === "questDefeating" && (effect.condition == null || holds(state, effect.condition, scope, ctx)) && !effect.instructions.some(asks));
 }
 
 export function resolveDefeating(state: ScenarioState, questId: string, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {

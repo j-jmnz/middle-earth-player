@@ -4,6 +4,8 @@
 import type { Condition, Effect } from "../../../catalog/boundary.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
 import { effectsOf } from "../../windows/listen.ts";
+import type { ScenarioState } from "../../core/state.ts";
+import { unblanked } from "../attachments/hold.ts";
 
 // Whether the condition holds only in the combat phase: the phase test itself, or an `all` that holds one.
 function onlyInCombat(condition: Condition | undefined): boolean {
@@ -18,7 +20,7 @@ const barsOwnAttack = (instruction: Effect["instructions"][number]): boolean =>
 
 export const barsAttack = (effect: Effect): boolean => effect.timing === "constant" && onlyInCombat(effect.condition) && effect.instructions.some(barsOwnAttack);
 
-/** Whether the records of this card code bar its attack in the combat phase (the Hinder keyword): such an enemy, engaged, makes no attack in the coming combat phase. False for every other card. */
-export function hindersInCombat(ctx: ReduceContext, code: string): boolean {
-  return effectsOf(ctx, code).some(barsAttack);
+/** Whether the records of this card bar its attack in the combat phase (the Hinder keyword): such an enemy, engaged, makes no attack in the coming combat phase. False for every other card, and for one whose text box is blank (rr.blank). */
+export function hindersInCombat(state: ScenarioState, ctx: ReduceContext, id: string): boolean {
+  return unblanked(state, id, effectsOf(ctx, state.cards[id]?.code ?? ""), ctx.cards).some(barsAttack);
 }

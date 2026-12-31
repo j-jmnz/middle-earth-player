@@ -1,4 +1,5 @@
 // Rules: rr.action, rr.initiating-abilities-playing-cards, rr.resource-match (data/rules/entries.json).
+import { textBlank } from "../families/attachments/hold.ts";
 import type { Effect } from "../../catalog/boundary.ts";
 
 import type { ReduceContext } from "../interpret/interpret.ts";
@@ -30,7 +31,8 @@ export function deckTopFaceUp(state: ScenarioState, seat: number, ctx: ReduceCon
 function deckPlayHeroes(state: ScenarioState, seat: number, ctx: ReduceContext): DeckPlay[] {
   return (state.seats[seat]?.heroes ?? []).flatMap((heroId) => {
     const hero = state.cards[heroId];
-    const found = hero ? record(ctx, hero.code) : undefined;
+    // A blank hero plays nothing from its deck and lends no icon (rr.blank).
+    const found = hero && !textBlank(state, heroId, ctx.cards) ? record(ctx, hero.code) : undefined;
     return found ? [{ heroId, effect: found.effect, icons: found.icons }] : [];
   });
 }

@@ -5,6 +5,7 @@
 // (CannotPayFor), and allies whose own pool pays for some cards (PaysFor on an ally: "Radagast collects 1 resource each
 // resource phase. These resources can be used to pay for Creature cards played from your hand"). Resources spent this round
 // are noted for "each hero that did not spend any resources this round".
+import { unblanked } from "../attachments/hold.ts";
 import type { Effect, Instruction, PickSpec, InstructionOf } from "../../../catalog/boundary.ts";
 
 import type { Cause } from "../../core/cause.ts";
@@ -81,7 +82,9 @@ export function cardRules<V extends Instruction["verb"]>(state: ScenarioState, c
   const seat = card.controller ?? state.activeSeat;
   const scope = { actor: seat, sourceId: cardId, returned: 0 };
   const found: Rule<V>[] = [];
-  for (const effect of effectsOf(ctx, card.code)) {
+  // A card in play whose text box is blank has none of these rules (rr.blank): a blank hero counts no icon of its own text. Its printed sphere is not in the text box (alep.faq-305145).
+  const records = verb === "PrintedSphere" ? effectsOf(ctx, card.code) : unblanked(state, cardId, effectsOf(ctx, card.code), ctx.cards);
+  for (const effect of records) {
     if (!ruleRecord(effect) || (effect.condition && !holds(state, effect.condition, scope, ctx))) continue;
     for (const instruction of effect.instructions) {
       if (instruction.verb !== verb || ("when" in instruction && instruction.when && !holds(state, instruction.when, scope, ctx))) continue;

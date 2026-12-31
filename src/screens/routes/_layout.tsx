@@ -26,7 +26,7 @@ import { completeStarterInsert, insertStarterDecks } from "../deck/starter-decks
 import { openDatabases, type AppDatabases } from "../data/open-databases";
 import { palettes, themeVars } from "../kit/palette.js";
 import { tableSettings, type ThemeOption } from "../../ui/table-settings";
-import { readingOrientation, screenOrientation } from "../../ui/screen-orientation";
+import { readingOrientation, screenOrientation } from "../../ui/orientation/screen-orientation";
 import { ThemeContext, useResolvedTheme, type ThemeName } from "../../ui/theme";
 import { REM_BASE, UiScaleContext, uiFactor } from "../../ui/ui-scale";
 import { useDocumentLanguage } from "../../ui/words/use-document-language";
@@ -313,7 +313,7 @@ export default function RootLayout() {
           ) : databases ? (
             <DatabaseBoundary>
               <DatabaseProvider databases={databases}>
-                {/* The table is landscape only. Every other route follows the Screen orientation setting (src/ui/screen-orientation.ts): on Auto a
+                {/* The table is landscape only. Every other route follows the Screen orientation setting (src/ui/orientation/screen-orientation.ts): on Auto a
                     tablet (shorter side 600 points or more) turns and a phone is portrait, except on the card, booklet, glossary and rule
                     screens, which are "all" there, so a phone's landscape table is not turned back to read a card. */}
                 {/* A screen two or more pushes down is hidden (React Activity: its effects stop and its renders wait, its state stays), so a

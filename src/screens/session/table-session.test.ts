@@ -184,7 +184,7 @@ describe("opening the table", () => {
     const restarted = readSave(user, "s1")!;
     expect(restarted.active).toMatchObject({ engineVersion: ENGINE_VERSION, dataHash: CATALOG_VERSION, intents: [] });
     expect(typeof restarted.active!.world).toBe("number");
-    expect(restarted.loadout).toEqual(save.loadout);
+    expect(restarted.loadout).toEqual({ ...save.loadout, engine: ENGINE_VERSION });
     expect(restarted.log).toEqual(save.log);
     expect(openTable(catalog, user, "s1")).toMatchObject({ ok: true });
   });

@@ -71,4 +71,15 @@ describe("Fire-filled Trench (145048:A:1)", () => {
     // Discarded: out of the staging area (the one-card deck is refilled from the discard pile).
     expect(after.cards[ids.trench]?.zone).not.toBe("staging");
   });
+
+  // rr.blank: with Thrór's Key on the Trench its text box is blank, so the event cancels as usual.
+  it("does nothing while its text box is blank", () => {
+    const { state, ctx, ids } = revealed(true);
+    const blanked: ScenarioState = { ...state, modifiers: [...state.modifiers, { instanceId: ids.trench, sourceId: ids.trench, stat: "blankText", amount: 1, until: "endOfGame" }] };
+    const start = blanked.seats[0].threat;
+    const after = play(blanked, ctx)!;
+    // The event's own +1, then the Trench's 2 staging threat as the quest fails: the treachery's 5 is canceled.
+    expect(after.seats[0].threat).toBe(start + 3);
+    expect(after.cards[ids.trench]?.zone).toBe("staging");
+  });
 });

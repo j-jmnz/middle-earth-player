@@ -15,6 +15,9 @@ export type EngineChange = {
 /** The version the list starts after: an entry is for a version above it, up to ENGINE_VERSION (src/rules/engine/version.test.ts). */
 export const ENGINE_CHANGES_SINCE = 26;
 
+/** The first engine version whose deals read the campaign boons as their cards print them (campaign/pool-cards/boon-choices.ts). Its ENGINE_CHANGES entries below name it. */
+export const BOON_DEAL_VERSION = 121;
+
 export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 27, scenarios: ["the-fate-of-wilderland"], note: "The Goblins' Assault hears the players' failed quest once, as the card prints it, with no once-a-round limit." },
   { version: 27, scenarios: ["a-storm-on-cobas-haven", "the-city-of-corsairs"], note: "The first player, not the player who revealed the card, chooses the player who searches for each Send for Help event, and who controls Gandalf." },
@@ -327,6 +330,12 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 116, scenarios: "all", note: "Thicket of Spears, Shadows Give Way, Reinforcements and The Great Hunt cost at least 3 resources, 1 from each of 3 heroes, also when another card lowers their cost or plays them. Before, Good Meal made it impossible to pay for them, and Silent Mist or Book of Eldacar let one hero pay it all. Played at no cost, they need no hero's resources." },
   { version: 117, scenarios: ["the-passage-of-the-marshes"], note: "The Shadow effect of A Fell Light returns the topmost Undead enemy in the encounter discard pile to the staging area. Before, the enemy stayed in the discard pile." },
   { version: 118, scenarios: "all", note: "Widfast's Setup offers every Creature ally, and the one you take costs 2 less in the first round. Aragorn's Setup also offers every Title. A Farthing search no longer offers Grip, Fang or Wolf when you hold one." },
+  { version: 119, scenarios: "all", note: "A canceled effect or card can no longer be answered. No second cancel is offered, nothing reacts to the reveal of a canceled card, and Round Shield is not offered once the shadow effect is canceled. Damage can be canceled only as far as it is left. With one Undisturbed Bones on the quest, canceling a second one as it is revealed now discards the one on the quest." },
+  { version: 120, scenarios: "all", note: "A card whose text box is treated as blank gives nothing from it: under Amon Lhaw, Song of Wisdom, Steward of Gondor and Thorongil give no icon, Trait or hero text, and Isolated or Fire-filled Trench with a blank text box does nothing. No attachment can be played or put into play while Amon Lhaw, Sunken Temple or Wooded Glade would blank it. You can now travel to a location with Thrór's Key when you could not pay its Travel cost." },
+  { version: BOON_DEAL_VERSION, scenarios: ["the-wastes-of-eriador", "escape-from-mount-gram", "across-the-ettenmoors", "the-treachery-of-rhudaur", "the-battle-of-carn-dum", "the-dread-realm"], note: "Amarthiúl's Courage goes on Amarthiúl at the start of a game, or leaves the game when he is not in play, and can go on no other character. Iârion's Pendant is in your deck before you draw your starting hand. The Dread Realm's boon search does not offer Amarthiúl's Courage." },
+  { version: BOON_DEAL_VERSION, scenarios: ["the-oath", "the-caves-of-nibin-dum", "breaking-of-the-fellowship", "the-uruk-hai", "helms-deep", "the-road-to-isengard", "the-passage-of-the-marshes", "journey-to-the-cross-roads", "shelobs-lair", "the-passing-of-the-grey-company", "the-siege-of-gondor", "the-battle-of-the-pelennor-fields", "the-tower-of-cirith-ungol", "the-black-gate-opens", "mount-doom"], note: "The boons of The Oath and the gifts of Lórien can be attached only to a hero, as printed." },
+  { version: 122, scenarios: "all", note: "Feint, Grimbold and the other cards that stop an enemy from attacking no longer end an attack that has started: play them before the attacker is chosen. Mr. Underhill still ends one." },
+  { version: 122, scenarios: "all", note: "An enemy that cannot attack you is dealt no shadow card for an extra attack it would have made." },
   { version: 123, scenarios: "all", note: "No character can be assigned more archery or divided damage than the hit points it has left, and archery damage that no character has a hit point for is lost." },
 ];
 
