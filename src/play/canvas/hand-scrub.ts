@@ -2,7 +2,7 @@
 // canvas, and a finger sliding along it lifts one card at a time; letting go on a card opens its preview, and pushing forward
 // (up, toward the table) picks the lifted card up into the drag, which plays it only when dropped on its target. Pure geometry:
 // the canvas animates between the hand layout.ts gives (the peeking, fanned strip) and the spread this works out, and the
-// gesture's worklets ask `cardAt`, `cancelled`, `pick`, `heldPick`, `pushMove` and `pushed` on the UI thread. Nothing here sends an intent.
+// gesture's worklets ask `cardAt`, `cancelled`, `pick`, `heldPick`, `slide`, `pushMove` and `pushed` on the UI thread. Nothing here sends an intent.
 //
 // The hold (150 ms), the drift (10 pt), the slop (6 pt) and the push (0.3 of the touch reach) are gesture thresholds, not motion: they stay out of
 // motionScale, as the dock's ARM_MS does.
@@ -16,8 +16,19 @@ import { touch } from "../../ui/ui-scale.ts";
 /** How long a press on the hand is held still before the scrub starts, in ms. */
 export const SCRUB_HOLD_MS = 150;
 
-/** How far the finger may drift from its press, in pt, and still hold: the platform's own (10 pt). A longer move before the hold is a drag, which plays a card as always. */
+/** How far the finger moves from its press, in pt, when a drag starts on iOS and web: a drag plays a card as always. */
 export const HOLD_DRIFT = 10;
+
+/** How far a finger may move before react-native-gesture-handler fails a pan that waits for a long press, per platform: Android's touch slop, UIKit's 10 pt and the web handler's 15. */
+export const HOLD_FAILS_PAST = { android: 8, ios: 10, web: 15 } as const;
+
+/**
+ * The drag's `minDistance`, which must not pass the point where the hold fails, or a drift between the two does nothing. Null on Android: the pan's own
+ * default is the device's touch slop, the very number its long press fails at.
+ */
+export function dragMinDistance(os: string): number | null {
+  return os === "android" ? null : HOLD_DRIFT;
+}
 
 /** A jitter, in pt: a forward push starts again only on a longer move, and a mouse's press stays a click within it. */
 export const SCRUB_SLOP = 6;
@@ -160,24 +171,36 @@ export function pick(spread: Spread, x: number, y: number): number {
   return cardAt(spread, x);
 }
 
-/** The card the scrub started on, held under a finger that has not left for a neighbour: the x of its press, and the card (-1 once the finger has left). */
-export type Held = { x: number; card: number };
-export const NOT_HELD: Held = { x: 0, card: -1 };
+/** The card the scrub started on and how the finger has left it: the x of its press, the card (-1 once the finger has turned back), the side it slid off to (0 while it has not) and the furthest x it reached. */
+export type Held = { x: number; card: number; side: -1 | 0 | 1; peak: number };
+export const NOT_HELD: Held = { x: 0, card: -1, side: 0, peak: 0 };
 
-/** Whether the finger has clearly moved toward a neighbour: sideways from its press by more than half the slice a card is guaranteed (22 pt at Medium). */
-export function slidOff(spread: Spread, held: Held, x: number): boolean {
+/**
+ * The hold after the finger moved to `x`. It slides off the pressed card once it is more than half the slice a card is guaranteed (22 pt at Medium)
+ * to one side, and lets the card go for good once it turns back by as much from the furthest point it reached.
+ */
+export function slide(spread: Spread, held: Held, x: number): Held {
   "worklet";
-  return Math.abs(x - held.x) > (spread.reach ?? MIN_TARGET) / 2;
+  const step = (spread.reach ?? MIN_TARGET) / 2;
+  if (held.card < 0) return held;
+  if (held.side === 0) return Math.abs(x - held.x) > step ? { x: held.x, card: held.card, side: x > held.x ? 1 : -1, peak: x } : held;
+  if ((x - held.peak) * held.side > 0) return { x: held.x, card: held.card, side: held.side, peak: x };
+  return (held.peak - x) * held.side > step ? NOT_HELD : held;
 }
 
 /**
  * The card a move or a release of the scrub lands on. The pressed card stays, whatever the risen hand has put under the finger, until the finger slides off it
- * (`slidOff`; the caller then lets it go for good), and above the hand it still cancels. After that the nearest center picks (`pick`).
+ * (`slide`), and above the hand it still cancels. Then the nearest center picks (`pick`), but a slide to the right never lifts a card before the pressed one,
+ * nor a slide to the left one after it, until the finger turns back.
  */
 export function heldPick(spread: Spread, held: Held, x: number, y: number): number {
   "worklet";
-  if (held.card < 0 || slidOff(spread, held, x)) return pick(spread, x, y);
-  return cancelled(spread, y) ? -1 : held.card;
+  const now = slide(spread, held, x);
+  if (now.card < 0) return pick(spread, x, y);
+  if (now.side === 0) return cancelled(spread, y) ? -1 : now.card;
+  const under = pick(spread, x, y);
+  if (under < 0) return -1;
+  return now.side > 0 ? Math.max(under, now.card) : Math.min(under, now.card);
 }
 
 /** Whether a press at a point starts a scrub: on a hand card, or on the hand strip between cards, and not on another card. */

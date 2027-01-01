@@ -6,7 +6,7 @@ import { spreadLayout as centred, type Spread } from "../hand-scrub";
 import type { TableLayout } from "../../layout/layout.ts";
 
 // Every other name is the phone's own (scripts/checks/variant-exports.test.ts holds the list to the phone's).
-export { cancelled, cardAt, fanTilts, handSlots, heldPick, HOLD_DRIFT, NO_SPREAD, NOT_HELD, pick, pushed, pushing, pushMove, SCRUB_HOLD_MS, SCRUB_PUSH, SCRUB_SLOP, slidOff, startCard, startsScrub, ticksOn } from "../hand-scrub";
+export { cancelled, cardAt, dragMinDistance, fanTilts, handSlots, heldPick, HOLD_DRIFT, HOLD_FAILS_PAST, NO_SPREAD, NOT_HELD, pick, pushed, pushing, pushMove, SCRUB_HOLD_MS, SCRUB_PUSH, SCRUB_SLOP, slide, startCard, startsScrub, ticksOn } from "../hand-scrub";
 export type { Held, Push, Spread, SpreadSlot } from "../hand-scrub";
 
 export function spreadLayout(layout: TableLayout, canvas: { width: number; height: number; bottom: number }): Spread {
