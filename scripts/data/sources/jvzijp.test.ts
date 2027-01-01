@@ -6,7 +6,7 @@ import { describe, expect, it } from "vitest";
 import { HttpError } from "./fetch.ts";
 import { DATA_DIR } from "../paths.ts";
 import { loadCards } from "../load-cards.ts";
-import { driveFileUrl, isDriveRefusal, jvzijpFile, jvzijpPictures, namesMatch, NotAnImageError, onDriveRefusal, parseDriveFolder, REMADE_CODES } from "./jvzijp.ts";
+import { driveFileUrl, isDriveRefusal, jvzijpFile, jvzijpPictures, namesMatch, NotAnImageError, onDriveRefusal, parseDriveFolder, isDriveListing, REMADE_CODES } from "./jvzijp.ts";
 
 const packs = [
   { code: "Core", name: "Core Set" },
@@ -134,5 +134,14 @@ describe("isDriveRefusal", () => {
     expect(isDriveRefusal(new HttpError("GET x answered 404", 404))).toBe(false);
     expect(isDriveRefusal(new Error("GET x failed", { cause: new Error("ECONNRESET") }))).toBe(false);
     expect(isDriveRefusal("text")).toBe(false);
+  });
+});
+
+describe("the pinned listing", () => {
+  // The asset mirror spares a listing (scripts/data/mirror/run.ts): every other cached pin stays required.
+  it("is the only cached pin of data/sources.json marked as one", () => {
+    const { sources } = JSON.parse(readFileSync(path.join(DATA_DIR, "sources.json"), "utf8")) as { sources: Record<string, { files: { path: string; url: string }[] }> };
+    const marked = Object.values(sources).flatMap((record) => record.files.filter((file) => !file.path.startsWith("raw/") && isDriveListing(file)).map((file) => file.path));
+    expect(marked).toEqual(["pictures/jvzijp.json"]);
   });
 });

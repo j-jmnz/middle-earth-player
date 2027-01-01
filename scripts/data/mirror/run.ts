@@ -4,12 +4,14 @@ import path from "node:path";
 import { bytes, describeError, isDirectRun, runScript, type Log } from "../../log.ts";
 import { DATA_DIR, PDF_CACHE_DIR, PICTURE_CACHE_DIR, MUSIC_CACHE_DIR, SCAN_CACHE_DIR, SOUND_CACHE_DIR, UPSCALED_CACHE_DIR, UPSCALE_CACHE_DIR } from "../paths.ts";
 import { readReport, upscaledFile, type UpscaledReport } from "../../build/upscale/report.ts";
+import { isDriveListing } from "../sources/jvzijp.ts";
 import { hdCacheDir, languageCacheDir } from "../sources/language-pictures.ts";
 import { fetchBytesRetrying, RETRY_WAITS_MS, sha256, type SourceFile, type SourceRecord } from "../sources/fetch.ts";
 import { MIRROR_ENV, mirrorFromEnv, type Mirror } from "./client.ts";
 
 // `pnpm data mirror push [--fetch]|pull [source...]` (docs/development.md, Asset mirror). push uploads every pinned file in
-// .cache the bucket does not hold (--fetch downloads one .cache misses from its URL first, --strict fails when a file is still not there); pull fills .cache with every pinned file it lacks. Only the cached sources take part: data/raw
+// .cache the bucket does not hold (--fetch downloads one .cache misses from its URL first, --strict fails when a file a pack needs is
+// still not there, which a Drive folder's listing is not); pull fills .cache with every pinned file it lacks. Only the cached sources take part: data/raw
 // is committed.
 
 export type CacheDirs = { scans: string; pictures: string; pdf: string; sounds: string; music: string; "pictures-spanish": string; "pictures-spanish-hd": string; "pictures-german": string; upscale: string };
@@ -63,7 +65,8 @@ const atPin = (cached: string, hash: string): Uint8Array | null => {
 /**
  * Uploads every pin the bucket lacks from the cache at its pin. With `fetchSource` (`push --fetch`), a pin the cache misses is
  * fetched from its URL into the cache first, so the mirror gets the files no pack reads (a scan a picture stands in for). A
- * page rendered from a PDF has no URL to fetch: only a cached render at its pin is pushed.
+ * page rendered from a PDF has no URL to fetch: only a cached render at its pin is pushed. The same holds for a Drive folder's
+ * listing (isDriveListing).
  */
 export async function pushPins(
   mirror: Mirror,
@@ -95,7 +98,10 @@ export async function pushPins(
   if (absent.length > 0) {
     // A page rendered from a PDF has no URL: it is pushed only from a render at its pin, and another poppler renders other bytes.
     const left = notPushed(pins, absent);
-    const rendered = absent.filter((name) => !left.includes(name));
+    const listed = new Set(pins.filter((pin) => isDriveListing(pin.file)).map((pin) => pin.file.path));
+    const listings = absent.filter((name) => listed.has(name));
+    const rendered = absent.filter((name) => !left.includes(name) && !listed.has(name));
+    if (listings.length > 0) log.info(`${listings.join(", ")} not pushed and not needed: the saved list of a Drive folder, which no pack reads, is not in .cache at its pin`);
     // A sound, a music loop or a player's scan has no URL: only a machine that holds the file can push it.
     const urlless = new Set(pins.filter((pin) => !/^https?:/.test(pin.file.url)).map((pin) => pin.file.path));
     const alone = left.filter((name) => urlless.has(name));
@@ -124,10 +130,10 @@ const byFolder = (names: readonly string[]): string => {
   return [...folders].map(([folder, files]) => (files.length <= 3 ? `${folder}: ${files.join(", ")}` : `${folder}: ${files.length} files, ${files[0]} to ${files.at(-1)}`)).join("; ");
 };
 
-/** The files a push left out that a pack cannot make again: every absent path but a page a pack renders from its mirrored PDF. */
+/** The files a push left out that a pack needs and cannot make again: every absent path but a page a pack renders from its mirrored PDF and a Drive folder's listing, which no pack reads. */
 export function notPushed(pins: readonly { file: SourceFile }[], absent: readonly string[]): string[] {
-  const pages = new Set(pins.filter((pin) => pin.file.url.includes("#page=")).map((pin) => pin.file.path));
-  return absent.filter((name) => !pages.has(name));
+  const spared = new Set(pins.filter((pin) => pin.file.url.includes("#page=") || isDriveListing(pin.file)).map((pin) => pin.file.path));
+  return absent.filter((name) => !spared.has(name));
 }
 
 export async function pullPins(mirror: Mirror, pins: readonly { file: SourceFile; cached: string }[], log: Log): Promise<{ pulled: number; missing: string[] }> {
@@ -158,10 +164,10 @@ export async function pullPins(mirror: Mirror, pins: readonly { file: SourceFile
   return { pulled, missing };
 }
 
-// The pin fetched from its URL and kept in the cache, or null for a rendered PDF page, a sound or a music loop (cut from the player's
-// own files, it has no URL), a failed fetch or other bytes.
+// The pin fetched from its URL and kept in the cache, or null for a rendered PDF page, a Drive folder's listing, a sound or a music
+// loop (cut from the player's own files, it has no URL), a failed fetch or other bytes.
 async function fromSource(file: SourceFile, cached: string, fetchSource: ((url: string) => Promise<Uint8Array>) | undefined, log: Log): Promise<Uint8Array | null> {
-  if (!fetchSource || file.url.includes("#page=") || !/^https?:/.test(file.url)) return null;
+  if (!fetchSource || file.url.includes("#page=") || isDriveListing(file) || !/^https?:/.test(file.url)) return null;
   try {
     const body = await fetchSource(file.url);
     if (sha256(body) !== file.sha256) {

@@ -46,6 +46,9 @@ describe("preparing an original", () => {
   it("scales a large WebP down to the long side and never enlarges a small PNG, both as JPEG", async () => {
     const big = new Uint8Array(await sharp({ create: { width: 2188, height: 3097, channels: 3, background: "#336" } }).webp().toBuffer());
     const prepared = await sharp(await prepareOriginal(big)).metadata();
+    // An upright original of a card that lies on its side (`TURNED`, spanish-hd.ts).
+    const turned = await sharp(await prepareOriginal(await png(750, 1050), 90)).metadata();
+    expect([turned.width, turned.height]).toEqual([1050, 750]);
     expect([prepared.format, prepared.width, prepared.height]).toEqual(["jpeg", 848, 1200]);
     const small = await sharp(await prepareOriginal(await png(336, 480))).metadata();
     expect([small.format, small.width, small.height]).toEqual(["jpeg", 336, 480]);

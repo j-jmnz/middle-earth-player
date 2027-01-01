@@ -73,7 +73,7 @@ msgstr "Presses the dock's other buttons, counting from the left, such as Skip t
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
-msgstr "Raises the hand and moves along its cards."
+msgstr "Raises the hand and moves along its cards. With a hand card shown large, shows the next or previous one."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.moveCard"

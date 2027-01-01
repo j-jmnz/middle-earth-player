@@ -14,6 +14,13 @@ import type { Log } from "../../log.ts";
 export const JVZIJP_FOLDER = "1jEy_yvRaPXGylPfilxhweQjffo9AZQsQ";
 export const JVZIJP_SITE = `https://drive.google.com/drive/folders/${JVZIJP_FOLDER}`;
 
+/**
+ * Whether a pin is the saved listing of a Drive folder: a sync writes the list itself and pins it under the folder's page, so no
+ * download from that URL gives the pinned bytes, and no pack reads the file. The asset mirror does not require it
+ * (docs/development.md, Asset mirror).
+ */
+export const isDriveListing = (pin: { url: string }): boolean => pin.url.startsWith("https://drive.google.com/drive/folders/");
+
 export const driveFileUrl = (id: string): string => `https://drive.usercontent.google.com/download?id=${id}&export=download&confirm=t`;
 
 /** A download that came back as a page (Drive's quota or sign-in page) and not an image. */

@@ -15,10 +15,10 @@ export type LanguageRowsSource = LanguageSource | "alep-spanish" | "spanish-hd";
 export type ImageType = "png" | "jpeg" | "webp";
 
 /** One picture a sync kept: the card code, the side, where it came from, its hash, size, pixels and real type (sniffed from the bytes, never taken from the file name) and, when the site lists it, the card's name in that language (Spanish only: the upscale's title check reads it). */
-export type LanguageFile = { code: string; side: "A" | "B"; url: string; sha256: string; size: number; width: number; height: number; type: ImageType; name?: string; from?: "spanish-hd" };
+export type LanguageFile = { code: string; side: "A" | "B"; url: string; sha256: string; size: number; width: number; height: number; type: ImageType; name?: string; from?: "spanish-hd"; /** Degrees clockwise the preparation turns the original by (`TURNED`, spanish-hd.ts); `width` and `height` stay the original's. */ turn?: 90 };
 
 /** A row of data/raw/spanish-hd/files.json (spanish-hd.ts): no address, but the name the file was delivered under. */
-export type HdFile = Pick<LanguageFile, "code" | "side" | "sha256" | "size" | "width" | "height" | "type"> & { file: string };
+export type HdFile = Pick<LanguageFile, "code" | "side" | "sha256" | "size" | "width" | "height" | "type" | "turn"> & { file: string };
 
 /** The cache folder of a language's originals, a sibling of `.cache/pictures`. */
 export const languageCacheDir = (language: LanguageSource): string => path.join(path.dirname(PICTURE_CACHE_DIR), `pictures-${language}`);
