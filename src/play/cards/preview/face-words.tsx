@@ -7,6 +7,7 @@ import { Text } from "../../../ui/text.tsx";
 import { CardTextView } from "../card-text-view.tsx";
 import { CardWordsBlock, EnglishName } from "../spanish/card-words-view.tsx";
 import type { ShownWords } from "../spanish/card-words.ts";
+import { inLanguage } from "../spanish/spoken.ts";
 
 export function FaceWords({ name, text, words, onScrolls }: { name: string; text?: string | null; words?: ShownWords | undefined; onScrolls?: (scrolls: boolean) => void }) {
   const heights = useRef({ box: 0, words: 0 });
@@ -22,7 +23,7 @@ export function FaceWords({ name, text, words, onScrolls }: { name: string; text
   return (
     <ScrollView className="flex-1 px-5 py-6" scrollEnabled={!fits} onLayout={(event) => measured("box", event.nativeEvent.layout.height)} onContentSizeChange={(_, height) => measured("words", height)}>
       <View className="mb-4">
-        <Text accessibilityRole="header" className="text-center font-display text-title text-cardInk">
+        <Text verbatim accessibilityRole="header" {...inLanguage(words?.englishName ? "es" : undefined)} className="text-center font-display text-title text-cardInk">
           {name}
         </Text>
         <EnglishName words={words} tone="paper" centred />

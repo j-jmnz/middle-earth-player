@@ -6,13 +6,14 @@ import { createStore } from "zustand/vanilla";
 
 import { tableSettings } from "../../../ui/table-settings.ts";
 import { shownCardTextLanguage } from "../../../ui/words/languages.ts";
+import type { PictureSource } from "../../canvas/table-canvas-types.ts";
 import type { PreviewCard } from "../card-preview.tsx";
 
 /** One side's Spanish row of card_words; a null column reads as the English one. */
 export type SideWords = { name: string | null; traits: string | null; text: string | null; shadow: string | null };
 
-/** A card's Spanish rows by side, and its English traits line for a side with no Spanish one. */
-export type CardWords = { englishTraits: string | null; A?: SideWords; B?: SideWords };
+/** A card's Spanish rows by side, and its English traits line for a side with no Spanish one. `backTraits` is side B's own line where side B is a card of another kind (cards.back_face). */
+export type CardWords = { englishTraits: string | null; backTraits?: string | null; A?: SideWords; B?: SideWords };
 
 export type CardWordsReader = (code: string) => CardWords;
 
@@ -22,6 +23,8 @@ export type ShownWords = {
   // The English name, drawn small under the Spanish one; null when the two are the same.
   englishName: string | null;
   traits: string | null;
+  // The traits are Spanish ones, so a screen reader says them in Spanish.
+  spanishTraits: boolean;
   text: string | null;
   // The text is the English one because no checked Spanish one exists: a small line says so.
   inEnglish: boolean;
@@ -61,10 +64,13 @@ export function shownWords(english: { name: string; text: string | null | undefi
   const main = side === "B" ? (own ?? (front === null ? null : sideOfBlock(front, "B"))) : own === null || !oneSide ? own : (sideOfBlock(own, "A") ?? own);
   const spanish = [main, row?.shadow ?? null].filter((part) => part !== null && part !== "").join("\n");
   const shows = spanish !== "" && (!english.text || (main !== null && main !== ""));
+  const otherCard = side === "B" && words.backTraits !== undefined;
+  const ownTraits = (otherCard ? words.B : words.A)?.traits ?? null;
   return {
     name,
     englishName: name === english.name ? null : english.name,
-    traits: words.A?.traits ?? words.englishTraits,
+    traits: ownTraits ?? (otherCard ? (words.backTraits ?? null) : words.englishTraits),
+    spanishTraits: ownTraits !== null,
     text: shows ? spanish : (english.text ?? null),
     inEnglish: !shows && Boolean(english.text),
   };
@@ -80,3 +86,6 @@ export function inSpanish(card: PreviewCard, read: CardWordsReader): PreviewCard
   const title = card.title?.startsWith(card.name) ? words.name + card.title.slice(card.name.length) : card.title;
   return { ...card, name: words.name, ...(title === undefined ? {} : { title }), ...(card.detail === card.name ? { detail: words.name } : {}), spanish: words };
 }
+
+/** Whether a card's picture is a Spanish one: the kept files of the Spanish pictures stand in a `pictures-es` folder on every platform (src/screens/images/language/files.ts). A Spanish picture that is not held is drawn with the English one, which is not. */
+export const isSpanishPicture = (source: PictureSource | null): boolean => typeof source === "object" && source !== null && source.uri.includes("/pictures-es/");

@@ -20,6 +20,7 @@ import { cardCorner } from "../../ui/card-corner";
 import { CardTextView } from "../../play/cards/card-text-view";
 import type { ShownWords } from "../../play/cards/spanish/card-words";
 import { EnglishName, EnglishTextNote } from "../../play/cards/spanish/card-words-view";
+import { inLanguage } from "../../play/cards/spanish/spoken";
 import { traitLine } from "../../play/cards/card-text";
 import { GameIcon } from "../../ui/game-icon";
 import { SPHERE_TINT, sphereIcon, typeIcon, type IconName } from "../../ui/icon-map";
@@ -203,7 +204,7 @@ export function CardName({ row, words = null, size = 28, align, copies = null }:
     <View className={centred ? "items-center" : "items-start"}>
       <View className={`flex-row items-center ${justify}gap-2`}>
         {row.isUnique ? <GameIcon name="unique" size={(size * 0.62) * s} tint="bone" /> : null}
-        <Text accessibilityRole="header" className={`${centred ? "text-center" : "shrink"} font-display text-bone`} style={{ fontSize: size * s, lineHeight: size * 1.2 * s, ...shadow }}>
+        <Text verbatim accessibilityRole="header" {...inLanguage(words?.englishName ? "es" : undefined)} className={`${centred ? "text-center" : "shrink"} font-display text-bone`} style={{ fontSize: size * s, lineHeight: size * 1.2 * s, ...shadow }}>
           {words?.name ?? row.name ?? row.code}
         </Text>
       </View>
@@ -220,7 +221,7 @@ export function CardName({ row, words = null, size = 28, align, copies = null }:
           </View>
         ) : null}
         {traits ? (
-          <Text testID="card-traits" className="text-label italic text-muted">
+          <Text testID="card-traits" verbatim {...inLanguage(words ? (words.spanishTraits ? "es" : "en") : undefined)} className="text-label italic text-muted">
             {traits}
           </Text>
         ) : null}
@@ -294,8 +295,8 @@ export function CardFacts({ row, words = null, noteUnapplied = true, align }: { 
       {text || unapplied ? (
         <View className="mt-5">
           <EnglishTextNote words={words} />
-          <View className={words?.inEnglish ? "mt-2" : undefined} accessibilityLanguage={words ? (words.inEnglish ? "en-US" : "es-ES") : undefined}>
-            <CardTextView text={text} testID="card-text" />
+          <View className={words?.inEnglish ? "mt-2" : undefined}>
+            <CardTextView text={text} testID="card-text" language={words ? (words.inEnglish ? "en" : "es") : undefined} />
           </View>
           {unapplied ? (
             <View className={text ? "mt-3 pt-3" : undefined}>
@@ -308,7 +309,7 @@ export function CardFacts({ row, words = null, noteUnapplied = true, align }: { 
         <View className="mt-5">
           <Eyebrow tone="accent" header>{w.plErrata}</Eyebrow>
           <View className="mt-2">
-            <CardTextView text={row.errata} />
+            <CardTextView text={row.errata} language={words ? "en" : undefined} />
           </View>
         </View>
       ) : null}

@@ -2,13 +2,19 @@
 import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { eq } from "drizzle-orm";
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
+// @ts-expect-error react-dom ships no types here, and a test alone renders with it.
+import { renderToStaticMarkup } from "react-dom/server";
+import { createElement } from "react";
 
 import { temporaryCatalog } from "../../../../test/harness/temp-catalog.ts";
 import { cards } from "../../../catalog/schema.ts";
 import type { PreviewCard } from "../../../play/cards/card-preview.tsx";
 import { traitLine } from "../../../play/cards/card-text.ts";
-import { inSpanish, shownWords } from "../../../play/cards/spanish/card-words.ts";
+import { cardWordsSource, inSpanish, isSpanishPicture, shownWords, useCardWords } from "../../../play/cards/spanish/card-words.ts";
+import { spanishSymbol } from "../../../play/cards/spanish/spoken.ts";
+import { tableSettings } from "../../../ui/table-settings.ts";
+import { picturesPathOf } from "../../images/language/files.ts";
 import { contractSides } from "../../../play/cards/contract-sides.ts";
 import { notApplied } from "../../../play/cards/not-applied.ts";
 import { cardWordsReader } from "./card-words.ts";
@@ -43,7 +49,7 @@ describe("shownWords", () => {
 
   it("falls back to every English value for a card with no row, and says nothing under a card with no text", () => {
     const words = shownWords({ name: "Nobody", text: null }, { englishTraits: "Ent." }, "A");
-    expect(words).toEqual({ name: "Nobody", englishName: null, traits: "Ent.", text: null, inEnglish: false });
+    expect(words).toEqual({ name: "Nobody", englishName: null, traits: "Ent.", spanishTraits: false, text: null, inEnglish: false });
   });
 
   it("reads each side of a quest card from its own row", () => {
@@ -67,6 +73,24 @@ describe("shownWords", () => {
     expect(shownWords(card, read("21074"), "A").text).toContain("<b>Lado B.</b>");
   });
 
+  it("gives side B of a card of another kind its own traits", () => {
+    const words = shownWords({ name: "Orc-eyes", text: "x" }, read("309060"), "B");
+    expect(words).toMatchObject({ traits: "Wolf-cult.", spanishTraits: false });
+    expect(shownWords(english("309060"), read("309060"), "A").traits).toBe("River.");
+  });
+
+  it("reads every card in English from a catalog built before the Spanish words", () => {
+    const file = temporaryCatalog();
+    const old = new Database(file);
+    old.exec("DROP TABLE card_words");
+    const words = shownWords(english("01001"), cardWordsReader(drizzle(old))("01001"), "A");
+    expect(words).toMatchObject({ name: "Aragorn", text: english("01001").text, inEnglish: true });
+  });
+
+  it("names a Spanish symbol in Spanish", () => {
+    expect([spanishSymbol("willpower"), spanishSymbol("Leadership"), spanishSymbol("other")]).toEqual(["voluntad", "Liderazgo", "other"]);
+  });
+
   it("keeps the English traits of a card with no Spanish ones", () => {
     const card = english("01001");
     expect(shownWords(card, { englishTraits: traitLine(card.traits) }, "A").traits).toBe("Dúnedain. Noble. Ranger.");
@@ -76,7 +100,10 @@ describe("shownWords", () => {
 describe("inSpanish", () => {
   it("renames the card, its title and its detail, and leaves what is parsed alone", () => {
     const name = english("01089").name;
-    const card = preview("01089", { title: `${name} · 2 / 8`, detail: name, keywords: [], notApplied: notApplied("01089", "enemy", english("01089").text) });
+    // Chips and unapplied lines are read from the English text before the card is renamed: both must come through as they are.
+    const keywords = [{ word: "Surge", ruleId: "kw.surge" }];
+    const card = preview("01089", { title: `${name} · 2 / 8`, detail: name, keywords, notApplied: notApplied("99999", "enemy", english("01089").text) });
+    expect(card.notApplied).toBeTruthy();
     const shown = inSpanish(card, read);
     expect(shown).toMatchObject({ name: "Orcos de Dol Guldur", title: "Orcos de Dol Guldur · 2 / 8", detail: "Orcos de Dol Guldur" });
     expect({ text: shown.text, keywords: shown.keywords, notApplied: shown.notApplied }).toEqual({ text: card.text, keywords: card.keywords, notApplied: card.notApplied });
@@ -90,6 +117,35 @@ describe("inSpanish", () => {
     for (const hidden of [{ faceless: true }, { lostIsland: true }]) {
       const card = preview("01089", hidden);
       expect(inSpanish(card, read)).toBe(card);
+    }
+  });
+});
+
+describe("isSpanishPicture", () => {
+  it("knows a kept Spanish picture from a bundled scan, a download and another language's", () => {
+    expect(isSpanishPicture({ uri: `https://app.test${picturesPathOf("es")}abc` })).toBe(true);
+    expect(isSpanishPicture({ uri: `https://app.test${picturesPathOf("it")}abc` })).toBe(false);
+    expect([isSpanishPicture(1), isSpanishPicture(null), isSpanishPicture({ uri: "file:///cards/01001.jpg" })]).toEqual([false, false, false]);
+  });
+});
+
+describe("useCardWords", () => {
+  it("is null while the card text is English, and follows the menus until the player chooses", () => {
+    // A server render reads a store's first state: these stand in the current one.
+    const spies = [vi.spyOn(tableSettings, "getInitialState").mockImplementation(tableSettings.getState), vi.spyOn(cardWordsSource, "getInitialState").mockImplementation(cardWordsSource.getState)];
+    const before = tableSettings.getState().settings;
+    cardWordsSource.setState({ read });
+    const Probe = () => createElement("p", null, useCardWords() ? "spanish" : "english");
+    const shown = (language: "en" | "es", cardTextLanguage: "en" | "es" | null) => {
+      tableSettings.setState({ settings: { ...before, language, cardTextLanguage } });
+      return renderToStaticMarkup(createElement(Probe));
+    };
+    try {
+      expect([shown("en", null), shown("es", null), shown("es", "en"), shown("en", "es")]).toEqual(["<p>english</p>", "<p>spanish</p>", "<p>english</p>", "<p>spanish</p>"]);
+    } finally {
+      tableSettings.setState({ settings: before });
+      cardWordsSource.setState({ read: null });
+      for (const spy of spies) spy.mockRestore();
     }
   });
 });

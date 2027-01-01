@@ -492,11 +492,14 @@ A pick that puts damage on an Aflame location or a character, or takes it off a 
 
 While the card text shown is Spanish (Settings, Language; `docs/architecture.md`, Spanish card text), the card page and every large card view (`card-preview.tsx`, from a list, a deck or the table's long-press) show a card's Spanish name, traits and text. The table's own cards, lists, log and questions keep English.
 
-- The English name stands small and muted under the Spanish one (`card-english-name`), when the two differ, so a player can match it to the table.
-- The text is set as the English one is (`CardTextView`): the same icons, semibold timing words and italics. A Shadow effect follows the text.
+- The English name stands small and muted under the Spanish one (`card-english-name`), when the two differ, so a player can match it to the table. It names the card and is no translation: under a quest stage's Spanish title it is the card's English name, not that stage's title.
+- The text is set as the English one is (`CardTextView`): the same icons, semibold timing words and italics. A Shadow effect follows the text. A screen reader hears the words in their own language, and each symbol of a Spanish text by its Spanish name (`spoken.ts`).
+- Printed words are drawn as printed: the web's "Click" for "Tap" (`click-words.ts`) never reaches a card's name, traits or text (`Text verbatim`).
 - A field with no Spanish shows its English one. When the whole text is English under a Spanish name, a muted line says so ("Text in English", `card-text-in-english`). A text is never half Spanish.
-- A face-down card and a lost card keep their English words.
-- Beside a picture, the large view puts the words under the name in the wide column, after the controls and the related cards, so no control moves. The column may grow to the window's height and scrolls. Under an upright card, the card is smaller and a panel of fixed height below it scrolls (`card-preview-words`, about a third of the window), on its own night ground.
+- A face-down card and a Lost Island keep their English words, and so does a card turned to a side that is another card (`~enemy`, `~ship`, `~turned`), under the muted line.
+- Beside a picture in a wide window, the large view puts the words under the name in the column, after the controls and the related cards, so no control moves. While the card text is Spanish the column has one height (the window's, at most 620 pt) for every card, so the buttons at its foot stay where they are from one card to the next. Its body scrolls.
+- In an upright window a panel under the card says the words (`card-preview-words`), on its own night ground, over a scrim of 0.94 in place of 0.82. It asks about a third of the window; a fade at its foot says that more follows. Where the picture shown is the Spanish one (a held `pictures-es` file; a Spanish picture that is missing shows the English one and counts as English), the panel says the two names alone, since the picture says the rest.
+- The upright card gives up height for the panel, first the room of the buttons where there are none, and keeps at least 85% of its width and never less than the card page's picture (`uprightCard`, `preview-size.ts`).
 - A card with no picture shows the Spanish words on its paper face.
 - Chips, rulings, errata, "Not applied" and the quoted effect lines stay English, and so does the quest advance screen.
 
