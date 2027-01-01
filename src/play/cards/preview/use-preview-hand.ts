@@ -5,6 +5,7 @@ import { useStore } from "zustand";
 
 import { useReaderMode, useScreenReader } from "../../../ui/screen-reader.ts";
 import { useWords } from "../../../ui/words/index.ts";
+import { listsResponses } from "../../choice/tray-logic.ts";
 import { swipeTaps } from "../../choice/preview/swipe-tap.ts";
 import type { SheetNames } from "../../choice/sheet-types.ts";
 import type { TableChoice } from "../../choice/use-table-choice.ts";
@@ -28,7 +29,7 @@ export function usePreviewHand({ store, ctx, names, choice, preview, setPreview,
   const id = preview?.id;
   const at = id == null ? -1 : ids.indexOf(id);
   if (preview == null || id == null || at < 0) return undefined;
-  const moment = { sheet: choice.sheet, choice: choice.choice, dock: choice.dock, table: { game, ctx, legal, names, w }, panelOpen: choice.panelOpen, reader, peeking };
+  const moment = { sheet: choice.sheet, choice: choice.choice, dock: choice.dock, table: { game, ctx, legal, names, w }, panelOpen: choice.panelOpen, responses: listsResponses(choice.sheet, game.window?.kind), reader, peeking };
   return {
     at,
     count: ids.length,

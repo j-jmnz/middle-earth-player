@@ -25,7 +25,7 @@ function moment(over: Partial<SwipeMoment> = {}): SwipeMoment {
   const only = onlyAnswer(sheet, legal);
   const choice = choiceFor(sheet, null, only);
   const dock = dockFor(sheet, choice, table, { overlay: false, passLegal: true, surface: "table", single: only != null });
-  return { sheet, choice, dock, table, panelOpen: false, reader: false, peeking: false, ...over };
+  return { sheet, choice, dock, table, panelOpen: false, responses: false, reader: false, peeking: false, ...over };
 }
 
 describe("swipeTaps", () => {
@@ -63,6 +63,6 @@ describe("swipeTaps", () => {
     const dock = dockFor(sheet, choice, table, { overlay: false, passLegal: true, surface: "table" });
     const card = idOf(made.state, "05017");
     expect(pickResult(sheet, choice, card, table, dock).kind).toBe("open");
-    expect(swipeTaps({ sheet, choice, dock, table, panelOpen: false, reader: false, peeking: false }, card)).toBe(true);
+    expect(swipeTaps({ sheet, choice, dock, table, panelOpen: false, responses: false, reader: false, peeking: false }, card)).toBe(true);
   });
 });

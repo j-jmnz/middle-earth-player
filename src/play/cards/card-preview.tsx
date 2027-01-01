@@ -10,7 +10,7 @@
 // hand instead, as Left and Right do on the web, and a swipe up does what a tap on it does at the table (issue #786).
 import { useCallback, useEffect, useRef, useState } from "react";
 import { BackHandler, Pressable, ScrollView, StyleSheet, useWindowDimensions, View } from "react-native";
-import { Gesture, GestureDetector } from "react-native-gesture-handler";
+import { GestureDetector } from "react-native-gesture-handler";
 import Animated, { useAnimatedStyle, useSharedValue, withSpring, withTiming } from "react-native-reanimated";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import { scheduleOnRN } from "react-native-worklets";
@@ -30,17 +30,19 @@ import { MOTION } from "../../ui/motion-tokens.ts";
 import { numberRows, PREVIEW_Z, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
 import { FaceWords } from "./preview/face-words.tsx";
 import type { PreviewHand } from "./preview/preview-hand.ts";
-import { clampStep, previewSwipe } from "./preview-swipe.ts";
+import { clampStep } from "./preview-swipe.ts";
+import { cardSwipes } from "./preview/preview-swipes.ts";
 import { useStepKeys } from "./preview/use-step-keys.ts";
 import { handValue, listHeading, previewValue, type ReadyState } from "./preview-words.ts";
 import { useWords } from "../../ui/words/index.ts";
-import { SecondaryButton } from "../../ui/buttons.tsx";
+import { GlassIconButton, SecondaryButton } from "../../ui/buttons.tsx";
 import { RelatedChip, RelatedRow } from "./related-rows.tsx";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { cardCorner } from "../../ui/card-corner.ts";
 import { capLines, useUiScale } from "../../ui/ui-scale.ts";
 import { useTableTokens } from "../../ui/use-table-tokens.ts";
 import { Text } from "../../ui/text.tsx";
+import { Chevron } from "../chrome/log/chevron.tsx";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { useRibbonRoom } from "../../ui/update/ribbon-room.ts";
 
@@ -244,7 +246,7 @@ export function CardPreview({
   const buttonsStyle = useAnimatedStyle(() => ({ opacity: Math.min(1, Math.max(0, progress.get())) }));
 
   // A sideways swipe on the card steps one card along (of the hand, else of those with it), never past either end. It waits for a clear
-  // sideways move and gives way to an upright one, and a tap still reaches the scrim and closes the preview. Its callbacks run on the JS thread.
+  // sideways move and gives way to an upright one, and a tap still reaches the scrim and closes the preview (preview/preview-swipes.ts).
   const inHand = hand != null && hand.count > 1;
   const count = inHand ? hand.count : all.length;
   const current = inHand ? hand.at : at;
@@ -256,51 +258,31 @@ export function CardPreview({
   // A swipe up on the hand card closes the preview and does what a tap on it does at the table (choice/preview/swipe-tap.ts). A card with no
   // picture whose words are longer than its face keeps the upward move for its scroll; a tap on the table still plays it.
   const [scrolling, setScrolling] = useState<string | undefined | null>(null);
-  const play = hand?.onPlay && at === 0 ? hand.onPlay : null;
+  const onPlay = hand?.onPlay && at === 0 ? hand.onPlay : null;
+  const play = onPlay
+    ? () => {
+        onClose();
+        onPlay();
+      }
+    : null;
   const wordsScroll = shown.source == null && scrolling === card.id;
-  // Each gesture acts only on its own answer, so a swipe that turns after it starts never becomes the other one.
-  const release = (gesture: "step" | "play", event: { translationX: number; translationY: number; velocityX: number; velocityY: number }) => {
-    const end = { dx: event.translationX, dy: event.translationY, vx: event.velocityX, vy: event.velocityY };
-    const swiped = previewSwipe(end, { at: current, count, play: play != null, scrolls: wordsScroll }, s);
-    if (swiped?.kind !== gesture) return;
-    if (swiped.kind === "step") step(swiped.by);
-    else {
-      onClose();
-      play?.();
-    }
-  };
-  const across = Gesture.Pan()
-    .runOnJS(true)
-    .enabled(count > 1)
-    .activeOffsetX([-12 * s, 12 * s])
-    .failOffsetY([-12 * s, 12 * s])
-    .onEnd((event) => release("step", event));
-  const up = Gesture.Pan()
-    .runOnJS(true)
-    .enabled(play != null && !wordsScroll)
-    .activeOffsetY(-12 * s)
-    .failOffsetY(12 * s)
-    .failOffsetX([-12 * s, 12 * s])
-    .onEnd((event, success) => {
-      if (success) release("play", event);
-    });
-  const swipe = Gesture.Race(across, up);
+  const swipe = cardSwipes({ s, at: current, count, hand: hand != null, scrolls: wordsScroll, onStep: step, onPlay: play });
   useStepKeys(inHand ? step : null);
   const handPlace = inHand ? w.cpInHand({ at: hand.at + 1, count: hand.count }) : null;
   const frame = (
     <GestureDetector gesture={swipe}>
       <Animated.View
         testID="card-preview-card"
-        accessible={count > 1}
+        accessible={count > 1 || play != null}
         accessibilityRole={count > 1 ? "adjustable" : undefined}
         accessibilityLabel={count > 1 ? w.cpLarge : undefined}
         accessibilityValue={count > 1 ? { text: handPlace ? handValue(shown, handPlace) : previewValue(shown, at, count, w) } : undefined}
         accessibilityHint={count > 1 ? (inHand ? w.cpAdjustHand : w.cpAdjust) : undefined}
-        accessibilityActions={count > 1 ? [{ name: "increment" }, { name: "decrement" }] : undefined}
-        onAccessibilityAction={(event) => step(event.nativeEvent.actionName === "increment" ? 1 : -1)}
+        accessibilityActions={[...(count > 1 ? [{ name: "increment" }, { name: "decrement" }] : []), ...(play ? [{ name: "play", label: w.chPlay({ name: shown.name }) }] : [])]}
+        onAccessibilityAction={(event) => (event.nativeEvent.actionName === "play" ? play?.() : step(event.nativeEvent.actionName === "increment" ? 1 : -1))}
         style={[{ width: size.width, height: size.height, borderRadius: shown.source ? 0 : cardCorner(size.width, size.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.cardPaper }, cardStyle]}
       >
-        <PreviewPicture card={shown} width={size.width} height={size.height} imageKey={`${shown.code}:${at}`} onScrolls={(scrolls) => setScrolling(scrolls ? card.id : null)} />
+        <PreviewPicture card={shown} width={size.width} height={size.height} imageKey={`${shown.id ?? shown.code}:${at}`} onScrolls={(scrolls) => setScrolling(scrolls ? card.id : null)} />
       </Animated.View>
     </GestureDetector>
   );
@@ -327,8 +309,14 @@ export function CardPreview({
   };
   const useShown = !wide || all.length < 2 ? actionOf(shown) : undefined;
   const useButton = useShown ? <SecondaryButton label={w.dockUse} testID="card-preview-use" accessibilityLabel={w.tblUseNamed({ name: shown.name })} accessibilityHint={w.tblUseHint} lit onPress={useShown} /> : null;
-  const buttons = details || useButton ? (
+  // The hand's step by a click or a tap, which also shows that the hand can be stepped; each is dimmed at its end of the hand.
+  const stepButton = (by: -1 | 1) => (
+    <GlassIconButton testID={by < 0 ? "card-preview-previous" : "card-preview-next"} label={by < 0 ? w.rdPrevious : w.rdNext} disabled={current + by < 0 || current + by >= count} onPress={() => step(by)} mark={(color) => <Chevron to={by < 0 ? "left" : "right"} color={color} />} />
+  );
+  const buttons = details || useButton || inHand ? (
     <>
+      {inHand ? stepButton(-1) : null}
+      {inHand ? stepButton(1) : null}
       {details}
       {useButton}
     </>
@@ -410,26 +398,26 @@ export function CardPreview({
       >
         {frame}
         {wide ? (
-          <Animated.View key={card.id} style={[{ flex: 1, maxWidth: 360 * s, marginLeft: 20 * s, maxHeight: size.height, backgroundColor: t.night }, buttonsStyle]}>
+          <Animated.View style={[{ flex: 1, maxWidth: 360 * s, marginLeft: 20 * s, maxHeight: size.height, backgroundColor: t.night }, buttonsStyle]}>
             {/* Not a control of its own: a tap here reaches the scrim and closes the preview too; only Details and the rows of what is
                 with the card do something else (user request, 2026-10-29). */}
             <View style={{ flexShrink: 1 }}>
               {/* The column's words and rows sit above one ScrollView at the phone's default text size, as they always did; at a larger size
                   the whole column is the scroll, since its name, line, tokens and rows are as tall as their words and must reach the card's height. */}
               {scrolls ? (
-                <ScrollView style={{ flexShrink: 1 }}>
+                <ScrollView key={card.id} style={{ flexShrink: 1 }}>
                   {heading}
                   <View className="mt-3">{body}</View>
                 </ScrollView>
               ) : (
                 <>
                   {heading}
-                  <ScrollView style={{ flexShrink: 1 }} className="mt-3">
+                  <ScrollView key={card.id} style={{ flexShrink: 1 }} className="mt-3">
                     {body}
                   </ScrollView>
                 </>
               )}
-              {buttons ? <View className="mt-2 flex-row gap-3">{buttons}</View> : null}
+              {buttons ? <View className="mt-2 flex-row items-center gap-3">{buttons}</View> : null}
             </View>
           </Animated.View>
         ) : (
@@ -462,7 +450,7 @@ export function CardPreview({
                 </ScrollView>
               </Animated.View>
             ) : null}
-            {buttons ? <Animated.View style={[{ flexDirection: "row", gap: 12 * s, marginTop: 16 * s }, buttonsStyle]}>{buttons}</Animated.View> : null}
+            {buttons ? <Animated.View style={[{ flexDirection: "row", alignItems: "center", gap: 12 * s, marginTop: 16 * s }, buttonsStyle]}>{buttons}</Animated.View> : null}
           </>
         )}
       </Pressable>

@@ -49,21 +49,30 @@ describe("swipedUp", () => {
 });
 
 describe("previewSwipe", () => {
-  const offers = { at: 2, count: 7, play: true, scrolls: false };
+  const offers = { at: 2, count: 7, hand: true, play: true, scrolls: false };
   const end = (dx: number, dy: number) => ({ dx, dy, vx: 0, vy: 0 });
 
-  it("steps left and right, plays on a swipe up, and does nothing when the move is short", () => {
-    expect(previewSwipe(end(-90, 4), offers, 1)).toEqual({ kind: "step", by: 1 });
-    expect(previewSwipe(end(90, 0), offers, 1)).toEqual({ kind: "step", by: -1 });
-    expect(previewSwipe(end(0, -120), offers, 1)).toEqual({ kind: "play" });
-    expect(previewSwipe(end(0, -15), offers, 1)).toBeNull();
-    expect(previewSwipe(end(0, 120), offers, 1)).toBeNull();
-    expect(previewSwipe({ dx: 0, dy: -20, vx: 0, vy: -700 }, offers, 1)).toEqual({ kind: "play" });
+  it("steps left and right, plays on a swipe up, and does nothing when the move is short or downward", () => {
+    expect(previewSwipe("across", end(-90, 4), offers, 1)).toEqual({ kind: "step", by: 1 });
+    expect(previewSwipe("across", end(90, 0), offers, 1)).toEqual({ kind: "step", by: -1 });
+    expect(previewSwipe("up", end(0, -120), offers, 1)).toEqual({ kind: "play" });
+    expect(previewSwipe("up", { dx: 0, dy: -20, vx: 0, vy: -700 }, offers, 1)).toEqual({ kind: "play" });
+    expect(previewSwipe("up", end(0, -15), offers, 1)).toBeNull();
+    expect(previewSwipe("up", end(0, 120), offers, 1)).toBeNull();
+    expect(previewSwipe("across", end(-20, 0), offers, 1)).toBeNull();
   });
 
-  it("does not play when no play is offered or the words scroll, and does not pass an end", () => {
-    expect(previewSwipe(end(0, -120), { ...offers, play: false }, 1)).toBeNull();
-    expect(previewSwipe(end(0, -120), { ...offers, scrolls: true }, 1)).toBeNull();
-    expect(previewSwipe(end(-90, 0), { ...offers, at: 6 }, 1)).toBeNull();
+  it("refuses a full swipe at an end of the hand, and a swipe up on a card that cannot be played", () => {
+    expect(previewSwipe("across", end(-90, 0), { ...offers, at: 6 }, 1)).toEqual({ kind: "refused" });
+    expect(previewSwipe("across", end(-90, 0), { ...offers, at: 0, count: 1 }, 1)).toEqual({ kind: "refused" });
+    expect(previewSwipe("up", end(0, -120), { ...offers, play: false }, 1)).toEqual({ kind: "refused" });
+    expect(previewSwipe("up", end(0, -120), { ...offers, scrolls: true }, 1)).toBeNull();
+  });
+
+  it("only steps on a preview that is not a hand card, a steep sideways swipe included", () => {
+    const other = { ...offers, hand: false, play: false };
+    expect(previewSwipe("across", end(-60, -61), other, 1)).toEqual({ kind: "step", by: 1 });
+    expect(previewSwipe("up", end(0, -120), other, 1)).toBeNull();
+    expect(previewSwipe("across", end(-90, 0), { ...other, at: 6 }, 1)).toBeNull();
   });
 });

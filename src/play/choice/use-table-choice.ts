@@ -39,9 +39,9 @@ import { useSeatWho } from "../store/use-seat-who.ts";
 import { useStable } from "../../ui/use-stable.ts";
 import { boardUnlit, fightOf, highlightKeys, highlightOf, playedCard } from "../canvas/highlight-of.ts";
 import { listedOnPaper, pickResult } from "./pick-route.ts";
+import { tapAim } from "./preview/swipe-tap.ts";
 import { listsResponses, tapAction, tapRoute, trayOpen } from "./tray-logic.ts";
 import { sheetFor } from "./sheets.ts";
-import { tapTarget } from "../canvas/hand-copies.ts";
 import { attachedOnAvatar, fanTap } from "./avatar/avatar-fan-tap.ts";
 import { effectById } from "../../rules/windows/listen.ts";
 import type { LegalIntent, PlayerIntent, ReduceContext, ScenarioState, TableStore } from "../store/store.ts";
@@ -387,11 +387,10 @@ export function useTableChoice({
       }
       touchReader(cardId);
       // A hand copy the engine did not offer picks the offered copy of the same card, and wears the mark (hand-copies.ts).
-      const target = tapTarget(game, sheet, cardId);
       // A card of the open sheet glows on the table while the tray lists it (a Response listed beside Pass, or any choice in the open
       // tray), and a tap on it picks it through the same pick as its tray row, so the tray's selection and the board stay in step; a tap
       // on any other card folds the tray.
-      const answers = (responses || panelOpen) && tappable(sheet).has(target);
+      const { target, answers } = tapAim(game, sheet, cardId, { panelOpen, responses });
       // A facedown card of The Steward's Fear's underworld stack opens the location it lies under; no other facedown card opens anything.
       const host = stackHost(game, cardId);
       const action = tapAction({ panelOpen, reader, cardId: target, peeking, faceDown: hidesFace(game.cards[cardId]) && !isDead(game.cards[cardId]) && !isLooked(game, cardId) && host == null, answers }, pick);
