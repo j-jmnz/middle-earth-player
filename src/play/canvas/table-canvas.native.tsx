@@ -29,7 +29,7 @@ import { tableLayout, type CardSlot, type Rect } from "../layout/layout.ts";
 import { slotBounds, zoneRect } from "../layout/hits.ts";
 import { inHand } from "../layout/slots.ts";
 import type { HalfViews } from "../layout/halves.ts";
-import { bothLayout, engagedZones, halfTally, locationTagRect } from "./both/both-layout.ts";
+import { bothLayout, engagedZones, fullStagingTag, halfTally, locationTagRect } from "./both/both-layout.ts";
 import { EngagedHaze } from "./both/engaged-haze.native.tsx";
 import { HalfGrounds } from "./both/half-grounds.native.tsx";
 import { useOtherHalf } from "./both/use-other-half.ts";
@@ -355,7 +355,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           {engagedZones(layout).map((zone, index) => (
             <EngagedHaze key={index} zone={zone} across={layout.halves?.[index]?.box} t={t} s={s} />
           ))}
-          {(owner || layout.halves) && views.staging.entries.length > 0 ? <StagingTag rect={layout.zones.staging} text={stagingWord(game, seat)} font={fonts.small} t={t} s={s} /> : null}
+          {(owner || layout.halves) && views.staging.entries.length > 0 ? <StagingTag rect={layout.zones.staging} text={stagingWord(game, seat)} font={fonts.small} t={t} s={s} full={fullStagingTag(layout, s)} /> : null}
           {(["activeLocation", "secondActiveLocation"] as const).map((slot) => {
             if (views[slot].entries.length === 0) return null;
             // Where the location shares a row with staging, every filled slot says it is the active location, under the cards that peek out below it.

@@ -1,7 +1,7 @@
 // What the canvas reads of the table that shows both players (both-layout.ts).
 import { describe, expect, it } from "vitest";
 
-import { bothLayout, engagedZones, halfTally, locationTagRect } from "./both-layout.ts";
+import { bothLayout, engagedZones, fullStagingTag, halfTally, locationTagRect } from "./both-layout.ts";
 import { halvesLocationTag } from "../../words/scenarios/area.ts";
 import { handSlots, pick, spreadLayout } from "../hand-scrub.ts";
 import { anchorSpread } from "../web/hand-anchor.ts";
@@ -50,6 +50,14 @@ describe("both players on the canvas", () => {
     expect(halvesLocationTag(game, "activeLocation", false)).toBe("Active location");
     expect(halvesLocationTag(game, "secondActiveLocation", true)).toBe("Active");
     expect(halvesLocationTag({ ...game, mirror: {} } as unknown as ScenarioState, "secondActiveLocation", true)).toBe("P2 active");
+  });
+
+  it("draws the staging tag at full size only where the break holds it", () => {
+    const layout = bothLayout(1366, 964, half(0), half(1), { dock: 316 });
+    expect(fullStagingTag(layout, 1)).toBe(true);
+    const { activeLocation, staging } = layout.zones;
+    const plain = { ...layout, zones: { ...layout.zones, staging: { ...staging, x: activeLocation.x + activeLocation.w + 8 } } };
+    expect(fullStagingTag(plain, 1)).toBe(false);
   });
 
   it("puts a half's Sphere totals over its deck, inside the column of the dial", () => {

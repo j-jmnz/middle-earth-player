@@ -131,6 +131,8 @@ function halvesAt(width: number, height: number, given: readonly [HalfViews, Hal
   const slots: CardSlot[] = [];
   const marks: CombatMark[] = [];
   const folds: FoldPlace[] = [];
+  const folding = (into: FoldPlace[], size: { w: number; h: number }): RowFolding => ({ keep: options.keep, pile: size, folds: into, target, stacks });
+  const specOf = (size: { w: number; h: number }, of: number, rowH: number): AvatarSpec | null => (avatarOf ? { of: avatarOf, unit: of, card: size, rowH, s: scale } : null);
 
   // The shared row.
   const { views, piles } = asked;
@@ -156,12 +158,24 @@ function halvesAt(width: number, height: number, given: readonly [HalfViews, Hal
   const encounterX = right - victoryW - 2 * pile.w - gap;
   const secondX = encounterX - 2 * (pile.w + gap) - gap;
   const stagingEnd = (second > 0 ? secondX : encounterX) - 2 * gap;
-  // The active location stands apart from staging, as it has a column of its own on the table of one: the break is wider than the gap between two cards of the row,
-  // with room for the staging tag, and takes only what three cards in staging leave over, so no card is smaller for it.
+  const topSpec = specOf(top, topUnit, rowTop);
+  // The active location stands apart from staging, as it has a column of its own on the table of one: the break is a gutter and up to BREAK more, taken from what three cards in staging leave over.
+  // It is one gutter where they leave nothing (two active locations on an iPad's widths), and where the wider break would fold more cards of the row or draw one smaller.
   const locationEnd = activeLocation.x + (two ? 2 * place.w + gap : place.w) + gutter;
-  const apart = Math.max(0, Math.min(BREAK * gutter, stagingEnd - locationEnd - (ACROSS_STAGING * top.w + (ACROSS_STAGING - 1) * gap)));
-  const stagingX = locationEnd + apart;
-  const staging: Rect = { x: stagingX, y: rowY, w: Math.max(top.w, stagingEnd - stagingX), h: rowTop };
+  const stagingFrom = (x: number): Rect => ({ x, y: rowY, w: Math.max(top.w, stagingEnd - x), h: rowTop });
+  const spareAcross = Math.max(0, Math.min(BREAK * gutter, stagingEnd - locationEnd - (ACROSS_STAGING * top.w + (ACROSS_STAGING - 1) * gap)));
+  const planned = (area: Rect) => {
+    const out: CardSlot[] = [];
+    const into: FoldPlace[] = [];
+    placeRow(views.staging.entries, "staging", area, top, out, m, folding(into, pile), null, topSpec);
+    return { folded: into[0]?.cards.length ?? 0, widths: new Map(out.filter((slot) => slot.kind === "card").map((slot) => [slot.id, slot.w])) };
+  };
+  const costs = (): boolean => {
+    const plain = planned(stagingFrom(locationEnd));
+    const wide = planned(stagingFrom(locationEnd + spareAcross));
+    return wide.folded > plain.folded || [...wide.widths].some(([id, w]) => w < (plain.widths.get(id) ?? 0));
+  };
+  const staging = stagingFrom(locationEnd + (spareAcross === 0 || costs() ? 0 : spareAcross));
 
   // The halves: one card, and each row as deep as the deeper of the two, so the rows of the two halves stand level.
   const extra = Math.max(...seats.map((half) => heldRoom({ ...half.views, staging: { ...half.views.staging, entries: [] } }, m, stacks)));
@@ -172,7 +186,6 @@ function halvesAt(width: number, height: number, given: readonly [HalfViews, Hal
   const rowOf = (zone: "engaged" | "play"): number => (avatarOf && bands && seats.every((half) => !holdsCard(half.views[zone].entries, avatarOf)) ? bands[zone] : card.h);
   const rowEngaged = rowOf("engaged");
   const rowPlay = rowOf("play");
-  const specOf = (size: { w: number; h: number }, of: number, rowH: number): AvatarSpec | null => (avatarOf ? { of: avatarOf, unit: of, card: size, rowH, s: scale } : null);
   const engagedH = rowEngaged + peek * Math.max(1, ...seats.map((half) => deepestUnder(half.views.engaged.entries, avatarOf ?? undefined)));
   const oneRow = rowPlay + 2 * peek;
   const shown = Math.max(m.handMin, Math.round(card.h * HAND_SHOW));
@@ -216,8 +229,7 @@ function halvesAt(width: number, height: number, given: readonly [HalfViews, Hal
 
   placeStage(views, questStage, { h: rowTop }, slots, peek);
   placeLocations(views, { activeLocation, secondActiveLocation }, { of: avatarOf, unit: topUnit, scale, band: place.h, counted: true }, slots, peek);
-  const folding = (into: FoldPlace[], size: { w: number; h: number }): RowFolding => ({ keep: options.keep, pile: size, folds: into, target, stacks });
-  placeRow(views.staging.entries, "staging", staging, top, slots, m, folding(folds, pile), null, specOf(top, topUnit, rowTop));
+  placeRow(views.staging.entries, "staging", staging, top, slots, m, folding(folds, pile), null, topSpec);
   const encounterDeck = pileAt(encounterX);
   const encounterDiscard = pileAt(encounterX + pile.w + gap);
   const pileRects: TablePiles<Rect> = { ...own.piles, encounterDeck, encounterDiscard, ...secondPlaces(piles, { deck: pileAt(secondX), discard: pileAt(secondX + pile.w + gap), victory: pileAt(right - pile.w) }) };

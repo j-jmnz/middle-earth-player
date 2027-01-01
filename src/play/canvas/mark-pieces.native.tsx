@@ -372,14 +372,14 @@ export function CombatMarkView({ mark, t, s }: { mark: CombatMark; t: TableToken
 }
 
 /**
- * Whose staging area the row is, once the table is split between players: a small caps tag standing in the gutter at the row's left end, reading upward,
- * clear of the cards.
+ * Where the staging area begins, and whose it is once the table is split between players: a caps tag standing at the row's left end, reading upward, clear of the
+ * cards. Small in a gutter; `full`: at the font's own size in the muted ink, in the wider break after the active location on the table that shows both players.
  */
-export function StagingTag({ rect, text, font, t, s }: { rect: Rect; text: string; font: SkFont; t: TableTokens; s: number }) {
-  const scale = 0.7;
+export function StagingTag({ rect, text, font, t, s, full }: { rect: Rect; text: string; font: SkFont; t: TableTokens; s: number; full?: boolean }) {
+  const scale = full ? 1 : 0.7;
   return (
     <Group transform={[{ translateX: rect.x - 0.5 * s }, { translateY: rect.y + rect.h - 2 * s }, { rotate: -Math.PI / 2 }, { scale }]}>
-      <Text x={0} y={0} text={text.toUpperCase()} font={font} color={t.faint} />
+      <Text x={0} y={0} text={text.toUpperCase()} font={font} color={full ? t.muted : t.faint} />
     </Group>
   );
 }

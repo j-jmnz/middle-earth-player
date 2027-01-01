@@ -17,6 +17,16 @@ export function locationTagRect(layout: TableLayout, slot: "activeLocation" | "s
   return { ...zone, h: foot - zone.y };
 }
 
+// The break, in Medium's points, that holds the staging tag at the font's own size clear of the cards on both sides.
+const TAG_BREAK = 14;
+
+/** Whether the break between the active locations and staging holds the staging tag at full size; in a narrower one it is drawn small (mark-pieces.native.tsx, StagingTag). */
+export function fullStagingTag(layout: TableLayout, s: number): boolean {
+  const { activeLocation, secondActiveLocation, staging } = layout.zones;
+  const last = secondActiveLocation.w > 0 ? secondActiveLocation : activeLocation;
+  return layout.halves != null && staging.x - (last.x + last.w) >= TAG_BREAK * s;
+}
+
 /** The engagement areas the canvas marks as the enemies' ground: one, or each half's. */
 export const engagedZones = (layout: TableLayout): readonly Rect[] => layout.halves?.map((half) => half.zones.engaged) ?? [layout.zones.engaged];
 

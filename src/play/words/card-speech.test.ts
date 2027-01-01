@@ -288,5 +288,10 @@ describe("the active location", () => {
     };
     expect(cardSpeech(t.state, 0, t.state.activeLocation ?? "", deps).label).toContain(", active location");
     expect(cardSpeech(t.state, 0, t.state.staging[0] ?? "", deps).label).not.toContain("active location");
+    // A second slot says so, and in The Mirror of Galadriel whose it is.
+    const held = t.state.staging[0] ?? "";
+    const two = updateCard({ ...t.state, secondActiveLocation: held, staging: [] }, held, { zone: "secondActiveLocation" });
+    expect(cardSpeech(two, 0, held, deps).label).toContain(", second active location");
+    expect(cardSpeech({ ...two, seatCount: 2, mirror: { modules: {}, begun: true, resolved: true } }, 0, held, deps).label).toContain(", Player 2's active location");
   });
 });
