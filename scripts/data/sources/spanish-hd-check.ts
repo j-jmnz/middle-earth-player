@@ -1,12 +1,11 @@
-// The check of `pnpm data sync spanish-hd` for a delivery numbered in its own order: the picture of each side of a card with a side B (the quest cards among them) is held against the site's
-// originals in .cache/pictures-spanish of the cards of its pack, and a file that looks more like another card than like its own is named. It reads shapes of light and dark, not text, and passes
-// two prints that look alike, so the person still reads the quest cards by eye.
+// The check of `pnpm data sync spanish-hd` for a delivery numbered in its own order: the picture of each side is held against the site's originals in .cache/pictures-spanish of the same side of the
+// cards of its pack. A file that looks more like another card than like its own is named, and a file that stands where its original lies, or lies where it stands. It reads shapes of light and
+// dark, not text, and passes two prints that look alike, so the person still reads the quest cards by eye.
 import { existsSync, readFileSync } from "node:fs";
 import path from "node:path";
 
 import sharp from "sharp";
 
-import type { Card } from "../../../src/catalog/card-facts.ts";
 import { keyOf, languageCacheDir, languagePinPath, readLanguageRows, type HdFile, type LanguageFile } from "./language-pictures.ts";
 
 /** A card is named only when another one is closer by this much: the sides A of one quest's stages are one print, and differ by less. */
@@ -30,7 +29,7 @@ export async function shapeOf(body: Uint8Array): Promise<number[]> {
 const likeness = (a: readonly number[], b: readonly number[]): number => a.reduce((sum, value, at) => sum + value * (b[at] ?? 0), 0);
 
 export type Suspect = { file: string; key: string; other: string };
-export type SiteCheck = { compared: number; uncompared: string[]; suspects: Suspect[] };
+export type SiteCheck = { compared: number; uncompared: string[]; suspects: Suspect[]; /** Files that are upright where their original lies on its side, or the other way round. */ askew: string[] };
 
 /** The site's original of a row as the cache holds it, or null. */
 function cachedOriginal(row: LanguageFile): Uint8Array | null {
@@ -40,8 +39,13 @@ function cachedOriginal(row: LanguageFile): Uint8Array | null {
 
 export type CheckSources = { rows?: readonly LanguageFile[]; original?: (row: LanguageFile) => Uint8Array | null };
 
-/** Holds each delivered side of a card with a side B against the originals of the same side of its pack (the first two digits of the code). */
-export async function checkAgainstSite(kept: readonly { row: HdFile; body: Uint8Array }[], cards: ReadonlyMap<string, Pick<Card, "back">>, sources: CheckSources = {}): Promise<SiteCheck> {
+const lies = async (body: Uint8Array): Promise<boolean> => {
+  const { width, height } = await sharp(body).metadata();
+  return (width ?? 0) > (height ?? 0);
+};
+
+/** Holds each delivered side that has an original of the site, turned as the preparation turns it, against the originals of the same side of its pack (the first two digits of the code). */
+export async function checkAgainstSite(kept: readonly { row: HdFile; body: Uint8Array }[], sources: CheckSources = {}): Promise<SiteCheck> {
   const originals = sources.rows ?? readLanguageRows("spanish");
   const read = sources.original ?? cachedOriginal;
   const shapes = new Map<string, Promise<number[] | null>>();
@@ -53,15 +57,17 @@ export async function checkAgainstSite(kept: readonly { row: HdFile; body: Uint8
     shapes.set(keyOf(row), shape);
     return shape;
   };
-  const out: SiteCheck = { compared: 0, uncompared: [], suspects: [] };
-  for (const { row, body } of kept) {
-    if (!cards.get(row.code)?.back) continue;
+  const out: SiteCheck = { compared: 0, uncompared: [], suspects: [], askew: [] };
+  for (const { row, body: delivered } of kept) {
     const mine = originals.find((each) => keyOf(each) === keyOf(row));
     const own = mine ? await shapeOfRow(mine) : null;
-    if (!own) {
+    const original = mine && own ? read(mine) : null;
+    if (!own || !original) {
       out.uncompared.push(row.file);
       continue;
     }
+    const body = row.turn === undefined ? delivered : new Uint8Array(await sharp(delivered).rotate(row.turn).png().toBuffer());
+    if ((await lies(body)) !== (await lies(original))) out.askew.push(row.file);
     const shape = await shapeOf(body);
     out.compared += 1;
     const score = likeness(shape, own);
@@ -83,7 +89,8 @@ export function checkLines(check: SiteCheck): { warn: string[]; info: string[] }
     check.suspects.length === 0
       ? []
       : [`${check.suspects.length} file${check.suspects.length === 1 ? " looks" : "s look"} more like another card than its own: read them by eye, and give one that is wrong its line in RENUMBERED (spanish-hd.ts)\n${check.suspects.map(({ file, key, other }) => `  ${file}: taken as ${key}, looks like ${other}`).join("\n")}`];
-  const info = [`${check.compared} sides of cards with a side B were compared with the site's originals`];
-  if (check.uncompared.length > 0) warn.push(`${check.uncompared.length} sides of cards with a side B have no original of the site in .cache/pictures-spanish to compare with: read the quest cards by eye (pnpm data mirror pull spanish gets the originals)`);
+  if (check.askew.length > 0) warn.push(`${check.askew.join(", ")}: upright where the site's original lies on its side, or the other way round: give a file that lies on its side its line in TURNED (spanish-hd.ts)`);
+  const info = [`${check.compared} sides were compared with the site's originals`];
+  if (check.uncompared.length > 0) warn.push(`${check.uncompared.length} sides have no original of the site in .cache/pictures-spanish to compare with (the site has none, or pnpm data mirror pull spanish gets it): read them by eye`);
   return { warn, info };
 }

@@ -98378,15 +98378,15 @@
       "note": "Spanish card pictures prepared by Wilk from PDFs (who scanned them is unknown) and sent for this app in issue #769 (cycles 1 to 3 first, then the Core Set, The Dark of Mirkwood and cycles 4 and 5; about 750 x 1050 px, no watermark). They have no lasting URL: the project keeps them in the asset mirror.",
       "pin": {
         "kind": "sha256",
-        "value": "6f29917876240542eb18b99d194f23456033145bd4916b202e026a05abe317d4"
+        "value": "dbdf04b5f6caa373962a69fd33f2b53a784dd2b706ed8a3a5403a00264b20cd7"
       },
-      "fetchedAt": "2027-01-01T17:16:17.156Z",
+      "fetchedAt": "2027-01-01T17:57:40.085Z",
       "files": [
         {
           "path": "raw/spanish-hd/files.json",
           "url": "https://github.com/j-jmnz/middle-earth-player/issues/769",
-          "sha256": "b3f2592b74f143e2c512d0f167ef64c84b3c40eefb9c5f12d7953667e5dfdfb4",
-          "bytes": 350995
+          "sha256": "e7fcb71ad7ac5c32ce74f0f159a09e7da469ff84ea565e6c787fa57ae0d6bb82",
+          "bytes": 351264
         },
         {
           "path": "pictures-spanish-hd/01001.png",
@@ -105629,6 +105629,12 @@
           "url": "10033.png",
           "sha256": "839d9987b8d177984cd7dc9bdff21d9421d61c1a5b529143c9015fc1b4d04a2f",
           "bytes": 1546331
+        },
+        {
+          "path": "pictures-spanish-hd/10034.png",
+          "url": "10034.png",
+          "sha256": "7d6eccc782d898825419c63a0b84c9ef6accf502e03acc0f26c1dbe9e38ee92a",
+          "bytes": 1691581
         },
         {
           "path": "pictures-spanish-hd/10035.png",

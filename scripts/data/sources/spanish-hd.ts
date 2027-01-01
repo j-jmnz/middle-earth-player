@@ -84,8 +84,15 @@ export const LEFT_OUT: Readonly<Record<string, { sha256: string; reason: string 
   "03076.B.png": { sha256: "24a72910ace92a67e93cd6156ce363adf911bccdb8f340466f402965b6f139a1", reason: "the site's old picture of side B of our 03076, with its watermark; the delivery's own scan of that side is 03075.b.png" },
   "09071.b.png": { sha256: "28e7b10e5f877d5c8a83e406e7444e8acbea50d7697bd73cfff46f5bc72e067b", reason: "the same bytes as 09072.png: the back of Hunting the Orcs is Savage Counter-attack, our own card 09072" },
   "10011.b.png": { sha256: "3b33e2822f0164a8c966691bd749804b391f6c9bfc9e64a87d59d5c050ae4cc9", reason: "the same bytes as 10012.png, which is taken as 10011: the back of Daybreak is Nightfall, our own card 10012" },
-  "10034.png": { sha256: "7d6eccc782d898825419c63a0b84c9ef6accf502e03acc0f26c1dbe9e38ee92a", reason: "Double Back lies on its side in an upright file, and a picture is never turned, so the site's picture stays" },
   "10175 (# Edit conflict 2027-01-01 5cduuiC #).png": { sha256: "d8084266bee1c1e5fd35bf77faffcd6080c169e978527a3aa2bf6341ff49e5c7", reason: "the same bytes as 10175.png" },
+};
+
+/**
+ * Files that lie on their side in an upright picture, each with its SHA-256 and the degrees clockwise the preparation turns it by (`prepareOriginal`, pack-language.ts). The original is kept and
+ * pinned as it came, with its own size and pixels.
+ */
+export const TURNED: Readonly<Record<string, { sha256: string; turn: 90 }>> = {
+  "10034.png": { sha256: "7d6eccc782d898825419c63a0b84c9ef6accf502e03acc0f26c1dbe9e38ee92a", turn: 90 },
 };
 
 /** No card scan is this large; a larger entry of a zip is refused and not unpacked. */
@@ -98,7 +105,7 @@ const NAME = /^(\d{5,6})(\.?[bB])?\.(png|jpe?g|webp)$/i;
 
 export type Delivered = { name: string; body: () => Uint8Array };
 export type Refused = { file: string; reason: string };
-export type HdRun = { kept: { row: HdFile; body: Uint8Array }[]; refused: Refused[]; leftOut: Refused[]; /** Files whose name `RENUMBERED` or `LEFT_OUT` lists, with other bytes. */ listed: string[] };
+export type HdRun = { kept: { row: HdFile; body: Uint8Array }[]; refused: Refused[]; leftOut: Refused[]; /** Files whose name `RENUMBERED`, `LEFT_OUT` or `TURNED` lists, with other bytes. */ listed: string[] };
 
 /** The card and side a file stands for, by its name and, for a renumbered one, its SHA-256; or why it stands for none. */
 export function hdNameOf(name: string, hash: string, cards: ReadonlyMap<string, Pick<Card, "back">>): { code: string; side: "A" | "B" } | { reason: string } {
@@ -148,12 +155,13 @@ export async function readHdFiles(files: readonly Delivered[], cards: ReadonlyMa
         return;
       }
       const listed = RENUMBERED[file.name];
-      if (left !== undefined || (listed !== undefined && listed[1] !== hash)) run.listed.push(file.name);
+      const turned = TURNED[file.name];
+      if (left !== undefined || (listed !== undefined && listed[1] !== hash) || (turned !== undefined && turned.sha256 !== hash)) run.listed.push(file.name);
       const card = hdNameOf(file.name, hash, cards);
       if ("reason" in card) return out(card.reason);
       const image = await pictureOf(body);
       if ("reason" in image) return out(image.reason);
-      results[index] = { row: { ...card, file: file.name, sha256: hash, size: body.byteLength, width: image.width, height: image.height, type: image.type }, body };
+      results[index] = { row: { ...card, file: file.name, sha256: hash, size: body.byteLength, width: image.width, height: image.height, type: image.type, ...(turned?.sha256 === hash ? { turn: turned.turn } : {}) }, body };
     },
   );
   const taken = new Map<string, string>();
@@ -221,12 +229,12 @@ export async function syncSpanishHd(log: Log = createLog("spanish-hd"), run: { f
   const read = await readHdFiles(files, cards);
   for (const { file, reason } of read.leftOut) log.info(`${file} is left out: ${reason}`);
   if (read.refused.length > 0) log.warn(`${read.refused.length} file${read.refused.length === 1 ? " is" : "s are"} refused:\n${read.refused.map(({ file, reason }) => `  ${file}: ${reason}`).join("\n")}`);
-  if (read.listed.length > 0) log.warn(`${read.listed.join(", ")}: the first delivery numbered a file of this name otherwise, and these bytes are others, so each is taken by its name: read it by eye`);
+  if (read.listed.length > 0) log.warn(`${read.listed.join(", ")}: an earlier delivery's file of this name was moved, turned or left out. These bytes are others, so each file is taken by its name and needs a look`);
   if (read.kept.length === 0) throw new Error(`${run.from} holds no picture of a card`);
   const dir = hdCacheDir();
   mkdirSync(dir, { recursive: true });
   for (const { row, body } of read.kept) writeFileSync(path.join(dir, path.basename(languagePinPath("spanish-hd", row))), body);
-  const check = checkLines(await checkAgainstSite(read.kept, cards));
+  const check = checkLines(await checkAgainstSite(read.kept));
   for (const line of check.warn) log.warn(line);
   for (const line of check.info) log.info(line);
   const rows = mergeHdRows(readHdRows(), read.kept.map(({ row }) => row));
