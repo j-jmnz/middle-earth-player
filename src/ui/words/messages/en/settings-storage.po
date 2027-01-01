@@ -422,10 +422,6 @@ msgid "languageCardTextLine"
 msgstr "For the card page and the large card view. A card with no checked Spanish text shows its English one."
 
 #. js-lingui-explicit-id
-msgid "cardTextInEnglish"
-msgstr "Text in English"
-
-#. js-lingui-explicit-id
 msgid "languageAlwaysHere"
 msgstr "Always on this device"
 

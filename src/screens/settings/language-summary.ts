@@ -1,4 +1,5 @@
-// The Language row's line on Settings' first page (docs/design-system.md, Settings): the menus' language, then the card pictures' ("Menus: English · Pictures: Italiano").
+// The Language row's line on Settings' first page (docs/design-system.md, Settings): the menus' language, the card text's where it is not English, then the card pictures', in the page's order
+// ("Menus: Español · Text: Español · Pictures: Italiano").
 // The catalog says the menus alone (settings-catalog.ts, categorySummary); this hook adds the pictures from the language queue (images/language/session.ts). One string from one selector, so a download's
 // progress that leaves the shown language alone renders nothing. A build with no language queue keeps the catalog's line.
 import { createStore } from "zustand/vanilla";

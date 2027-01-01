@@ -182,7 +182,7 @@ msgstr "{theme} · Testo {scaleLower} · Titoli {carved, select, true {intagliat
 
 #. js-lingui-explicit-id
 msgid "summaryLanguage"
-msgstr "Menu: {menus}{pictures, select, null {} other { · Immagini: {pictures}}}{text, select, null {} other { · Testo: {text}}}"
+msgstr "Menu: {menus}{text, select, null {} other { · Testo: {text}}}{pictures, select, null {} other { · Immagini: {pictures}}}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"
@@ -362,7 +362,7 @@ msgstr "Immagini delle carte in spagnolo: preparate da Wilk e di Susurros del Bo
 
 #. js-lingui-explicit-id
 msgid "spanishTextCredits"
-msgstr "Testi delle carte in spagnolo: da Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), controllati con i file di testo di wilk09 (GitHub)."
+msgstr "Testi delle carte in spagnolo: da Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), controllati con i file di testo di Wilk."
 
 #. js-lingui-explicit-id
 msgid "germanCredits"

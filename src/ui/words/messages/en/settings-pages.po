@@ -197,7 +197,7 @@ msgstr "{theme} · {scale} text · {carved, select, true {Carved} other {Plain}}
 #. values: menus: string, pictures: string | null, text: string | null
 #. js-lingui-explicit-id
 msgid "summaryLanguage"
-msgstr "Menus: {menus}{pictures, select, null {} other { · Pictures: {pictures}}}{text, select, null {} other { · Text: {text}}}"
+msgstr "Menus: {menus}{text, select, null {} other { · Text: {text}}}{pictures, select, null {} other { · Pictures: {pictures}}}"
 
 #. values: speed: string
 #. derived: speedLower = speed.toLowerCase()
@@ -398,7 +398,7 @@ msgstr "Spanish card pictures: prepared by Wilk and from Susurros del Bosque Vie
 
 #. js-lingui-explicit-id
 msgid "spanishTextCredits"
-msgstr "Spanish card texts: from Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), checked with wilk09's text files (GitHub)."
+msgstr "Spanish card texts: from Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), checked with Wilk's text files."
 
 #. js-lingui-explicit-id
 msgid "germanCredits"

@@ -393,10 +393,6 @@ msgid "languageCardTextLine"
 msgstr "Pour la page de la carte et la grande vue. Une carte sans texte espagnol vérifié affiche le texte anglais."
 
 #. js-lingui-explicit-id
-msgid "cardTextInEnglish"
-msgstr "Texte en anglais"
-
-#. js-lingui-explicit-id
 msgid "languageAlwaysHere"
 msgstr "Toujours sur cet appareil"
 

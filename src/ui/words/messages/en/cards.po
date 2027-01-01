@@ -295,6 +295,54 @@ msgstr "Player side quest"
 msgid "plMotkHeroes"
 msgstr "MotK heroes"
 
+#. js-lingui-explicit-id
+msgid "plTypeEnemy"
+msgstr "Enemy"
+
+#. js-lingui-explicit-id
+msgid "plTypeLocation"
+msgstr "Location"
+
+#. js-lingui-explicit-id
+msgid "plTypeTreachery"
+msgstr "Treachery"
+
+#. js-lingui-explicit-id
+msgid "plTypeQuest"
+msgstr "Quest"
+
+#. js-lingui-explicit-id
+msgid "plTypeEncounterSideQuest"
+msgstr "Encounter side quest"
+
+#. js-lingui-explicit-id
+msgid "plTypeCampaign"
+msgstr "Campaign"
+
+#. js-lingui-explicit-id
+msgid "plTypeTreasure"
+msgstr "Treasure"
+
+#. js-lingui-explicit-id
+msgid "plTypeQuestObjective"
+msgstr "Objective"
+
+#. js-lingui-explicit-id
+msgid "plTypeObjectiveAlly"
+msgstr "Objective ally"
+
+#. js-lingui-explicit-id
+msgid "plTypeObjectiveHero"
+msgstr "Objective hero"
+
+#. js-lingui-explicit-id
+msgid "plTypeObjectiveLocation"
+msgstr "Objective location"
+
+#. js-lingui-explicit-id
+msgid "cardTextInEnglish"
+msgstr "Text in English"
+
 #. The card detail.
 #. js-lingui-explicit-id
 msgid "plSideA"

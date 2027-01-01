@@ -182,7 +182,7 @@ msgstr "{theme} · Texto {scaleLower} · Títulos {carved, select, true {entalha
 
 #. js-lingui-explicit-id
 msgid "summaryLanguage"
-msgstr "Menus: {menus}{pictures, select, null {} other { · Imagens: {pictures}}}{text, select, null {} other { · Texto: {text}}}"
+msgstr "Menus: {menus}{text, select, null {} other { · Texto: {text}}}{pictures, select, null {} other { · Imagens: {pictures}}}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"
@@ -362,7 +362,7 @@ msgstr "Imagens das cartas em espanhol: preparadas por Wilk e de Susurros del Bo
 
 #. js-lingui-explicit-id
 msgid "spanishTextCredits"
-msgstr "Textos das cartas em espanhol: de Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), revisados com os arquivos de texto de wilk09 (GitHub)."
+msgstr "Textos das cartas em espanhol: de Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), revisados com os arquivos de texto de Wilk."
 
 #. js-lingui-explicit-id
 msgid "germanCredits"

@@ -182,7 +182,7 @@ msgstr "{theme} · Text {scaleLower} · {carved, select, true {Geschnitzte} othe
 
 #. js-lingui-explicit-id
 msgid "summaryLanguage"
-msgstr "Menüs: {menus}{pictures, select, null {} other { · Bilder: {pictures}}}{text, select, null {} other { · Text: {text}}}"
+msgstr "Menüs: {menus}{text, select, null {} other { · Text: {text}}}{pictures, select, null {} other { · Bilder: {pictures}}}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"
@@ -362,7 +362,7 @@ msgstr "Spanische Kartenbilder: von Wilk aufbereitet und von Susurros del Bosque
 
 #. js-lingui-explicit-id
 msgid "spanishTextCredits"
-msgstr "Spanische Kartentexte: von Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), geprüft mit den Textdateien von wilk09 (GitHub)."
+msgstr "Spanische Kartentexte: von Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), geprüft mit den Textdateien von Wilk."
 
 #. js-lingui-explicit-id
 msgid "germanCredits"

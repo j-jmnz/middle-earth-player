@@ -30,6 +30,7 @@ const RADIUS = 16;
 // The narrowest an open list stands beside the other one; under it the panels stack.
 const PANEL_MIN = 260;
 const PAD = 16;
+const PANEL_GAP = 16;
 
 type Which = "menus" | "text" | "pictures";
 type Change = (change: Partial<TableSettings>) => void;
@@ -66,12 +67,20 @@ function ChoiceCard({ id, title, value, line, sample, onPress }: { id: Which; ti
   );
 }
 
+// One width for every open panel, also one that wraps to a row of its own: as many columns as `row` takes, at most `count`. Null until the row is measured.
+function panelWidth(row: number, count: number, s: number): number | null {
+  if (row <= 0) return null;
+  const gap = PANEL_GAP * s;
+  const columns = Math.max(1, Math.min(count, Math.floor((row + gap) / (PANEL_MIN * s + gap))));
+  return Math.min((ACTION_GROUP + 2 * PAD) * s, Math.floor((row - gap * (columns - 1)) / columns));
+}
+
 // Medium and up: one choice as a panel with its list open.
-function ChoicePanel({ id, title, paired, sample, children }: { id: Which; title: string; paired: boolean; sample?: ReactNode; children: ReactNode }) {
+function ChoicePanel({ id, title, width, paired, sample, children }: { id: Which; title: string; width: number | null; paired: boolean; sample?: ReactNode; children: ReactNode }) {
   const t = useTableTokens();
   const { s } = useSizeClass();
   return (
-    <View testID={`language-panel-${id}`} style={{ flexGrow: 1, flexShrink: 1, flexBasis: PANEL_MIN * s, maxWidth: (ACTION_GROUP + 2 * PAD) * s, padding: PAD * s, gap: 12 * s, borderRadius: RADIUS * s, ...tileSurface(false, t) }}>
+    <View testID={`language-panel-${id}`} style={{ ...(width === null ? { flexGrow: 1, flexShrink: 1, flexBasis: PANEL_MIN * s, maxWidth: (ACTION_GROUP + 2 * PAD) * s } : { width }), padding: PAD * s, gap: 12 * s, borderRadius: RADIUS * s, ...tileSurface(false, t) }}>
       {/* Side by side (`paired`) the two headings stand as high as the sample card, so the lists start on one line. */}
       <View className="flex-row items-center" style={{ gap: 12 * s, minHeight: paired ? 64 * s : undefined }}>
         <Text accessibilityRole="header" className="min-w-0 flex-1 text-body font-semibold text-bone">
@@ -125,6 +134,8 @@ export function LanguagePage({ settings, onChange }: { settings: TableSettings; 
   const { size, s, short } = useSizeClass();
   // The sheet that is open. A window that grows past the cards shows the lists in the page, so it closes there.
   const [open, setOpen] = useState<Which | null>(null);
+  const [row, setRow] = useState(0);
+  const width = panelWidth(row, languageQueue ? 3 : 2, s);
   // A short window (a phone on its side) has the room for one panel and no hint of the other, so it takes the cards too.
   const cards = size === "compact" || short;
   if (!cards && open !== null) setOpen(null);
@@ -153,16 +164,16 @@ export function LanguagePage({ settings, onChange }: { settings: TableSettings; 
           ) : null}
         </>
       ) : (
-        <View className="flex-row flex-wrap items-start" style={{ gap: 16 * s }}>
-          <ChoicePanel id="menus" title={w.languageMenus} paired={languageQueue != null}>
+        <View className="flex-row flex-wrap items-start" style={{ gap: PANEL_GAP * s }} onLayout={(event) => setRow(event.nativeEvent.layout.width)}>
+          <ChoicePanel id="menus" title={w.languageMenus} width={width} paired={languageQueue != null}>
             <MenuLanguageList fill language={settings.language} onChange={onChange} testID="app-settings-language" accessibilityLabel={w.languageMenus} />
           </ChoicePanel>
-          <ChoicePanel id="text" title={w.languageCardText} paired={languageQueue != null}>
+          <ChoicePanel id="text" title={w.languageCardText} width={width} paired={languageQueue != null}>
             <CardTextList settings={settings} onChange={onChange} />
             <Label testID="language-card-text-line">{w.languageCardTextLine}</Label>
           </ChoicePanel>
           {languageQueue ? (
-            <ChoicePanel id="pictures" title={w.languagePictures} paired sample={<SampleCard width={46 * s} height={64 * s} />}>
+            <ChoicePanel id="pictures" title={w.languagePictures} width={width} paired sample={<SampleCard width={46 * s} height={64 * s} />}>
               <PictureLanguageList queue={languageQueue} />
             </ChoicePanel>
           ) : null}
