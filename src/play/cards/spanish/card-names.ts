@@ -66,11 +66,13 @@ export function printedName(shown: string, name: string): { verbatim: true } {
 }
 
 let collator: Intl.Collator | null = null;
+// The marks a Spanish name opens with: "¡Adelante, Eorlingas!" stands under A.
+const OPENING = /^[¡¿!?"«“]+/;
 
-/** Spanish alphabetical order: ñ after n, accents and case after the letter. */
+/** Spanish alphabetical order: ñ after n, accents and case after the letter, an opening mark not counted. */
 export function spanishCompare(left: string, right: string): number {
   collator ??= new Intl.Collator("es");
-  return collator.compare(left, right);
+  return collator.compare(left.replace(OPENING, ""), right.replace(OPENING, ""));
 }
 
 /** Cards in the order of the names they show, then by code. `shownName` is set on every card while the names are Spanish (editor-cards.ts). */

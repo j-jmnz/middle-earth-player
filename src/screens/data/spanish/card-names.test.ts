@@ -75,6 +75,10 @@ describe("order", () => {
     expect(sortedSide(side).sorted.map((card) => card.shownName)).toEqual(["Árbol", "Nuez", "Ñandú", "Oso"]);
   });
 
+  it("does not count the mark a Spanish name opens with", () => {
+    expect(["Bardo", "¡Al Mar!", "Acuerdo"].sort(spanishCompare)).toEqual(["Acuerdo", "¡Al Mar!", "Bardo"]);
+  });
+
   it("keeps the English rows as they are with English card text", () => {
     expect(inShownOrder(cards, null)).toBe(cards);
     expect(shownNameOf(null)("1", "Zebra")).toBe("Zebra");
