@@ -2,6 +2,7 @@
 // now, a search over every setting and the quick presets; a category opens its own page. In an expanded window the categories stay at the
 // left and the open category, or the search's results, fill the right. Every change applies at once and is saved by bindTableSettings; the
 // page itself reflows when the scale or the theme changes, which is the feedback.
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { useCallback, useMemo, useRef, useState, type ComponentRef, type ReactNode } from "react";
 import { BackHandler, ScrollView, View } from "react-native";
 import { useFocusEffect, useRouter } from "expo-router";
@@ -43,7 +44,11 @@ export function SettingsView({ fromTable = false, category, music, saves }: { fr
   const { catalog } = useDatabases();
   const codes = useMemo(() => alwaysCodes(settings.alwaysUse, EFFECTS), [settings.alwaysUse]);
   const names = useMemo(() => cardNames(catalog, codes), [catalog, codes]);
-  const always = alwaysRows(settings.alwaysUse, EFFECTS, (code) => names.get(code));
+  const shownName = useShownName();
+  const always = alwaysRows(settings.alwaysUse, EFFECTS, (code) => {
+    const name = names.get(code);
+    return name === undefined ? undefined : shownName(code, name);
+  });
   const [search, setSearch] = useState("");
   const [picked, setPicked] = useState<CategoryId>(category ?? (music ? "sound" : "look"));
   // Expanded, what is open in the Sound page's place at the right.

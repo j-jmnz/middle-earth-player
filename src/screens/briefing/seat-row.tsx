@@ -38,7 +38,7 @@ export function SeatRow({ index, title, deck, spoken, face, state, open, onOpen 
         <Text className="font-display text-heading text-bone" numberOfLines={open ? undefined : 1}>
           {name}
         </Text>
-        {line ? <Label tone={state.attention ? "danger" : "muted"}>{line}</Label> : null}
+        {line ? <Label verbatim tone={state.attention ? "danger" : "muted"}>{line}</Label> : null}
       </View>
       {onOpen ? <Chevron direction={open ? "down" : "right"} color={palette.faint} size={8} /> : null}
     </View>

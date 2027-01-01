@@ -1,4 +1,6 @@
 import { columnsFor, gutter, type SizeClass } from "../../ui/size-class";
+import { searchFold } from "../kit/fold";
+import { type SpanishNames } from "../../play/cards/spanish/card-names.ts";
 import { SPHERE_ORDER } from "../../ui/icon-map";
 import { traitTokens } from "../../catalog/deck-save";
 import { sessionSetting } from "../data/session-setting.ts";
@@ -50,12 +52,14 @@ function inThreat(deck: ListedDeck, range: StatRange, heroes: HeroFacts): boolea
  * The decks that match: the search names the deck or one of its heroes; Favourites, status, sphere and the sheet's fields narrow it. Order is
  * kept. `inactive` is the codes whose text the app does not apply (notAppliedIn), read by Applied only.
  */
-export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: DeckListFilter, heroes: HeroFacts, ready: (deck: T) => boolean, inactive: ReadonlySet<string> = NONE): T[] {
-  const query = filter.query.trim().toLowerCase();
+export function filterDecks<T extends ListedDeck>(decks: readonly T[], filter: DeckListFilter, heroes: HeroFacts, ready: (deck: T) => boolean, inactive: ReadonlySet<string> = NONE, spanish: SpanishNames | null = null): T[] {
+  // While the card text is Spanish a hero is found by either name, accents and case ignored.
+  const fold = spanish ? searchFold : (name: string) => name.toLowerCase();
+  const query = fold(filter.query.trim());
   return decks.filter((deck) => {
     if (query.length > 0) {
-      const names = [deck.name, ...deck.heroes.map((code) => heroes.get(code)?.name ?? "")];
-      if (!names.some((name) => name.toLowerCase().includes(query))) return false;
+      const names = [deck.name, ...deck.heroes.flatMap((code) => [heroes.get(code)?.name ?? "", spanish?.get(code) ?? ""])];
+      if (!names.some((name) => fold(name).includes(query))) return false;
     }
     if (filter.favourites && !deck.favourite) return false;
     if (filter.source !== "any" && deckHoldsFanMade(deck, heroes) !== (filter.source === "fan-made")) return false;

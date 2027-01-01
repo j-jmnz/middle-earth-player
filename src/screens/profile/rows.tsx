@@ -29,7 +29,7 @@ export function Portrait({ code, imagesrc, tint }: { code: string; imagesrc: str
 }
 
 /** One row. `rate` is 0 to 1, or null with no game (no figure, an empty bar). `said` is the whole row for a screen reader. `all` (after Compare with all players) puts a mark at everyone's rate on the bar and its line at the row's foot (`allTestID`); the line joins `said`. */
-export function RateRow({ testID, title, rate, rateWords, line, said, leading, all, allTestID }: { testID: string; title: string; rate: number | null; rateWords: string | null; line: string; said: string; leading?: ReactNode; all?: { rate: number | null; line: string }; allTestID?: string }) {
+export function RateRow({ testID, title, titleProps, rate, rateWords, line, said, leading, all, allTestID }: { testID: string; title: string; titleProps?: object; rate: number | null; rateWords: string | null; line: string; said: string; leading?: ReactNode; all?: { rate: number | null; line: string }; allTestID?: string }) {
   const t = useTableTokens();
   const s = useUiScale();
   return (
@@ -37,7 +37,7 @@ export function RateRow({ testID, title, rate, rateWords, line, said, leading, a
       {leading ? <View className="mr-3">{leading}</View> : null}
       <View className="flex-1">
         <View className="flex-row items-center gap-3">
-          <Text numberOfLines={2} className="flex-1 font-display text-heading text-bone">
+          <Text verbatim {...titleProps} numberOfLines={2} className="flex-1 font-display text-heading text-bone">
             {title}
           </Text>
           {rateWords ? <Text className="font-display text-heading text-accentHigh">{rateWords}</Text> : null}

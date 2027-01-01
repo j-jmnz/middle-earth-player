@@ -1,5 +1,6 @@
 // What the deck editor says of the deck's cards against its collection (docs/brief.md, Deckbuilding): the cards not owned, or for a
 // progression's list the ones from a later pack. One job: read them for the open draft.
+import { useShownName } from "../../../play/cards/spanish/card-names";
 import { useRouter } from "expo-router";
 import { useMemo } from "react";
 import { useStore } from "zustand";
@@ -41,7 +42,8 @@ export function useCollectionNotes(draftId: string, codeKey: string, faces: Read
   // How far the progression's cards go, from the computed collection the list reads.
   const through = useStore(collectionStore, (state) => (limited ? (state.computed.find((item) => item.id === collection)?.through ?? null) : null));
   const outside = useMemo(() => (codeKey.length === 0 ? [] : codeKey.split("\0").filter((code) => unowned.has(code))), [codeKey, unowned]);
-  const outsideNames = useMemo(() => outside.map((code) => faces.get(code)?.name ?? code), [outside, faces]);
+  const shown = useShownName();
+  const outsideNames = useMemo(() => outside.map((code) => shown(code, faces.get(code)?.name ?? code)), [outside, faces, shown]);
   const notOwnedWords = useMemo(() => (limited ? null : notOwnedNote(outsideNames, collectionName, w)), [limited, outsideNames, collectionName, w]);
   const laterWords = useMemo(() => (limited ? laterPackNote(outsideNames, w) : null), [limited, outsideNames, w]);
   // The Collection shows the collection this deck reads, made active, so a switch there changes what the editor marks.

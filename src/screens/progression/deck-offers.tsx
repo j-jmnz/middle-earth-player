@@ -1,5 +1,6 @@
 // The ways a progression gets a deck, wherever its decks are chosen (docs/design-system.md, Progression): the Core Set decks its list does not hold yet, each copied into the list by a tap, and Build a new deck.
 // The rows go two across where the caller's pane holds two (`two`).
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { View } from "react-native";
 
 import type { PrebuiltDeck } from "../../catalog/prebuilt-deck";
@@ -28,6 +29,7 @@ export function DeckOffers({
   onBuild: () => void;
 }) {
   const w = useWords();
+  const shown = useShownName();
   // Outside a picker a tap adds the deck to the list and opens nothing, so the heading says so.
   const heading = picker ? w.progCoreDecks : w.progAddCoreDeck;
   return (
@@ -45,7 +47,7 @@ export function DeckOffers({
                   name={deck.name.replace(/ Deck$/, "")}
                   heroes={deck.heroes.map((code) => heroFace(faces, code))}
                   detail={heading}
-                  note={deck.heroes.map((code) => heroFace(faces, code).name).join(", ")}
+                  note={deck.heroes.map((code) => shown(code, heroFace(faces, code).name)).join(", ")}
                   status={READY}
                   {...(picker ? { selected: false } : {})}
                   onPress={() => onAdd(deck)}

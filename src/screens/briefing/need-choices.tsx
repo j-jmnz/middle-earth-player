@@ -27,6 +27,8 @@ type Props = {
   options: readonly string[];
   words?: Readonly<Record<string, string>>;
   nameOf: (code: string) => string;
+  // The English name, where `nameOf` is another: the printed text is read by it.
+  englishOf?: (code: string) => string;
   faceOf: (code: string) => HeroFace;
   // The option and what it is called, for the line the seat keeps once it has chosen.
   onChoose: (option: string, label: string) => void;
@@ -112,7 +114,7 @@ function PreviewThumb({ code, name, imagesrc, onOpen }: { code: string; name: st
   );
 }
 
-export function NeedChoices({ options, words, nameOf, faceOf, onChoose, cardWord }: Props) {
+export function NeedChoices({ options, words, nameOf, englishOf, faceOf, onChoose, cardWord }: Props) {
   const w = useWords();
   const openCard = useContext(OpenCardContext);
   const { catalog } = useDatabases();
@@ -126,7 +128,7 @@ export function NeedChoices({ options, words, nameOf, faceOf, onChoose, cardWord
   const textOf = useMemo(() => Object.fromEntries([...printed].map(([code, row]) => [code, row.text])), [printed]);
   const [card, setCard] = useState<string | null>(null);
   const [host, setHost] = useState<string | null>(null);
-  const labelOf = (option: string) => optionLabel(option, nameOf, textOf, words, w);
+  const labelOf = (option: string) => optionLabel(option, nameOf, textOf, words, w, englishOf);
   // What a card does, in the lines its row shows: the icon it grants and its Action (a boon), else nothing.
   const linesOf = (code: string) => {
     const text = printed.get(code)?.text;

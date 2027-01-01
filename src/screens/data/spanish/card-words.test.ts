@@ -80,8 +80,8 @@ describe("shownWords", () => {
   });
 
   it("reads every card in English from a catalog built before the Spanish words", () => {
-    const file = temporaryCatalog();
-    const old = new Database(file);
+    // The built catalog serves every test file of the worker, so the table goes from a copy in memory.
+    const old = new Database(new Database(temporaryCatalog(), { readonly: true }).serialize());
     old.exec("DROP TABLE card_words");
     const words = shownWords(english("01001"), cardWordsReader(drizzle(old))("01001"), "A");
     expect(words).toMatchObject({ name: "Aragorn", text: english("01001").text, inEnglish: true });

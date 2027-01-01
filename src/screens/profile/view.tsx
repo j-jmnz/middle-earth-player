@@ -1,6 +1,7 @@
 // The Profile (docs/design-system.md, Profile): what this device's runs say about the player, worked out here with no request.
 // Four tiles, then Quests and Heroes you play most as rows with a bar of the player's win rate; on a wide screen the two lists
 // stand side by side; Compare with all players (when the stats server is live) puts everyone's rate beside each. The runs are read and folded after the first paint (profile/read.ts caches the rows).
+import { printedName, useShownName } from "../../play/cards/spanish/card-names";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
@@ -36,6 +37,7 @@ type Shown = { profile: Profile; faces: ReturnType<typeof deckFaces>; feats: num
 
 export function ProfileView() {
   const w = useWords();
+  const shownName = useShownName();
   const router = useRouter();
   const { catalog, user } = useDatabases();
   const { size } = useSizeClass();
@@ -90,7 +92,7 @@ export function ProfileView() {
   ));
   const heroes = shown?.profile.byHero.slice(0, HERO_LIMIT).map((hero) => {
     const face = shown.faces.get(hero.code);
-    const name = face?.name ?? hero.code;
+    const name = shownName(hero.code, face?.name ?? hero.code);
     const sphere = markedSphere(hero.sphere);
     const line = heroLine(face?.sphereName ?? null, hero.games, w);
     return (
@@ -98,6 +100,7 @@ export function ProfileView() {
         key={hero.code}
         testID={`profile-hero-${hero.code}`}
         title={name}
+        titleProps={printedName(name, face?.name ?? hero.code)}
         rate={hero.rate}
         rateWords={rateWords(hero.rate)}
         line={line}
@@ -155,7 +158,7 @@ export function ProfileView() {
                 {shown.profile.play ? <PlaySection play={shown.profile.play} wide={wide} /> : null}
                 <PaceSection pace={shown.profile.pace} wide={wide} />
                 <ProgressSection progress={shown.profile.progress} wide={wide} />
-                <PairsSection pairs={shown.profile.pairs} nameOf={(code) => shown.faces.get(code)?.name ?? code} wide={wide} />
+                <PairsSection pairs={shown.profile.pairs} nameOf={(code) => shownName(code, shown.faces.get(code)?.name ?? code)} wide={wide} />
                 {shown.feats > 0 ? (
                   <View className="mt-2">
                     <ListRow testID="profile-feats" label={w.pfFeats} detail={w.pfFeatsEarned({ count: shown.feats })} onPress={() => router.push("/feats")} />

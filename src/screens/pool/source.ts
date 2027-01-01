@@ -4,11 +4,12 @@ import { useMemo } from "react";
 
 import { printedIn, unownedFanMade } from "../../catalog/collection";
 import { setName } from "../data/fan-made";
+import { useSpanishNames } from "../../play/cards/spanish/card-names";
 import { useFanMadePacksOn } from "../collection/store";
 import { collectionSets } from "../collection/sets";
 import type { PoolData, PoolEntry } from "./cache";
 import { fanMadeOffered } from "./offered";
-import { packGroups, sourceRows, startSource, type PackGroup, type PoolPack, type PoolSource } from "./filter";
+import { inShownOrder, packGroups, sourceRows, startSource, type PackGroup, type PoolPack, type PoolSource } from "./filter";
 
 /** What the pool knows of the fan-made side before the filter is read: whether it is offered, the set switches, the cards on offer and the source the pool opens on. */
 export type PoolSources = {
@@ -28,17 +29,20 @@ export function usePoolSources(pool: PoolData, adding: boolean, collection: stri
   return { sourced, fanOn, fanRows, start: sourced ? startSource(fanOn.size > 0) : "Official" };
 }
 
-/** The rows the picked source lets in, the codes marked as outside the collection (the official ones in `unowned`, the fan-made ones whose set is off) and the Pack chooser's groups. */
+/** The rows the picked source lets in, in the order of the names shown, the codes marked as outside the collection (the official ones in `unowned`, the fan-made ones whose set is off) and the Pack chooser's groups. */
 export function useSourcedPool(pool: PoolData, sources: PoolSources, source: PoolSource, packRows: readonly PoolPack[], unowned: ReadonlySet<string>) {
   const { sourced, fanOn, fanRows } = sources;
   const official = pool.rows;
-  const rows = useMemo(() => sourceRows(sourced ? source : "Official", official, fanRows), [sourced, source, official, fanRows]);
+  const names = useSpanishNames();
+  const rows = useMemo(() => sourceRows(sourced ? source : "Official", official, fanRows, names), [sourced, source, official, fanRows, names]);
+  // The Messenger of the King heroes in the same order.
+  const motk = useMemo(() => inShownOrder(pool.motk, names), [pool, names]);
   // The cards a fan-made set that is off leaves out are marked as outside the collection as the official ones are; only the official ones are hidden by My collection (the Source filter
   // is how a player browses fan-made cards).
-  const marked = useMemo(() => (rows === official ? unowned : new Set([...unowned, ...unownedFanMade(rows.filter((row) => row.origin != null), fanOn)])), [rows, official, unowned, fanOn]);
+  const marked = useMemo(() => (rows === inShownOrder(official, names) ? unowned : new Set([...unowned, ...unownedFanMade(rows.filter((row) => row.origin != null), fanOn)])), [rows, official, names, unowned, fanOn]);
   const groups = useMemo<PackGroup[]>(
     () => packGroups(collectionSets(), packRows, source === "Official" || !sourced ? [] : pool.fanMade.packs.map((pack) => ({ ...pack, name: setName(pack.name) }))),
     [packRows, source, sourced, pool],
   );
-  return { rows, marked, groups };
+  return { rows, marked, groups, motk };
 }

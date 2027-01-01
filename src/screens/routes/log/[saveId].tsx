@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useShownName } from "../../../play/cards/spanish/card-names";
 import { useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
@@ -17,7 +18,7 @@ import { BodyText, Column, Eyebrow, IconButton, NavBar, PrimaryButton, Screen } 
 import { xpSay } from "../../data/xp-say";
 import { bookletParams, campaignOf, scenarioNames } from "../../data/campaign-data";
 import { CardLines } from "../../campaign/card-lines";
-import { carryLine, cardSegment, namesLine, poolKindLines, seatLines, type Line } from "../../campaign/log-facts";
+import { carryLine, cardSegment, namesLine, poolKindLines, seatLines, type Line, markedLines } from "../../campaign/log-facts";
 import { useListPreview } from "../../pool/list-preview";
 import { useDatabases } from "../../data/databases";
 import { goBack } from "../../nav/go-back";
@@ -75,6 +76,7 @@ function extrasWords(xp: number | undefined, mode: ModeCard | undefined): string
 
 export default function Log() {
   const w = useWords();
+  const shown = useShownName();
   const palette = usePalette();
   const t = useTableTokens();
   const { size, s } = useSizeClass();
@@ -110,7 +112,7 @@ export default function Log() {
   }, [catalog, save]);
 
   const printed = useMemo(() => printedMap(rows), [rows]);
-  const nameOf = (code: string) => rows.find((row) => row.code === code)?.name ?? code;
+  const nameOf = (code: string) => shown(code, rows.find((row) => row.code === code)?.name ?? code);
 
   const changed = save !== null && edited !== null && edited !== save.log.notes;
   // Typed notes are written when the field loses focus and when the player goes back, never dropped silently.
@@ -134,8 +136,7 @@ export default function Log() {
   const { log } = save;
   const bySeat = (lists: readonly (readonly string[])[]) => seatLines(lists, save.seatCount, nameOf, w);
   const pool = (kind: "boon" | "burden") => poolKindLines(log.campaignPool, (code) => printed.get(code)?.campaignKind === kind, log.usedOnce, save.seatCount, nameOf, w);
-  // The Dream-chaser's marked cards, each with its boxes.
-  const marked = (kind: "scalable" | "upgradable"): Line[] => markedRows(log, kind).map((row) => [{ text: row.name, code: row.code }, { text: ` ${row.boxes}` }]);
+  const marked = (kind: "scalable" | "upgradable") => markedLines(markedRows(log, kind));
   const card = preview.openCode;
   // The Ered Mithrin columns (emce.campaign-log): treasures, the allies' lines, Beldis's boxes, the pool's encounter cards.
   const wilderland = keepsWilderlandLog(campaign) ? wilderlandView(log, save.seatCount) : null;

@@ -74,8 +74,6 @@ export default defineConfig({
     // Most files import the effect list and data/; one module cache per worker loads them once instead of once per file.
     // A test that changes module state or the environment puts it back (vi.unstubAllEnvs, afterEach).
     isolate: false,
-    // A stubbed global is put back after each file, whatever the file does.
-    setupFiles: ["test/setup/restore-globals.ts"],
     // The main process only collects results, so every core runs a worker (the card smoke sweep is split for them).
     maxWorkers: "100%",
     // node:sqlite prints an ExperimentalWarning in each worker; it is noise in every agent's test output.

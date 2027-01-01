@@ -23,6 +23,13 @@ describe("deck rows", () => {
     expect(rows.count).toBe(9);
   });
 
+  it("keeps the order by code units in English and takes the Spanish alphabet with Spanish names", () => {
+    const named: Record<string, CardWords> = { a: { ...cards.f!, name: "eagle" }, b: { ...cards.f!, name: "Zed" } };
+    const face = { heroes: [], threat: 0, shared: [], cards: [["a", 1], ["b", 1]] as [string, number][] };
+    expect(deckRows(face, (code) => named[code]).deck.map((row) => row.name)).toEqual(["Zed", "eagle"]);
+    expect(deckRows(face, (code) => named[code], new Map([["a", "Águila"], ["b", "Zeta"]])).deck.map((row) => row.shownName)).toEqual(["Águila", "Zeta"]);
+  });
+
   it("has no deck rows for a face with no cards", () => {
     expect(deckRows({ heroes: ["g"], threat: 11, shared: [] }, (code) => cards[code])).toMatchObject({ deck: [], count: 0 });
   });

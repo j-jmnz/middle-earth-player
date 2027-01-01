@@ -492,6 +492,8 @@ A pick that puts damage on an Aflame location or a character, or takes it off a 
 
 While the card text shown is Spanish (Settings, Language; `docs/architecture.md`, Spanish card text), the card page and every large card view (`card-preview.tsx`, from a list, a deck or the table's long-press) show a card's Spanish name, traits and text. The table's own cards, lists, log and questions keep English.
 
+Outside a game, every list of cards names them in Spanish: the card pool, the deck editor, deck lists and covers, the hero choice, the briefing, the campaign's path and log, card groups, History, Profile and the online waiting room. A row has room for one name, the Spanish one: no row grows for the English one, which the card page and the large view show. Lists sort by the name they show in the Spanish alphabet, an opening ¡ or ¿ not counted, and the search finds a card by either name. Scenario names stay English.
+
 - The English name stands small and muted under the Spanish one (`card-english-name`), when the two differ, so a player can match it to the table. It names the card and is no translation: under a quest stage's Spanish title it is the card's English name, not that stage's title.
 - The text is set as the English one is (`CardTextView`): the same icons, semibold timing words and italics. A Shadow effect follows the text. A screen reader hears the words in their own language, and each symbol of a Spanish text by its Spanish name (`spoken.ts`).
 - Printed words are drawn as printed: the web's "Click" for "Tap" (`click-words.ts`) never reaches a card's name, traits or text (`Text verbatim`).

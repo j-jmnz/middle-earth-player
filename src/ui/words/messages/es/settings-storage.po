@@ -382,7 +382,7 @@ msgstr "En este dispositivo · algunas cartas en inglés"
 
 #. js-lingui-explicit-id
 msgid "languageEnglishOnly"
-msgstr "Los nombres de las cartas en la mesa, las preguntas del juego y las reglas están siempre en inglés."
+msgstr "Los nombres de las cartas en la mesa y en el registro de la partida, los nombres de los escenarios, las preguntas del juego y las reglas están siempre en inglés."
 
 #. js-lingui-explicit-id
 msgid "languageCardText"
@@ -390,7 +390,7 @@ msgstr "Texto de las cartas"
 
 #. js-lingui-explicit-id
 msgid "languageCardTextLine"
-msgstr "Para la página de la carta y la vista grande. Una carta sin texto en español revisado muestra el texto en inglés."
+msgstr "Para la página de la carta, la vista grande, las listas de cartas y la búsqueda. Una carta sin texto revisado en español muestra el texto en inglés."
 
 #. js-lingui-explicit-id
 msgid "languageAlwaysHere"

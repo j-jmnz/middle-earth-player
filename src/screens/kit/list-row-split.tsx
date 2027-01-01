@@ -14,7 +14,9 @@ import { usePalette } from "./palette-hook";
 
 export function SplitListRow({
   label,
+  labelProps,
   detail,
+  detailLines,
   onPress,
   onLongPress,
   longPressLabel,
@@ -25,7 +27,9 @@ export function SplitListRow({
   selected,
 }: {
   label: string;
+  labelProps?: object;
   detail?: string;
+  detailLines?: number;
   onLongPress?: () => void;
   longPressLabel: string;
   detailIcons?: ReactNode;
@@ -60,11 +64,11 @@ export function SplitListRow({
         <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" className="flex-1 flex-row items-center">
           {leading ? <View className="mr-3">{leading}</View> : null}
           <View className="flex-1">
-            <Text className={`font-display text-heading ${selected ? "text-accentHigh" : "text-bone"}`}>{label}</Text>
+            <Text {...labelProps} className={`font-display text-heading ${selected ? "text-accentHigh" : "text-bone"}`}>{label}</Text>
             {detail ? (
               <View className="mt-0.5 flex-row items-center gap-1.5">
                 {detailIcons}
-                <Text className="shrink text-label text-muted">{detail}</Text>
+                <Text className="shrink text-label text-muted" numberOfLines={detailLines}>{detail}</Text>
               </View>
             ) : null}
           </View>

@@ -124,7 +124,11 @@ async function hold(gesturesOf: typeof usePhoneGestures, at: { x: number; y: num
 }
 
 afterEach(() => void vi.useRealTimers());
-afterAll(() => vi.resetModules());
+// The page is stubbed once for the file, so it goes when the file ends: a worker runs the next file with the same globals.
+afterAll(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
 
 describe("a hold on the web", () => {
   // The report goes at 350 ms, when the hold takes the press from the drag, and not at the touch, where the scrub is refused.

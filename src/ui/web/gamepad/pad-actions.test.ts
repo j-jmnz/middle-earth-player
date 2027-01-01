@@ -1,5 +1,5 @@
 // What each button does on the page (pad-actions.ts), over a page of plain boxes: which control a press lands on, and what the table and the layers over it take first.
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { PadButton } from "./pad-state.ts";
 
@@ -44,6 +44,8 @@ beforeEach(() => {
   setPadActive(true);
   page.did = [];
 });
+
+afterEach(() => vi.unstubAllGlobals());
 
 describe("the pad's buttons", () => {
   it("marks the first control when A has nothing to press, then presses it", () => {

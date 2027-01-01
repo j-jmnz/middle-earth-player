@@ -37,6 +37,11 @@ describe("pairOption and hostOffered", () => {
 });
 
 describe("optionLabel", () => {
+  it("reads a Counsel's sphere by the English name and says the name shown", () => {
+    const printed = { "11182": "Add X to your threat, where X is half the level of Galdor's Counsel (Lore)." };
+    expect(optionLabel("11182", () => "Consejo de Galdor", printed, undefined, undefined, () => "Galdor's Counsel")).toBe("Consejo de Galdor (Lore)");
+  });
+
   it("names a pair, Skip, a card and an option with its own words", () => {
     expect(optionLabel("41045>142002", nameOf, {})).toBe("The Might of Tactics on Gandalf");
     expect(optionLabel("skip", nameOf, {})).toBe("Skip");
