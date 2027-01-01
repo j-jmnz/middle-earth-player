@@ -5,7 +5,7 @@ export type TextFields = { text: string; shadow: string; textB: string };
 export const TEXT_FIELDS = ["text", "shadow", "textB"] as const;
 
 /** The checks a person may pass for a card after reading it (data/overrides-es.json, `allow`). The rest say the text itself is wrong. */
-export const ALLOWABLE_CHECKS = ["errata", "missing", "icons", "labels", "numbers", "keywords", "attachment"] as const;
+export const ALLOWABLE_CHECKS = ["errata", "missing", "icons", "labels", "numbers", "keywords", "attachment", "spacing"] as const;
 export const CHECKS = [...ALLOWABLE_CHECKS, "markup", "english", "accents"] as const;
 export type Check = (typeof CHECKS)[number];
 
@@ -131,6 +131,11 @@ export function badMarkup(text: string): boolean {
   return /[<>[\]]|&\w+;/.test(rest);
 }
 
+// Two words joined at a tag: a letter right after a closing tag, or right before an opening one. A person may pass it, since a plural ending after a bold trait is right.
+const JOINED = /<\/[bi]>(?:<\/[bi]>)*\p{L}|\p{L}(?:<[bi]>)+/u;
+
+export const joinedWords = (text: string): boolean => JOINED.test(text);
+
 const same = (left: readonly string[], right: readonly string[]): boolean => left.length === right.length && left.every((item, index) => item === right[index]);
 
 /** The checks the Spanish fields fail against the English ones, each once, in the order of CHECKS. */
@@ -143,6 +148,7 @@ export function textProblems(english: TextFields, spanish: TextFields, names: re
     if (badMarkup(es)) failed.add("markup");
     if (isEnglish(es)) failed.add("english");
     if (brokenAccents(es)) failed.add("accents");
+    if (joinedWords(es)) failed.add("spacing");
     if (en === "") continue;
     if (!same(englishIcons(en, names), spanishIcons(es))) failed.add("icons");
     if (!same(timingLabels(en, "english").sort(), timingLabels(es, "spanish").sort())) failed.add("labels");

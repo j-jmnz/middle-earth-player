@@ -134,7 +134,7 @@ Yes. Under Settings, Appearance, set the cards in play to Portraits. Each card i
 <details>
 <summary>Can I use the app in my language?</summary>
 
-Settings, Language has two parts. The menus are in English, Italian, Spanish, German, French and Brazilian Portuguese. Card names, card text and the rules stay in English in every one of them. The card pictures can be English, Italian, Spanish or German; a language other than English is a separate download on the same page.
+Settings, Language has three parts. The menus are in English, Italian, Spanish, German, French and Brazilian Portuguese. Card text is English or Spanish: it follows the menus until you choose, and Spanish shows on the card page and the large card view. A card with no checked Spanish text shows English. Card names on the table, the game's questions and the rules stay in English. The card pictures can be English, Italian, Spanish or German; a language other than English is a separate download on the same page.
 
 </details>
 <details>

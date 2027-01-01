@@ -2,7 +2,7 @@
 // one-colour vector is tinted with a design-system token; the token-art PNGs keep their printed colours. An icon always
 // sits beside its word or carries an accessibility label, so a text assertion still reads the word.
 import { Image } from "expo-image";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { iconAspect, type IconName } from "./icon-map.ts";
 import { DECORATIVE_ALT } from "./decorative.ts";
@@ -13,7 +13,11 @@ import type { TableToken } from "./tokens.ts";
 import { useTableTokens } from "./use-table-tokens.ts";
 import { Text } from "./text.tsx";
 
-export function GameIcon({ name, size = 16, tint, label }: { name: IconName; size?: number; tint?: TableToken; label?: string }) {
+// The web's own style, which React Native's types leave out.
+const CENTRED_ON_THE_LINE = { verticalAlign: "middle" } as object;
+
+// `inline` is an icon inside a line of text. The web lays the image's box on the baseline by its foot and it hangs under the line, so there it is centred; the phone places it itself.
+export function GameIcon({ name, size = 16, tint, label, inline = false }: { name: IconName; size?: number; tint?: TableToken; label?: string; inline?: boolean }) {
   const t = useTableTokens();
   const vector = ICONS[name].kind === "vector";
   return (
@@ -24,7 +28,7 @@ export function GameIcon({ name, size = 16, tint, label }: { name: IconName; siz
       tintColor={vector && tint ? t[tint] : undefined}
       accessible={label != null}
       accessibilityLabel={label ?? DECORATIVE_ALT}
-      style={{ width: Math.round(size * iconAspect(name)), height: size }}
+      style={{ width: Math.round(size * iconAspect(name)), height: size, ...(inline && Platform.OS === "web" ? CENTRED_ON_THE_LINE : null) }}
     />
   );
 }

@@ -23,13 +23,14 @@ function useFaceClass(className: string | undefined): string {
 }
 
 // `ref` reaches the native text through the props (React 19); it is typed so a screen reader's focus can be sent to a title (use-reader-focus.ts).
-export function Text({ className, children, ...props }: TextProps & { className?: string; ref?: ComponentProps<typeof NativeText>["ref"] }) {
+// `verbatim` marks printed words (a card's name, traits and text): the web copy leaves the phone's "Tap" in them, and the phone ignores it.
+export function Text({ className, children, verbatim, ...props }: TextProps & { className?: string; verbatim?: boolean; ref?: ComponentProps<typeof NativeText>["ref"] }) {
   const face = useFaceClass(className);
   const language = useStore(tableSettings, (state) => state.settings.language);
   const pad = usePadActive();
   return (
     <NativeText className={face} {...props}>
-      {clickChildren(children, language, pad)}
+      {verbatim ? children : clickChildren(children, language, pad)}
     </NativeText>
   );
 }
