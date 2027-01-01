@@ -16,6 +16,12 @@ function openUser() {
   return drizzle(sqlite);
 }
 
+// The two starters alone: a first launch also adds the four Starter Decks (starter-seed.test.ts), which these orders leave out.
+function withStarters(user: ReturnType<typeof openUser>): void {
+  insertStarterDecks(user);
+  for (const deck of listDecks(user)) if (!isStarterDeck(deck.id)) deleteDeck(user, deck.id);
+}
+
 describe("deck store", () => {
   it("saves a deck that is not ready to play, and rewrites it under the same id", () => {
     const user = openUser();
@@ -29,7 +35,7 @@ describe("deck store", () => {
 
   it("lists the deck saved last first, and the starters after", () => {
     const user = openUser();
-    insertStarterDecks(user);
+    withStarters(user);
     const older = writeDeck(user, { id: null, name: "Older", heroes: [], cards: [] }, 1000);
     const newer = writeDeck(user, { id: null, name: "Newer", heroes: [], cards: [] }, 2000);
     expect(listDecks(user).map((deck) => deck.id)).toEqual([newer, older, STEALTH_ID, WISDOM_ID]);
@@ -37,7 +43,7 @@ describe("deck store", () => {
 
   it("duplicates a deck under a new id and name", () => {
     const user = openUser();
-    insertStarterDecks(user);
+    withStarters(user);
     const copy = duplicateDeck(user, STEALTH_ID, "Stealth and Steadfastness copy", 3000);
     const printed = starterDeck(STEALTH_ID);
     expect(copy).toMatchObject({ name: "Stealth and Steadfastness copy", heroes: printed.heroes, cards: printed.cards, updatedAt: 3000 });
@@ -48,7 +54,7 @@ describe("deck store", () => {
 
   it("deletes a deck of the player's own, and resets a starter instead of deleting it", () => {
     const user = openUser();
-    insertStarterDecks(user);
+    withStarters(user);
     const id = writeDeck(user, { id: null, name: "Mine", heroes: [], cards: [] });
     deleteDeck(user, id);
     expect(readDeck(user, id)).toBeNull();
@@ -74,7 +80,7 @@ describe("newDeckId", () => {
 describe("deck order", () => {
   it("keeps a dragged order, with a deck that has no position ahead of it", () => {
     const user = openUser();
-    insertStarterDecks(user);
+    withStarters(user);
     const first = writeDeck(user, { id: null, name: "First", heroes: [], cards: [] }, 1000);
     const second = writeDeck(user, { id: null, name: "Second", heroes: [], cards: [] }, 2000);
     expect(listDecks(user).map((deck) => deck.id)).toEqual([second, first, STEALTH_ID, WISDOM_ID]);
@@ -90,7 +96,7 @@ describe("deck order", () => {
 
   it("orders several decks with no position as it always did", () => {
     const user = openUser();
-    insertStarterDecks(user);
+    withStarters(user);
     const older = writeDeck(user, { id: null, name: "Older", heroes: [], cards: [] }, 1000);
     writeDeckOrder(user, [STEALTH_ID, WISDOM_ID, older]);
     const a = writeDeck(user, { id: null, name: "A", heroes: [], cards: [] }, 5000);
@@ -100,7 +106,7 @@ describe("deck order", () => {
 
   it("ignores ids that are not decks and survives a reset or a delete", () => {
     const user = openUser();
-    insertStarterDecks(user);
+    withStarters(user);
     const mine = writeDeck(user, { id: null, name: "Mine", heroes: [], cards: [] }, 1000);
     writeDeckOrder(user, [mine, "gone", WISDOM_ID, STEALTH_ID]);
     resetStarterDeck(user, WISDOM_ID);
@@ -125,7 +131,7 @@ describe("deck order", () => {
 describe("favourite decks", () => {
   it("lists the favourites first, each group in the player's order, and an unstarred deck goes back to its place", () => {
     const user = openUser();
-    insertStarterDecks(user);
+    withStarters(user);
     const first = writeDeck(user, { id: null, name: "First", heroes: [], cards: [] }, 1000);
     const second = writeDeck(user, { id: null, name: "Second", heroes: [], cards: [] }, 2000);
     writeDeckOrder(user, [first, second, STEALTH_ID, WISDOM_ID]);
@@ -158,7 +164,7 @@ describe("favourite decks", () => {
 
   it("keeps the star when the deck is saved or reset, and does not copy it to a duplicate", () => {
     const user = openUser();
-    insertStarterDecks(user);
+    withStarters(user);
     const mine = writeDeck(user, { id: null, name: "Mine", heroes: [], cards: [] }, 1000);
     setDeckFavourite(user, mine, true);
     setDeckFavourite(user, STEALTH_ID, true);

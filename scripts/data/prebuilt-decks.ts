@@ -6,10 +6,12 @@ import { z } from "zod";
 
 import type { Card } from "../../src/catalog/card-facts.ts";
 import type { PrebuiltDeck } from "../../src/catalog/prebuilt-deck.ts";
+import type { StarterDeckData } from "../../src/catalog/scenario-data.ts";
 import { parseDecklist, type PrintedRow, type Section } from "./decklists.ts";
 import type { RawData } from "./normalize/load-raw.ts";
 import type { HobCard } from "./sources/hallofbeorn.ts";
 import { DATA_DIR } from "./paths.ts";
+import { loadStarterDecks } from "./starter-decks.ts";
 import type { RuleEntry } from "./rules/spans.ts";
 import { octgnIds } from "./octgn-ids.ts";
 
@@ -22,6 +24,8 @@ import { octgnIds } from "./octgn-ids.ts";
 //   total must match its rows unless `misprints` says why not, and a "0-3x" row takes the count `counts` chooses. A starter
 //   deck also names its RingsDB `product` and DragnCards deck: the sideboard is the rest of the product, and all three
 //   lists must equal DragnCards'.
+// - `starter`: a deck of data/starter-decks.json (the two MEC109 prints, which every player has from the first launch), copied
+//   with its name, span and card codes, so the import list and the seeded deck are one list.
 // `aliases` maps a name as printed to the card it means, with the reason: a misspelling, a name the card does not carry,
 // or a collector number that is not the card's.
 // The heading the import screen lists a deck under, in this order.
@@ -56,6 +60,12 @@ const printedSchema = z.strictObject({
   misprints: z.partialRecord(sectionSchema, z.string().min(1)).optional(),
   note: z.string().min(1).optional(),
 });
+const starterSchema = z.strictObject({
+  starter: z.string().min(1),
+  group: groupSchema,
+  productName: z.string().min(1),
+  note: z.string().min(1).optional(),
+});
 const aliasSchema = z.strictObject({
   printed: z.string().min(1),
   qualifier: z.string().min(1).optional(),
@@ -67,9 +77,10 @@ const aliasSchema = z.strictObject({
   sphere: z.string().min(1).optional(),
   reason: z.string().min(1),
 });
-export const prebuiltIndexSchema = z.strictObject({ aliases: z.array(aliasSchema), decks: z.array(z.union([rangeSchema, printedSchema])) });
+export const prebuiltIndexSchema = z.strictObject({ aliases: z.array(aliasSchema), decks: z.array(z.union([rangeSchema, printedSchema, starterSchema])) });
 type RangeEntry = z.infer<typeof rangeSchema>;
 type PrintedEntry = z.infer<typeof printedSchema>;
+type StarterEntry = z.infer<typeof starterSchema>;
 type Alias = z.infer<typeof aliasSchema>;
 
 const dragnDeckSchema = z.object({ cards: z.array(z.object({ databaseId: z.string(), quantity: z.number().int().positive(), loadGroupId: z.string() })) });
@@ -243,6 +254,15 @@ function sameAsDragnCards(id: string, ours: { heroes: readonly string[]; deck?: 
   if (ours.titles && [...ours.titles.keys()].sort().join() !== [...theirs.deck.keys()].sort().join()) fail(`cards differ from DragnCards ${id}`);
 }
 
+// The starter's rows in their printed order. loadStarterDecks has checked each code's name and type and that the span exists.
+function starterList(entry: StarterEntry, starter: StarterDeckData): Lists {
+  const order = new Map(starter.rows.map((row, at) => [row.code, at]));
+  const heroes = starter.rows.filter((row) => row.type === "hero").map((row) => row.code);
+  const deck: Counts = new Map();
+  for (const row of starter.rows) if (row.type !== "hero") add(deck, row.code, row.count);
+  return { heroes, deck, side: new Map(), source: starter.span, order: (code) => order.get(code) ?? 0, ...(entry.note ? { note: entry.note } : {}) };
+}
+
 export function loadPrebuiltDecks(raw: RawData, cards: readonly Card[], ruleEntries: readonly RuleEntry[], dataDir = DATA_DIR): PrebuiltDeck[] {
   const index = prebuiltIndexSchema.parse(JSON.parse(readFileSync(path.join(dataDir, "prebuilt-decks.json"), "utf8")) as unknown);
   const byCode = new Map(cards.map((card) => [card.code, card]));
@@ -266,11 +286,15 @@ export function loadPrebuiltDecks(raw: RawData, cards: readonly Card[], ruleEntr
 
   const groups = index.decks.map((entry) => PREBUILT_GROUPS.indexOf(entry.group));
   if (groups.some((group, at) => at > 0 && group < (groups[at - 1] ?? 0))) throw new Error("data/prebuilt-decks.json lists the decks out of group order");
+  const starters = new Map(loadStarterDecks(cards, ruleEntries, dataDir).map((deck) => [deck.id, deck]));
   return index.decks.map((entry) => {
+    const id = "starter" in entry ? entry.starter : entry.id;
     const fail: Fail = (message) => {
-      throw new Error(`Pre-built deck ${entry.id}: ${message}`);
+      throw new Error(`Pre-built deck ${id}: ${message}`);
     };
-    const lists = "collectors" in entry ? rangeDeck(entry, context, fail) : printedDeck(entry, context, fail);
+    const starter = starters.get(id);
+    const lists = "starter" in entry ? starterList(entry, starter ?? fail("data/starter-decks.json has no such deck")) : "collectors" in entry ? rangeDeck(entry, context, fail) : printedDeck(entry, context, fail);
+    const name = "starter" in entry ? (starter?.name ?? id) : entry.name;
     const productName = "productName" in entry ? entry.productName : (productNames.get(entry.product) ?? fail(`product ${entry.product} is not a RingsDB pack`));
 
     const cardOf = (code: string): Card => {
@@ -284,8 +308,8 @@ export function loadPrebuiltDecks(raw: RawData, cards: readonly Card[], ruleEntr
     const slots = (counts: Counts) => [...counts].sort(([a], [b]) => lists.order(a) - lists.order(b)).map(([code, count]) => ({ code, count }));
     const heroes = [...lists.heroes].sort((a, b) => lists.order(a) - lists.order(b));
     return {
-      id: entry.id,
-      name: entry.name,
+      id,
+      name,
       group: entry.group,
       ...("product" in entry && entry.product ? { product: entry.product } : {}),
       productName,
