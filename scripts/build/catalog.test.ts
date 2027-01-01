@@ -236,11 +236,11 @@ describe("buildCatalog", () => {
     expect([...scans.backs]).toEqual([["1", hob]]);
   });
 
-  it("holds only cards, packs, campaigns and meta", () => {
+  it("holds only cards, their words, packs, campaigns and meta", () => {
     const dirs = workspace();
     buildCatalog(options(dirs));
     const tables = openDb(dirs.dbPath).prepare("select name from sqlite_master where type = 'table' order by name").all().map((row) => String(row.name));
-    expect(tables).toEqual(["campaigns", "cards", "meta", "packs"]);
+    expect(tables).toEqual(["campaigns", "card_words", "cards", "meta", "packs"]);
     expect(existsSync(dirs.dbPath)).toBe(true);
   });
 });

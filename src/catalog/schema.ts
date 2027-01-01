@@ -1,4 +1,4 @@
-import { integer, sqliteTable, text, type SQLiteTable } from "drizzle-orm/sqlite-core";
+import { integer, primaryKey, sqliteTable, text, type SQLiteTable } from "drizzle-orm/sqlite-core";
 
 import type { PrintedKeywords } from "./boundary.ts";
 
@@ -89,9 +89,27 @@ export const cards = sqliteTable("cards", {
   originVersion: text("origin_version"),
 });
 
+// The words of a card in another language than English (data/cards-es.json; docs/architecture.md, Spanish card text): one row a card side, by the card's code. A side holds only what passed the checks:
+// a null name or text reads as the English one, and a side with neither has no row. Side B is the card's other side (cards.back_name, back_imagesrc).
+export const cardWords = sqliteTable(
+  "card_words",
+  {
+    code: text("code").notNull(),
+    side: text("side").$type<"A" | "B">().notNull(),
+    language: text("language").$type<"es">().notNull(),
+    name: text("name"),
+    // The traits as cards.traits writes them, and only on side A.
+    traits: text("traits"),
+    text: text("text"),
+    // The shadow effect, which the English row's text does not hold (side A only).
+    shadow: text("shadow"),
+  },
+  (table) => [primaryKey({ columns: [table.code, table.side, table.language] })],
+);
+
 export const meta = sqliteTable("meta", {
   packCode: text("pack_code").primaryKey(),
   fetchedAt: text("fetched_at").notNull(),
 });
 
-export const catalogTables: SQLiteTable[] = [packs, campaigns, cards, meta];
+export const catalogTables: SQLiteTable[] = [packs, campaigns, cards, cardWords, meta];
