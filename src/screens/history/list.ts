@@ -37,56 +37,62 @@ export type OpenSection = "in-progress" | "finished";
 export type FoldedSection = "archived";
 
 /**
- * What the library list draws, flat: an open section's heading, a fold's header (with how many entries it holds), a playthrough or a
- * game with its runs.
+ * What the library list draws, flat: an open section's heading, a fold's header (with how many entries it holds), a progression, a
+ * playthrough or a game with its runs.
  */
-export type LibraryItem<S, G> =
+export type LibraryItem<S, G, J> =
   | { type: "heading"; id: string; section: OpenSection }
   | { type: "fold"; id: string; section: FoldedSection; count: number; folded: boolean }
+  | { type: "progression"; id: string; journey: J; archived: boolean }
   | { type: "save"; id: string; save: S; archived: boolean; runs: RunRecord[]; started: number | null }
   | { type: "game"; id: string; game: G; archived: boolean; run: RunRecord | null };
 
-export type LibraryInput<S, G> = {
+export type LibraryInput<S, G, J> = {
   kind: RunKind;
   // The open and the archived playthroughs and games, as the stores list them.
   saves: readonly S[];
   archivedSaves: readonly S[];
   games: readonly G[];
   archivedGames: readonly G[];
+  // The progressions, listed with the playthroughs.
+  journeys: readonly J[];
+  archivedJourneys: readonly J[];
   runs: readonly RunRecord[];
   folded: (section: FoldedSection) => boolean;
-  // A playthrough with every scenario won; a game still being played.
+  // A playthrough with every scenario won; a progression with every step won; a game still being played.
   finished: (save: S) => boolean;
+  walked: (journey: J) => boolean;
   playing: (game: G) => boolean;
 };
 
 /**
  * The library one kind shows: In progress and Finished (each only when it holds something), then the fold Archived (only when it holds
- * something). A playthrough or game is listed whether or not it has a run; its runs attach by ref id, newest first. The runs of a ref
+ * something). The progressions lead the playthroughs of each section. A playthrough or game is listed whether or not it has a run; its runs attach by ref id, newest first. The runs of a ref
  * the stores no longer hold are not listed. A folded fold emits its header and nothing under it. Pure.
  */
-export function libraryItems<S extends { id: string }, G extends { id: string }>(input: LibraryInput<S, G>): LibraryItem<S, G>[] {
+export function libraryItems<S extends { id: string }, G extends { id: string }, J extends { id: string }>(input: LibraryInput<S, G, J>): LibraryItem<S, G, J>[] {
   const { kind, folded } = input;
   const ofKind = input.runs.filter((run) => run.kind === kind);
   const byRef = new Map(groupRuns(ofKind).map((group) => [group.refId, group.runs]));
 
-  const saveItems = (list: readonly S[], archived: boolean): LibraryItem<S, G>[] =>
+  const saveItems = (list: readonly S[], archived: boolean): LibraryItem<S, G, J>[] =>
     list.map((save) => {
       const runs = byRef.get(save.id) ?? [];
       return { type: "save", id: `save-${save.id}`, save, archived, runs, started: startedOf(runs) };
     });
-  const gameItems = (list: readonly G[], archived: boolean): LibraryItem<S, G>[] => list.map((game) => ({ type: "game", id: `game-${game.id}`, game, archived, run: byRef.get(game.id)?.[0] ?? null }));
-  const heading = (section: OpenSection, items: LibraryItem<S, G>[]): LibraryItem<S, G>[] => (items.length > 0 ? [{ type: "heading", id: `library-${section}`, section }, ...items] : []);
-  const fold = (section: FoldedSection, items: LibraryItem<S, G>[]): LibraryItem<S, G>[] => {
+  const gameItems = (list: readonly G[], archived: boolean): LibraryItem<S, G, J>[] => list.map((game) => ({ type: "game", id: `game-${game.id}`, game, archived, run: byRef.get(game.id)?.[0] ?? null }));
+  const journeyItems = (list: readonly J[], archived: boolean): LibraryItem<S, G, J>[] => list.map((journey) => ({ type: "progression", id: `progression-${journey.id}`, journey, archived }));
+  const heading = (section: OpenSection, items: LibraryItem<S, G, J>[]): LibraryItem<S, G, J>[] => (items.length > 0 ? [{ type: "heading", id: `library-${section}`, section }, ...items] : []);
+  const fold = (section: FoldedSection, items: LibraryItem<S, G, J>[]): LibraryItem<S, G, J>[] => {
     if (items.length === 0) return [];
     const isFolded = folded(section);
     return [{ type: "fold", id: `library-${section}`, section, count: items.length, folded: isFolded }, ...(isFolded ? [] : items)];
   };
 
   const campaign = kind === "campaign";
-  const inProgress = campaign ? saveItems(input.saves.filter((save) => !input.finished(save)), false) : gameItems(input.games.filter(input.playing), false);
-  const finished = campaign ? saveItems(input.saves.filter(input.finished), false) : gameItems(input.games.filter((game) => !input.playing(game)), false);
-  const archived = campaign ? saveItems(input.archivedSaves, true) : gameItems(input.archivedGames, true);
+  const inProgress = campaign ? [...journeyItems(input.journeys.filter((journey) => !input.walked(journey)), false), ...saveItems(input.saves.filter((save) => !input.finished(save)), false)] : gameItems(input.games.filter(input.playing), false);
+  const finished = campaign ? [...journeyItems(input.journeys.filter(input.walked), false), ...saveItems(input.saves.filter(input.finished), false)] : gameItems(input.games.filter((game) => !input.playing(game)), false);
+  const archived = campaign ? [...journeyItems(input.archivedJourneys, true), ...saveItems(input.archivedSaves, true)] : gameItems(input.archivedGames, true);
 
   return [...heading("in-progress", inProgress), ...heading("finished", finished), ...fold("archived", archived)];
 }

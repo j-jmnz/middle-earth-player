@@ -88,7 +88,7 @@ export default function Scenarios() {
 
   // Archive acts at once and can be taken back from the toast, as in History; the game waits there, under Archived.
   function archive(game: ListedStandalone): void {
-    actWithUndo(`Archived ${scenarioName(game.scenarioId)}`, () => archiveStandalone(user, game.id), () => restoreStandalone(user, game.id), refresh);
+    actWithUndo(w.histToastArchived({ name: scenarioName(game.scenarioId) }), () => archiveStandalone(user, game.id), () => restoreStandalone(user, game.id), refresh);
   }
 
   function brief(scenarioId: string): void {

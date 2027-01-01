@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { addProgression, nextProgressionName, parseProgressions, progressionOf, progressionsRow, removeProgression, renameProgression, skipStep, PROGRESSION_NAME_MAX } from "./row.ts";
+import { addProgression, archiveProgression, nextProgressionName, parseProgressions, progressionOf, progressionsRow, removeProgression, renameProgression, restoreProgression, skipStep, PROGRESSION_NAME_MAX } from "./row.ts";
 import { PATH, progression } from "./test-kit.ts";
 
 describe("the saved row", () => {
@@ -28,6 +28,12 @@ describe("the saved row", () => {
     expect(parseProgressions({ progressions: [old] })).toEqual([progression({ id: "old" })]);
   });
 
+  it("keeps when a progression was archived, and reads a time that is not one as not archived", () => {
+    const list = [progression({ id: "a", archivedAt: 5 }), progression({ id: "b" })];
+    expect(parseProgressions(progressionsRow(list))).toEqual(list);
+    expect(parseProgressions({ progressions: [{ ...list[0], archivedAt: "yesterday" }] })).toEqual([progression({ id: "a" })]);
+  });
+
   it("cuts a long name", () => {
     const [one] = parseProgressions({ progressions: [{ ...progression(), name: "x".repeat(100) }] });
     expect(one?.name).toHaveLength(PROGRESSION_NAME_MAX);
@@ -50,6 +56,16 @@ describe("the changes a screen makes", () => {
     expect(addProgression([], { id: "a", path: PATH, sagas: false, start: "c", deckList: "l" })[0]?.start).toBe("c");
     expect(addProgression([], { id: "a", path: PATH, sagas: false, start: "nowhere", deckList: "l" })[0]?.start).toBe("a");
     expect(addProgression([], { id: "a", path: PATH, sagas: false, cards: "cycle", deckList: "l" })[0]?.cards).toBe("cycle");
+  });
+
+  it("archives one progression and restores it as it was; any other change leaves the list as it was", () => {
+    const list = [progression({ id: "a", skipped: ["o"] }), progression({ id: "b" })];
+    const archived = archiveProgression(list, "a", 7);
+    expect(archived).toEqual([{ ...list[0], archivedAt: 7 }, list[1]]);
+    expect(archiveProgression(archived, "a", 9)).toBe(archived);
+    expect(archiveProgression(list, "nope", 7)).toBe(list);
+    expect(restoreProgression(archived, "a")).toEqual(list);
+    expect(restoreProgression(list, "a")).toBe(list);
   });
 
   it("leaves the list as it was for an id already in use", () => {

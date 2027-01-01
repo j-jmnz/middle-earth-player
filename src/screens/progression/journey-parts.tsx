@@ -9,13 +9,14 @@ import { useUiScale } from "../../ui/ui-scale";
 import { useWords } from "../../ui/words";
 import type { HeroFace } from "../art/hero-tile";
 import { CatalogTile, PrimaryPlate, RunRow } from "../campaign/hub-parts";
-import type { RunMenuState } from "../campaign/run-menu";
+import { runMenuItems, type RunMenuState } from "../campaign/run-menu";
 import { useDatabases } from "../data/databases";
 import { PrimaryButton, TextButton } from "../kit/chrome";
 import type { Journey } from "./hub";
 import { journeyLine, journeySpoken } from "./journeys";
 import { scenarioName } from "./names";
 import { playParams } from "./play-link";
+import { putAwayProgression } from "./put-away";
 import { TILE_PICTURE } from "./tile-picture";
 
 export function ProgressionStop({ id, name, quest, kindNamed, onResume, onReleaseOrder }: { id: string; name: string; quest: string; kindNamed: boolean; onResume: () => void; onReleaseOrder: () => void }) {
@@ -56,7 +57,7 @@ export function useProgressionWays(): { openReleaseOrder: (id: string) => void; 
   };
 }
 
-/** A progression's row among Other journeys, with its menu (one item, Release order). `kinds` is set while the player has journeys of both kinds. A journey with every step won has no row. */
+/** A progression's row among Other journeys, with its menu (Release order and Archive journey). `kinds` is set while the player has journeys of both kinds. A journey with every step won has no row. */
 export function ProgressionRunRow({ journey, kinds, heroes, menu, onReleaseOrder }: { journey: Journey; kinds: boolean; heroes: readonly HeroFace[]; menu: RunMenuState; onReleaseOrder: (id: string) => void }) {
   const w = useWords();
   const { progression, standing } = journey;
@@ -78,7 +79,7 @@ export function ProgressionRunRow({ journey, kinds, heroes, menu, onReleaseOrder
           menu.show({
             id: progression.id,
             anchor,
-            items: [{ testID: `progression-${progression.id}-open`, label: w.progReleaseOrder, accessibilityLabel: `${w.progReleaseOrder}, ${spoken}`, onPress: () => onReleaseOrder(progression.id) }],
+            items: runMenuItems(`progression-${progression.id}`, spoken, { label: w.progReleaseOrder, onPress: () => onReleaseOrder(progression.id) }, { label: w.runArchiveJourney, onPress: () => putAwayProgression(progression, w) }, w),
           }),
       }}
       onPress={() => onReleaseOrder(progression.id)}

@@ -1791,6 +1791,7 @@ export function makeWords(i18n: I18n) {
     progRowLine: (values: { seats: string; step: number; quest: string }): string => i18n._("progRowLine", values),
     progRowLineNoSeats: (values: { step: number; quest: string }): string => i18n._("progRowLineNoSeats", values),
     progDescribe: (values: { name: string; step: number; done: number; total: number }): string => i18n._("progDescribe", values),
+    progStepsWon: (values: { done: number; total: number }): string => i18n._("progStepsWon", values),
     progResumeLabel: (values: { quest: string; name: string; kind: boolean }): string => i18n._("progResumeLabel", values),
     progResumeCampaignLabel: (values: { name: string; described: string }): string => i18n._("progResumeCampaignLabel", values),
     progOpensHint: text("progOpensHint"),

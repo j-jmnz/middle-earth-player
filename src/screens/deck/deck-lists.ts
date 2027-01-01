@@ -94,7 +94,7 @@ export function moveDeckToList(state: DeckLists, deck: string, list: string | nu
 
 /**
  * What the Lists sheet lets the player do with a list. A progression's list (it reads the progression's computed collection) is the progression's own: it keeps its name and its cards, and is removed only by
- * the progression's Delete (src/screens/routes/progression/[progressionId].tsx), so the sheet offers it no rename, no Cards from and no Delete.
+ * the progression's Delete (deleteProgression, src/screens/progression/put-away.ts), so the sheet offers it no rename, no Cards from and no Delete.
  */
 export function listControls(list: Pick<DeckList, "collection">): { own: boolean; rename: boolean; collection: boolean; remove: boolean } {
   const own = list.collection !== null && isProgressionCollection(list.collection);

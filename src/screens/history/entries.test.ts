@@ -3,8 +3,10 @@ import { describe, expect, it } from "vitest";
 
 import { emptyLog } from "../../campaign/log";
 import type { RunRecord } from "../../campaign/runs";
+import { PATH, progression } from "../../campaign/progression/test-kit";
 import type { ListedStandalone, StandaloneLoadout } from "../../campaign/standalone";
-import { deleteGameSentence, gameColumns, gameDestination, gameWords, runCells, linesOnce, saveWords } from "./entries";
+import { deleteGameSentence, gameColumns, gameDestination, gameWords, progressionWords, runCells, linesOnce, saveWords } from "./entries";
+import type { Journey } from "../progression/hub";
 import type { LibrarySave } from "./read";
 import type { SaveLine } from "./save-line";
 
@@ -52,6 +54,23 @@ describe("history cards", () => {
     expect(saveWords(save({ kind: "begin", node }), [], null, true, name).lines.at(-1)).toEqual({ text: "Next: Flight to the Ford", tone: "muted" });
     expect(saveWords(save({ kind: "finished" }), [], null, false, name).lines.at(-1)).toEqual({ text: "Campaign won", tone: "accent" });
     expect(saveWords(save({ kind: "finished" }), [], null, false, name).spoken).toContain("No runs yet");
+  });
+
+  it("words a progression with the steps won and its quest, and one with every step won", () => {
+    const standing = { step: PATH.steps[1]!, stepNumber: 2, scenarioId: "a-shadow-of-the-past", done: 1, total: 4 };
+    const games = { open: null, newest: "g", last: { seats: 2 as const, heroes: [["1"], ["2"]] }, at: 1 };
+    const journey: Journey = { progression: progression({ name: "My run" }), standing, games, heroes: [["1"], ["2"]], at: 1 };
+    const live = progressionWords(journey, false, name);
+    expect(live).toMatchObject({ title: "My run", firstSeat: ["1"], spoken: "Progression: My run, step 2, 1 of 4 steps won. Next: A Shadow of the Past" });
+    expect(live.lines).toEqual([
+      { text: "Two-handed · 1 of 4 steps won", tone: "muted" },
+      { text: "N1 / N2", tone: "muted" },
+      { text: "Next: A Shadow of the Past", tone: "accent" },
+    ]);
+    expect(progressionWords(journey, true, name).lines.at(-1)?.tone).toBe("muted");
+    const walked = progressionWords({ ...journey, standing: null, games: { ...games, last: null }, heroes: [] }, false, name);
+    expect(walked.lines).toEqual([{ text: "Every step is won.", tone: "accent" }]);
+    expect(walked.spoken).toBe("Progression: My run. Every step is won.");
   });
 
   it("says the engine's \"No seats remain\" as \"Every player is eliminated\" on a playthrough, a game and a spoken run", () => {
