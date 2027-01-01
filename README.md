@@ -56,7 +56,7 @@
   <tr>
     <td valign="top"><img src=".github/readme/feature-online.svg" width="40" height="40" alt=""><br><strong>Online play (beta)</strong><br>Two players at one table, each on their own device. <a href="#play-online-beta">How it works</a>.</td>
     <td valign="top"><img src=".github/readme/feature-feats.svg" width="40" height="40" alt=""><br><strong>Feats and history</strong><br>Earn feats and the printed achievements of the campaign booklets. History keeps the result of every game, and your profile adds them up.</td>
-    <td valign="top"><img src=".github/readme/feature-languages.svg" width="40" height="40" alt=""><br><strong>Your language</strong><br>Menus in English, Italian, Spanish, German, French and Brazilian Portuguese. Card text can be Spanish on the card page and the large card view. Card pictures in Italian, Spanish or German are a separate download. Rules stay in English.</td>
+    <td valign="top"><img src=".github/readme/feature-languages.svg" width="40" height="40" alt=""><br><strong>Your language</strong><br>Menus in English, Italian, Spanish, German, French and Brazilian Portuguese. Card text can be Spanish on card pages, card lists, the deck editor and search. Card pictures in Italian, Spanish or German are a separate download. Rules stay in English.</td>
   </tr>
 </table>
 

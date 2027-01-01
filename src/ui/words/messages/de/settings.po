@@ -10,7 +10,7 @@ msgstr "Menüsprache"
 
 #. js-lingui-explicit-id
 msgid "languageLine"
-msgstr "Teilweise Übersetzung: Nur die Menüs sind übersetzt. Kartennamen, Kartentext, Spieltext und die Regeln bleiben auf Englisch."
+msgstr "Teilweise Übersetzung: Nur die Menüs sind übersetzt. Der Kartentext hat eine eigene Spracheinstellung. Spieltext und Regeln bleiben auf Englisch."
 
 #. js-lingui-explicit-id
 msgid "optionAuto"

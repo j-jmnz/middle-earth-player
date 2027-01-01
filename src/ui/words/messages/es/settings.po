@@ -10,7 +10,7 @@ msgstr "Idioma de los menús"
 
 #. js-lingui-explicit-id
 msgid "languageLine"
-msgstr "Traducción parcial: solo se traducen los menús. Los nombres y el texto de las cartas, el texto de juego y las reglas se quedan en inglés."
+msgstr "Traducción parcial: solo los menús están traducidos. El texto de las cartas tiene su propio ajuste de idioma. El texto de la partida y las reglas siguen en inglés."
 
 #. js-lingui-explicit-id
 msgid "optionAuto"
