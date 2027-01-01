@@ -1,13 +1,14 @@
 // What the canvas reads of the table that shows both players (both-layout.ts).
 import { describe, expect, it } from "vitest";
 
-import { bothLayout, engagedZones, halfTally } from "./both-layout.ts";
+import { bothLayout, engagedZones, fullStagingTag, halfTally, locationTagRect } from "./both-layout.ts";
+import { halvesLocationTag } from "../../words/scenarios/area.ts";
 import { handSlots, pick, spreadLayout } from "../hand-scrub.ts";
 import { anchorSpread } from "../web/hand-anchor.ts";
 import { motionsBetween } from "../../motion/motion.ts";
 import type { HalfViews } from "../../layout/halves.ts";
 import type { LayoutViews, PileViews } from "../../layout/layout.ts";
-import type { CardInstance } from "../../../rules/core/state.ts";
+import type { CardInstance, ScenarioState } from "../../../rules/core/state.ts";
 import { pileOfSeat, seatPile } from "../../store/pile-ids.ts";
 import { PILES, TABLE_ZONES } from "../../store/selectors.ts";
 
@@ -32,6 +33,31 @@ describe("both players on the canvas", () => {
       expect(layout.halves?.map((one) => [one.seat, one.acting])).toEqual([[0, asked === 0], [1, asked === 1]]);
       expect(engagedZones(layout)).toEqual(layout.halves?.map((one) => one.zones.engaged));
     }
+  });
+
+  it("says which card of the shared row is the active location, under the cards that peek out below it", () => {
+    const one = half(0);
+    const card = (id: string, zone: CardInstance["zone"]): CardInstance => ({ id, code: id, zone, exhausted: false, damage: 0, progress: 0, resources: 0, host: null, attachments: [], committed: false, shadowId: null, face: "up", controller: 0, enteredPlay: 0 });
+    const location = { zone: "activeLocation" as const, seat: 0, entries: [{ card: card("l", "activeLocation"), attached: [card("a", "attached")], paired: [], fight: null }] };
+    const layout = bothLayout(1180, 760, { ...one, views: { ...one.views, activeLocation: location } }, half(1), { dock: 316 });
+    const rect = locationTagRect(layout, "activeLocation");
+    const slots = layout.slots.filter((slot) => slot.zone === "activeLocation");
+    expect(slots).toHaveLength(2);
+    expect(rect.y + rect.h).toBe(Math.max(...slots.map((slot) => slot.y + slot.h)));
+    expect(rect.y + rect.h).toBeGreaterThan(layout.zones.activeLocation.y + layout.zones.activeLocation.h);
+
+    const game = { mirror: undefined, seatCount: 2 } as unknown as ScenarioState;
+    expect(halvesLocationTag(game, "activeLocation", false)).toBe("Active location");
+    expect(halvesLocationTag(game, "secondActiveLocation", true)).toBe("Active");
+    expect(halvesLocationTag({ ...game, mirror: {} } as unknown as ScenarioState, "secondActiveLocation", true)).toBe("P2 active");
+  });
+
+  it("draws the staging tag at full size only where the break holds it", () => {
+    const layout = bothLayout(1366, 964, half(0), half(1), { dock: 316 });
+    expect(fullStagingTag(layout, 1)).toBe(true);
+    const { activeLocation, staging } = layout.zones;
+    const plain = { ...layout, zones: { ...layout.zones, staging: { ...staging, x: activeLocation.x + activeLocation.w + 8 } } };
+    expect(fullStagingTag(plain, 1)).toBe(false);
   });
 
   it("puts a half's Sphere totals over its deck, inside the column of the dial", () => {

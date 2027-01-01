@@ -3,13 +3,16 @@
 import { describe, expect, it } from "vitest";
 
 import type { CardInstance } from "../../rules/core/state.ts";
-import { UI_SCALES } from "../../ui/ui-scale.ts";
+import { touch, UI_SCALES } from "../../ui/ui-scale.ts";
 import { PILES, TABLE_ZONES, type PileView, type ZoneEntry, type ZoneId, type ZoneView } from "../store/selectors.ts";
-import { halfCard, halfDials, halvesDock, halvesFrame, halvesLayout, type HalfViews } from "./halves.ts";
+import { halfCard, halfDials, halvesDock, halvesFrame, halvesLayout, sharedCard, type HalfViews } from "./halves.ts";
 import { holdsHalves } from "../../ui/size-class.ts";
 import { shownBounds, slotBounds } from "./hits.ts";
-import type { CardSlot, LayoutViews, PileViews, Rect } from "./layout.ts";
-import { MIN_TARGET } from "./slots.ts";
+import type { CardSlot, FoldPlace, LayoutViews, PileViews, Rect } from "./layout.ts";
+import { unitOf, type AvatarOf } from "./avatar-rows.ts";
+import { placeRow } from "./row-place.ts";
+import { metricsOf } from "./table-metrics.ts";
+import { deepestUnder, MIN_TARGET } from "./slots.ts";
 
 const card = (id: string, zone: CardInstance["zone"], extra: Partial<CardInstance> = {}): CardInstance => ({
   id, code: `c${id}`, zone, exhausted: false, damage: 0, progress: 0, resources: 0, host: null, attachments: [], committed: false, shadowId: null, face: "up", controller: 0, enteredPlay: 0, ...extra,
@@ -74,6 +77,43 @@ describe("the table that shows both players", () => {
     expect(second?.slots.filter((slot) => slot.other).every((slot) => slot.seat === 0)).toBe(true);
     expect(second?.zones.hand).toEqual(first?.halves?.[1]?.zones.hand);
     expect(second?.piles.deck).toEqual(first?.halves?.[1]?.piles.deck);
+  });
+
+  // The gap between two cards of a row is 6 pt at Medium: the location must not read as the first card of staging.
+  it.each(WINDOWS)("sets the active location apart from staging at $name, with room for three cards there", (window) => {
+    const { width, height, options } = canvasOf(window);
+    const layout = halvesLayout(width, height, [half(0), half(1)], 0, options);
+    const { activeLocation, staging } = layout.zones;
+    expect(staging.x - (activeLocation.x + activeLocation.w)).toBeGreaterThanOrEqual(2 * 6 * window.s);
+    const [top] = layout.slots.filter((slot) => slot.zone === "activeLocation" && slot.kind === "card");
+    expect(staging.w).toBeGreaterThanOrEqual(3 * (top?.w ?? 0) + 2 * 6 * window.s);
+  });
+
+  // The plain break is one gutter: the wider one must cost the row no card and no size.
+  it.each(WINDOWS)("folds and sizes staging as a break of one gutter would at $name, in both looks", (window) => {
+    const { width, height, options } = canvasOf(window);
+    const m = metricsOf(window.s);
+    const avatars: AvatarOf = (one) => (one.zone === "questStage" ? null : { kind: "location", stats: 2 });
+    for (const look of [null, avatars]) {
+      for (const second of [false, true]) {
+        for (let staging = 1; staging <= 10; staging += 1) {
+          const layout = halvesLayout(width, height, [half(0, { staging }, second), half(1, { staging }, second)], 0, { ...options, ...(look ? { avatars: look } : {}) });
+          const { activeLocation, secondActiveLocation, staging: area } = layout.zones;
+          const last = second ? secondActiveLocation : activeLocation;
+          const from = last.x + last.w + m.gutter;
+          const entries = half(0, { staging }).views.staging.entries;
+          const top = sharedCard(width - options.dock, window.s, 2, deepestUnder(entries));
+          const out: CardSlot[] = [];
+          const folds: FoldPlace[] = [];
+          const spec = look ? { of: look, unit: unitOf(top.w, window.s, undefined), card: top, rowH: area.h, s: window.s } : null;
+          placeRow(entries, "staging", { ...area, x: from, w: area.x + area.w - from }, top, out, m, { keep: undefined, pile: layout.piles.encounterDeck, folds, target: touch(window.s, MIN_TARGET), stacks: false }, null, spec);
+          const widths = (slots: readonly CardSlot[]) => slots.filter((slot) => slot.zone === "staging" && slot.kind === "card").map((slot) => [slot.id, slot.w]);
+          const at = `${look ? "Avatars" : "Cards"}, ${second ? 2 : 1} active, ${staging} in staging`;
+          expect(layout.folds?.find((fold) => fold.zone === "staging")?.cards.length ?? 0, at).toBe(folds[0]?.cards.length ?? 0);
+          expect(widths(layout.slots), at).toEqual(widths(out));
+        }
+      }
+    }
   });
 
   it.each(WINDOWS)("keeps every card inside its own half and under the shared row at $name", (window) => {

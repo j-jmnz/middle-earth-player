@@ -272,3 +272,26 @@ describe("zoneSpeech", () => {
     expect(cardSpeech({ ...placed, seatCount: 1 }, 0, base.id, deps).label).not.toContain("controlled by");
   });
 });
+
+describe("the active location", () => {
+  it("says that it is the active location, and a staging card says nothing of it", () => {
+    const t = tableFromLayout("passage-through-mirkwood", { phase: "Planning", active: "01099", staging: ["01099"] });
+    const deps: CardSpeechDeps = {
+      nameOf: (key) => printedOf(t.cards, pictureCode(key)).name,
+      inactive: () => false,
+      facts: { typeOf: (code) => t.cards.get(code)?.type ?? null, shipRank: () => null },
+      info: (game, seat, cardId) => slotNumbers(game, t.ctx, cardId, seat),
+      highlight: NO_HIGHLIGHT,
+      cards: t.cards,
+      sheet: windowSheet(t.state, t.ctx, legalIntents(t.state, t.ctx), names),
+      peeking: true,
+    };
+    expect(cardSpeech(t.state, 0, t.state.activeLocation ?? "", deps).label).toContain(", active location");
+    expect(cardSpeech(t.state, 0, t.state.staging[0] ?? "", deps).label).not.toContain("active location");
+    // A second slot says so, and in The Mirror of Galadriel whose it is.
+    const held = t.state.staging[0] ?? "";
+    const two = updateCard({ ...t.state, secondActiveLocation: held, staging: [] }, held, { zone: "secondActiveLocation" });
+    expect(cardSpeech(two, 0, held, deps).label).toContain(", second active location");
+    expect(cardSpeech({ ...two, seatCount: 2, mirror: { modules: {}, begun: true, resolved: true } }, 0, held, deps).label).toContain(", Player 2's active location");
+  });
+});
