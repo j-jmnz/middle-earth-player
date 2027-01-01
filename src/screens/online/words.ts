@@ -76,6 +76,7 @@ export function failedWords(failed: Pick<FailedTries, "reason" | "retryAfter">, 
 /** What the screen that opened a table says when none opened. */
 export function notOpenedWords(how: Exclude<Opened, { kind: "opened" }>, web: boolean, w: Words = wordsNow()): string {
   if (how.kind === "update") return updateTableLine(web, w);
+  if (how.kind === "refused") return w.onTableNotOpened;
   return how.kind === "blocked" ? blockedWords(how.reason, w) : failedWords(how, w);
 }
 

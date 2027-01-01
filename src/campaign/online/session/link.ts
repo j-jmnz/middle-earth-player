@@ -106,7 +106,7 @@ export interface Link {
   readonly session: Session;
   /** When the link will connect again (`now()` and the wait), or null when no try is waiting (one is under way, or the link is up or stopped). */
   readonly retryAt: number | null;
-  /** The failed tries since the link started or last had a place at the table, or null while none failed. The link goes on trying; the screens say why it waits. */
+  /** The failed tries since the link last had a place at the table, or null while none failed. A stop keeps them, so a device that comes back from the background still says why. The link goes on trying; the screens say why it waits. */
   readonly failed: FailedTries | null;
 }
 
@@ -152,6 +152,7 @@ export function createLink(deps: LinkDeps): Link {
       const silent = socket;
       if (silent && live && deps.now() - heardAt >= SILENT_MS) {
         // Nothing came back for two pings: the OS may not know the socket is dead for minutes. It goes into the retry path.
+        if (!session.joined) fail(NO_ANSWER);
         lost(silent);
         silent.close();
         return;
@@ -249,7 +250,6 @@ export function createLink(deps: LinkDeps): Link {
       if (!stopped) return;
       stopped = false;
       attempt = 0;
-      failed = null;
       scheduleTick();
       // A session opened from a copy reads its entries in frames before the socket is up.
       if (session.confirmed && session.applied < heldOf(session)) apply({ type: "work" });

@@ -122,7 +122,8 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
     if (hosting === null) return setSaid(w.onTableNotOpened);
     setOpening(hosting);
     const done = await hosting.done;
-    setOpening(null);
+    // A newer opening ends this one as cancelled and keeps its own Cancel.
+    setOpening((now) => (now === hosting ? null : now));
     if (done.kind === "opened") return router.replace({ pathname: "/online/[code]", params: { code: done.code } });
     if (done.kind === "blocked") {
       if (done.reason === "cancelled") return;

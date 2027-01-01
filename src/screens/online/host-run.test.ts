@@ -142,7 +142,7 @@ describe("startHosting", () => {
 
   it("ends when the room closes the place before it gave one, and when it reads another protocol", async () => {
     for (const [refused, end] of [
-      [{ type: "refused", reason: "closed" }, { kind: "failed", reason: "no_answer" }],
+      [{ type: "refused", reason: "closed" }, { kind: "refused" }],
       [{ type: "refused", reason: "protocol", update: "app" }, { kind: "update" }],
     ] as const) {
       FakeWebSocket.made = [];
@@ -153,6 +153,37 @@ describe("startHosting", () => {
       expect(await hosting.done).toEqual(end);
       expect(storeOf(HOST_KEY)).toBeNull();
     }
+  });
+
+  it("ends an opening the player left when a new one starts, and the old one's clock does not close the new table", async () => {
+    vi.useFakeTimers();
+    const left = await host();
+    await pass(10_000);
+    const next = await host();
+    expect(await left.done).toEqual({ kind: "blocked", reason: "cancelled" });
+    left.cancel();
+    await pass(10_000);
+    FakeWebSocket.made[1]?.onclose?.();
+    await pass(12_000);
+    expect([storeOf(HOST_KEY)?.running, FakeWebSocket.made.length]).toEqual([true, 3]);
+    FakeWebSocket.made[2]?.onopen?.();
+    FakeWebSocket.made[2]?.onmessage?.({ data: JSON.stringify(joined) });
+    expect(await next.done).toEqual({ kind: "opened", code: CODE });
+  });
+
+  it("does not count the time in the background, and keeps the reason of a try that failed before it", async () => {
+    vi.useFakeTimers();
+    const hosting = await host();
+    let ended = false;
+    void hosting.done.then(() => (ended = true));
+    await pass(6000);
+    FakeWebSocket.made[0]?.onclose?.();
+    storeOf(HOST_KEY)?.background();
+    await pass(10 * OPEN_MS);
+    expect(ended).toBe(false);
+    storeOf(HOST_KEY)?.foreground();
+    await pass(OPEN_MS);
+    expect(await hosting.done).toEqual({ kind: "failed", reason: "no_socket" });
   });
 
   it("closes the table on Cancel", async () => {

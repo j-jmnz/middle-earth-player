@@ -186,9 +186,19 @@ describe("the link", () => {
     r.sockets[1]?.onopen?.();
     r.sockets[1]?.onclose?.();
     expect(r.link.failed).toEqual({ tries: 3, reason: NO_ANSWER });
+    // The app went to the background and came back: the reason is still known.
     r.link.stop();
     r.link.start();
-    expect(r.link.failed).toBeNull();
+    expect(r.link.failed).toEqual({ tries: 3, reason: NO_ANSWER });
+  });
+
+  it("counts a room that opens the socket and never speaks as a failed try", async () => {
+    const r = rig();
+    r.link.start();
+    await r.advance(0);
+    r.sockets[0]?.onopen?.();
+    await r.advance(3 * PING_EVERY_MS);
+    expect([r.sockets[0]?.closes, r.link.failed]).toEqual([1, { tries: 1, reason: NO_ANSWER }]);
   });
 
   it("counts no failed try for a socket the app closes itself", async () => {

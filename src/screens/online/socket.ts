@@ -1,6 +1,6 @@
 // The socket of an online table (docs/architecture.md, Online session, The opener): `OpenSocket` for the session's link, built on the platform's `WebSocket` (the web app, the desktop app and React Native all have one).
 // Each connect asks the account server for a new ticket right before it opens the socket, since a ticket lives 60 seconds and is used once; the ticket is in the address and the session token never is (it stays in
-// the header of the ticket request, `src/screens/account/api.ts`). Nothing is queued: a socket that does not open is a rejection, and the link waits and asks again.
+// the header of the ticket request, `src/screens/account/api.ts`). Nothing is queued: a refused ticket is a rejection and a socket that does not open is a close, and the link waits and asks again.
 import { NoTicket, type LinkSocket, type OpenSocket } from "../../campaign/online/session";
 import { askTicket, type Refusal, type TicketFor } from "../account/api";
 import { onlinePlayLive, roomOrigin } from "../account/host";
@@ -65,6 +65,7 @@ function socketThrew(call: "send" | "close", error: unknown): void {
 function wrap(raw: SocketLike, connectMs: number): LinkSocket {
   let opened = false;
   let ended = false;
+  let closed = false;
   const link: LinkSocket = {
     onopen: null,
     onmessage: null,
@@ -77,6 +78,7 @@ function wrap(raw: SocketLike, connectMs: number): LinkSocket {
       }
     },
     close() {
+      closed = true;
       try {
         raw.close();
       } catch (error) {
@@ -97,7 +99,8 @@ function wrap(raw: SocketLike, connectMs: number): LinkSocket {
     end();
   }, connectMs);
   raw.onopen = () => {
-    if (ended) return link.close();
+    // The same platform opens a socket that was closed while it connected (the wait, Cancel, the app in the background): it is closed again.
+    if (closed) return link.close();
     opened = true;
     clearTimeout(timer);
     link.onopen?.();

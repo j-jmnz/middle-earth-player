@@ -21,6 +21,7 @@ describe("no place at a table", () => {
     const w = wordsNow();
     expect(notOpenedWords({ kind: "blocked", reason: "room_limit" }, true, w)).toBe(w.acctRefuseRoomLimit);
     expect(notOpenedWords({ kind: "update" }, false, w)).toBe(updateTableLine(false, w));
+    expect(notOpenedWords({ kind: "refused" }, false, w)).toBe("The table did not open. Check the connection, then try again.");
     expect(notOpenedWords({ kind: "failed", reason: "no_socket" }, true, w)).toBe(w.onNoTableServer);
   });
 });
