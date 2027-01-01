@@ -1,4 +1,4 @@
-// `pnpm data sync spanish-hd` (spanish-hd.ts): what each file of a delivery is taken as, what is refused, the eleven quest cards numbered in the player's own order, a later run over an earlier one,
+// `pnpm data sync spanish-hd` (spanish-hd.ts): what each file of a delivery is taken as, what is refused, the files numbered otherwise, a later run over an earlier one,
 // and the check against the site's originals. Over drawn pictures and the committed rows.
 import { mkdirSync, mkdtempSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
@@ -67,9 +67,22 @@ describe("the names of a delivery", () => {
     expect(taken(name.replace(/\.?b\.png$/, ".png"))).toBe(key.replace(".B", ""));
   });
 
+  // The second delivery: names a digit off, two swapped pairs, and the back of Protect the Innocent's card, our own card 100158.
+  it.each([
+    ["001034.png", "01034"],
+    ["09001.png", "09002"],
+    ["10011.png", "10012"],
+    ["100101.png", "10101"],
+    ["100158.png", "10158"],
+    ["100158.b.png", "100158"],
+    ["10158.png", "101158"],
+  ])("take %s as %s", (name, key) => {
+    expect(taken(name)).toBe(key);
+  });
+
   it("move a file only when its bytes are the listed ones: a corrected file of that name is taken by its name", () => {
     expect(taken("03070.b.png", "f".repeat(64))).toBe("03070.B");
-    for (const [name, [code, hash]] of Object.entries(RENUMBERED)) expect(readHdRows().find((row) => row.file === name), name).toMatchObject({ code, sha256: hash });
+    for (const [name, [code, hash, side]] of Object.entries(RENUMBERED)) expect(readHdRows().find((row) => row.file === name), name).toMatchObject({ code, sha256: hash, ...(side ? { side } : {}) });
   });
 });
 
@@ -91,6 +104,12 @@ describe("reading a delivery", () => {
     expect(run.listed.sort()).toEqual(["03073.png", "03076.B.png"]);
     expect(run.refused.map((each) => each.file).sort()).toEqual(["02002.png", "02003.png", "02011.B.png"]);
     expect(run.refused.find((each) => each.file === "02002.png")?.reason).toMatch(/not a picture/);
+  });
+
+  it("asks for a RAR's unpacked folder", () => {
+    const rar = path.join(mkdtempSync(path.join(tmpdir(), "spanish-hd-")), "d.rar");
+    writeFileSync(rar, "Rar!\x1a\x07\x01\x00");
+    expect(() => deliveredFiles(rar, { warn: () => {} })).toThrow(/RAR archive.*unpack it/);
   });
 
   it("reads a folder and its subfolders, without hidden files or an archiver's own", () => {
@@ -126,7 +145,7 @@ describe("the source's rows and record", () => {
     const write = (relative: string, url: string, body: string) => ({ path: `raw/${relative}`, url, sha256: sha256(body), bytes: body.length });
     const first = hdRecord([row("02001", "a".repeat(64))], undefined, write);
     expect(first.files[1]).toEqual({ path: "pictures-spanish-hd/02001.png", url: "02001.png", sha256: "a".repeat(64), bytes: 1 });
-    expect(first.note).toContain("wilk09");
+    expect(first.note).toContain("prepared by Wilk");
     expect(hdRecord([row("02001", "a".repeat(64))], { ...first, fetchedAt: "then" }, write).fetchedAt).toBe("then");
   });
 
