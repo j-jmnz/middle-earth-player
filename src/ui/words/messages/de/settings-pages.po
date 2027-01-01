@@ -358,7 +358,7 @@ msgstr "Italienische Kartenbilder: von Nickfilth (Discord), geliefert vom eigene
 
 #. js-lingui-explicit-id
 msgid "spanishCredits"
-msgstr "Spanische Kartenbilder: Scans von Susurros del Bosque Viejo (susurrosdelbosqueviejo.com) und die eigenen Bilder von A Long-extended Party (alongextendedparty.com), von ringsplayer.app geliefert."
+msgstr "Spanische Kartenbilder: Scans von wilk09 (GitHub) und von Susurros del Bosque Viejo (susurrosdelbosqueviejo.com) sowie die eigenen Bilder von A Long-extended Party (alongextendedparty.com), von ringsplayer.app geliefert."
 
 #. js-lingui-explicit-id
 msgid "germanCredits"
