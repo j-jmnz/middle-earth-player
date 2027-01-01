@@ -22,6 +22,16 @@ export function activeSlotTag(game: ScenarioState, slot: "activeLocation" | "sec
   return game.mirror != null && game.seatCount === 2 ? `P${slot === "activeLocation" ? 1 : 2}` : null;
 }
 
+/**
+ * The tag under a filled active location on the table that shows both players, where the location shares a row with staging (docs/design-system-table.md, Both players): "Active location", "Active"
+ * under each of two smaller slots (`two`), and "P1 active" in The Mirror of Galadriel between two players.
+ */
+export function halvesLocationTag(game: ScenarioState, slot: "activeLocation" | "secondActiveLocation", two: boolean): string {
+  const whose = activeSlotTag(game, slot);
+  if (whose) return `${whose} active`;
+  return two ? "Active" : "Active location";
+}
+
 /** The staging row's word: "P2 staging" once the table is split between players, "Staging" otherwise. */
 export function stagingWord(game: ScenarioState, seat: number): string {
   const tag = seatTag(game, seat);

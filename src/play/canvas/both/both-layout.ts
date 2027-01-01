@@ -9,6 +9,14 @@ export function bothLayout(width: number, height: number, asked: HalfViews, othe
   return halvesLayout(width, height, asked.seat < other.seat ? [asked, other] : [other, asked], asked.seat, options);
 }
 
+/** Where an active location's tag hangs on the table of both players: the slot's width, reaching down to the foot of what is drawn in it (the card and what peeks out below it, or the shorter avatar). */
+export function locationTagRect(layout: TableLayout, slot: "activeLocation" | "secondActiveLocation"): Rect {
+  const zone = layout.zones[slot];
+  const drawn = layout.slots.filter((one) => one.zone === slot);
+  const foot = drawn.length > 0 ? Math.max(...drawn.map((one) => one.y + one.h)) : zone.y + zone.h;
+  return { ...zone, h: foot - zone.y };
+}
+
 /** The engagement areas the canvas marks as the enemies' ground: one, or each half's. */
 export const engagedZones = (layout: TableLayout): readonly Rect[] => layout.halves?.map((half) => half.zones.engaged) ?? [layout.zones.engaged];
 

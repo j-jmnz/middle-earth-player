@@ -33,6 +33,8 @@ const DOCK = { wide: 316, narrow: 290, from: 1100 };
 // The cards a half's rows and the staging area hold across before they squeeze.
 const ACROSS_HALF = 5;
 const ACROSS_STAGING = 3;
+// The most the break between the active location and staging adds to a gutter.
+const BREAK = 2;
 // The width a seat's threat dial takes at the left of its half.
 export const DIAL_COLUMN = 60;
 // The dial with its name under it.
@@ -148,13 +150,18 @@ function halvesAt(width: number, height: number, given: readonly [HalfViews, Hal
   const place = two ? pile : top;
   const activeLocation: Rect = { x: gutter + leftW + gutter, y: middle(place.h), w: place.w, h: place.h };
   const secondActiveLocation: Rect = { x: activeLocation.x + (two ? place.w + gap : 0), y: activeLocation.y, w: two ? place.w : 0, h: two ? place.h : 0 };
-  const stagingX = activeLocation.x + (two ? 2 * place.w + gap : place.w) + gutter;
   const pileAt = (x: number): Rect => ({ x, y: middle(pile.h), w: pile.w, h: pile.h });
   const right = width - options.dock - gutter;
   const victoryW = piles.victory ? pile.w + Math.round(pile.h * VICTORY_FAN) + gap : 0;
   const encounterX = right - victoryW - 2 * pile.w - gap;
   const secondX = encounterX - 2 * (pile.w + gap) - gap;
-  const staging: Rect = { x: stagingX, y: rowY, w: Math.max(top.w, (second > 0 ? secondX : encounterX) - 2 * gap - stagingX), h: rowTop };
+  const stagingEnd = (second > 0 ? secondX : encounterX) - 2 * gap;
+  // The active location stands apart from staging, as it has a column of its own on the table of one: the break is wider than the gap between two cards of the row,
+  // with room for the staging tag, and takes only what three cards in staging leave over, so no card is smaller for it.
+  const locationEnd = activeLocation.x + (two ? 2 * place.w + gap : place.w) + gutter;
+  const apart = Math.max(0, Math.min(BREAK * gutter, stagingEnd - locationEnd - (ACROSS_STAGING * top.w + (ACROSS_STAGING - 1) * gap)));
+  const stagingX = locationEnd + apart;
+  const staging: Rect = { x: stagingX, y: rowY, w: Math.max(top.w, stagingEnd - stagingX), h: rowTop };
 
   // The halves: one card, and each row as deep as the deeper of the two, so the rows of the two halves stand level.
   const extra = Math.max(...seats.map((half) => heldRoom({ ...half.views, staging: { ...half.views.staging, entries: [] } }, m, stacks)));

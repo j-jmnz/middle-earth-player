@@ -76,6 +76,16 @@ describe("the table that shows both players", () => {
     expect(second?.piles.deck).toEqual(first?.halves?.[1]?.piles.deck);
   });
 
+  // The gap between two cards of a row is 6 pt at Medium: the location must not read as the first card of staging.
+  it.each(WINDOWS)("sets the active location apart from staging at $name, with room for three cards there", (window) => {
+    const { width, height, options } = canvasOf(window);
+    const layout = halvesLayout(width, height, [half(0), half(1)], 0, options);
+    const { activeLocation, staging } = layout.zones;
+    expect(staging.x - (activeLocation.x + activeLocation.w)).toBeGreaterThanOrEqual(2 * 6 * window.s);
+    const [top] = layout.slots.filter((slot) => slot.zone === "activeLocation" && slot.kind === "card");
+    expect(staging.w).toBeGreaterThanOrEqual(3 * (top?.w ?? 0) + 2 * 6 * window.s);
+  });
+
   it.each(WINDOWS)("keeps every card inside its own half and under the shared row at $name", (window) => {
     const { width, height, options } = canvasOf(window);
     const layout = halvesLayout(width, height, [half(0, { engaged: 3, play: 9, hand: 8 }), half(1, { engaged: 1, play: 4, hand: 3 })], 0, options);
