@@ -6,6 +6,8 @@
 // The Campaign Setup asks no choice (its questions, damage for threat and Spyglass for threat, come in the game and the policy answers them); the Resolution asks which player a Recurring Nightmare
 // goes to when one was flipped.
 import type { CampaignLog } from "../../src/campaign/log.ts";
+import { assignableDamage } from "../../src/rules/core/damage.ts";
+import { archeryAssignment } from "../../test/harness/combat/archery-kit.ts";
 import type { StoredLoadout } from "../../src/campaign/save.ts";
 import { legalIntents, legalTargets, type PlayerIntent, type ScenarioState, type ReduceContext } from "../../src/rules/engine/reduce.ts";
 
@@ -41,17 +43,20 @@ export function intentForTemple(state: ScenarioState, ctx: ReduceContext, memory
     const bare = [...legalTargets(state, { type: "Undefended" }, ctx)].filter((id) => !ELITE.includes(state.cards[id]?.code ?? "")).sort((a, b) => (state.cards[a]?.damage ?? 0) - (state.cards[b]?.damage ?? 0))[0];
     if (bare) return { type: "Undefended", heroId: bare };
   }
-  // Archery damage is spread over the heroes, one point at a time to the least wounded.
-  if (state.window?.kind === "archery" && intents.some((intent) => intent.type === "Distribute")) {
+  // Archery damage is spread over the heroes, one point at a time to the least wounded that still has a hit point for it; what they cannot hold goes to the others.
+  if (state.window?.kind === "archery") {
+    const due = intents.find((intent) => intent.type === "Distribute")?.total ?? 0;
     const heroes = legalTargets(state, { type: "Distribute" }, ctx).filter((id) => state.cards[id]?.zone === "heroes");
-    if (heroes.length > 0) {
-      const given = new Map<string, number>();
-      for (let point = 0; point < state.window.total; point += 1) {
-        const target = [...heroes].sort((a, b) => (state.cards[a]?.damage ?? 0) + (given.get(a) ?? 0) - ((state.cards[b]?.damage ?? 0) + (given.get(b) ?? 0)))[0] ?? "";
-        given.set(target, (given.get(target) ?? 0) + 1);
-      }
-      return { type: "Distribute", assignments: [...given].map(([cardId, amount]) => ({ cardId, amount })) };
+    const given = new Map<string, number>();
+    for (let point = 0; point < due; point += 1) {
+      const wounds = (id: string) => (state.cards[id]?.damage ?? 0) + (given.get(id) ?? 0);
+      const target = heroes.filter((id) => (given.get(id) ?? 0) < assignableDamage(state, id, ctx.cards)).sort((a, b) => wounds(a) - wounds(b))[0];
+      if (!target) break;
+      given.set(target, (given.get(target) ?? 0) + 1);
     }
+    const spread = archeryAssignment(state, ctx, [...given.keys()]);
+    const placed = [...given.values()].reduce((sum, amount) => sum + amount, 0);
+    if (spread) return placed === due ? { type: "Distribute", assignments: [...given].map(([cardId, amount]) => ({ cardId, amount })) } : spread;
   }
   const claim = intents.find((intent) => intent.type === "Trigger" && /^110078:action:[13]$/.test(intent.effectId));
   if (claim?.type === "Trigger" && !keyClaimed(state)) return { type: "Trigger", cardId: claim.cardId, effectId: claim.effectId };

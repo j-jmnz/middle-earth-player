@@ -196,5 +196,23 @@
   "sha256": "8279db79c82f7b8b7b276f223109998ebc200573bf1e57ad04e35be6d388a9b5",
   "status": "agrees",
   "test": "src/campaign/simultaneous-responses.test.ts"
+ },
+ {
+  "id": "3.088",
+  "sha256": "cc4d0049973556d6fa49cd4ffdbd710c2aa476b4acac9373165804673a8ae64d",
+  "status": "agrees",
+  "test": "src/rules/combat/archery.test.ts"
+ },
+ {
+  "id": "3.132",
+  "sha256": "a57352f849f7922ae1ade0950be481427813daa166aa79ca6c7caba3392f17bb",
+  "status": "agrees",
+  "test": "src/rules/combat/archery.test.ts"
+ },
+ {
+  "id": "3.326",
+  "sha256": "97c8a5addf009070ab5f201fd39aaccc631ea3c913d27c10fb9811022f0ce2f4",
+  "status": "agrees",
+  "test": "src/campaign/player-cards/the-fate-of-wilderland.test.ts"
  }
 ]

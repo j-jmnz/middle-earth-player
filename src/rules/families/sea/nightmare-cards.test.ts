@@ -4,8 +4,8 @@ import { describe, expect, it } from "vitest";
 
 import type { Effect } from "../../../catalog/boundary.ts";
 import { ruleCause } from "../../core/cause.ts";
-import { archeryRecipients } from "../../combat/archery.ts";
-import { flagged, heldAmount, modifierActive } from "../../core/state.ts";
+import { archeryRecipients, archeryShares } from "../../combat/archery.ts";
+import { flagged, heldAmount, modifierActive, updateCard } from "../../core/state.ts";
 import { modifiedStat } from "../../core/keywords.ts";
 import { runInstruction } from "../../interpret/interpret.ts";
 import { placeQuestProgress, putOnStage } from "../../quest/quest.ts";
@@ -81,11 +81,18 @@ describe("the Cobas Haven Setup search (905301:A:2)", () => {
 });
 
 describe("City Under Siege (905306:A:1)", () => {
-  it("905306:A:1 while it is in the staging area archery damage must go to a Ship objective, and to any character when none can take it", () => {
+  it("905306:A:1 while it is in the staging area archery damage must go to a Ship objective, the excess lost, and to any character when none is in play", () => {
     const base = { play: ["11080"] } satisfies Layout;
     const cards = (made: ReturnType<typeof cobas>) => archeryRecipients(made.state, made.ctx.cards).map((id) => made.state.cards[id]?.code);
     const siege = tableFromLayout(COBAS, { ...base, staging: ["905306"] }, EXTRA);
     expect(cards(siege)).toEqual(["11080"]);
+    // "Must be applied" with no "if able": what the Ship cannot take is lost, it goes to no hero.
+    const ship = Object.values(siege.state.cards).find((card) => card.code === "11080")!;
+    const open = { ...siege.state, window: { kind: "archery" as const, total: 30 } };
+    const room = modifiedStat(open, ship, "hitPoints", siege.ctx.cards) - ship.damage;
+    expect(archeryShares(open, siege.ctx.cards, 30)).toEqual({ due: room, later: 0, lost: 30 - room, ships: true });
+    const full = updateCard(open, ship.id, { damage: room + ship.damage });
+    expect(archeryRecipients(full, siege.ctx.cards)).toEqual([]);
     const none = tableFromLayout(COBAS, { ...base }, EXTRA);
     expect(cards(none)).toEqual(expect.arrayContaining(["11080", "dh1", "dh2"]));
     const noShip = tableFromLayout(COBAS, { staging: ["905306"] }, EXTRA);

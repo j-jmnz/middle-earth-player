@@ -1,3 +1,4 @@
+import { archeryAssignment } from "./combat/archery-kit.ts";
 import { characters, legalAttackEnemies } from "../../src/rules/combat/combat.ts";
 import type { PlayerIntent } from "../../src/rules/core/intents.ts";
 import { legalIntents, legalTargets, type ReduceContext, type ScenarioState } from "../../src/rules/engine/reduce.ts";
@@ -121,7 +122,7 @@ export function archeryLeastDamaged(skip: (state: ScenarioState, id: string) => 
   return (state, ctx) => {
     if (state.window?.kind !== "archery") return null;
     const least = leastDamaged(state, legalTargets(state, { type: "Distribute" }, ctx).filter((id) => !skip(state, id)));
-    return least ? { type: "Distribute", assignments: [{ cardId: least, amount: state.window.total }] } : null;
+    return least ? archeryAssignment(state, ctx, [least]) : null;
   };
 }
 

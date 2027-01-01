@@ -112,6 +112,16 @@ function placeDamageHere(state: ScenarioState, assigned: string, amount: number,
   return next;
 }
 
+// The points a player may put on this card when they divide a total (rulings 3.088, 3.132 and 3.326: no over-assignment): its remaining hit points, and none on a card
+// that takes no damage from this effect (rr.cannot; the same bars as placeDamage's for damage that is not an attack's). A location takes no damage as a character does, so it has no such limit.
+export function assignableDamage(state: ScenarioState, id: string, cards: ReadonlyMap<string, PrintedCard>, sourceId?: string | null): number {
+  const instance = state.cards[id];
+  if (!instance || !inPlay(instance.zone)) return 0;
+  if (printedOf(cards, instance.code).type === "location") return Number.POSITIVE_INFINITY;
+  const barred = (flagged(state, id, "cannotTakeDamage") && !flagged(state, id, "losesNoDamage")) || flagged(state, id, "cannotTakeNonCombatDamage") || flagged(state, id, "cannotTakeNonQuestDamage") || damageBarred(state, id, "framework", sourceId);
+  return barred ? 0 : Math.max(0, modifiedStat(state, instance, "hitPoints", cards) - instance.damage);
+}
+
 // A character's destruction by damage waits while that damage is still being answered: its `damageDealt` event is queued, its
 // Responses are being offered, or one of them is resolving (rr.cancel: "cancel X damage just dealt").
 export function damageHeld(state: ScenarioState, id: string): boolean {

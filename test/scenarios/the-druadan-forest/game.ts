@@ -1,3 +1,4 @@
+import { archeryAssignment } from "../../harness/combat/archery-kit.ts";
 import type { Difficulty } from "../../../src/catalog/scenario-data.ts";
 import { legalIntents, legalTargets, type PlayerIntent, type ReduceContext, type ScenarioState } from "../../../src/rules/engine/reduce.ts";
 
@@ -88,7 +89,7 @@ export function archeryAnswer(state: ScenarioState, ctx: ReduceContext): PlayerI
   if (state.window?.kind !== "archery") return null;
   const targets = legalTargets(state, { type: "Distribute" }, ctx);
   const least = [...targets].sort((left, right) => (state.cards[left]?.damage ?? 0) - (state.cards[right]?.damage ?? 0))[0];
-  return least ? { type: "Distribute", assignments: [{ cardId: least, amount: state.window.total }] } : null;
+  return least ? archeryAssignment(state, ctx, [least]) : null;
 }
 
 /** In the defense window: the first ready character defends (the reserve is the last hero, so it may stay ready only if another may defend), else the least damaged hero takes the attack. Null outside the window. */

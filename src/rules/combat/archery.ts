@@ -5,13 +5,14 @@ import { archeryAssigned } from "../families/alep-standalone/mirror/events.ts";
 import type { EngineStep } from "../core/intents.ts";
 import { heldAmountByClass } from "../core/holder-classes.ts";
 import { hasTrait } from "../interpret/conditions.ts";
-import { modifiedStat, placeDamage } from "../core/keywords.ts";
+import { assignableDamage } from "../core/damage.ts";
+import { placeDamage } from "../core/keywords.ts";
 import { isAllyLike, printedOf, type PrintedCard } from "../core/printed.ts";
 import type { CardInstance, ScenarioState } from "../core/state.ts";
 import { flagged, heldAmount, livingSeats } from "../core/state.ts";
 import { inPlay } from "../core/zones.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
-import { archeryBattlegrounds, archeryFocused } from "../families/nightmare/heirs.ts";
+import { archeryBattlegrounds } from "../families/nightmare/heirs.ts";
 import { stagedCommitted } from "../families/pelargir/committed.ts";
 import { archeryCardsOf, archeryRecipient } from "../families/breaking/areas.ts";
 import { characters } from "./combat.ts";
@@ -49,8 +50,22 @@ export function archeryTotal(state: ScenarioState, cards: Cards, seat?: number):
   return Math.max(0, total);
 }
 
+type Assigned = readonly { cardId: string; amount: number }[];
+
+const assignedSoFar = (state: ScenarioState): Assigned => (state.window?.kind === "archery" ? (state.window.assigned ?? []) : []);
+
+// What archery may still put on this card: its hit points left, less what this archery has already assigned to it and not yet placed.
+export function archeryRoom(state: ScenarioState, cards: Cards, id: string): number {
+  return assignedSoFar(state).reduce((room, assignment) => (assignment.cardId === id ? room - assignment.amount : room), assignableDamage(state, id, cards));
+}
+
 // The characters archery damage may go to; once stages are separate, only the characters of the seat at that stage.
 export function archeryRecipients(state: ScenarioState, cards: Cards, seat?: number): string[] {
+  return pool(state, cards, seat).listed;
+}
+
+// `able`: every character, and Battleground location, that can take archery damage. `listed`: the ones the next assignment may name.
+function pool(state: ScenarioState, cards: Cards, seat: number | undefined): { able: string[]; listed: string[]; ships: boolean } {
   const ids: string[] = [];
   for (let index = 0; index < state.seatCount; index += 1) {
     const owner = state.seats[index];
@@ -59,62 +74,61 @@ export function archeryRecipients(state: ScenarioState, cards: Cards, seat?: num
   }
   // An ally objective committed from the staging area is a character in play too (05052:A:1, families/pelargir/committed.ts).
   ids.push(...stagedCommitted(state, seat));
+  // A character with no room left, or one that cannot take the damage, takes none (ruling 3.088): the "if able" rules below read the ones that can.
+  const able = ids.filter((id) => archeryRoom(state, cards, id) > 0);
   // The Battleground locations take archery damage too while a card says so (Southron Mounted Archer, 902102:A:2, families/nightmare/heirs.ts).
   const battlegrounds = archeryBattlegrounds(state, cards);
   // "Archery damage must be assigned to allies, if able" (143058:A:2).
   const toAllies = state.modifiers.length > 0 && flagged(state, "table", "archeryToAllies");
-  const allies = toAllies ? ids.filter((id) => isAllyLike(printedOf(cards, state.cards[id]?.code ?? ""))) : [];
-  if (allies.length > 0) return [...allies, ...battlegrounds];
-  // "Damage from the archery keyword must be applied to Ship objectives" (905306:A:1): to a Ship objective when one can take it, to any character otherwise.
+  const allies = toAllies ? able.filter((id) => isAllyLike(printedOf(cards, state.cards[id]?.code ?? ""))) : [];
+  const every = [...able, ...battlegrounds];
+  if (allies.length > 0) return { able: every, listed: [...allies, ...battlegrounds], ships: false };
+  // "Damage from the archery keyword must be applied to Ship objectives" (905306:A:1) says no "if able": while a Ship objective is in play only Ships take it, and what they cannot take is lost.
   const toShips = state.modifiers.length > 0 && flagged(state, "table", "archeryToShips");
-  const ships = toShips ? ids.filter((id) => printedOf(cards, state.cards[id]?.code ?? "").ship === "objective") : [];
-  if (ships.length > 0) return [...ships, ...battlegrounds];
-  return [...ids, ...battlegrounds];
+  const isShip = (id: string) => printedOf(cards, state.cards[id]?.code ?? "").ship === "objective";
+  if (toShips && ids.some(isShip)) {
+    const ships = [...able.filter(isShip), ...battlegrounds];
+    return { able: ships, listed: ships, ships: true };
+  }
+  return { able: every, listed: every, ships: false };
 }
 
-// An assignment is dealt as one amount on its character (mec109.archery, hon.archery), in the order the player gave. The points not yet dealt are the player's to assign again, so the window opens again with them,
-// when a later assignment's character has left play or may no longer take archery damage (an ally destroyed by an earlier one, with `archeryToAllies` holding: 06043:B:1), and when an ally that must take
-// the damage first (`archeryToAllies`) would be destroyed with points over: those go to the next character that can take them.
+// The damage one archery assignment names (`due`): the archery total, less what no listed recipient has a hit point for (rulings 3.088, 3.326). Of the rest, `later`
+// goes on to the characters an "if able" rule leaves for a next assignment and `lost` is more than any of them can take. `ships`: only Ship objectives may take it.
+export function archeryShares(state: ScenarioState, cards: Cards, total: number, seat?: number): { due: number; later: number; lost: number; ships: boolean } {
+  const { able, listed, ships } = pool(state, cards, seat);
+  const fits = (ids: readonly string[]) => Math.min(total, ids.reduce((sum, id) => sum + archeryRoom(state, cards, id), 0));
+  const due = fits(listed);
+  const all = fits(able);
+  return { due, later: all - due, lost: total - all, ships };
+}
+
+// Archery damage is applied simultaneously (ruling 3.088): nothing is placed until the whole total is divided, so no Response and no cancel acts between two parts of it. While a
+// character an "if able" rule left out has room (the heroes, once the allies are full: 143058:A:2, 06043:B:1), the window keeps this part as assigned and asks for the rest; else all of it is placed, in the order the
+// player gave, and the rest is lost.
 export function assignArchery(
   state: ScenarioState,
-  assignments: readonly { cardId: string; amount: number }[],
+  assignments: Assigned,
   ctx: ReduceContext,
   steps: EngineStep[],
 ): ScenarioState {
-  const seat = state.window?.kind === "archery" ? state.window.seat : undefined;
-  const total = assignments.reduce((sum, assignment) => sum + Math.max(0, assignment.amount), 0);
-  const allies = state.modifiers.length > 0 && flagged(state, "table", "archeryToAllies");
+  const window = state.window?.kind === "archery" ? state.window : undefined;
+  const seat = window?.seat;
+  const given = assignments.filter((assignment) => assignment.amount > 0);
+  const assigned = [...(window?.assigned ?? []), ...given];
+  const left = (window?.total ?? 0) - given.reduce((sum, assignment) => sum + assignment.amount, 0);
+  if (left > 0) {
+    const open = { ...state, window: { kind: "archery" as const, total: left, assigned, ...(seat != null ? { seat } : {}) } };
+    if (archeryRecipients(open, ctx.cards, seat).length > 0) return open;
+  }
   let next = state;
-  let dealt = 0;
-  let stopped = false;
   // Shared engine: The Mirror of Galadriel's Commander hears the archery damage each player assigned to their characters (alep-standalone/mirror/events.ts).
   const bySeat = new Map<number, number>();
-  for (const assignment of assignments) {
-    if (assignment.amount <= 0) continue;
-    if (stopped || (dealt > 0 && !canTakeArchery(next, ctx.cards, assignment.cardId, seat))) {
-      stopped = true;
-      continue;
-    }
-    const instance = next.cards[assignment.cardId];
-    const room = instance ? modifiedStat(next, instance, "hitPoints", ctx.cards) - instance.damage : assignment.amount;
-    // `archeryFocus` (Ithilien Overlook, 902005:A:2): the character takes the damage until it is destroyed, the points over are assigned again.
-    const amount = (allies || archeryFocused(state)) && room > 0 ? Math.min(assignment.amount, room) : assignment.amount;
-    next = placeDamage(next, assignment.cardId, amount, ctx.cards, steps, "framework", ruleCause("mec109.archery"));
-    dealt += amount;
-    if (state.mirror && instance?.controller != null) bySeat.set(instance.controller, (bySeat.get(instance.controller) ?? 0) + amount);
-    if (amount < assignment.amount) stopped = true;
+  for (const assignment of assigned) {
+    const controller = next.cards[assignment.cardId]?.controller;
+    next = placeDamage(next, assignment.cardId, assignment.amount, ctx.cards, steps, "framework", ruleCause("mec109.archery"));
+    if (state.mirror && controller != null) bySeat.set(controller, (bySeat.get(controller) ?? 0) + assignment.amount);
   }
-  const left = total - dealt;
   if (state.mirror) next = archeryAssigned(next, bySeat);
-  if (left > 0 && archeryRecipients(next, ctx.cards, seat).length > 0) return { ...next, window: { kind: "archery", total: left, ...(seat != null ? { seat } : {}) } };
   return { ...next, window: null };
-}
-
-// Whether archery damage may go on this character now (a seat's own archery window, or the one window of all seats): it is a recipient and its damage is short of its hit points (a lethal wound a Response may still cancel leaves it in play).
-function canTakeArchery(state: ScenarioState, cards: Cards, id: string, seat: number | undefined): boolean {
-  const instance = state.cards[id];
-  if (!instance || !archeryRecipients(state, cards, seat).includes(id)) return false;
-  // A Battleground location has no hit points: it takes archery damage while the flag holds (families/nightmare/heirs.ts).
-  if (printedOf(cards, instance.code).type === "location") return true;
-  return instance.damage < modifiedStat(state, instance, "hitPoints", cards);
 }

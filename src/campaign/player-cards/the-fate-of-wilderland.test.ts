@@ -27,6 +27,7 @@ const GREEN_HILL = "141036";
 const RADAGAST = "19145";
 const RAVEN = "19146";
 const HOUND = "19148";
+const GUARD = "10004";
 const SHIRRIFF = "19150";
 const SHIRT = "19152";
 const STAFF = "19154";
@@ -47,7 +48,7 @@ const table = playerTableFor(() => base);
 
 beforeAll(async () => {
   const starter = await starterBase();
-  const cards = new Map([...starter.cards, ...(await loadPrinted([ARAGORN, GIMLI, EOWYN, CRAWLING, GREEN_HILL, RADAGAST, RAVEN, HOUND, SHIRRIFF, SHIRT, STAFF]))]);
+  const cards = new Map([...starter.cards, ...(await loadPrinted([ARAGORN, GIMLI, EOWYN, CRAWLING, GREEN_HILL, RADAGAST, RAVEN, HOUND, SHIRRIFF, SHIRT, STAFF, GUARD]))]);
   cards.set(HAWK, definePrinted({ code: HAWK, name: "Hawk", type: "ally", traits: ["Creature", "Eagle"], sphere: "tactics", cost: 2, willpower: 1, attack: 1, defense: 1, health: 1 }));
   cards.set(WARG, definePrinted({ code: WARG, name: "Warg", type: "enemy", traits: ["Creature"], threat: 1, engagementCost: 40, attack: 1, defense: 1, health: 3 }));
   cards.set(BEAST, definePrinted({ code: BEAST, name: "Beast", type: "enemy", traits: ["Creature"], isUnique: true, threat: 1, engagementCost: 40, attack: 1, defense: 1, health: 3 }));
@@ -159,6 +160,38 @@ describe("Loyal Hound (19148:A:1)", () => {
     const tab = table(effects, { heroes: [{ code: ARAGORN, seat: 0 }], allies: [{ code: HOUND, seat: 0 }, { code: ALLY, seat: 0 }], hand: [{ code: PLAIN, seat: 0 }] });
     expect(hosts(tab, idsOf(tab, PLAIN))).not.toContain(idsOf(tab, HOUND));
     expect(hosts(tab, idsOf(tab, PLAIN))).toContain(idsOf(tab, ALLY));
+  });
+});
+
+describe("Loyal Hound and archery (19148:A:2, ruling 3.326)", () => {
+  // Archery is assigned first, no more than a character's hit points to each, and the Hound's Response cancels damage already assigned to a hero.
+  it("3.326 takes no more on the hero than its hit points, then the Hound cancels 2 of them", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: ARAGORN, seat: 0 }], allies: [{ code: HOUND, seat: 0 }] });
+    const [hero, hound] = [idsOf(tab, ARAGORN), idsOf(tab, HOUND)];
+    const hurt = updateCard(tab.state, hero, { damage: stat(tab.state, tab, hero, "hitPoints") - 2 });
+    // The engine holds a lethal wound while a card can answer damage (`holdLethal`), as it does between two intents of a game.
+    const open = { ...hurt, holdLethal: true as const, window: { kind: "archery" as const, total: 3 } };
+    expect(refusal(open, { type: "Distribute", assignments: [{ cardId: hero, amount: 3 }] }, tab.ctx)).not.toBeNull();
+    let run = sendUnledgered(begin(open), { type: "Distribute", assignments: [{ cardId: hero, amount: 2 }, { cardId: hound, amount: 1 }] }, tab.ctx);
+    expect(triggers(run.state, tab)).toContain("19148:response:1");
+    run = sendUnledgered(run, { type: "Trigger", cardId: hound, effectId: "19148:response:1" }, tab.ctx);
+    expect(run.state.cards[hound]?.zone).toBe("discard");
+    expect(run.state.cards[hero]).toMatchObject({ zone: "heroes", damage: stat(tab.state, tab, hero, "hitPoints") - 2 });
+  });
+
+  it("3.088 with archery to allies first, Honour Guard's cancel on itself brings no second assignment on it (10004:A:1)", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: ARAGORN, seat: 0 }], allies: [{ code: HOUND, seat: 0 }, { code: GUARD, seat: 0 }] });
+    const [hero, hound, guard] = [idsOf(tab, ARAGORN), idsOf(tab, HOUND), idsOf(tab, GUARD)];
+    const open = { ...tab.state, holdLethal: true as const, window: { kind: "archery" as const, total: 7 }, modifiers: [...tab.state.modifiers, { instanceId: "table", sourceId: "table", stat: "archeryToAllies" as const, amount: 1, until: "endOfRound" as const }] };
+    let run = sendUnledgered(begin(open), { type: "Distribute", assignments: [{ cardId: hound, amount: 2 }, { cardId: guard, amount: 3 }] }, tab.ctx);
+    expect(run.state.cards[guard]?.damage).toBe(0);
+    run = sendUnledgered(run, { type: "Distribute", assignments: [{ cardId: hero, amount: 2 }] }, tab.ctx);
+    // The Response windows of the three damaged cards open one after the other: the hero's first, passed, then Honour Guard's own.
+    run = sendUnledgered(run, { type: "Pass" }, tab.ctx);
+    run = sendUnledgered(run, { type: "Trigger", cardId: guard, effectId: "10004:response:1" }, tab.ctx);
+    expect(run.state.window?.kind).not.toBe("archery");
+    expect(run.state.cards[guard]).toMatchObject({ zone: "play", damage: 2 });
+    expect(run.state.cards[hero]?.damage).toBe(2);
   });
 });
 

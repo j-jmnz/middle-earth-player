@@ -4,6 +4,7 @@ import { legalIntents, legalTargets, mustCommitMissing, reduce, type LegalIntent
 import type { StartScenario } from "../../src/rules/setup/setup.ts";
 
 import { nextIntent } from "../../test/harness/auto-player.ts";
+import { archeryAssignment } from "../../test/harness/combat/archery-kit.ts";
 import { idleWatcher, type IdleHit } from "./idle.ts";
 import { dice, playIntent, seedOf, triggerIntent, type Dice } from "./policy.ts";
 import { encounterStart, kept, type EncounterWorld, type Profile } from "./encounter-world.ts";
@@ -42,7 +43,6 @@ const PROFILES: readonly Profile[] = ["strong", "weak", "brittle", "tense", "ste
 export type GameProblem = { game: number; seed: number; profile: Profile; seats: 1 | 2; step: number; round: number; window: string | null; intent: PlayerIntent | null; message: string };
 export type GameSummary = { game: number; seed: number; profile: Profile; seats: 1 | 2; steps: number; rounds: number; ended: "lost" | "won" | "problem"; lossReason: string | null; problem: GameProblem | null; idle: readonly IdleHit[] };
 
-type Offered<T extends LegalIntent["type"]> = Extract<LegalIntent, { type: T }>;
 
 function pickOne<T>(roll: Dice, items: readonly T[]): T | undefined {
   return roll.pick(items);
@@ -123,7 +123,8 @@ function complete(state: ScenarioState, ctx: ReduceContext, offer: LegalIntent, 
     }
     case "Distribute": {
       const cardId = pickOne(roll, legalTargets(state, { type: "Distribute" }, ctx));
-      return cardId ? { type: "Distribute", assignments: [{ cardId, amount: (offer as Offered<"Distribute">).total }] } : null;
+      // No character takes more than the hit points it has left, so what the picked one cannot hold goes on the others.
+      return cardId ? archeryAssignment(state, ctx, [cardId]) : null;
     }
   }
 }
