@@ -2,7 +2,7 @@ import { mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync } from "nod
 import { tmpdir } from "node:os";
 import path from "node:path";
 
-import { afterEach, describe, expect, it } from "vitest";
+import { afterEach, describe, expect, it, vi } from "vitest";
 
 import { createLog } from "../../log.ts";
 import { sha256, type SourceFile, type SourceRecord } from "../sources/fetch.ts";
@@ -160,6 +160,28 @@ describe("asset mirror commands", () => {
     const pin = (name: string, url: string) => ({ file: { path: name, url, sha256: name, bytes: 1 } });
     const pins = [pin("pictures/1.A.jpg", "https://example.test/1.jpg"), pin("pictures/2.A.jpg", "https://example.test/book.pdf#page=2")];
     expect(notPushed(pins, ["pictures/1.A.jpg", "pictures/2.A.jpg"])).toEqual(["pictures/1.A.jpg"]);
+  });
+
+  it("pushes a Drive folder's listing the cache holds, and does not require or fetch one it misses", async () => {
+    const at = dirs();
+    const listing = { ...file("pictures/jvzijp.json", "the list"), url: "https://drive.google.com/drive/folders/abc" };
+    const picture = file("pictures/1.A.jpg", "picture one");
+    const pins = cachedPins({ pictures: record("pictures", [listing, picture]) }, [], at);
+    const fetched: string[] = [];
+    const fetchSource = (url: string) => (fetched.push(url), Promise.reject(new Error(`GET ${url} answered 404`)));
+    const lines = vi.spyOn(log, "info");
+    const { absent } = await pushPins(memoryMirror(), pins, log, { waits: [], fetchSource });
+    // The picture still fails --strict; the listing does not, and one line says so.
+    expect(absent).toEqual(["pictures/1.A.jpg", "pictures/jvzijp.json"]);
+    expect(notPushed(pins, absent)).toEqual(["pictures/1.A.jpg"]);
+    expect(fetched).toEqual([picture.url]);
+    expect(lines.mock.calls.map(([line]) => line).filter((line) => line.includes("Drive folder"))).toEqual([expect.stringContaining("pictures/jvzijp.json not pushed and not needed")]);
+    lines.mockRestore();
+
+    writeFileSync(path.join(at.pictures, "jvzijp.json"), "the list");
+    const mirror = memoryMirror();
+    await pushPins(mirror, pins, log, { waits: [] });
+    expect(mirror.objects.get(listing.sha256)).toEqual(bytesOf("the list"));
   });
 
   it("with --fetch, downloads a pin the cache misses from its URL, keeps it and pushes it, and skips bytes that are not the pin", async () => {
