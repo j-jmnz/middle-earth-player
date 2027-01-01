@@ -9,7 +9,11 @@ import { crowdedTable } from "../../layout/crowded-table.ts";
 import { tableLayout, type CardSlot } from "../../layout/layout.ts";
 
 // `__DEV__` is React Native's global, which the library reads. The hooks run once, as a first render runs them.
-vi.hoisted(() => void vi.stubGlobal("__DEV__", false));
+// The gestures bind React and the clocks when they load, so they load fresh here and leave no copy to the worker's next file.
+vi.hoisted(() => {
+  vi.stubGlobal("__DEV__", false);
+  vi.resetModules();
+});
 vi.mock("react", async (real) => ({
   ...(await real<object>()),
   useMemo: (make: () => unknown) => make(),
@@ -121,7 +125,10 @@ async function hold(gesturesOf: typeof usePhoneGestures, at: { x: number; y: num
 
 afterEach(() => void vi.useRealTimers());
 // The page is stubbed once for the file, so it goes when the file ends: a worker runs the next file with the same globals.
-afterAll(() => void vi.unstubAllGlobals());
+afterAll(() => {
+  vi.unstubAllGlobals();
+  vi.resetModules();
+});
 
 describe("a hold on the web", () => {
   // The report goes at 350 ms, when the hold takes the press from the drag, and not at the touch, where the scrub is refused.
