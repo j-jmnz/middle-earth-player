@@ -378,6 +378,11 @@ msgstr "The account server took too long to answer. Try again."
 msgid "acctRefuseRateLimitedMin"
 msgstr "You did that too often. Try again in {minutes} min."
 
+#. values: hours: number
+#. js-lingui-explicit-id
+msgid "acctRefuseRateLimitedHour"
+msgstr "You did that too often. Try again in {hours} h."
+
 #. js-lingui-explicit-id
 msgid "acctRefuseRateLimited"
 msgstr "You did that too often. Try again later."

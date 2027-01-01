@@ -28,6 +28,7 @@ None of these sources publishes a license for its data, so the data is used as p
 | [DragnCards LotR LCG plugin](https://github.com/seastan/dragncards-lotrlcg-plugin) by seastan             | Card database, scenario lists, pre-built decks, game steps, token and card-back images            | `data/raw/dragncards/`, `data/raw/icons/dragncards/` |
 | [Fantasy Flight Games](https://www.fantasyflightgames.com/en/the-lord-of-the-rings-the-card-game/)        | Rules PDFs, print-and-play cards, the icon font in the Dream-chaser rulebook (`mec111-icons.ttf`) | `data/raw/icons/`, `.cache/`                         |
 | JvZijp's enhanced proxies and u/LepcisMagna's scans on [lotr.cardgame.tools](https://lotr.cardgame.tools) | Card pictures                                                                                     | `.cache/`                                            |
+| [Susurros del Bosque Viejo](https://susurrosdelbosqueviejo.com)                                          | Spanish card names, traits and texts                                                              | `data/raw/spanish/`, `.cache/`                       |
 | A community Google Drive folder                                                                           | Nightmare deck pictures and card lists                                                            | `data/raw/nightmare/`, `.cache/`                     |
 
 Every source is pinned by URL and sha256 in `data/sources.json`.

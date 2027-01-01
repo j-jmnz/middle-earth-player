@@ -3,7 +3,7 @@
 // nothing it holds changed. No React here, and every outside thing (the socket, the copy's table, the clocks, the app's foreground) is given. Pure TypeScript: `src/screens/online/` wires it.
 import type { ScenarioState } from "../../../rules/engine/reduce.ts";
 import type { ArmedKind, CardPhrase, RoomView, Seat, Spot, Thanks, ViewSignal, Watcher } from "../protocol/index.ts";
-import { canAct, canCloseDealt, canHandOver, canSendSeat, canUndo, createLink, decisionCue, faultReport, reportTooLarge, statusOf, whyNot, type FaultReport, type Input, type DecisionCue, type Link, type Move, type OpenSocket, type Session, type Status, type StoredCopy } from "../session/index.ts";
+import { canAct, canCloseDealt, canHandOver, canSendSeat, canUndo, createLink, decisionCue, faultReport, reportTooLarge, statusOf, whyNot, type FaultReport, type Input, type DecisionCue, type FailedTries, type Link, type Move, type OpenSocket, type Session, type Status, type StoredCopy } from "../session/index.ts";
 
 import { createScheduler, type Scheduler } from "./scheduler.ts";
 import { createChat, type ChatStore } from "./chat.ts";
@@ -53,6 +53,8 @@ export interface OnlineSnapshot {
   canClose: boolean;
   /** When the link connects again after a lost socket (ms, the store's clock), or null while no try is waiting. */
   retryAt: number | null;
+  /** The tries to connect that failed in a row and why the last one did (`FailedTries`), or null while none failed. */
+  failed: FailedTries | null;
   /** The last log number the session applied: what the device shows once the table is in view (`src/screens/online/since/`). */
   applied: number;
 }
@@ -179,6 +181,7 @@ export function createOnlineStore(deps: StoreDeps): OnlineStore {
       canSendSeat: canSendSeat(session),
       canClose: canCloseDealt(session),
       retryAt: link.retryAt,
+      failed: link.failed,
       applied: session.applied,
     };
     const same = previous !== null && (Object.keys(next) as (keyof OnlineSnapshot)[]).every((key) => next[key] === previous[key]);

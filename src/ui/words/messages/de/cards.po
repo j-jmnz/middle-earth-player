@@ -277,6 +277,54 @@ msgid "plMotkHeroes"
 msgstr "MotK-Helden"
 
 #. js-lingui-explicit-id
+msgid "plTypeEnemy"
+msgstr "Gegner"
+
+#. js-lingui-explicit-id
+msgid "plTypeLocation"
+msgstr "Ort"
+
+#. js-lingui-explicit-id
+msgid "plTypeTreachery"
+msgstr "Verrat"
+
+#. js-lingui-explicit-id
+msgid "plTypeQuest"
+msgstr "Abenteuer"
+
+#. js-lingui-explicit-id
+msgid "plTypeEncounterSideQuest"
+msgstr "Nebenabenteuer"
+
+#. js-lingui-explicit-id
+msgid "plTypeCampaign"
+msgstr "Kampagne"
+
+#. js-lingui-explicit-id
+msgid "plTypeTreasure"
+msgstr "Schatz"
+
+#. js-lingui-explicit-id
+msgid "plTypeQuestObjective"
+msgstr "Ziel"
+
+#. js-lingui-explicit-id
+msgid "plTypeObjectiveAlly"
+msgstr "Ziel-Verbündeter"
+
+#. js-lingui-explicit-id
+msgid "plTypeObjectiveHero"
+msgstr "Ziel-Held"
+
+#. js-lingui-explicit-id
+msgid "plTypeObjectiveLocation"
+msgstr "Ziel-Ort"
+
+#. js-lingui-explicit-id
+msgid "cardTextInEnglish"
+msgstr "Text auf Englisch"
+
+#. js-lingui-explicit-id
 msgid "plSideA"
 msgstr "Seite A"
 

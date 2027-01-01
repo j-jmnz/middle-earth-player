@@ -1658,6 +1658,214 @@
     "sideboard": []
   },
   {
+    "id": "stealth-and-steadfastness",
+    "name": "Stealth and Steadfastness",
+    "group": "Saga Expansions",
+    "productName": "The Fellowship of the Ring Saga Expansion",
+    "source": "mec109.starter-stealth",
+    "heroes": [
+      "141002",
+      "141003",
+      "141004"
+    ],
+    "cards": [
+      {
+        "code": "141006",
+        "count": 3
+      },
+      {
+        "code": "142004",
+        "count": 2
+      },
+      {
+        "code": "01014",
+        "count": 2
+      },
+      {
+        "code": "01028",
+        "count": 2
+      },
+      {
+        "code": "01031",
+        "count": 2
+      },
+      {
+        "code": "01059",
+        "count": 3
+      },
+      {
+        "code": "01060",
+        "count": 2
+      },
+      {
+        "code": "01062",
+        "count": 2
+      },
+      {
+        "code": "01073",
+        "count": 3
+      },
+      {
+        "code": "141013",
+        "count": 3
+      },
+      {
+        "code": "141014",
+        "count": 3
+      },
+      {
+        "code": "141016",
+        "count": 3
+      },
+      {
+        "code": "01026",
+        "count": 1
+      },
+      {
+        "code": "01027",
+        "count": 1
+      },
+      {
+        "code": "01042",
+        "count": 1
+      },
+      {
+        "code": "141009",
+        "count": 2
+      },
+      {
+        "code": "141012",
+        "count": 3
+      },
+      {
+        "code": "01020",
+        "count": 2
+      },
+      {
+        "code": "01021",
+        "count": 2
+      },
+      {
+        "code": "01023",
+        "count": 3
+      },
+      {
+        "code": "01034",
+        "count": 3
+      },
+      {
+        "code": "01035",
+        "count": 2
+      }
+    ],
+    "sideboard": [],
+    "note": "When this deck and Wisdom and Wizardry are played together, replace the three copies of Gandalf with three copies of Elrond."
+  },
+  {
+    "id": "wisdom-and-wizardry",
+    "name": "Wisdom and Wizardry",
+    "group": "Saga Expansions",
+    "productName": "The Fellowship of the Ring Saga Expansion",
+    "source": "mec109.starter-wisdom",
+    "heroes": [
+      "142002",
+      "01002",
+      "01007"
+    ],
+    "cards": [
+      {
+        "code": "142003",
+        "count": 3
+      },
+      {
+        "code": "142006",
+        "count": 3
+      },
+      {
+        "code": "01014",
+        "count": 1
+      },
+      {
+        "code": "01016",
+        "count": 3
+      },
+      {
+        "code": "01043",
+        "count": 3
+      },
+      {
+        "code": "01045",
+        "count": 3
+      },
+      {
+        "code": "142008",
+        "count": 3
+      },
+      {
+        "code": "142009",
+        "count": 3
+      },
+      {
+        "code": "142010",
+        "count": 2
+      },
+      {
+        "code": "01026",
+        "count": 2
+      },
+      {
+        "code": "01027",
+        "count": 1
+      },
+      {
+        "code": "01057",
+        "count": 3
+      },
+      {
+        "code": "142007",
+        "count": 3
+      },
+      {
+        "code": "01020",
+        "count": 1
+      },
+      {
+        "code": "01021",
+        "count": 1
+      },
+      {
+        "code": "01024",
+        "count": 2
+      },
+      {
+        "code": "01025",
+        "count": 1
+      },
+      {
+        "code": "01046",
+        "count": 1
+      },
+      {
+        "code": "01048",
+        "count": 3
+      },
+      {
+        "code": "01050",
+        "count": 3
+      },
+      {
+        "code": "01051",
+        "count": 3
+      },
+      {
+        "code": "01053",
+        "count": 2
+      }
+    ],
+    "sideboard": [],
+    "note": "When this deck and Stealth and Steadfastness are played together, replace the three copies of Gandalf in Stealth and Steadfastness with three copies of Elrond."
+  },
+  {
     "id": "ents-and-friends",
     "name": "Ents and Friends",
     "group": "Saga Expansions",

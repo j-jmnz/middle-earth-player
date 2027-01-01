@@ -182,7 +182,7 @@ msgstr "{theme} · Texto {scaleLower} · Títulos {carved, select, true {tallado
 
 #. js-lingui-explicit-id
 msgid "summaryLanguage"
-msgstr "Menús: {menus}{pictures, select, null {} other { · Imágenes: {pictures}}}"
+msgstr "Menús: {menus}{text, select, null {} other { · Texto: {text}}}{pictures, select, null {} other { · Imágenes: {pictures}}}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"
@@ -361,12 +361,16 @@ msgid "spanishCredits"
 msgstr "Imágenes de cartas en español: preparadas por Wilk y de Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), e imágenes propias de A Long-extended Party (alongextendedparty.com), servidas desde ringsplayer.app."
 
 #. js-lingui-explicit-id
+msgid "spanishTextCredits"
+msgstr "Textos de cartas en español: de Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), revisados con los archivos de texto de Wilk."
+
+#. js-lingui-explicit-id
 msgid "germanCredits"
 msgstr "Imágenes de cartas en alemán: fotos del HdR-LCG Wiki (hdr-lcg.fandom.com/de), servidas desde ringsplayer.app."
 
 #. js-lingui-explicit-id
 msgid "languageCreditsTitle"
-msgstr "Créditos de las imágenes"
+msgstr "Créditos"
 
 #. js-lingui-explicit-id
 msgid "thisAppTitle"

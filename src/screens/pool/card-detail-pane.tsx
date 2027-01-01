@@ -11,18 +11,18 @@ import { CardSideSwitch, useCardSide } from "./card-side";
 
 export function CardDetailPane({ code, width }: { code: string; width: number }) {
   const row = useCardRow(code);
-  const { twoSided, side, setSide, shown, picture } = useCardSide(row, "A");
+  const { twoSided, side, setSide, shown, words, picture } = useCardSide(row, "A");
   const s = useUiScale();
   const w = useWords();
   if (!row || !shown) return <Text className="text-body text-muted">{w.plNotInCatalog({ code })}</Text>;
   return (
     <View testID="card-detail-pane">
-      {picture.preview && picture.intrinsic ? <CardPicture row={shown} preview={picture.preview} intrinsic={picture.intrinsic} width={Math.min(width - 32 * s, 260 * s)} /> : null}
+      {picture.preview && picture.intrinsic ? <CardPicture row={words ? { ...shown, name: words.name } : shown} preview={picture.preview} intrinsic={picture.intrinsic} width={Math.min(width - 32 * s, 260 * s)} /> : null}
       <View className="mt-5">
         {twoSided ? <CardSideSwitch side={side} onSide={setSide} /> : null}
-        <CardName row={shown} size={24} />
+        <CardName row={shown} words={words} size={24} />
       </View>
-      <CardFacts row={shown} noteUnapplied={side === "A"} />
+      <CardFacts row={shown} words={words} noteUnapplied={side === "A"} />
       <DeckUse code={row.code} />
     </View>
   );
