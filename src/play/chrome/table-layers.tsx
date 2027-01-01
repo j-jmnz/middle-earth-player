@@ -51,7 +51,7 @@ import { useReaderMode, useScreenReader } from "../../ui/screen-reader.ts";
 import { hidesFace, PILE_WORDS, pileIds, type PileId } from "../store/selectors.ts";
 import type { Sheet, SheetNames } from "../choice/sheet-types.ts";
 import { SpotlightScrim } from "../spotlight/scrim.tsx";
-import type { ReduceContext, TableStore } from "../store/store.ts";
+import type { ReduceContext, ScenarioState, TableStore } from "../store/store.ts";
 import type { PictureSource } from "../canvas/table-canvas-types.ts";
 import { victoryPointsOf } from "../../rules/core/printed-stat.ts";
 import { settingsPanelWidth } from "./settings-panel-width.ts";
@@ -181,11 +181,10 @@ function DeckTopReading({ store, ctx, deck, seat, owner, names, nameOf, picture,
   return <DeckTop title={deck === "deck" ? w.deckTopPlayer : w.deckTopEncounter} owner={owner} cards={cards} below={size - cards.length} onRead={onRead} onList={onList} onClose={onClose} />;
 }
 
-// The cards that make up the staging threat the quest meter draws (threat-sources.ts), each with the Threat it adds. A card the table hides
-// the face of is not named.
-function ThreatSourceReading({ store, ctx, names, picture, onRead, onClose }: { store: TableStore; ctx: ReduceContext; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
+// The cards that make up the staging threat the quest meter draws (threat-sources.ts), each with the Threat it adds. `game` is the table
+// the meter reads: with the picks for the quest committed (choice/commit-picks.ts). A card the table hides the face of is not named.
+function ThreatSourceReading({ game, ctx, names, picture, onRead, onClose }: { game: ScenarioState; ctx: ReduceContext; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
   const w = useWords();
-  const game = useStore(store, (state) => state.game);
   const read = threatSourcesOf(game, ctx);
   const cards = read.sources.map((source) => {
     const card = game.cards[source.id];
@@ -397,7 +396,7 @@ export function TableLayers({
         {held?.kind === "deckList" ? <DeckListReading store={store} ctx={ctx} deck={held.deck} seat={seat} owner={owner} nameOf={nameOf} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "deckTop" ? <DeckTopReading store={store} ctx={ctx} deck={held.deck} seat={seat} owner={owner} names={names} nameOf={nameOf} picture={picture} onRead={onPreview} onList={() => onReading({ kind: "deckList", deck: held.deck, known: true, seat: held.seat })} onClose={close} /> : null}
         {held?.kind === "setAside" ? <SetAsideReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
-        {held?.kind === "stagingThreat" ? <ThreatSourceReading store={store} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
+        {held?.kind === "stagingThreat" ? <ThreatSourceReading game={choice.committed} ctx={ctx} names={names} picture={picture} onRead={onPreview} onClose={close} /> : null}
         {held?.kind === "log" ? <LogReading store={store} log={log} latest={held.latest === true} wide={logFrame.wide} onClose={close} /> : null}
         {held?.kind === "threat" ? <ThreatReading store={store} ctx={ctx} names={names} seat={held.seat} onClose={close} /> : null}
         {held?.kind === "dial" ? <DialReading store={store} ctx={ctx} nameOf={nameOf} id={held.id} choice={choice} onRead={onPreview} onClose={close} /> : null}

@@ -5,6 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "zustand";
 
 import { actionsSheet, commitSheet, playSheet, windowSheet } from "./bar-sheets.ts";
+import { useCommitReadout } from "./use-commit-readout.ts";
 import type { BeatStore } from "../store/beat-store.ts";
 import { tickSent } from "../../ui/haptics.ts";
 import { refusedFeedback } from "../../ui/sound/feedback.ts";
@@ -20,7 +21,7 @@ import { turnPause } from "./dock/turn-pause.ts";
 import { useAutoAnswer, useLastMove, useGuide, useSettle } from "./table-hooks.ts";
 import { tableSettings, toggleAlways } from "../../ui/table-settings.ts";
 import type { Moment } from "../store/outcome.ts";
-import { readoutFor, type Readout } from "../readouts/readout.ts";
+import type { Readout } from "../readouts/readout.ts";
 import { useReaderMode, useScreenReader } from "../../ui/screen-reader.ts";
 import { hidesFace, actingSeat, isDead, isLooked } from "../store/selectors.ts";
 import { stackHost } from "../readouts/against-the-shadow/stewards-fear.ts";
@@ -73,6 +74,7 @@ export type TableChoice = PreviewUse & { other: OtherChoice | null } & {
   // The limit a commit holds, with the count picked, as its own line on the tray (commit-limit.ts).
   limitLine: string | null;
   readout: Readout | null;
+  committed: ScenarioState; // The table with the characters picked for the quest committed (use-commit-readout.ts).
   highlight: TableHighlight;
   // What the reader table needs besides the highlight; null with no phone screen reader on, so the canvas gets nothing new.
   readerSeed: ReaderSeed | null;
@@ -209,7 +211,7 @@ export function useTableChoice({
   const reason = useMemo(() => (live ? null : reasonFor(pauseReason({ game, sheet, legal, settings, off, w }), w)), [live, game, sheet, legal, settings, off, w]);
   const free = useMemo(() => new Set(sheet.kind === "trigger" && game.window?.kind === "response" ? sheet.options.filter((item) => isFreeResponse(effectById(ctx, item.effectId))).map((item) => item.effectId) : []), [sheet, game, ctx]);
   const plainDock = dockFor(sheet, choice, table, { overlay: live != null, passLegal, surface: panelOpen || hold ? "panel" : "table", single, stopPass, stopWord, free, quiet: hold || (!guideOn && !reader), w });
-  const readout = useMemo(() => readoutFor(game, ctx, sheet, choice, names.card), [game, ctx, sheet, choice, names]);
+  const read = useCommitReadout(game, ctx, sheet, choice, names);
   // The canvas's props keep their identity while their contents are the same, so a change elsewhere in the game (a threat)
   // does not draw the table again (docs/architecture.md, State). Card ids carry no commas.
   // The board glows, dims and marks the sheet's own cards whenever any of them is drawn on the table, the tray open or not (boardUnlit).
@@ -459,7 +461,7 @@ export function useTableChoice({
 
   const resetKey = `${sheet.key}:${moment?.seq ?? 0}:${choice.ids.join(",")}:${choice.shares.map((share) => `${share.id}=${share.amount}`).join(",")}:${reason?.button.testID ?? ""}`;
   return {
-    sheet,
+    ...read, // `sheet` (the commit list's picked rows read as committed), `readout` and `committed`.
     choice,
     dock,
     header,
@@ -469,7 +471,6 @@ export function useTableChoice({
     unavailable: sheet.kind === "pick" ? (sheet.unavailable ?? []) : [],
     refusedRows: limit?.refused ?? NONE,
     limitLine: limit?.note ?? cavesLead(game, sheet),
-    readout,
     highlight,
     raised,
     fight,
