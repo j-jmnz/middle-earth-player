@@ -8,7 +8,7 @@ import { getTableConfig, type SQLiteTable } from "drizzle-orm/sqlite-core";
 import { parseRingsDbPacks, type RingsDbPack } from "../../src/catalog/boundary.ts";
 import type { Card } from "../../src/catalog/card-facts.ts";
 import { campaignIndexSchema } from "../../src/catalog/scenario-data.ts";
-import { campaigns, cards, catalogTables, meta, packs } from "../../src/catalog/schema.ts";
+import { campaigns, cards, cardWords, catalogTables, meta, packs } from "../../src/catalog/schema.ts";
 import { contentVersion } from "../../src/catalog/content-hash.ts";
 import { writeCatalogVersion } from "./catalog-version.ts";
 import { catalogStamp } from "../../src/catalog/version.ts";
@@ -19,6 +19,7 @@ import { loadCards } from "../data/load-cards.ts";
 import { publisherByPack } from "../data/normalize/origin.ts";
 import { DATA_DIR } from "../data/paths.ts";
 import { parseLedger } from "../data/printed/ledger.ts";
+import type { SpanishCard } from "../data/spanish/words.ts";
 import { hasSideB } from "../../src/rules/families/fellsummer/side-b.ts";
 import { cardImageUrl } from "../../src/screens/images/policy.ts";
 
@@ -204,6 +205,27 @@ function cardRow(card: Card, knownPacks: ReadonlySet<string>, scans: { fronts: R
   });
 }
 
+// The rows of card_words from data/cards-es.json: a card's side A when it has a Spanish name or text, and side B when it has either there. A card the file names and data/cards lacks is a fault.
+export function wordRows(words: readonly SpanishCard[], known: ReadonlySet<string>): Row[] {
+  const rows: Row[] = [];
+  for (const card of words) {
+    const side = (letter: "A" | "B", name: string | undefined, traits: string | undefined, text: string | undefined, shadow: string | undefined) => {
+      if (name === undefined && text === undefined && shadow === undefined) return;
+      if (!known.has(card.code)) throw new Error(`data/cards-es.json names ${card.code}, which data/cards does not hold`);
+      rows.push(rowFrom(cardWords, { code: card.code, side: letter, language: "es", name: name ?? null, traits: traits ?? null, text: text ?? null, shadow: shadow ?? null }));
+    };
+    side("A", card.name, card.traits, card.text, card.shadow);
+    side("B", card.nameB, undefined, card.textB, undefined);
+  }
+  return rows.sort((a, b) => String(a.code).localeCompare(String(b.code)) || String(a.side).localeCompare(String(b.side)));
+}
+
+// A data directory of its own (a test's) may hold no Spanish file.
+function spanishWords(dataDir: string): SpanishCard[] {
+  const file = path.join(dataDir, "cards-es.json");
+  return existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as SpanishCard[]) : [];
+}
+
 function createTableStatement(table: SQLiteTable): string {
   const config = getTableConfig(table);
   const columns = config.columns.map((column) => {
@@ -219,7 +241,8 @@ function createTableStatement(table: SQLiteTable): string {
     const foreignColumns = reference.foreignColumns.map((column) => quoteIdent(column.name)).join(", ");
     return `foreign key (${localColumns}) references ${foreignTable} (${foreignColumns})`;
   });
-  return `create table ${quoteIdent(config.name)} (${[...columns, ...foreignKeys].join(", ")})`;
+  const keys = config.primaryKeys.map((key) => `primary key (${key.columns.map((column) => quoteIdent(column.name)).join(", ")})`);
+  return `create table ${quoteIdent(config.name)} (${[...columns, ...keys, ...foreignKeys].join(", ")})`;
 }
 
 function tablesInCreateOrder(tables: SQLiteTable[]): SQLiteTable[] {
@@ -265,7 +288,7 @@ function insertRows(db: SqliteDatabase, table: SQLiteTable, rows: Row[]): void {
 
 function writeDatabase(
   filePath: string,
-  built: { campaigns: Row[]; packs: Row[]; cards: Row[]; meta: Row[] },
+  built: { campaigns: Row[]; packs: Row[]; cards: Row[]; words: Row[]; meta: Row[] },
   version: number,
 ): void {
   mkdirSync(path.dirname(filePath), { recursive: true });
@@ -280,6 +303,7 @@ function writeDatabase(
       insertRows(db, campaigns, built.campaigns);
       insertRows(db, packs, built.packs);
       insertRows(db, cards, built.cards);
+      insertRows(db, cardWords, built.words);
       insertRows(db, meta, built.meta);
     });
     insertAll();
@@ -333,7 +357,8 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
     .parse(JSON.parse(readFileSync(path.join(dataDir, "campaigns", "index.json"), "utf8")) as unknown)
     .map((entry) => rowFrom(campaigns, { id: entry.id, name: entry.name, scenario_count: entry.scenarioCount, playable: bit(entry.playable), kind: entry.kind, box: entry.box, released: entry.released, position: entry.position, origin: entry.origin?.publisher ?? null }));
 
-  const version = contentVersion([packRows, cardRows, campaignRows]);
+  const words = wordRows(spanishWords(dataDir), new Set(allCards.map((card) => card.code)));
+  const version = contentVersion([packRows, cardRows, campaignRows, words]);
   const before = existsSync(versionPath) ? /CATALOG_VERSION = (\d+);/.exec(readFileSync(versionPath, "utf8"))?.[1] : undefined;
   // The version is written before the database is replaced. A crash in between leaves a number the next run rewrites.
   writeCatalogVersion(versionPath, version);
@@ -349,11 +374,12 @@ export function buildCatalog(options: BuildCatalogOptions = {}): BuildCatalogRes
       campaigns: campaignRows,
       packs: packRows,
       cards: cardRows,
+      words,
       meta: metaRows,
     }, version);
     mkdirSync(path.dirname(dbPath), { recursive: true });
     renameSync(temporaryPath, dbPath);
-    log.info(`wrote ${shown(dbPath)} (${bytes(statSync(dbPath).size)}): ${packRows.length} packs, ${cardRows.length} cards, ${campaignRows.length} campaigns, ${metaRows.length} meta rows`);
+    log.info(`wrote ${shown(dbPath)} (${bytes(statSync(dbPath).size)}): ${packRows.length} packs, ${cardRows.length} cards, ${words.length} card sides in Spanish, ${campaignRows.length} campaigns, ${metaRows.length} meta rows`);
   } catch (error) {
     rmSync(temporaryPath, { force: true });
     throw error;

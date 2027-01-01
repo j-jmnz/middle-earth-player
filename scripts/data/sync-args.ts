@@ -1,7 +1,7 @@
 import { parseArgs } from "../cli-args.ts";
 
 export const SYNC_USAGE =
-  "Usage: pnpm data sync [<source>...] [--pack <pack>] [--codes <code,code,...>] [--branch alep] [--from <zip or folder>] (no source: every source but scans, pictures, nightmare, alep, alep-spanish, italian, spanish, spanish-hd, german, rulings and upscale; --from names the delivery of spanish-hd; --branch alep pins only the plugin's alep branch, for dragncards)";
+  "Usage: pnpm data sync [<source>...] [--pack <pack>] [--codes <code,code,...>] [--branch alep] [--from <zip or folder>] (no source: every source but scans, pictures, nightmare, alep, alep-spanish, italian, spanish, spanish-text, spanish-hd, german, rulings and upscale; --from names the delivery of spanish-hd; --branch alep pins only the plugin's alep branch, for dragncards)";
 
 /** The sources named on the command line: a misspelt flag throws and `--help` asks for the usage, so neither refreshes every source. */
 export function syncArguments(argv: readonly string[]): { wanted: string[]; help: boolean; branch: string | null; from: string | null } {

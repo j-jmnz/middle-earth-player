@@ -34,6 +34,9 @@ import { buildSteps } from "./rules/steps.ts";
 import { buildAchievements } from "./rules/achievements.ts";
 import { buildEntries, indexSchema } from "./rules/spans.ts";
 import { renderIds, renderNames, shareLists } from "./share-lists.ts";
+import { readSpanishText } from "./sources/spanish-text.ts";
+import { spanishOverridesSchema } from "./spanish/overrides.ts";
+import { buildSpanishWords, errataCodes, renderSpanishWords } from "./spanish/words.ts";
 import { renderStatsIds } from "./stats-lists.ts";
 
 // Offline and deterministic: data/raw -> data/cards. The same input writes the same bytes.
@@ -98,6 +101,17 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
     return { entries: ruleEntries, steps: ruleSteps, achievements };
   });
   log.info(`rules: ${entries.length} entries, ${steps.length} framework steps`);
+  // The Spanish names and texts the checks pass (data/cards-es.json), held against our English text.
+  const spanish = log.step("Spanish card text", () =>
+    buildSpanishWords({
+      cards,
+      rows: readSpanishText(),
+      overrides: spanishOverridesSchema.parse(JSON.parse(readFileSync(path.join(DATA_DIR, "overrides-es.json"), "utf8"))),
+      errata: errataCodes(entries),
+    }),
+  );
+  writeFileSync(path.join(outDir, "cards-es.json"), renderSpanishWords(spanish));
+  log.info(`Spanish: ${spanish.filter((card) => card.name !== undefined).length} names, ${spanish.filter((card) => card.text !== undefined || card.shadow !== undefined || card.textB !== undefined).length} texts, ${spanish.filter((card) => card.held).length} texts held back`);
   const buildResult = log.step("scenarios", () => buildScenarios(raw, cards, overrides, entries));
   if (buildResult.problems.length > 0) {
     const perScenario = new Map<string, number>();
