@@ -390,7 +390,7 @@ msgstr "Texto de las cartas"
 
 #. js-lingui-explicit-id
 msgid "languageCardTextLine"
-msgstr "Para la página de la carta, la vista grande, las listas de cartas y la búsqueda. Una carta sin texto en español revisado muestra el texto en inglés."
+msgstr "Para la página de la carta, la vista grande, las listas de cartas y la búsqueda. Una carta sin texto revisado en español muestra el texto en inglés."
 
 #. js-lingui-explicit-id
 msgid "languageAlwaysHere"
