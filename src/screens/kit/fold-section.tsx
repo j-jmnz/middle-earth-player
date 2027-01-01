@@ -83,6 +83,8 @@ export type FoldHeaderProps = {
   // Words beside the title while folded, in place of the count (a seat's state): they never truncate, and `attention` sets them in danger.
   // `lead` goes before them and shrinks to one line (the seat's deck name).
   summary?: string;
+  // The summary holds a card's name, which the web does not reword.
+  verbatim?: boolean;
   lead?: string;
   attention?: boolean;
   // A fold that holds other folds (a fan-made source on the Scenarios tab): its title in the title size and the text colour, over the section titles inside it.
@@ -93,7 +95,7 @@ export type FoldHeaderProps = {
 };
 
 /** The header alone: a FlashList row (History) folds a group without mounting its rows, so the header cannot own the body. */
-export function FoldHeader({ id, title, folded, onFold, count, unit, summary, lead, attention, major, spokenTitle, testID }: FoldHeaderProps) {
+export function FoldHeader({ id, title, folded, onFold, count, unit, summary, lead, attention, major, spokenTitle, testID, verbatim }: FoldHeaderProps) {
   const palette = usePalette();
   const t = useTableTokens();
   const s = useUiScale();
@@ -153,7 +155,7 @@ export function FoldHeader({ id, title, folded, onFold, count, unit, summary, le
                       {lead}
                     </Text>
                   ) : null}
-                  <Text className={`shrink-0 pr-1 text-label ${summaryTone}`}>{lead ? `· ${summary}` : summary}</Text>
+                  <Text verbatim={verbatim} className={`shrink-0 pr-1 text-label ${summaryTone}`}>{lead ? `· ${summary}` : summary}</Text>
                 </>
               ) : folded && counted != null ? (
                 <Text className="pr-1 text-label text-muted">{counted}</Text>

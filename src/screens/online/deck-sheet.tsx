@@ -1,6 +1,7 @@
 // The other player's deck in the waiting room (docs/design-system.md, Online play): a paper sheet titled with their name, the Open hands line, the heroes and the deck's cards as pictures in a grid, each with its name and its
 // copies, and Close. A tap on a card opens the card large over the sheet (the lists' preview, pool/list-preview.tsx). It sits on the same frame as the player's name sheet. Shown only while the table has Open hands on and the other
 // seat has sent its deck.
+import { printedName } from "../../play/cards/spanish/card-names";
 import { inArray } from "drizzle-orm";
 import { useState } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
@@ -51,7 +52,7 @@ function Tile({ row, imagesrc, night, testID, onOpen }: { row: DeckRow; imagesrc
               </View>
             ) : null}
           </View>
-          <Text verbatim numberOfLines={2} className={`mt-1 text-label ${night ? "text-bone" : "text-ink"}`}>
+          <Text {...printedName(row.shownName ?? row.name, row.name)} numberOfLines={2} className={`mt-1 text-label ${night ? "text-bone" : "text-ink"}`}>
             {row.shownName ?? row.name}
           </Text>
         </>

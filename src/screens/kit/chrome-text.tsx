@@ -69,15 +69,18 @@ export function BodyText({
   tone = "bone",
   testID,
   className,
+  verbatim,
 }: {
   children: string;
+  // The words hold a card's name, which the web does not reword.
+  verbatim?: boolean;
   tone?: keyof typeof toneClass;
   testID?: string;
   className?: string;
 }) {
   const base = `text-body ${toneClass[tone]}`;
   return (
-    <Text testID={testID} className={className ? `${base} ${className}` : base}>
+    <Text testID={testID} verbatim={verbatim} className={className ? `${base} ${className}` : base}>
       {children}
     </Text>
   );
@@ -88,15 +91,18 @@ export function Label({
   tone = "muted",
   className,
   testID,
+  verbatim,
 }: {
   children: string;
+  // The words hold a card's name, which the web does not reword.
+  verbatim?: boolean;
   tone?: keyof typeof toneClass;
   className?: string;
   testID?: string;
 }) {
   const base = `text-label ${toneClass[tone]}`;
   return (
-    <Text testID={testID} className={className ? `${base} ${className}` : base}>
+    <Text testID={testID} verbatim={verbatim} className={className ? `${base} ${className}` : base}>
       {children}
     </Text>
   );

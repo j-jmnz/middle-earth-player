@@ -356,8 +356,8 @@ export function moveDraftCard(card: DraftAdd, from: DraftPile, lookup?: TitleLoo
 
 /** Says what a tap did at the foot of the screen, with Undo for a change. A refusal is a danger sentence. */
 export function announceDraftChange(change: DraftChange): void {
-  if (change.ok) showToast(change.text, { undo: () => restoreDraft(change.before) });
-  else showToast(change.text, { tone: "danger" });
+  if (change.ok) showToast(change.text, { undo: () => restoreDraft(change.before), printed: true });
+  else showToast(change.text, { tone: "danger", printed: true });
 }
 
 /** One fewer: a hero leaves the slots, any other card loses a copy (from the side deck while the pool adds there). */

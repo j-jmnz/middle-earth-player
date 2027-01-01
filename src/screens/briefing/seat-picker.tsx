@@ -204,6 +204,7 @@ export function SeatPicker({
           onFold={(next) => folds.setFolded(foldId, next)}
           lead={pickedDeck?.name}
           summary={state.text}
+          verbatim
           attention={state.attention}
           testID={`seat-fold-${index}`}
         />

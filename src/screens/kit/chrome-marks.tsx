@@ -131,7 +131,7 @@ const chipTonesOf = (palette: Palette) => ({
 const chipTones = { dark: chipTonesOf(palettes.dark), light: chipTonesOf(palettes.light), mordor: chipTonesOf(palettes.mordor) };
 
 /** A small tag: a status, a reward, a rule, a stage. A tinted wash with no edge, words always; colour is never the only signal. */
-export function Chip({ label, tone = "neutral", leading, testID, onArt = false, verbatim }: { label: string; tone?: keyof typeof chipTones.dark; leading?: ReactNode; testID?: string; onArt?: boolean; verbatim?: boolean }) {
+export function Chip({ label, tone = "neutral", leading, testID, onArt = false, labelProps }: { label: string; tone?: keyof typeof chipTones.dark; leading?: ReactNode; testID?: string; onArt?: boolean; labelProps?: object }) {
   const palette = usePalette();
   const theme = useTheme();
   const look = chipTones[theme][tone];
@@ -139,7 +139,7 @@ export function Chip({ label, tone = "neutral", leading, testID, onArt = false, 
   return (
     <View className="h-6 flex-row items-center gap-1.5 rounded-control px-2" style={{ backgroundColor: onArt ? withAlphaHex(palette.night, 0.72) : look.fill }}>
       {leading}
-      <Text testID={testID} verbatim={verbatim} numberOfLines={1} className="text-label" style={{ color: look.text }}>
+      <Text testID={testID} {...labelProps} numberOfLines={1} className="text-label" style={{ color: look.text }}>
         {label}
       </Text>
     </View>

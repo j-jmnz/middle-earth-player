@@ -1,6 +1,6 @@
 // The supporting pane of the Scenarios hub in a large window (docs/design-system.md, Scenarios): the selected scenario's scene, its box
 // and number, its quest stages as chips, and Set up, which opens its briefing. With nothing selected it says how to fill it.
-import { useShownName } from "../../play/cards/spanish/card-names";
+import { printedName, useShownName } from "../../play/cards/spanish/card-names";
 import { ScrollView, View } from "react-native";
 
 import { useWords } from "../../ui/words";
@@ -42,7 +42,7 @@ export function ScenarioPane({ scenarioId, width, status, onSetUp }: { scenarioI
               ) : null}
               <View testID="scenario-pane-stages" accessible accessibilityLabel={w.briefingStages({ stages: stages.map((code) => names.get(code) ?? code).join(", ") })} className="flex-row flex-wrap" style={{ gap: 6 * s }}>
                 {stages.map((code, index) => (
-                  <Chip key={`${code}:${index}`} label={`${index + 1} ${names.get(code) ?? code}`} verbatim />
+                  <Chip key={`${code}:${index}`} label={`${index + 1} ${names.get(code) ?? code}`} labelProps={printedName(names.get(code) ?? code, english.get(code) ?? code)} />
                 ))}
               </View>
               <PrimaryButton label={w.scnSetUp} testID="scenario-setup" accessibilityHint={w.hubOpensBriefing} onPress={() => onSetUp(scenarioId)} />

@@ -277,7 +277,7 @@ export default function DeckEditor() {
     if (item.kind === "type") return <DeckSectionHeader type={item.type} title={item.title} count={item.count} heroLimit={heroLimit} onAdd={addOfType} />;
     if (item.kind === "note") {
       return (
-        <Text testID={`deck-${item.key}`} className="pb-3 text-label text-muted">
+        <Text verbatim testID={`deck-${item.key}`} className="pb-3 text-label text-muted">
           {item.text}
         </Text>
       );

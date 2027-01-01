@@ -132,7 +132,7 @@ export function HeroTile({
                   {ringBearer ? <RingMark size={10} state="current" /> : null}
                 </View>
               ) : null}
-              <Text className={`font-display ${dense ? "" : "text-heading"} ${ringBearer ? "text-accentHigh" : "text-bone"}`} style={dense ? { fontSize: textSize(s, 12), lineHeight: 15 * s } : undefined} numberOfLines={2} {...printedName(name, hero.name)}>
+              <Text className={`font-display ${dense ? "" : "text-heading"} ${ringBearer ? "text-accentHigh" : "text-bone"}`} style={dense ? { fontSize: textSize(s, 12), lineHeight: 15 * s } : undefined} numberOfLines={dense && name !== hero.name ? 3 : 2} {...printedName(name, hero.name)}>
                 {name}
               </Text>
               {dense ? null : (
@@ -416,7 +416,7 @@ export function Readiness({ testID, status, lines = 1 }: { testID: string; statu
   const palette = usePalette();
   if (status.ready) return null;
   return (
-    <Text testID={testID} className="shrink text-label" style={{ color: palette.danger }} numberOfLines={lines}>
+    <Text verbatim testID={testID} className="shrink text-label" style={{ color: palette.danger }} numberOfLines={lines}>
       {status.text}
     </Text>
   );

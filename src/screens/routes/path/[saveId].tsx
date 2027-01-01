@@ -1,5 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
-import { useShownName } from "../../../play/cards/spanish/card-names";
+import { printedName, useShownName } from "../../../play/cards/spanish/card-names";
 import { useMemo, useRef, useState, type ComponentRef } from "react";
 import { View, type LayoutChangeEvent, type ScrollView } from "react-native";
 
@@ -47,13 +47,13 @@ const PATH_SIDE = 360;
 const LABEL = 58;
 
 /** The quest stages of a scenario as small chips: "1 Bree-land", in order. */
-function StageChips({ names }: { names: readonly string[] }) {
+function StageChips({ names, english }: { names: readonly string[]; english: readonly string[] }) {
   const w = useWords();
   if (names.length === 0) return null;
   return (
     <View className="flex-row flex-wrap gap-1.5" accessible accessibilityLabel={w.pathStages({ names: names.join(", ") })}>
       {names.map((stage, index) => (
-        <Chip key={`${stage}:${index}`} label={`${index + 1} ${stage}`} verbatim />
+        <Chip key={`${stage}:${index}`} label={`${index + 1} ${stage}`} labelProps={printedName(stage, english[index] ?? stage)} />
       ))}
     </View>
   );
@@ -230,6 +230,7 @@ export default function CampaignPath() {
     </View>
   );
   const pickedNode = picked ? (nodes.find((node) => node.id === picked && node.status === "completed") ?? null) : null;
+  const englishStagesOf = (id: string) => (scenarioOf(id)?.stages ?? []).map((code) => names.get(code) ?? stageNames.get(code) ?? code);
   const stagesOf = (id: string) => (scenarioOf(id)?.stages ?? []).map((code) => shown(code, names.get(code) ?? stageNames.get(code) ?? code));
   // The end's lines are centred on a phone; on a wider page they start where the button does.
   const endAlign = size === "compact" ? "text-center" : "";
@@ -302,7 +303,7 @@ export default function CampaignPath() {
                     <Text className="font-display text-bone" style={{ fontSize: 26 * s, lineHeight: 30 * s }}>
                       {goNode.name}
                     </Text>
-                    <StageChips names={stagesOf(goNode.id)} />
+                    <StageChips names={stagesOf(goNode.id)} english={englishStagesOf(goNode.id)} />
                   </View>
                 </Panel>
               ) : null}

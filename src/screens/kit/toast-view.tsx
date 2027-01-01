@@ -49,7 +49,7 @@ export function ToastView() {
           accessibilityLiveRegion={LIVE_REGION}
           className="min-h-14 flex-row items-center rounded-container bg-pressed pl-4"
         >
-          <Text testID="toast-text" className={`flex-1 py-3 text-body ${toast.tone === "danger" ? "text-danger" : "text-bone"}`}>
+          <Text testID="toast-text" verbatim={toast.printed} className={`flex-1 py-3 text-body ${toast.tone === "danger" ? "text-danger" : "text-bone"}`}>
             {toast.text}
           </Text>
           {undo ? (

@@ -1,7 +1,7 @@
 // The Profile (docs/design-system.md, Profile): what this device's runs say about the player, worked out here with no request.
 // Four tiles, then Quests and Heroes you play most as rows with a bar of the player's win rate; on a wide screen the two lists
 // stand side by side; Compare with all players (when the stats server is live) puts everyone's rate beside each. The runs are read and folded after the first paint (profile/read.ts caches the rows).
-import { useShownName } from "../../play/cards/spanish/card-names";
+import { printedName, useShownName } from "../../play/cards/spanish/card-names";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useState } from "react";
 import { View } from "react-native";
@@ -100,6 +100,7 @@ export function ProfileView() {
         key={hero.code}
         testID={`profile-hero-${hero.code}`}
         title={name}
+        titleProps={printedName(name, face?.name ?? hero.code)}
         rate={hero.rate}
         rateWords={rateWords(hero.rate)}
         line={line}

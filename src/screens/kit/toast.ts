@@ -14,6 +14,8 @@ export type Toast = {
   undo: (() => void) | null;
   // Shown on the next screen too: the outcome of an action that leaves the screen (Saved, Imported).
   carry: boolean;
+  // The words hold a card's name, which the web does not reword ("Le Toca al Saqueador").
+  printed: boolean;
 };
 
 let current: Toast | null = null;
@@ -25,8 +27,8 @@ function publish(next: Toast | null): void {
   for (const listener of listeners) listener();
 }
 
-export function showToast(text: string, options: { tone?: ToastTone; undo?: () => void; carry?: boolean } = {}): Toast {
-  const toast = { id: nextId, text, tone: options.tone ?? "bone", undo: options.undo ?? null, carry: options.carry ?? false };
+export function showToast(text: string, options: { tone?: ToastTone; undo?: () => void; carry?: boolean; printed?: boolean } = {}): Toast {
+  const toast = { id: nextId, text, tone: options.tone ?? "bone", undo: options.undo ?? null, carry: options.carry ?? false, printed: options.printed ?? false };
   nextId += 1;
   publish(toast);
   return toast;

@@ -1,5 +1,6 @@
 // The deck editor's head (docs/design-system.md, Deck builder): the fan of the heroes' cards, the deck's name, the
 // deck at a glance (the sphere donut and count, the cost curve), its notes and the jump chips to its headings, which carry the counts by type.
+import { inLanguage } from "../../play/cards/spanish/spoken";
 import { useRouter } from "expo-router";
 import { Platform, Pressable, View } from "react-native";
 
@@ -54,6 +55,7 @@ function FanCard({ hero, width, height, onPreview }: { hero: HeroFace; width: nu
       collapsable={false}
       accessibilityRole="button"
       accessibilityLabel={shown(hero.code, hero.name)}
+      {...inLanguage(shown(hero.code, hero.name) === hero.name ? undefined : "es")}
       {...longPressA11y(w.a11yShowCard, () => onPreview(hero.code, hero.name, picture), w)}
       accessibilityHint={w.a11yOpensCardHold}
       onPress={() => router.push({ pathname: "/card/[code]", params: { code: hero.code } })}
@@ -350,14 +352,14 @@ export function DeckGlance({
         {/* A note, not a rule: the deck stays ready and keeps every card. */}
         {later ? (
           <View className="mt-2 items-start">
-            <Label testID="deck-later-note" tone="danger">
+            <Label verbatim testID="deck-later-note" tone="danger">
               {later.note}
             </Label>
             <TextButton testID="deck-remove-later" label={t.progLaterRemove} tone="accent" small accessibilityLabel={t.progLaterRemoveLabel({ count: later.count })} onPress={later.onRemove} />
           </View>
         ) : notOwnedNote ? (
           <View className="mt-2 items-start">
-            <Label testID="deck-not-owned" tone="muted">
+            <Label verbatim testID="deck-not-owned" tone="muted">
               {notOwnedNote}
             </Label>
             {onEditCollection ? <TextButton testID="deck-edit-collection" label={t.dkEditCollection} tone="accent" small onPress={onEditCollection} /> : null}

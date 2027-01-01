@@ -271,7 +271,7 @@ export function DeckCardList({ onPreview, padding, top = 0, count = false, hover
     }
     if (row.kind === "note") {
       return (
-        <Text key={row.key} testID={`deck-list-${row.key}`} className="pb-2 text-label text-muted">
+        <Text verbatim key={row.key} testID={`deck-list-${row.key}`} className="pb-2 text-label text-muted">
           {row.text}
         </Text>
       );
