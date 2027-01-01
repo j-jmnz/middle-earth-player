@@ -180,11 +180,10 @@ export function insertStarterDecks<TRun>(user: BaseSQLiteDatabase<"sync", TRun>)
     .from(decks)
     .all()
     .map((row) => row.id);
-  const missing = startersToInsert(existing);
-  const first = existing.length === 0 ? newPlayerDecks() : [];
+  const missing = startersToInsert(existing).map((deck) => ({ ...deck, sideboard: [] }));
+  const added = [...missing, ...(existing.length === 0 ? newPlayerDecks() : [])];
   const copied = (cards: readonly { code: string; count: number }[]) => cards.map((card) => ({ code: card.code, count: card.count }));
   user.transaction((tx) => {
-    for (const deck of missing) tx.insert(decks).values({ id: deck.id, name: deck.name, heroes: [...deck.heroes], cards: copied(deck.cards) }).run();
-    for (const deck of first) tx.insert(decks).values({ id: deck.id, name: deck.name, heroes: [...deck.heroes], cards: copied(deck.cards), side: copied(deck.sideboard) }).run();
+    for (const deck of added) tx.insert(decks).values({ id: deck.id, name: deck.name, heroes: [...deck.heroes], cards: copied(deck.cards), side: copied(deck.sideboard) }).run();
   });
 }

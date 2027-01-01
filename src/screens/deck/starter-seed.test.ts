@@ -1,3 +1,4 @@
+import { sql } from "drizzle-orm";
 import { migrate } from "drizzle-orm/expo-sqlite/migrator";
 import { describe, expect, it, vi } from "vitest";
 
@@ -50,6 +51,16 @@ describe("insertStarterDecks", () => {
     for (const id of STARTER_DECKS) deleteDeck(db, id);
     insertStarterDecks(db);
     expect(ids(db)).toEqual([STEALTH_ID, WISDOM_ID]);
+  });
+
+  it("adds nothing when one insert fails, so the next launch still gives all six", async () => {
+    const db = await open();
+    db.run(sql`create trigger fail before insert on decks when new.id = 'riders-of-rohan' begin select raise(abort, 'no room'); end`);
+    expect(() => insertStarterDecks(db)).toThrow();
+    expect(ids(db)).toEqual([]);
+    db.run(sql`drop trigger fail`);
+    insertStarterDecks(db);
+    expect(ids(db)).toHaveLength(6);
   });
 
   it("gives a player who already has decks only a missing starter", async () => {

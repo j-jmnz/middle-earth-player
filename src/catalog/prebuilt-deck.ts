@@ -17,7 +17,8 @@ export const prebuiltDeckSchema = z.strictObject({
   heroes: z.array(z.string().min(1)).min(1).max(3),
   cards: z.array(slotSchema).min(1),
   sideboard: z.array(slotSchema),
-  // A line the editor shows with the deck: a condition the decklist prints, or why the deck is short of 50.
+  // A line the editor shows with the deck: a condition the decklist prints, the change for two decks
+  // played together, or why the deck is short of 50.
   note: z.string().min(1).optional(),
 });
 export type PrebuiltDeck = z.infer<typeof prebuiltDeckSchema>;

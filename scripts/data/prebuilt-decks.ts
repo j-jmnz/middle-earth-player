@@ -255,12 +255,13 @@ function sameAsDragnCards(id: string, ours: { heroes: readonly string[]; deck?: 
 }
 
 // The starter's rows in their printed order. loadStarterDecks has checked each code's name and type and that the span exists.
-function starterList(entry: StarterEntry, starter: StarterDeckData): Lists {
+function starterList(entry: StarterEntry, starters: readonly StarterDeckData[], fail: Fail): Lists & { name: string } {
+  const starter = starters.find((deck) => deck.id === entry.starter) ?? fail("data/starter-decks.json has no such deck");
   const order = new Map(starter.rows.map((row, at) => [row.code, at]));
   const heroes = starter.rows.filter((row) => row.type === "hero").map((row) => row.code);
   const deck: Counts = new Map();
   for (const row of starter.rows) if (row.type !== "hero") add(deck, row.code, row.count);
-  return { heroes, deck, side: new Map(), source: starter.span, order: (code) => order.get(code) ?? 0, ...(entry.note ? { note: entry.note } : {}) };
+  return { name: starter.name, heroes, deck, side: new Map(), source: starter.span, order: (code) => order.get(code) ?? 0, ...(entry.note ? { note: entry.note } : {}) };
 }
 
 export function loadPrebuiltDecks(raw: RawData, cards: readonly Card[], ruleEntries: readonly RuleEntry[], dataDir = DATA_DIR): PrebuiltDeck[] {
@@ -286,15 +287,17 @@ export function loadPrebuiltDecks(raw: RawData, cards: readonly Card[], ruleEntr
 
   const groups = index.decks.map((entry) => PREBUILT_GROUPS.indexOf(entry.group));
   if (groups.some((group, at) => at > 0 && group < (groups[at - 1] ?? 0))) throw new Error("data/prebuilt-decks.json lists the decks out of group order");
-  const starters = new Map(loadStarterDecks(cards, ruleEntries, dataDir).map((deck) => [deck.id, deck]));
+  const starters = loadStarterDecks(cards, ruleEntries, dataDir);
+  const listsOf = (entry: (typeof index.decks)[number], fail: Fail): Lists & { name: string } => {
+    if ("starter" in entry) return starterList(entry, starters, fail);
+    return { name: entry.name, ...("collectors" in entry ? rangeDeck(entry, context, fail) : printedDeck(entry, context, fail)) };
+  };
   return index.decks.map((entry) => {
     const id = "starter" in entry ? entry.starter : entry.id;
     const fail: Fail = (message) => {
       throw new Error(`Pre-built deck ${id}: ${message}`);
     };
-    const starter = starters.get(id);
-    const lists = "starter" in entry ? starterList(entry, starter ?? fail("data/starter-decks.json has no such deck")) : "collectors" in entry ? rangeDeck(entry, context, fail) : printedDeck(entry, context, fail);
-    const name = "starter" in entry ? (starter?.name ?? id) : entry.name;
+    const lists = listsOf(entry, fail);
     const productName = "productName" in entry ? entry.productName : (productNames.get(entry.product) ?? fail(`product ${entry.product} is not a RingsDB pack`));
 
     const cardOf = (code: string): Card => {
@@ -309,7 +312,7 @@ export function loadPrebuiltDecks(raw: RawData, cards: readonly Card[], ruleEntr
     const heroes = [...lists.heroes].sort((a, b) => lists.order(a) - lists.order(b));
     return {
       id,
-      name,
+      name: lists.name,
       group: entry.group,
       ...("product" in entry && entry.product ? { product: entry.product } : {}),
       productName,
