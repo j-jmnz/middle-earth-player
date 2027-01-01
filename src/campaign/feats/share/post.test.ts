@@ -46,6 +46,6 @@ describe("postLink", () => {
   it("keeps a post on discord.com by ids and nothing else", () => {
     const url = "https://discord.com/channels/1234567890123/2234567890123/3234567890123";
     expect(postLink(url)).toBe(url);
-    for (const other of [undefined, null, 7, "", "http://discord.com/channels/1234567890123/2234567890123/3234567890123", "https://discord.com.evil.test/channels/1234567890123/2234567890123/3234567890123", `${url}/x`, `${url}?a=1`, "https://discord.com/channels/@me/2234567890123/3234567890123", "https://discord.gg/9tY2jVy32"]) expect(postLink(other), String(other)).toBeNull();
+    for (const other of [undefined, null, 7, "", "http://discord.com/channels/1234567890123/2234567890123/3234567890123", "https://discord.com.evil.test/channels/1234567890123/2234567890123/3234567890123", `${url}/x`, `${url}?a=1`, "https://discord.com/channels/@me/2234567890123/3234567890123", "https://discord.gg/d3jWHRd8ZE"]) expect(postLink(other), String(other)).toBeNull();
   });
 });

@@ -234,7 +234,7 @@ Online tables use their own server, `rooms.ringsplayer.app`, over a WebSocket co
 <details>
 <summary>How do I find someone to play with?</summary>
 
-Open your table as public. Every signed-in player sees it under Public tables, and you can also announce it on the project's [Discord server](https://discord.gg/9tY2jVy32). There is no automatic matchmaking.
+Open your table as public. Every signed-in player sees it under Public tables, and you can also announce it on the project's [Discord server](https://discord.gg/d3jWHRd8ZE). There is no automatic matchmaking.
 
 </details>
 <details>

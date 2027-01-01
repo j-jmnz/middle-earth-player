@@ -178,7 +178,7 @@ export const DEV_ORIGIN = "http://localhost:8081";
 // (src/catalog/publishers.ts; desktop/ imports nothing from src/, so policy.test.ts holds the two equal).
 export const PUBLISHER_PAGES: readonly string[] = ["https://alongextendedparty.com/", "https://alongextendedparty.com/support-us/"];
 /** The project's Discord invite (README, Get involved), which a feat's share sheet opens for a player who is not in the server (src/screens/feats/share/discord-words.ts, `INVITE_URL`, which policy.test.ts holds equal). */
-export const DISCORD_INVITE = "https://discord.gg/9tY2jVy32";
+export const DISCORD_INVITE = "https://discord.gg/d3jWHRd8ZE";
 // A post in the project's server, which the share sheet's See the post opens after a post (src/campaign/feats/share/post.ts, `postLink`): a message of a channel of a server on discord.com, by ids, and nothing else there.
 const DISCORD_POST = /^https:\/\/discord\.com\/channels\/\d{5,25}\/\d{5,25}\/\d{5,25}$/;
 /** Whether an address is a post on Discord. */

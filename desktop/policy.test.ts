@@ -333,7 +333,7 @@ describe("allowExternal", () => {
       expect(allowExternal(url), url).toBe(false);
       expect(postLink(url), url).toBeNull();
     }
-    for (const url of ["https://discord.gg/other", "http://discord.gg/9tY2jVy32", "https://discord.gg/9tY2jVy32/x", "https://discord.com/invite/9tY2jVy32", "https://discord.gg.evil.test/9tY2jVy32"]) expect(allowExternal(url), url).toBe(false);
+    for (const url of ["https://discord.gg/other", "http://discord.gg/d3jWHRd8ZE", "https://discord.gg/d3jWHRd8ZE/x", "https://discord.com/invite/d3jWHRd8ZE", "https://discord.gg.evil.test/d3jWHRd8ZE"]) expect(allowExternal(url), url).toBe(false);
   });
 
   // The sign-in is the one address on the account host that opens in the system browser (src/screens/account/sign-in-run.ts): its path and its query keys are exact.
