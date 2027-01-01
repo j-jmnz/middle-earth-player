@@ -1,7 +1,7 @@
 // A press that is not on the hand leaves the 350 ms hold its touch (docs/design-system-table.md, Gestures). The web's gestures (hand-gestures.canvaskit.ts) are
 // built by the library's own builders, with React and the canvas's clocks stood in, attached through its web module and pressed by pointer events, so the touches
 // and the state changes reach the callbacks as on the web. The phone's gesture (hand-gestures.native.ts), pressed the same way, is the one without the fix.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { useTableGestures as useWebGestures } from "../hand-gestures.canvaskit.ts";
 import { useTableGestures as usePhoneGestures } from "../hand-gestures.native.ts";
@@ -9,7 +9,11 @@ import { crowdedTable } from "../../layout/crowded-table.ts";
 import { tableLayout, type CardSlot } from "../../layout/layout.ts";
 
 // `__DEV__` is React Native's global, which the library reads. The hooks run once, as a first render runs them.
-vi.hoisted(() => void vi.stubGlobal("__DEV__", false));
+// The gestures bind React and the clocks when they load, so they load fresh here and leave no copy to the worker's next file.
+vi.hoisted(() => {
+  vi.stubGlobal("__DEV__", false);
+  vi.resetModules();
+});
 vi.mock("react", async (real) => ({
   ...(await real<object>()),
   useMemo: (make: () => unknown) => make(),
@@ -120,6 +124,7 @@ async function hold(gesturesOf: typeof usePhoneGestures, at: { x: number; y: num
 }
 
 afterEach(() => void vi.useRealTimers());
+afterAll(() => vi.resetModules());
 
 describe("a hold on the web", () => {
   // The report goes at 350 ms, when the hold takes the press from the drag, and not at the touch, where the scrub is refused.

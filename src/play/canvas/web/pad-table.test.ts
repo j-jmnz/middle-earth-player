@@ -1,5 +1,5 @@
 // The table's buttons on a gamepad (pad-table.ts): each runs the key's route or the click's tap, by what stands in front.
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 import type { TableKey } from "../../../ui/web/table-shortcuts.ts";
 import type { CardSlot } from "../../layout/layout.ts";
@@ -11,6 +11,8 @@ const slot = (id: string, over: Partial<CardSlot> = {}): CardSlot => ({ id, code
 const SLOTS = [slot("orc"), slot("troll", { x: 80 }), slot("pile", { kind: "pile", x: 160 }), slot("h1", { zone: "hand", y: 300 })];
 
 let marked: unknown = null;
+// The table binds the controls when it loads, so it loads fresh here and leaves no copy to the worker's next file.
+vi.hoisted(() => vi.resetModules());
 vi.mock("../../../ui/web/gamepad/controls.ts", () => ({ current: () => marked }));
 
 let ran: string[] = [];
@@ -41,6 +43,7 @@ afterEach(() => {
   setPadActive(false);
   vi.unstubAllGlobals();
 });
+afterAll(() => vi.resetModules());
 
 const go = (index: number) => padTable.spots()[index]?.enter();
 
