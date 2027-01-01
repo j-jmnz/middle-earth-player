@@ -2,16 +2,16 @@
 // and sends nothing. Rules: rr.action-windows (data/rules/entries.json).
 import { describe, expect, it } from "vitest";
 
-import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
-import { legalIntents } from "../../rules/engine/reduce.ts";
-import { twoHanded } from "../store/seat-fixture.ts";
+import { idOf, tableFromLayout } from "../../../../test/harness/scene-kit.ts";
+import { legalIntents } from "../../../rules/engine/reduce.ts";
+import { twoHanded } from "../../store/seat-fixture.ts";
 
-import { windowSheet } from "./bar-sheets.ts";
-import type { SheetNames } from "./sheet-types.ts";
-import { sheetFor } from "./sheets.ts";
-import { pickResult } from "./pick-route.ts";
+import { windowSheet } from "../bar-sheets.ts";
+import type { SheetNames } from "../sheet-types.ts";
+import { sheetFor } from "../sheets.ts";
+import { pickResult } from "../pick-route.ts";
 import { swipeTaps, type SwipeMoment } from "./swipe-tap.ts";
-import { choiceFor, dockFor, onlyAnswer } from "./table-choice.ts";
+import { choiceFor, dockFor, onlyAnswer } from "../table-choice.ts";
 
 // The planning window with two free allies and one card no hero can pay for in the acting seat's hand.
 const { state, ctx, seats } = twoHanded();

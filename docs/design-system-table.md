@@ -696,7 +696,7 @@ The player puts the cards of their own hand in the order they want (user request
 
 ## The hand in the large view
 
-The preview of a card of the hand the table draws steps through that hand and plays from it (user request, issue #786). Code: `cards/preview/preview-hand.ts` and `cards/preview/use-preview-hand.ts`, `choice/swipe-tap.ts`, the swipes in `cards/preview-swipe.ts`.
+The preview of a card of the hand the table draws steps through that hand and plays from it (user request, issue #786). Code: `cards/preview/preview-hand.ts` and `cards/preview/use-preview-hand.ts`, `choice/preview/swipe-tap.ts`, the swipes in `cards/preview-swipe.ts`.
 
 - **Which hand.** The shown seat's, in the order it is drawn (Order the hand): the acting seat's, the player's own online, or the one a peek shows where the table draws it. A hand the table hides (the other player's without Open hands, any for a spectator) is never stepped through.
 - **Sideways.** A swipe left shows the next card of the hand and right the one before, never past either end, with the thresholds of the preview's other swipe. The preview stays open: it does not grow in again. The column says the place under the name ("3 of 7 in the hand", `card-preview-place`), and with a screen reader the card is adjustable, its value the name and that place and its hint "Adjust to show the other cards in the hand". Left and Right do the same on the web and the desktop. A hand of one card has no place line and no step.

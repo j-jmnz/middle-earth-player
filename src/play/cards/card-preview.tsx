@@ -253,7 +253,7 @@ export function CardPreview({
     if (inHand) hand.onStep(by);
     else setPlace({ id: card.id, at: clampStep(at, count, by) });
   };
-  // A swipe up on the hand card closes the preview and does what a tap on it does at the table (choice/swipe-tap.ts). A card with no
+  // A swipe up on the hand card closes the preview and does what a tap on it does at the table (choice/preview/swipe-tap.ts). A card with no
   // picture whose words are longer than its face keeps the upward move for its scroll; a tap on the table still plays it.
   const [scrolling, setScrolling] = useState<string | undefined | null>(null);
   const play = hand?.onPlay && at === 0 ? hand.onPlay : null;

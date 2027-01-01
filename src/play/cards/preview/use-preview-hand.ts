@@ -1,11 +1,11 @@
-// The table's card preview of a hand card (preview-hand.ts says what it steps through; choice/swipe-tap.ts what a swipe up does). Undefined for a card that
+// The table's card preview of a hand card (preview-hand.ts says what it steps through; choice/preview/swipe-tap.ts what a swipe up does). Undefined for a card that
 // is not in the drawn hand of the shown seat.
 import { useMemo } from "react";
 import { useStore } from "zustand";
 
 import { useReaderMode, useScreenReader } from "../../../ui/screen-reader.ts";
 import { useWords } from "../../../ui/words/index.ts";
-import { swipeTaps } from "../../choice/swipe-tap.ts";
+import { swipeTaps } from "../../choice/preview/swipe-tap.ts";
 import type { SheetNames } from "../../choice/sheet-types.ts";
 import type { TableChoice } from "../../choice/use-table-choice.ts";
 import type { PreviewTarget } from "../../chrome/use-table-wiring.ts";

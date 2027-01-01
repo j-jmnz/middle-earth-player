@@ -1,11 +1,11 @@
 // Whether a swipe up on a hand card shown large does anything (card-preview.tsx; docs/design-system-table.md, The hand in the large view; user request,
 // issue #786). It does what a tap on the card does at the table at this moment, asked first without doing it: false where the tap would only show the card, and
 // where the tap would send the moment's one answer (One answer, one tap), since a swipe sends no intent. Pure, so a test reads it.
-import { pickResult } from "./pick-route.ts";
-import { tapTarget } from "../canvas/hand-copies.ts";
-import type { Sheet } from "./sheet-types.ts";
-import { tappable, type Choice, type Dock, type TapContext } from "./table-choice.ts";
-import { tapRoute } from "./tray-logic.ts";
+import { pickResult } from "../pick-route.ts";
+import { tapTarget } from "../../canvas/hand-copies.ts";
+import type { Sheet } from "../sheet-types.ts";
+import { tappable, type Choice, type Dock, type TapContext } from "../table-choice.ts";
+import { tapRoute } from "../tray-logic.ts";
 
 export type SwipeMoment = { sheet: Sheet; choice: Choice; dock: Dock; table: TapContext; panelOpen: boolean; reader: boolean; peeking: boolean };
 
