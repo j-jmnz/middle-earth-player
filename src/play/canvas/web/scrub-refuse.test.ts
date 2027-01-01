@@ -1,7 +1,7 @@
 // A press that is not on the hand leaves the 350 ms hold its touch (docs/design-system-table.md, Gestures). The web's gestures (hand-gestures.canvaskit.ts) are
 // built by the library's own builders, with React and the canvas's clocks stood in, attached through its web module and pressed by pointer events, so the touches
 // and the state changes reach the callbacks as on the web. The phone's gesture (hand-gestures.native.ts), pressed the same way, is the one without the fix.
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterAll, afterEach, describe, expect, it, vi } from "vitest";
 
 import { useTableGestures as useWebGestures } from "../hand-gestures.canvaskit.ts";
 import { useTableGestures as usePhoneGestures } from "../hand-gestures.native.ts";
@@ -120,6 +120,8 @@ async function hold(gesturesOf: typeof usePhoneGestures, at: { x: number; y: num
 }
 
 afterEach(() => void vi.useRealTimers());
+// The page is stubbed once for the file, so it goes when the file ends: a worker runs the next file with the same globals.
+afterAll(() => void vi.unstubAllGlobals());
 
 describe("a hold on the web", () => {
   // The report goes at 350 ms, when the hold takes the press from the drag, and not at the touch, where the scrub is refused.
