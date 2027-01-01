@@ -32,6 +32,17 @@ describe("textOf", () => {
     expect(blocksOf("+2 [thread] y [Cloudy].")).toEqual(["+2 [thread] y [Cloudy]."]);
   });
 
+  it("unquotes a spreadsheet cell and drops a mark left on a line", () => {
+    expect(blocksOf('<p>"Gana: ""<b>Acción:</b> Roba.""".</p>')).toEqual(['Gana: "<b>Acción:</b> Roba.".']);
+    expect(blocksOf('<p>"Cancela ""al ser revelada""."</p>', "<p>Uno.</p><p>\"</p>")).toEqual(['Cancela "al ser revelada".', "Uno."]);
+    expect(blocksOf('"Uno" y "dos"')).toEqual(['"Uno" y "dos"']);
+  });
+
+  it("mends the old code page and its lost á before the spaces collapse", () => {
+    expect(blocksOf("Despu\u201as, al  rea. L¡mite. Los dem s. est  aqu¡: ?<b>Obligado:</b> 1 m s.?.")).toEqual(['Después, al área. Límite. Los demás. está aquí: "<b>Obligado:</b> 1 más.".']);
+    expect(blocksOf("¡Adelante!  real")).toEqual(["¡Adelante! real"]);
+  });
+
   it("is null for an answer with no card", () => {
     expect(textOf("")).toBeNull();
   });

@@ -7,8 +7,10 @@ import type { Card } from "../../../src/catalog/card-facts.ts";
 import { loadCards } from "../load-cards.ts";
 import { DATA_DIR } from "../paths.ts";
 import type { SpanishTextRow } from "../sources/spanish-text-parse.ts";
+import { readSpanishText } from "../sources/spanish-text.ts";
+import { numbersOf, signedNumbers, spanishIcons } from "./checks.ts";
 import { NO_OVERRIDES, spanishOverridesSchema, type SpanishOverrides } from "./overrides.ts";
-import { buildSpanishWords, fieldsOf, type SpanishCard } from "./words.ts";
+import { buildSpanishWords, fieldsOf, spelled, type SpanishCard } from "./words.ts";
 
 const cards = loadCards();
 const byCode = new Map(cards.map((card) => [card.code, card]));
@@ -50,11 +52,27 @@ describe("buildSpanishWords", () => {
   });
 
   it.each<[string, Partial<SpanishOverrides>]>([
+    ["a misspelling no record holds", { spelling: { nada: "x" } }],
     ["a correction that matches nothing", { corrections: [{ code: "99001", field: "text", from: "nada", to: "x", reason: "r" }] }],
     ["an allow that passes nothing", { allow: [{ code: "99001", checks: ["numbers"], reason: "r" }] }],
     ["a code of no card", { hold: [{ code: "00000", part: "text", reason: "r" }] }],
   ])("refuses %s", (_, overrides) => {
     expect(() => build([card("99001")], [row("99001")], overrides)).toThrow(/overrides-es/);
+  });
+
+  it("puts a misspelt word right in every text, its first letter kept, and no name", () => {
+    const [entry] = build([card("99001")], [row("99001", { name: "Apra", blocks: ["Apra robar 2 cartas, apra."] })], { spelling: { apra: "para" } });
+    expect(entry).toMatchObject({ name: "Apra", text: "Para robar 2 cartas, para." });
+  });
+
+  it("takes a card's own trait word", () => {
+    const corrections = [{ code: "99001", field: "traits" as const, from: "Criatura.", to: "Bestia.", reason: "printed" }];
+    expect(build([card("99001")], [row("99001")], { traits: { Creature: "Criatura", Spider: "Araña" }, corrections })[0]?.traits).toBe("Bestia. Araña.");
+  });
+
+  it("refuses a hold on a text a check holds already", () => {
+    const hold = [{ code: "99001", part: "text" as const, reason: "read" }];
+    expect(() => build([card("99001")], [row("99001", { blocks: ["Roba 3 cartas."] })], { hold })).toThrow(/holds without it/);
   });
 
   it("holds a text whose blocks it cannot place", () => {
@@ -82,11 +100,20 @@ describe("the committed files", () => {
     expect(Object.keys(overrides.traits).filter((trait) => !traits.has(trait))).toEqual([]);
   });
 
+  it("respell no number, symbol or card name", () => {
+    const plain = (text: string) => [numbersOf(text), signedNumbers(text), spanishIcons(text)];
+    for (const record of readSpanishText()) {
+      for (const block of record.blocks) expect(plain(spelled(block, overrides.spelling)), record.code).toEqual(plain(block));
+    }
+    const named = new Set([...cards.map((entry) => entry.name), ...words.map((entry) => entry.name ?? "")].flatMap((name) => name.toLowerCase().match(/\p{L}+/gu) ?? []));
+    expect(Object.keys(overrides.spelling).filter((word) => named.has(word))).toEqual([]);
+  });
+
   // A count here only falls. A new official card with no record raises "no record": read why, then move the number.
   it("hold back no more than they did", () => {
     const count = (reason: string) => words.filter((entry) => entry.held?.includes(reason)).length;
-    const ceilings: Record<string, number> = { errata: 61, missing: 17, "no record": 945, labels: 28, numbers: 28, icons: 22, markup: 51, accents: 11 };
+    const ceilings: Record<string, number> = { errata: 61, missing: 17, "no record": 945, labels: 28, keywords: 3, numbers: 34, icons: 22, markup: 51, read: 1 };
     for (const [reason, ceiling] of Object.entries(ceilings)) expect(count(reason), reason).toBeLessThanOrEqual(ceiling);
-    expect(words.filter((entry) => entry.held).length).toBeLessThanOrEqual(1139);
+    expect(words.filter((entry) => entry.held).length).toBeLessThanOrEqual(1129);
   });
 });

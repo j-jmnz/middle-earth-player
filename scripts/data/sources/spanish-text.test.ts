@@ -1,9 +1,13 @@
 // Which record of the site is the text of which card (spanish-text.ts): the folder asked, the renumbered codes and the refusals.
+import { existsSync, mkdtempSync } from "node:fs";
+import { tmpdir } from "node:os";
+import path from "node:path";
 import { describe, expect, it } from "vitest";
 
-import { askSpanishText, readSpanishText } from "./spanish-text.ts";
+import { askSpanishText, cachedHover, readSpanishText } from "./spanish-text.ts";
 import type { Folder } from "./spanish-text-parse.ts";
 import type { MatchCard } from "./spanish-match.ts";
+import { createLog } from "../../log.ts";
 import { loadCards } from "../load-cards.ts";
 
 const byCode = new Map(loadCards().map((card) => [card.code, card]));
@@ -54,5 +58,20 @@ describe("the kept records", () => {
 
   it("give 10156 to 10164 no other card's words", () => {
     expect(Array.from({ length: 9 }, (_, at) => String(10156 + at)).filter((code) => rows.has(code))).toEqual([]);
+  });
+});
+
+describe("cachedHover", () => {
+  it("keeps an answer and asks again after a 500", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "spanish-text-"));
+    let asked = 0;
+    const send = (async (url: string | URL | Request) => {
+      asked += 1;
+      return String(url).includes("99999") ? new Response(null, { status: 500 }) : new Response(JSON.stringify({ textout: "carta" }));
+    }) as typeof fetch;
+    const hover = cachedHover(createLog("test"), dir, send, 0);
+    expect([await hover("encounter", "01096"), await hover("encounter", "01096"), await hover("encounter", "99999"), await hover("encounter", "99999")]).toEqual(["carta", "carta", "", ""]);
+    expect(asked).toBe(3);
+    expect(existsSync(path.join(dir, "encounter", "99999.html"))).toBe(false);
   });
 });

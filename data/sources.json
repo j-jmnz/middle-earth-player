@@ -102475,15 +102475,15 @@
       "site": "https://susurrosdelbosqueviejo.com",
       "pin": {
         "kind": "sha256",
-        "value": "013183888228c982f597246cee27d5f6fb5cacde2d250c6c61c8e4abedce63b7"
+        "value": "2540440fd249388f77516aa1abdc2b1675acda7f1ccf9852cf0af95500702301"
       },
-      "fetchedAt": "2027-01-01T17:39:46.134Z",
+      "fetchedAt": "2027-01-01T18:18:56.684Z",
       "files": [
         {
           "path": "raw/spanish/text.json",
           "url": "https://susurrosdelbosqueviejo.com",
-          "sha256": "cbbe3afcb02b43d7d435fe0770f994720fc1c508b15b4b23b2d4c38f49730b37",
-          "bytes": 1429974
+          "sha256": "55b4a47437dc66a88bfe20758fd617884455c9964101b64efc48c8c23d4664c7",
+          "bytes": 1429809
         }
       ],
       "note": "The printed Spanish texts from the card records of Susurros del Bosque Viejo, compared once with the text files of Wilk. Both are credited."
