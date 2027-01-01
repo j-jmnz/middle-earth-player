@@ -34,23 +34,28 @@ describe("history list", () => {
 
 type Save = { id: string; done: boolean };
 type Game = { id: string; playing: boolean };
+type Journey = { id: string; walked: boolean };
 const save = (id: string, done = false): Save => ({ id, done });
+const journey = (id: string, walked = false): Journey => ({ id, walked });
 const game = (id: string, playing = false): Game => ({ id, playing });
 
-function library(input: Partial<LibraryInput<Save, Game>> & { runs: RunRecord[] }): LibraryItem<Save, Game>[] {
-  return libraryItems<Save, Game>({
+function library(input: Partial<LibraryInput<Save, Game, Journey>> & { runs: RunRecord[] }): LibraryItem<Save, Game, Journey>[] {
+  return libraryItems<Save, Game, Journey>({
     kind: "campaign",
     saves: [],
     archivedSaves: [],
     games: [],
     archivedGames: [],
+    journeys: [],
+    archivedJourneys: [],
     folded: () => false,
     finished: (item) => item.done,
+    walked: (item) => item.walked,
     playing: (item) => item.playing,
     ...input,
   });
 }
-const words = (items: LibraryItem<Save, Game>[]) => items.map((item) => `${item.type}:${item.id}`);
+const words = (items: LibraryItem<Save, Game, Journey>[]) => items.map((item) => `${item.type}:${item.id}`);
 
 describe("library items", () => {
   const runs = [run("a", { endedAt: 100 }), run("b", { endedAt: 300 }), run("c", { endedAt: 200, refId: "save-b" })];
@@ -65,6 +70,14 @@ describe("library items", () => {
     ]);
     expect(words(library({ saves: [save("save-a")], runs: [] }))).toEqual(["heading:library-in-progress", "save:save-save-a"]);
     expect(library({ runs: [] })).toEqual([]);
+  });
+
+  it("lists the progressions before the playthroughs of each section, and never among the games", () => {
+    const journeys = { journeys: [journey("p1"), journey("p2", true)], archivedJourneys: [journey("p3")] };
+    const items = library({ ...journeys, saves: [save("save-a")], archivedSaves: [save("save-b")], runs });
+    expect(words(items)).toEqual(["heading:library-in-progress", "progression:progression-p1", "save:save-save-a", "heading:library-finished", "progression:progression-p2", "fold:library-archived", "progression:progression-p3", "save:save-save-b"]);
+    expect(items.flatMap((item) => (item.type === "fold" ? [item.count] : []))).toEqual([2]);
+    expect(library({ kind: "standalone", ...journeys, runs: [] })).toEqual([]);
   });
 
   it("a folded fold emits its header with its count and nothing under it", () => {

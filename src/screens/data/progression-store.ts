@@ -5,7 +5,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 import { useStore } from "zustand";
 import { createStore } from "zustand/vanilla";
 
-import { addProgression, parseProgressions, progressionsRow, removeProgression, renameProgression, skipStep, type NewProgression, type Progression } from "../../campaign/progression/row";
+import { addProgression, archiveProgression, parseProgressions, progressionsRow, removeProgression, renameProgression, restoreProgression, skipStep, type NewProgression, type Progression } from "../../campaign/progression/row";
 import type { ProgressionPath } from "../../campaign/progression/schema";
 import { bindRow } from "./settings-row";
 
@@ -26,6 +26,8 @@ type ProgressionState = {
   add: (input: NewProgression) => void;
   rename: (id: string, name: string) => void;
   remove: (id: string) => void;
+  archive: (id: string, now?: number) => void;
+  restore: (id: string) => void;
   skip: (path: ProgressionPath, id: string, step: string, skip: boolean) => void;
 };
 
@@ -44,6 +46,8 @@ export const progressionStore = createStore<ProgressionState>()((set, get) => {
     add: (input) => change(addProgression(get().progressions, input)),
     rename: (id, name) => change(renameProgression(get().progressions, id, name)),
     remove: (id) => change(removeProgression(get().progressions, id)),
+    archive: (id, now = Date.now()) => change(archiveProgression(get().progressions, id, now)),
+    restore: (id) => change(restoreProgression(get().progressions, id)),
     skip: (path, id, step, skip) => change(skipStep(get().progressions, path, id, step, skip)),
   };
 });

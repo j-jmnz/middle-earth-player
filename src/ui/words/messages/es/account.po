@@ -337,6 +337,10 @@ msgid "acctRefuseRateLimitedMin"
 msgstr "Lo has hecho demasiadas veces. Inténtalo de nuevo en {minutes} min."
 
 #. js-lingui-explicit-id
+msgid "acctRefuseRateLimitedHour"
+msgstr "Lo has hecho demasiadas veces. Inténtalo de nuevo en {hours} h."
+
+#. js-lingui-explicit-id
 msgid "acctRefuseRateLimited"
 msgstr "Lo has hecho demasiadas veces. Inténtalo de nuevo más tarde."
 

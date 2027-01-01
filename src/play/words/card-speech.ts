@@ -145,6 +145,11 @@ function labelOf(game: ScenarioState, seat: number, card: CardInstance, deps: Ca
   const stage = areaRoleOf(game, card.id) === "stage" ? areaSpeech(game, card.id, (other) => deps.nameOf(pictureKey(other)), info.questPoints) : null;
   const type = typeWord(name, deps.facts.typeOf(card.code));
   const parts: string[] = [stage ?? (type ? `${name}, ${type}${info.also ? " and enemy" : ""}` : name)];
+  // The card says that it is the active location, which its place alone shows on the canvas and its heading alone in the list.
+  if (card.zone === "activeLocation" || card.zone === "secondActiveLocation") {
+    const title = ZONE_TITLE[card.zone](game, seat);
+    parts.push(activeSlotTag(game, card.zone) ? title : title.toLowerCase());
+  }
 
   // The controller is told only when it is not the seat the zone is listed for.
   if (game.seatCount > 1 && card.controller != null && card.controller !== seat && (card.zone === "heroes" || card.zone === "play" || card.zone === "engaged")) {

@@ -226,9 +226,15 @@ On the Scenarios tab, under Play online, tap Open a table. Choose the scenario a
 
 </details>
 <details>
+<summary>The app says it cannot reach the table server. What can I do?</summary>
+
+Online tables use their own server, `rooms.ringsplayer.app`, over a WebSocket connection. A VPN, a firewall, an antivirus or a filter on the router can block it while the rest of the app works. Try another network first, such as mobile data. If that works, allow `rooms.ringsplayer.app` in the filter of your own network.
+
+</details>
+<details>
 <summary>How do I find someone to play with?</summary>
 
-Open your table as public. Every signed-in player sees it under Public tables, and you can also announce it on the project's [Discord server](https://discord.gg/9tY2jVy32). There is no automatic matchmaking.
+Open your table as public. Every signed-in player sees it under Public tables, and you can also announce it on the project's [Discord server](https://discord.gg/d3jWHRd8ZE). There is no automatic matchmaking.
 
 </details>
 <details>
@@ -285,7 +291,7 @@ Yes. When a finished playthrough holds cards for a new campaign, its setup offer
 <details>
 <summary>Where are my finished, archived or deleted games?</summary>
 
-History holds every playthrough and game with its runs: the result, rounds, threat, score and time played. It opens from the menu button on the Campaigns and Scenarios tabs, or from the side bar in a wide window. Tap Manage, or long-press a card, to archive, restore or delete it. A delete asks twice and can't be undone; your decks stay.
+History holds every playthrough, progression and game, with its runs: the result, rounds, threat, score and time played. It opens from the menu button on the Campaigns and Scenarios tabs, or from the side bar in a wide window. Tap Manage, or long-press a card, to archive, restore or delete it. A delete asks twice and can't be undone; your decks stay.
 
 </details>
 <details>

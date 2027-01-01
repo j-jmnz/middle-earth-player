@@ -17,7 +17,7 @@ import type { CardInstance } from "../../rules/core/state.ts";
 import { beatIds } from "../store/beat-store.ts";
 import { cardCorner } from "../../ui/card-corner.ts";
 import { Leaving, useCardMotion, type LetGo } from "../motion/card-motion.native.tsx";
-import { activeSlotTag, seatTag, stagingWord } from "../words/scenarios/area.ts";
+import { activeSlotTag, halvesLocationTag, seatTag, stagingWord } from "../words/scenarios/area.ts";
 import { emptyEngagedWord } from "../readouts/haradrim/serpent.ts";
 import { lookIdsOf } from "../words/scenarios/wilderland.ts";
 import { CardBody, RADIUS } from "./pieces.native.tsx";
@@ -29,7 +29,7 @@ import { tableLayout, type CardSlot, type Rect } from "../layout/layout.ts";
 import { slotBounds, zoneRect } from "../layout/hits.ts";
 import { inHand } from "../layout/slots.ts";
 import type { HalfViews } from "../layout/halves.ts";
-import { bothLayout, engagedZones, halfTally } from "./both/both-layout.ts";
+import { bothLayout, engagedZones, fullStagingTag, halfTally, locationTagRect } from "./both/both-layout.ts";
 import { EngagedHaze } from "./both/engaged-haze.native.tsx";
 import { HalfGrounds } from "./both/half-grounds.native.tsx";
 import { useOtherHalf } from "./both/use-other-half.ts";
@@ -355,10 +355,13 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           {engagedZones(layout).map((zone, index) => (
             <EngagedHaze key={index} zone={zone} across={layout.halves?.[index]?.box} t={t} s={s} />
           ))}
-          {owner && views.staging.entries.length > 0 ? <StagingTag rect={layout.zones.staging} text={stagingWord(game, seat)} font={fonts.small} t={t} s={s} /> : null}
+          {(owner || layout.halves) && views.staging.entries.length > 0 ? <StagingTag rect={layout.zones.staging} text={stagingWord(game, seat)} font={fonts.small} t={t} s={s} full={fullStagingTag(layout, s)} /> : null}
           {(["activeLocation", "secondActiveLocation"] as const).map((slot) => {
-            const text = views[slot].entries.length > 0 ? activeSlotTag(game, slot) : null;
-            return text ? <SlotTag key={slot} rect={layout.zones[slot]} text={text} font={fonts.small} t={t} s={s} /> : null;
+            if (views[slot].entries.length === 0) return null;
+            // Where the location shares a row with staging, every filled slot says it is the active location, under the cards that peek out below it.
+            const text = layout.halves ? halvesLocationTag(game, slot, views.secondActiveLocation.entries.length > 0) : activeSlotTag(game, slot);
+            const rect = layout.halves ? locationTagRect(layout, slot) : layout.zones[slot];
+            return text ? <SlotTag key={slot} rect={rect} text={text} font={fonts.small} t={t} s={s} full={layout.halves != null} /> : null;
           })}
           {emptyWords.map(([rect, text, foot]) => (
             <ZoneWord key={`${text}:${rect.x}`} rect={rect} text={text} font={fonts.small} t={t} s={s} {...(foot != null ? { foot } : {})} />

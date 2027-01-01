@@ -27,7 +27,7 @@
 
 <p align="center">
   <a href="https://github.com/j-jmnz/middle-earth-player/releases"><img alt="Total installs" src="https://img.shields.io/endpoint?url=https%3A%2F%2Fraw.githubusercontent.com%2Fj-jmnz%2Fmiddle-earth-player%2Fstats%2Finstalls.json&style=for-the-badge&labelColor=2D333B"></a>
-  <a href="https://discord.gg/9tY2jVy32"><img alt="Join the Discord community" src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=2D333B"></a>
+  <a href="https://discord.gg/d3jWHRd8ZE"><img alt="Join the Discord community" src="https://img.shields.io/badge/Discord-Join%20the%20community-5865F2?style=for-the-badge&logo=discord&logoColor=white&labelColor=2D333B"></a>
   <a href="https://github.com/j-jmnz/middle-earth-player/releases/latest"><img alt="Latest release" src="https://img.shields.io/github/v/release/j-jmnz/middle-earth-player?style=for-the-badge&color=8957E5&labelColor=2D333B&label=release"></a>
 </p>
 
@@ -174,7 +174,7 @@ The app is open source under the MIT License. You don't need to code to help.
 - **Rules or card bug:** use the [Rules or card bug form](https://github.com/j-jmnz/middle-earth-player/issues/new?template=rules-bug.yml). Name the card or rule and where it's printed. These reports help most.
 - **Accessibility barrier:** use the [accessibility form](https://github.com/j-jmnz/middle-earth-player/issues/new?template=accessibility.yml). Barriers are treated as bugs.
 - **Other bugs and ideas:** use the [other issue forms](https://github.com/j-jmnz/middle-earth-player/issues/new/choose).
-- **Talk with other players:** join the [Discord server](https://discord.gg/9tY2jVy32).
+- **Talk with other players:** join the [Discord server](https://discord.gg/d3jWHRd8ZE).
 - **Code or docs:** start with [CONTRIBUTING.md](CONTRIBUTING.md). Everyone follows the [Code of Conduct](CODE_OF_CONDUCT.md).
 
 Report security problems privately, as [SECURITY.md](SECURITY.md) says, not in a public issue.
