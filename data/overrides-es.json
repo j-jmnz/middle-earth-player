@@ -549,7 +549,8 @@
   {"code": "18027", "field": "text", "from": "una carta de <b>Estado</b>", "to": "una carta Vinculada de <b>Estado</b>", "reason": "the card prints it"},
   {"code": "12124", "field": "text", "from": "inmune a efectos", "to": "Inmune a efectos", "reason": "the card prints it"},
   {"code": "03038", "field": "text", "from": "de minal Zigil", "to": "de Mina Zigil", "reason": "the card prints it"},
-  {"code": "06153", "field": "text", "from": "El Nazgül", "to": "El Nazgûl", "reason": "the card prints it"}
+  {"code": "06153", "field": "text", "from": "El Nazgül", "to": "El Nazgûl", "reason": "the card prints it"},
+  {"code": "146002", "field": "text", "from": "el contro de", "to": "el control de", "reason": "a lost letter"}
 ],
 "allow": [
   {"code": "08051", "checks": ["icons"], "reason": "\"Spirit\" is a trait here; the card prints \"Enemigo Espíritu\""},
