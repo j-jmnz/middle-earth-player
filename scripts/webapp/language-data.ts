@@ -7,15 +7,19 @@ import { objectBody, type ApiFetch } from "./bucket-api.ts";
 import { LANGUAGE_BUCKETS } from "./deploy-config.ts";
 import { manifestKey, parseManifest } from "./language-push.ts";
 
+/** The reader of a language bucket's manifests: null for a missing one; any other failed answer throws. */
+export function manifestReader(bucket: string, account: { id: string; token: string }, apiFetch: ApiFetch = (url, init) => fetch(url, init), waits?: readonly number[]): ManifestReader {
+  return async (code): Promise<PreparedFile[] | null> => {
+    const key = manifestKey(code);
+    const body = await objectBody(bucket, key, account, apiFetch, waits);
+    return body === null ? null : parseManifest(new TextDecoder().decode(body), `${bucket}/${key}`);
+  };
+}
+
 /** The reader of the production language bucket's manifests, or null when the environment lacks the Cloudflare token or account. */
 export function releaseManifests(env: Readonly<Record<string, string | undefined>> = process.env, apiFetch: ApiFetch = (url, init) => fetch(url, init), waits?: readonly number[]): ManifestReader | null {
   const token = env["CLOUDFLARE_API_TOKEN"];
   const id = env["CLOUDFLARE_ACCOUNT_ID"];
   if (!token || !id) return null;
-  const bucket = LANGUAGE_BUCKETS.production;
-  return async (code): Promise<PreparedFile[] | null> => {
-    const key = manifestKey(code);
-    const body = await objectBody(bucket, key, { id, token }, apiFetch, waits);
-    return body === null ? null : parseManifest(new TextDecoder().decode(body), `${bucket}/${key}`);
-  };
+  return manifestReader(LANGUAGE_BUCKETS.production, { id, token }, apiFetch, waits);
 }

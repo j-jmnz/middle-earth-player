@@ -4,7 +4,7 @@ import path from "node:path";
 import { bytes, describeError, isDirectRun, runScript, type Log } from "../../log.ts";
 import { DATA_DIR, PDF_CACHE_DIR, PICTURE_CACHE_DIR, MUSIC_CACHE_DIR, SCAN_CACHE_DIR, SOUND_CACHE_DIR, UPSCALED_CACHE_DIR, UPSCALE_CACHE_DIR } from "../paths.ts";
 import { readReport, upscaledFile, type UpscaledReport } from "../../build/upscale/report.ts";
-import { languageCacheDir } from "../sources/language-pictures.ts";
+import { hdCacheDir, languageCacheDir } from "../sources/language-pictures.ts";
 import { fetchBytesRetrying, RETRY_WAITS_MS, sha256, type SourceFile, type SourceRecord } from "../sources/fetch.ts";
 import { MIRROR_ENV, mirrorFromEnv, type Mirror } from "./client.ts";
 
@@ -12,14 +12,14 @@ import { MIRROR_ENV, mirrorFromEnv, type Mirror } from "./client.ts";
 // .cache the bucket does not hold (--fetch downloads one .cache misses from its URL first, --strict fails when a file is still not there); pull fills .cache with every pinned file it lacks. Only the cached sources take part: data/raw
 // is committed.
 
-export type CacheDirs = { scans: string; pictures: string; pdf: string; sounds: string; music: string; "pictures-spanish": string; "pictures-german": string; upscale: string };
+export type CacheDirs = { scans: string; pictures: string; pdf: string; sounds: string; music: string; "pictures-spanish": string; "pictures-spanish-hd": string; "pictures-german": string; upscale: string };
 
-const HERE: CacheDirs = { scans: SCAN_CACHE_DIR, pictures: PICTURE_CACHE_DIR, pdf: PDF_CACHE_DIR, sounds: SOUND_CACHE_DIR, music: MUSIC_CACHE_DIR, "pictures-spanish": languageCacheDir("spanish"), "pictures-german": languageCacheDir("german"), upscale: UPSCALE_CACHE_DIR };
+const HERE: CacheDirs = { scans: SCAN_CACHE_DIR, pictures: PICTURE_CACHE_DIR, pdf: PDF_CACHE_DIR, sounds: SOUND_CACHE_DIR, music: MUSIC_CACHE_DIR, "pictures-spanish": languageCacheDir("spanish"), "pictures-spanish-hd": hdCacheDir(), "pictures-german": languageCacheDir("german"), upscale: UPSCALE_CACHE_DIR };
 const CONCURRENCY = 8;
 
-/** Where a pin is cached: `.cache/<scans|pictures|pictures-spanish|pictures-german|upscale|pdf>/<name>` `.cache/audio/sfx/<name>` for a sound or `.cache/audio/music/<name>` for a music loop, or null for a file under data/raw. */
+/** Where a pin is cached: `.cache/<scans|pictures|pictures-spanish|pictures-spanish-hd|pictures-german|upscale|pdf>/<name>`, `.cache/audio/sfx/<name>` for a sound or `.cache/audio/music/<name>` for a music loop, or null for a file under data/raw. */
 export function cachePathOf(file: SourceFile, dirs: CacheDirs): string | null {
-  const folder = /^(scans|pictures|pictures-spanish|pictures-german|upscale|pdf|sounds|music)\//.exec(file.path)?.[1] as keyof CacheDirs | undefined;
+  const folder = /^(scans|pictures|pictures-spanish|pictures-spanish-hd|pictures-german|upscale|pdf|sounds|music)\//.exec(file.path)?.[1] as keyof CacheDirs | undefined;
   return folder ? path.join(dirs[folder], path.basename(file.path)) : null;
 }
 
@@ -94,11 +94,19 @@ export async function pushPins(
   log.info(`pushed ${pushed} file${pushed === 1 ? "" : "s"} (${bytes(sent)}) to ${mirror.name}; ${pins.length - todo.length} already there`);
   if (absent.length > 0) {
     // A page rendered from a PDF has no URL: it is pushed only from a render at its pin, and another poppler renders other bytes.
-    const fetchable = notPushed(pins, absent);
-    const rendered = absent.filter((name) => !fetchable.includes(name));
+    const left = notPushed(pins, absent);
+    const rendered = absent.filter((name) => !left.includes(name));
+    // A sound, a music loop or a player's scan has no URL: only a machine that holds the file can push it.
+    const urlless = new Set(pins.filter((pin) => !/^https?:/.test(pin.file.url)).map((pin) => pin.file.path));
+    const alone = left.filter((name) => urlless.has(name));
+    const fetchable = left.filter((name) => !urlless.has(name));
     if (rendered.length > 0) {
       log.info(`${rendered.length} PDF page${rendered.length === 1 ? "" : "s"} not pushed: this machine's render is not at the pin (another poppler version); a pack renders ${rendered.length === 1 ? "it" : "them"} from the mirrored PDF`);
       log.debug(rendered.join(", "));
+    }
+    if (alone.length > 0) {
+      log.info(`${alone.length} pinned file${alone.length === 1 ? " has" : "s have"} no URL and ${alone.length === 1 ? "is" : "are"} not in .cache at ${alone.length === 1 ? "its" : "their"} pin, so not pushed (${byFolder(alone)}): push from a machine that has ${alone.length === 1 ? "it" : "them"}`);
+      log.debug(alone.join(", "));
     }
     if (fetchable.length > 0) {
       const hint = options.fetchSource ? "its URL failed or answered other bytes, as the warnings above say; pnpm data sync moves a changed pin" : "pnpm data mirror push --fetch downloads them from their URLs first";
@@ -108,6 +116,13 @@ export async function pushPins(
   }
   return { pushed, held: pins.length - todo.length, absent };
 }
+
+/** Pin paths as a count for each folder with the first name, so a run that lacks hundreds still says which. */
+const byFolder = (names: readonly string[]): string => {
+  const folders = new Map<string, string[]>();
+  for (const name of names) folders.set(path.dirname(name), [...(folders.get(path.dirname(name)) ?? []), path.basename(name)]);
+  return [...folders].map(([folder, files]) => (files.length <= 3 ? `${folder}: ${files.join(", ")}` : `${folder}: ${files.length} files, ${files[0]} to ${files.at(-1)}`)).join("; ");
+};
 
 /** The files a push left out that a pack cannot make again: every absent path but a page a pack renders from its mirrored PDF. */
 export function notPushed(pins: readonly { file: SourceFile }[], absent: readonly string[]): string[] {
@@ -206,7 +221,7 @@ if (isDirectRun(import.meta.url)) {
     // --strict (the mirror workflow): a pinned file the mirror still lacks fails the run, so it shows before a release needs it.
     const left = notPushed(pins, absent);
     if (process.argv.includes("--strict") && left.length > 0) {
-      throw new Error(`${left.length} pinned file${left.length === 1 ? " is" : "s are"} not in the mirror: ${left.slice(0, 10).join(", ")}${left.length > 10 ? ` and ${left.length - 10} more` : ""}`);
+      throw new Error(`${left.length} pinned file${left.length === 1 ? " is" : "s are"} not in the mirror: ${byFolder(left)}`);
     }
   });
 }

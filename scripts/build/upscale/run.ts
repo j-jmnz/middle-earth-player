@@ -6,7 +6,7 @@ import sharp from "sharp";
 
 import { parseArgs } from "../../cli-args.ts";
 import { loadCards } from "../../data/load-cards.ts";
-import { keyOf, languageCacheDir, languageRawPath, politeGet, type LanguageFile } from "../../data/sources/language-pictures.ts";
+import { keyOf, languageCacheDir, languageRawPath, politeGet, readHdRows, type LanguageFile } from "../../data/sources/language-pictures.ts";
 import { sha256 } from "../../data/sources/fetch.ts";
 import { MODEL_FILE, SPANISH_DATA_FILE, type ToolSources } from "../../data/sources/upscale.ts";
 import { mirrorFromEnv, mirrorReader } from "../../data/mirror/client.ts";
@@ -123,6 +123,12 @@ export async function upscaleCards(options: RunOptions): Promise<{ entry: Upscal
   return out;
 }
 
+/** The originals to upscale: a picture a player's larger scan replaces (`pnpm data sync spanish-hd`) is prepared from that scan, so its small original is left out. */
+export function withoutHd(rows: readonly LanguageFile[], scans: readonly Pick<LanguageFile, "code" | "side">[]): LanguageFile[] {
+  const hd = new Set(scans.map(keyOf));
+  return rows.filter((row) => !hd.has(keyOf(row)));
+}
+
 /** The report with `entries` merged over the earlier one by code and side (a picture not run keeps its entry). */
 export function mergeReport(before: UpscaledReport | null, entries: readonly UpscaledEntry[]): UpscaledReport {
   const byKey = new Map((before?.files ?? []).map((entry) => [entryKey(entry), entry]));
@@ -140,7 +146,7 @@ async function main(log: Log): Promise<void> {
   const unknown = wanted?.find((code) => !all.some((row) => row.code === code));
   if (unknown !== undefined) throw new Error(`no Spanish original for ${unknown}`);
   // A code names both sides of its card.
-  const rows = wanted ? wanted.flatMap((code) => all.filter((row) => row.code === code)) : all;
+  const rows = withoutHd(wanted ? wanted.flatMap((code) => all.filter((row) => row.code === code)) : all, readHdRows());
   const types = new Map(loadCards().map((card) => [card.code, card.type]));
   const mirror = mirrorReader(mirrorFromEnv(), log);
   const tools: ToolSources = { mirror };

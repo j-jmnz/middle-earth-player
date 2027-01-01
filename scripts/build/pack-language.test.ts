@@ -8,8 +8,9 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { sha256 } from "../data/sources/fetch.ts";
-import { readLanguageRows, type LanguageFile } from "../data/sources/language-pictures.ts";
-import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, listSource, loadOriginal, manifestRows, noRows, prepareAll, prepareLanguage, prepareOriginal, rowsOf, upscaledReader, writeLists, type PrepareOptions } from "./pack-language.ts";
+import { keyOf, readHdRows, readLanguageRows, type HdFile, type LanguageFile } from "../data/sources/language-pictures.ts";
+import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, listSource, loadOriginal, manifestRows, noRows, preferHd, prepareAll, prepareLanguage, prepareOriginal, rowsOf, upscaledReader, writeLists, type PrepareOptions } from "./pack-language.ts";
+import { languageArguments, mergeRows, onlyRows, preparePartial, type PartialOptions } from "./pack-language-partial.ts";
 import { upscaledFile, type UpscaledReport } from "./upscale/report.ts";
 import { MAX_SIDE } from "./pack-scans.ts";
 
@@ -133,7 +134,7 @@ describe("the rows a pack writes", () => {
   it("takes A Long-extended Party's Spanish originals with the official ones, and German has no fan-made one", () => {
     const alep = readLanguageRows("alep-spanish");
     expect(alep.length).toBeGreaterThan(0);
-    expect(rowsOf("spanish")).toEqual([...readLanguageRows("spanish"), ...alep]);
+    expect(rowsOf("spanish")).toEqual(preferHd([...readLanguageRows("spanish"), ...alep], readHdRows()));
     expect(rowsOf("german")).toEqual(readLanguageRows("german"));
   });
 
@@ -204,5 +205,77 @@ describe("an upscaled Spanish picture", () => {
       upscaled: (row) => Promise.resolve(row.code === "01001" ? upscaled : null),
     });
     expect(result.map((each) => [each.key, each.width, each.height])).toEqual([["01001", 840, 1200], ["01002", 300, 400]]);
+  });
+});
+
+const scanRow = (code: string, hash: string): HdFile => ({ code, side: "A", file: `${code}.png`, sha256: hash, size: 1, width: 750, height: 1050, type: "png" });
+
+describe("a player's larger scan", () => {
+  const site = (code: string): LanguageFile => ({ code, side: "A", url: "https://example.test/x", sha256: "s".repeat(64), size: 1, width: 336, height: 480, type: "png" });
+
+  it("takes the place of the site's picture of its card and side, and adds a card the site lacks", () => {
+    const rows = preferHd([site("02001"), site("02002")], [scanRow("02002", "h"), scanRow("040076", "n")]);
+    expect(rows.map((row) => [row.code, row.from, row.url === ""])).toEqual([["02001", undefined, false], ["02002", "spanish-hd", true], ["040076", "spanish-hd", true]]);
+    const every = rowsOf("spanish");
+    expect(new Set(every.map(keyOf)).size).toBe(every.length);
+    expect(every.filter((row) => row.from === "spanish-hd")).toHaveLength(readHdRows().length);
+    expect(every.some((row) => row.code === "040076")).toBe(true);
+  });
+
+  it("is read from its own cache folder or the mirror at its own size, never from an address", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "pack-hd-"));
+    const body = await png(750, 1050);
+    const row = preferHd([], [scanRow("02001", sha256(body))])[0]!;
+    const options: PrepareOptions = { language: "spanish", rows: [row], cacheDir: path.join(root, "cache"), hdDir: path.join(root, "hd"), preparedDir: path.join(root, "prepared"), mirror: () => Promise.resolve(null), get: () => Promise.reject(new Error("no request")), log: quiet };
+    await expect(loadOriginal(row, options)).rejects.toThrow(/data mirror pull spanish-hd/);
+    const prepared = await prepareLanguage({ ...options, mirror: () => Promise.resolve(body) });
+    expect([prepared[0]?.width, prepared[0]?.height]).toEqual([750, 1050]);
+    expect(sha256(readFileSync(path.join(root, "hd", "02001.png")))).toBe(sha256(body));
+  });
+});
+
+describe("a partial preparation", () => {
+  const prepared = (key: string, hash = "n") => ({ key, sha256: hash.repeat(64), size: 9, width: 1, height: 1 });
+  const site = (code: string): LanguageFile => ({ code, side: "A", url: "u", sha256: "", size: 1, width: 1, height: 1, type: "png" });
+  const rows = preferHd([site("01001"), site("02001"), site("300001")], [scanRow("02001", "h")]);
+  const keysOf = (source: string) => new Set(source === "spanish" ? ["01001", "02001"] : ["300001"]);
+  const options = (over: Partial<PartialOptions>): PartialOptions => ({
+    only: { source: "spanish-hd" },
+    read: () => Promise.resolve([prepared("01001", "k"), prepared("02001", "o")]),
+    bucket: "b",
+    languages: LANGUAGES,
+    rowsOf: (language) => (language === "spanish" ? rows : [site("01001")]),
+    keysOf,
+    empty: noRows(),
+    prepare: (_language, chosen) => Promise.resolve(chosen.map((row) => prepared(keyOf(row)))),
+    log: quiet,
+    ...over,
+  });
+
+  it("takes a source's pictures, or some cards'", () => {
+    expect(onlyRows(rows, { source: "spanish-hd" }, keysOf).map((row) => row.code)).toEqual(["02001"]);
+    expect(onlyRows(rows, { source: "spanish" }, keysOf).map((row) => row.code)).toEqual(["01001"]);
+    expect(onlyRows(rows, { source: "alep-spanish" }, keysOf).map((row) => row.code)).toEqual(["300001"]);
+    expect(onlyRows(rows, { codes: ["02001", "300001"] }, keysOf).map((row) => row.code)).toEqual(["02001", "300001"]);
+  });
+
+  it("keeps every row of the manifest and puts the prepared ones in their places", async () => {
+    const result = await preparePartial(options({}));
+    expect(result.spanish).toEqual([prepared("01001", "k"), prepared("02001")]);
+    expect(result.german).toEqual([]);
+    expect(mergeRows([prepared("01001")], [prepared("040076")]).map((row) => row.key)).toEqual(["01001", "040076"]);
+  });
+
+  it("stops without a manifest to keep the rows of", async () => {
+    await expect(preparePartial(options({ read: null }))).rejects.toThrow(/CLOUDFLARE_API_TOKEN/);
+    await expect(preparePartial(options({ read: () => Promise.resolve(null) }))).rejects.toThrow(/files.json is not there/);
+    await expect(preparePartial(options({ read: () => Promise.reject(new Error("could not read")) }))).rejects.toThrow(/could not read/);
+    await expect(preparePartial(options({ only: { codes: ["99999"] } }))).rejects.toThrow(/no picture/);
+  });
+
+  it("is asked with --only and --codes, and a misspelt one throws", () => {
+    expect(languageArguments([])).toBeNull();
+    expect(languageArguments(["--only", "spanish-hd", "--codes", "02001,02002"])).toEqual({ source: "spanish-hd", codes: ["02001", "02002"] });
+    for (const argv of [["--only", "spanishhd"], ["--only"], ["--codes"], ["--code", "02001"], ["spanish-hd"]]) expect(() => languageArguments(argv)).toThrow();
   });
 });

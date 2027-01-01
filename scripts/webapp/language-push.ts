@@ -21,12 +21,36 @@ export function languagePlan(all: readonly LanguagePush[], has: ((key: string) =
   return { store, present };
 }
 
-/** The files of the plan that the prepared folder lacks (`held` says whether it has a file under a SHA-256): the push cannot go on while there is one. */
-export const unprepared = (all: readonly LanguagePush[], held: (code: LanguageCode, sha256: string) => boolean): LanguagePush[] => all.filter((push) => !held(push.code, push.row.sha256));
+/**
+ * The files of the plan that neither the prepared folder holds (`held` says whether it has a file under a SHA-256) nor the bucket (`has`, null when not asked): the push cannot go on while there is
+ * one. A partial preparation lists the manifest's other rows (scripts/build/pack-language-partial.ts), whose files are in the bucket and not here.
+ */
+export const unprepared = (all: readonly LanguagePush[], held: (code: LanguageCode, sha256: string) => boolean, has: ((key: string) => boolean) | null = null): LanguagePush[] =>
+  all.filter((push) => !held(push.code, push.row.sha256) && !has?.(push.key));
 
 /** The message of a push whose lists name files the prepared folder lacks. */
 export const unpreparedMessage = (missing: readonly LanguagePush[]): string =>
-  `${missing.length} listed language pictures are not in .cache/language-prepared (${missing[0]?.key}): run pnpm assets language first, then push again`;
+  `${missing.length} listed language pictures are not in .cache/language-prepared and not known to be in the bucket (${missing[0]?.key}): run pnpm assets language first, then push again`;
+
+/** The keys of the bucket's manifest that `next` does not list: writing `next` over it would take those pictures from the players. */
+export const lostRows = (current: readonly PreparedFile[] | null, next: readonly PreparedFile[]): string[] => {
+  const keys = new Set(next.map((row) => row.key));
+  return (current ?? []).map((row) => row.key).filter((key) => !keys.has(key));
+};
+
+/**
+ * Reads the manifest of each language the push would write and throws when a row of it would be lost, unless the run says to drop rows. A language with no row is not written, so not read. A read
+ * that fails throws, so a manifest that cannot be read is never written over.
+ */
+export async function checkManifests(rows: Record<LanguageCode, readonly PreparedFile[]>, read: (code: LanguageCode) => Promise<PreparedFile[] | null>, dropRows: boolean): Promise<void> {
+  for (const code of Object.keys(rows) as LanguageCode[]) {
+    if (rows[code].length === 0) continue;
+    const lost = lostRows(await read(code), rows[code]);
+    if (lost.length > 0 && !dropRows) {
+      throw new Error(`the lists lack ${lost.length} picture${lost.length === 1 ? "" : "s"} that ${manifestKey(code)} in the bucket names (${lost.slice(0, 5).join(", ")}): prepare them too (pnpm assets language), or give --drop-rows to take them away from the players`);
+    }
+  }
+}
 
 /** Throws unless `body` is the file its name says: the bucket's key is its hash, and an object under a hash it does not have would be answered as that picture. */
 export function checkedLanguageBody(push: LanguagePush, body: Uint8Array): void {

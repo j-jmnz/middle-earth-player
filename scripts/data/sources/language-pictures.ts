@@ -10,21 +10,27 @@ import { combinedPin, sha256, writeRaw, type SourceFile, type SourceRecord } fro
 // picture (a side B under `<code>.B.<type>`) and held in the asset mirror (pnpm data mirror push spanish german), but for A Long-extended Party's Spanish ones (alep-spanish.ts), which the mirror skips. The rows are written to data/raw/<language>/files.json.
 
 export type LanguageSource = "spanish" | "german";
-/** A source that writes rows of language pictures: a language's own, or A Long-extended Party's Spanish one. */
-export type LanguageRowsSource = LanguageSource | "alep-spanish";
+/** A source that writes rows of language pictures: a language's own, A Long-extended Party's Spanish one, or a player's larger Spanish scans. */
+export type LanguageRowsSource = LanguageSource | "alep-spanish" | "spanish-hd";
 export type ImageType = "png" | "jpeg" | "webp";
 
 /** One picture a sync kept: the card code, the side, where it came from, its hash, size, pixels and real type (sniffed from the bytes, never taken from the file name) and, when the site lists it, the card's name in that language (Spanish only: the upscale's title check reads it). */
-export type LanguageFile = { code: string; side: "A" | "B"; url: string; sha256: string; size: number; width: number; height: number; type: ImageType; name?: string };
+export type LanguageFile = { code: string; side: "A" | "B"; url: string; sha256: string; size: number; width: number; height: number; type: ImageType; name?: string; from?: "spanish-hd" };
+
+/** A row of data/raw/spanish-hd/files.json (spanish-hd.ts): no address, but the name the file was delivered under. */
+export type HdFile = Pick<LanguageFile, "code" | "side" | "sha256" | "size" | "width" | "height" | "type"> & { file: string };
 
 /** The cache folder of a language's originals, a sibling of `.cache/pictures`. */
 export const languageCacheDir = (language: LanguageSource): string => path.join(path.dirname(PICTURE_CACHE_DIR), `pictures-${language}`);
+
+/** The cache folder of the larger Spanish scans (spanish-hd.ts). */
+export const hdCacheDir = (): string => path.join(path.dirname(PICTURE_CACHE_DIR), "pictures-spanish-hd");
 
 /** The key a picture has in the lists and the image store: `<code>` for side A, `<code>.B` for side B. */
 export const keyOf = (row: Pick<LanguageFile, "code" | "side">): string => (row.side === "B" ? `${row.code}.B` : row.code);
 
 /** The path a kept file has in data/sources.json: `pictures-<language>/<key>.<type>`. */
-export const languagePinPath = (language: LanguageSource, file: Pick<LanguageFile, "code" | "side" | "type">): string => `pictures-${language}/${keyOf(file)}.${file.type === "jpeg" ? "jpg" : file.type}`;
+export const languagePinPath = (language: LanguageSource | "spanish-hd", file: Pick<LanguageFile, "code" | "side" | "type">): string => `pictures-${language}/${keyOf(file)}.${file.type === "jpeg" ? "jpg" : file.type}`;
 
 export class NotAnImageError extends Error {}
 
@@ -119,3 +125,6 @@ export function readLanguageRows(source: LanguageRowsSource): LanguageFile[] {
   const raw = languageRawPath(source);
   return existsSync(raw) ? (JSON.parse(readFileSync(raw, "utf8")) as { files: LanguageFile[] }).files : [];
 }
+
+/** The rows of the larger Spanish scans, or none before their first sync. */
+export const readHdRows = (): HdFile[] => readLanguageRows("spanish-hd") as unknown as HdFile[];

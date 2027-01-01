@@ -10,7 +10,7 @@ import { sha256 } from "../../data/sources/fetch.ts";
 import type { LanguageFile } from "../../data/sources/language-pictures.ts";
 import type { TitleReader } from "./ocr.ts";
 import { aiEntryFor, readReport, renderReport, writeReport, type UpscaledReport } from "./report.ts";
-import { LARGE_SIDE, entryOf, mergeReport, plainPicture, upscaleCards, upscalePicture, type CardWork } from "./run.ts";
+import { LARGE_SIDE, entryOf, mergeReport, plainPicture, upscaleCards, upscalePicture, withoutHd, type CardWork } from "./run.ts";
 import { SCALE, TILE, type TileSession } from "./tiling.ts";
 
 const quiet = { info: () => {}, warn: () => {}, debug: () => {} };
@@ -150,5 +150,12 @@ describe("the report", () => {
     const report: UpscaledReport = { version: 1, model: "m", ocrData: "d", files: [entry("01", "ai")] };
     writeReport("spanish", report, raw);
     expect(readReport("spanish", raw)).toEqual(report);
+  });
+});
+
+describe("a card with a player's larger scan", () => {
+  it("is not upscaled: only its other side stays", () => {
+    const row = (code: string, side: "A" | "B"): LanguageFile => ({ code, side, url: "u", sha256: "s", size: 1, width: 336, height: 480, type: "png" });
+    expect(withoutHd([row("01", "A"), row("01", "B"), row("02", "A")], [{ code: "01", side: "A" }])).toEqual([row("01", "B"), row("02", "A")]);
   });
 });

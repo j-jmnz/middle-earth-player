@@ -18,6 +18,8 @@ export type SourceRecord = {
   origin?: "official" | "fan-made";
   publisher?: string;
   licence?: string;
+  // Where a source has no address to speak for it: who made its files and why they are here.
+  note?: string;
 };
 
 export function sha256(body: string | Uint8Array): string {

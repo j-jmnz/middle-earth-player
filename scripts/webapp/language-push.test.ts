@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { sha256 } from "../data/sources/fetch.ts";
-import { checkedLanguageBody, languagePlan, manifestBody, manifestKey, parseManifest, pushes, pushLanguages, unprepared, unpreparedMessage } from "./language-push.ts";
+import { checkedLanguageBody, checkManifests, lostRows, languagePlan, manifestBody, manifestKey, parseManifest, pushes, pushLanguages, unprepared, unpreparedMessage } from "./language-push.ts";
 
 const body = new TextEncoder().encode("jpeg");
 const row = (key: string, sha: string) => ({ key, sha256: sha, size: body.length, width: 1, height: 1 });
@@ -84,5 +84,36 @@ describe("the push", () => {
     const events: string[] = [];
     pushLanguages({ es: [], de: rows.slice(0, 1) }, io(events));
     expect(events.filter((event) => event.startsWith("manifest"))).toEqual(["manifest de 1"]);
+  });
+});
+
+describe("a manifest that would lose a row", () => {
+  const manifest = (code: string) => Promise.resolve(code === "es" ? rows : rows.slice(0, 2));
+
+  it("names the rows the new list lacks, none for a changed or an added row or a first push", () => {
+    expect(lostRows(rows, [rows[0]!, { ...rows[1]!, sha256: "9".repeat(64) }])).toEqual(["01003", "01004"]);
+    expect(lostRows(rows, [...rows, row("040076", "4".repeat(64))])).toEqual([]);
+    expect(lostRows(null, rows)).toEqual([]);
+  });
+
+  it("stops the push unless it says to drop rows, and stops when the manifest cannot be read", async () => {
+    await expect(checkManifests({ es: rows.slice(1), de: [] }, manifest, false)).rejects.toThrow(/lack 1 picture that es\/files.json .*01001.*--drop-rows/);
+    await expect(checkManifests({ es: rows.slice(1), de: [] }, manifest, true)).resolves.toBeUndefined();
+    await expect(checkManifests({ es: rows, de: rows }, manifest, false)).resolves.toBeUndefined();
+    await expect(checkManifests({ es: rows, de: [] }, () => Promise.reject(new Error("could not read")), false)).rejects.toThrow(/could not read/);
+  });
+
+  it("does not read a language with no row, whose manifest is not written", async () => {
+    const read: string[] = [];
+    await checkManifests({ es: rows, de: [] }, (code) => (read.push(code), Promise.resolve(null)), false);
+    expect(read).toEqual(["es"]);
+  });
+
+  it("needs a kept row's file in the bucket when the folder here lacks it", () => {
+    const all = pushes("es", rows);
+    const here = (_code: string, sha: string) => sha === "1".repeat(64);
+    expect(unprepared(all, here, (key) => key === `es/${"2".repeat(64)}`).map((push) => push.key)).toEqual([`es/${"3".repeat(64)}`]);
+    expect(unprepared(all, here, () => true)).toEqual([]);
+    expect(unprepared(all, here, null)).toHaveLength(2);
   });
 });

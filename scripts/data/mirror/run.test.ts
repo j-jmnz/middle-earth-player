@@ -23,7 +23,7 @@ const record = (id: string, files: SourceFile[]): SourceRecord => ({ id, site: "
 function dirs(): CacheDirs {
   const root = mkdtempSync(path.join(tmpdir(), "mirror-"));
   roots.push(root);
-  const made = { scans: path.join(root, "scans"), pictures: path.join(root, "pictures"), pdf: path.join(root, "pdf"), sounds: path.join(root, "sounds"), music: path.join(root, "music"), "pictures-spanish": path.join(root, "pictures-spanish"), "pictures-german": path.join(root, "pictures-german"), upscale: path.join(root, "upscale") };
+  const made = { scans: path.join(root, "scans"), pictures: path.join(root, "pictures"), pdf: path.join(root, "pdf"), sounds: path.join(root, "sounds"), music: path.join(root, "music"), "pictures-spanish": path.join(root, "pictures-spanish"), "pictures-spanish-hd": path.join(root, "pictures-spanish-hd"), "pictures-german": path.join(root, "pictures-german"), upscale: path.join(root, "upscale") };
   for (const dir of Object.values(made)) mkdirSync(dir);
   return made;
 }
@@ -142,6 +142,18 @@ describe("asset mirror commands", () => {
     expect(pulled).toEqual({ pulled: 2, missing: ["pdf/campaign.pdf", "scans/2.A.jpg"] });
     expect(readFileSync(path.join(fresh.scans, "1.A.jpg"), "utf8")).toBe("scan one");
     expect(readFileSync(path.join(fresh.pictures, "1.A.jpg"), "utf8")).toBe("picture one");
+  });
+
+  it("holds a player's Spanish scan, which has no URL, in its own cache folder, and passes one the mirror has", async () => {
+    const at = dirs();
+    const scan = { ...file("pictures-spanish-hd/02001.png", "hd scan"), url: "02001.png" };
+    const pins = cachedPins({ "spanish-hd": record("spanish-hd", [scan]) }, [], at);
+    expect(pins.map((pin) => pin.cached)).toEqual([path.join(at["pictures-spanish-hd"], "02001.png")]);
+    let fetched = 0;
+    const fetchSource = () => ((fetched += 1), Promise.resolve(bytesOf("hd scan")));
+    expect((await pushPins(memoryMirror(), pins, log, { waits: [], fetchSource })).absent).toEqual(["pictures-spanish-hd/02001.png"]);
+    expect(await pushPins(memoryMirror(new Map([[scan.sha256, bytesOf("hd scan")]])), pins, log, { waits: [], fetchSource })).toEqual({ pushed: 0, held: 1, absent: [] });
+    expect(fetched).toBe(0);
   });
 
   it("counts as not pushed every absent file but a page a pack renders from its PDF", () => {
