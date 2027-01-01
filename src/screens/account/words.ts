@@ -177,7 +177,9 @@ export function refusalText(reason: Reason, retryAfter?: number, w: Words = word
     case "not_ready":
       return w.acctWrongCode;
     case "rate_limited":
-      return retryAfter ? w.acctRefuseRateLimitedMin({ minutes: Math.ceil(retryAfter / 60) }) : w.acctRefuseRateLimited;
+      if (!retryAfter) return w.acctRefuseRateLimited;
+      // A limit of a day (the tables one account opens) can be many hours away.
+      return retryAfter > 2 * 60 * 60 ? w.acctRefuseRateLimitedHour({ hours: Math.ceil(retryAfter / 3600) }) : w.acctRefuseRateLimitedMin({ minutes: Math.ceil(retryAfter / 60) });
     case "too_large":
       return w.acctRefuseTooLarge;
     case "not_a_backup":

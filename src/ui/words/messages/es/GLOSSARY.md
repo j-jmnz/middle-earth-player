@@ -27,7 +27,7 @@ The traits Adaptation and Ring-bearer, the words boon / burden as a card's trait
 
 ## Menu terms
 
-Settings = Ajustes; Storage = Almacenamiento; Collection = Colección; save (a saved game) = partida guardada; save (verb) = Guardar; backup = copia de seguridad; restore = Restaurar; download = Descargar (noun descarga); upload = Subir;
+card text (the setting) = texto de las cartas; large card view = vista grande; card page = página de la carta; checked (a text read against our English one) = revisado; Settings = Ajustes; Storage = Almacenamiento; Collection = Colección; save (a saved game) = partida guardada; save (verb) = Guardar; backup = copia de seguridad; restore = Restaurar; download = Descargar (noun descarga); upload = Subir;
 remove = Quitar (from a list) / Eliminar (a file); delete = Eliminar; sign in / sign out = Iniciar sesión / Cerrar sesión; online save = guardado en la nube; sync = sincronización; pause = Pausar; resume = Reanudar; picture (a card's) = imagen;
 Back = Atrás; Cancel = Cancelar; Done = Hecho; Undo = Deshacer; Confirm = Confirmar; Share = Compartir; Skip to = Saltar a; Pass = Pasar; Resign = Rendirse; Spend = Gastar; Replay = Volver a jugar; Log (the table's) = Registro; Pauses = Pausas;
 Look (the card's) = Aspecto; Size = Tamaño; Post and Story (the card sizes) stay English; History = Historial; feats = hazañas; achievement (a booklet's printed line) = logro; Stone / Silver / Gold = Piedra / Plata / Oro; Slayer = Cazador; Kindred = Linajes;

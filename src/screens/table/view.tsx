@@ -12,7 +12,6 @@ import { createBeats } from "../../play/store/beat-store";
 import { useCanvasReads } from "./use-canvas-reads";
 import { CardPreview } from "../../play/cards/card-preview";
 import { usePreviewHand } from "../../play/cards/preview/use-preview-hand";
-import { standInText } from "../../play/cards/dungeon-preview";
 import { dockPills, dockTextWidth, foldAids, SORT_ID, titleRead } from "../../play/choice/dock/extras";
 import { ChoiceTray } from "../../play/choice/tray";
 import { isDense } from "../../play/choice/dock/budget";
@@ -65,7 +64,6 @@ import { useBarReads } from "./use-bar-reads";
 import { whyNotChosen } from "../../play/choice/playable/why";
 import { ledgerLine, sideText } from "../../play/cards/ledger";
 import { ruleTip, scenarioRuleDoc } from "../rules/glossary";
-import { notApplied } from "../../play/cards/not-applied";
 import { BodyText, NavBar, Screen } from "../kit/chrome";
 import { TableFrame } from "./frame";
 import { usePausesBridge } from "./use-pauses-bridge";
@@ -77,6 +75,7 @@ import { useTableLayout } from "./use-table-layout";
 import { goBack } from "../nav/go-back";
 import { scenarioName } from "../data/campaign-data";
 import { useTablePictures } from "./use-table-pictures";
+import { describeCard } from "./card-describe";
 import { pictureAt, useCardLookups } from "./card-lookups";
 import { useLog } from "./use-log";
 import { useImageRevision } from "../images/store";
@@ -243,15 +242,8 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const onThreat = (threatSeat: number) => { choice.foldOutside(); setReading(!both && peek.tap(threatSeat) ? null : { kind: "threat", seat: threatSeat }); };
   // The seat threat dials' places (an online table's), published again when the room above the canvas or the scale moves.
   const onDialBoxes = useDialSpots(online?.dials?.publish, peekRoom, s);
-  // How a card code is shown large, by picture key (src/play/canvas/picture-key.ts): the preview's cards and the advanced stage.
-  const describe = (code: string, key = code) => ({
-    name: nameOf(key),
-    source: pictureAt(key, revision, ownSide(key)),
-    landscape: session.world.cards.get(code)?.type === "quest",
-    // A revealed quest stage reads its B side.
-    text: (key !== code ? sideText(code, "B") : null) ?? session.facts.get(code)?.text ?? standInText(session.world.cards, code, (base) => session.facts.get(base)?.text ?? null),
-    notApplied: lostIsland(key) ? null : notApplied(code, session.world.cards.get(code)?.type, session.facts.get(code)?.text ?? null, undefined, w),
-  });
+  // How a card code is shown large (card-describe.ts): the preview's cards and the advanced stage.
+  const describe = (code: string, key = code) => describeCard({ session, name: nameOf(key), picture: pictureAt(key, revision, ownSide(key)), lost: lostIsland(key), w }, code, key);
   const advancedCard = advance.shown ? game.cards[advance.shown.stageId] : undefined;
   // The stage's side A, when the advance screen offers it, and the side it opens on (quest-advance.ts advanceSides).
   const sides = advance.shown && advancedCard ? advanceSides(game, ctx, advance.shown, sideText(advancedCard.code, "A"), resumed) : null;

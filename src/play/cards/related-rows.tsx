@@ -70,7 +70,7 @@ export function RelatedRow({ item, index, selected, onPress, onUse }: Props & { 
           <View className="flex-row items-center gap-2 rounded-item px-2" style={{ minHeight: touch(s, 44), backgroundColor: pressed ? t.pressed : selected ? t.raised : "transparent", ...ring.style }}>
             <Thumb item={item} index={index} />
             <View className="shrink grow">
-              <Text numberOfLines={cap} className="text-body text-bone">
+              <Text verbatim numberOfLines={cap} className="text-body text-bone">
                 {rowName(item)}
               </Text>
               {item.role && item.role !== EARLIER_STAGE ? <Text className="text-label text-muted">{item.role}</Text> : null}
@@ -98,7 +98,7 @@ export function RelatedChip({ item, index, selected, onPress }: Props) {
       {({ pressed }) => (
         <View className="flex-row items-center gap-2 rounded-item px-2" style={{ minHeight: touch(s, 44), backgroundColor: pressed ? t.pressed : selected ? t.raised : "transparent", ...ring.style }}>
           <Thumb item={item} index={index} />
-          <Text numberOfLines={cap} className="text-label text-bone">
+          <Text verbatim numberOfLines={cap} className="text-label text-bone">
             {base}
             {word ? <Text className={`text-label ${item.state === "ready" ? "text-accent" : "text-muted"}`}>{` · ${word}`}</Text> : null}
           </Text>

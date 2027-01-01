@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { chipRowHeight, fitCard, inspectSize, numberRows, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
+import { chipRowHeight, fitCard, inspectSize, numberRows, previewSideSize, previewSize, previewStrip, tokenLines, uprightCard } from "./preview-size.ts";
 
 describe("the long-press preview", () => {
   it("fills a phone's width with a portrait card and leaves room for the buttons", () => {
@@ -94,5 +94,34 @@ describe("fitCard", () => {
 
   it("keeps a card of the box's own shape at the box's size", () => {
     expect(fitCard({ width: 464, height: 327 }, true)).toEqual({ width: 464, height: 327 });
+  });
+});
+
+describe("the upright large card with words under it", () => {
+  const phone = (width: number, roomH: number, buttons: boolean, under: "none" | "names" | "text") => uprightCard({ width, roomH, strip: 0, landscape: false, s: 1, fontScale: 1, buttons, under });
+
+  it("keeps at least 85% of its width without them, and stands no higher than the window", () => {
+    for (const [width, height] of [[320, 568], [360, 640], [375, 667], [390, 844]] as const) {
+      for (const buttons of [false, true]) {
+        const full = phone(width, height, buttons, "none").size;
+        const { size, panel } = phone(width, height, buttons, "text");
+        expect(size.width).toBeGreaterThanOrEqual(Math.round(full.width * 0.85));
+        expect(size.width).toBeGreaterThanOrEqual(Math.min(236, width - 96));
+        expect(panel).toBeGreaterThan(80);
+        expect(size.height + 12 + panel + (buttons ? 76 : 16)).toBeLessThanOrEqual(height);
+      }
+    }
+  });
+
+  it("is as large as with nothing under it where only the names stand there", () => {
+    for (const buttons of [false, true]) {
+      expect(phone(320, 568, buttons, "names").size).toEqual(phone(320, 568, buttons, "none").size);
+      expect(phone(320, 568, buttons, "names").panel).toBeGreaterThanOrEqual(52);
+    }
+  });
+
+  it("gives the words the room of the buttons where there are none", () => {
+    expect(phone(390, 844, false, "text").size.height).toBeGreaterThan(phone(390, 844, true, "text").size.height - 1);
+    expect(phone(390, 844, false, "text").panel).toBe(Math.round(844 * 0.32 - 12));
   });
 });

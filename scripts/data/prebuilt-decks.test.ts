@@ -9,6 +9,7 @@ import { parseDecklist } from "./decklists.ts";
 import { loadCards } from "./load-cards.ts";
 import { aliasFor, prebuiltIndexSchema } from "./prebuilt-decks.ts";
 import { DATA_DIR } from "./paths.ts";
+import { loadStarterDecks } from "./starter-decks.ts";
 import type { RuleEntry } from "./rules/spans.ts";
 
 // The pre-built player decks (data/decks/prebuilt.json). The four core decks are what the Learn to Play prints on page 5
@@ -18,6 +19,8 @@ const entries = JSON.parse(readFileSync(path.join(DATA_DIR, "rules", "entries.js
 const { aliases, decks: index } = prebuiltIndexSchema.parse(JSON.parse(readFileSync(path.join(DATA_DIR, "prebuilt-decks.json"), "utf8")) as unknown);
 const decks = prebuiltDecksSchema.parse(JSON.parse(readFileSync(path.join(DATA_DIR, "decks", "prebuilt.json"), "utf8")) as unknown);
 const cards = new Map(loadCards().map((card) => [card.code, card]));
+const starters = loadStarterDecks([...cards.values()], entries);
+const idOf = (entry: (typeof index)[number]): string => ("starter" in entry ? entry.starter : entry.id);
 
 const facts = new Map<string, DeckSaveCard>(
   [...cards.values()].map((card) => [
@@ -42,7 +45,21 @@ function printedDecks(text: string): PrintedDeck[] {
 
 describe("pre-built decks", () => {
   it("builds every deck the index names, in its order", () => {
-    expect(decks.map((deck) => deck.id)).toEqual(index.map((entry) => entry.id));
+    expect(decks.map((deck) => deck.id)).toEqual(index.map(idOf));
+  });
+
+  it("lists both starters with the cards data/starter-decks.json holds, so an import is the deck a player starts with", () => {
+    expect(index.flatMap((entry) => ("starter" in entry ? [entry.starter] : []))).toEqual(starters.map((deck) => deck.id));
+    for (const starter of starters) {
+      const rows = (hero: boolean) => starter.rows.filter((row) => (row.type === "hero") === hero);
+      expect(decks.find((deck) => deck.id === starter.id)).toMatchObject({
+        name: starter.name,
+        source: starter.span,
+        heroes: rows(true).map((row) => row.code),
+        cards: rows(false).map((row) => ({ code: row.code, count: row.count })),
+        sideboard: [],
+      });
+    }
   });
 
   it("the core decks are the four the Learn to Play prints", () => {
@@ -70,7 +87,7 @@ describe("pre-built decks", () => {
   const SIZE: Readonly<Record<string, number>> = { "core-leadership": 47, "core-tactics": 47, "core-spirit": 47, "core-lore": 47, "ruling-steward": 51, "on-the-doorstep-2": 52 };
 
   for (const deck of decks) {
-    const entry = index.find((item) => item.id === deck.id);
+    const entry = index.find((item) => idOf(item) === deck.id);
     it(`${deck.name}: heroes are heroes and no hero is a deck card`, () => {
       expect(deck.heroes.map((code) => cards.get(code)?.type)).toEqual(["hero", "hero", "hero"]);
       expect(deck.cards.filter((slot) => cards.get(slot.code)?.type === "hero")).toEqual([]);

@@ -4,6 +4,8 @@
 import { useState } from "react";
 import { View } from "react-native";
 
+import { traitLine } from "../../play/cards/card-text";
+import { shownWords, useCardWords } from "../../play/cards/spanish/card-words";
 import { Segmented } from "../kit/chrome";
 import { useWords } from "../../ui/words";
 import { hasSideB, sideARow, sideBRow } from "./card-back";
@@ -19,7 +21,10 @@ export function useCardSide(row: CardRow | undefined, first: CardSide) {
   const back = twoSided && side === "B";
   const shown = row && back ? sideBRow(row) : row ? sideARow(row) : row;
   const picture = useCardPicture(row ? (back ? `${row.code}.B` : row.code) : null, (back ? row?.backImagesrc : row?.imagesrc) ?? null);
-  return { twoSided, side: back ? ("B" as const) : ("A" as const), setSide, shown, picture };
+  // The side's words in Spanish while the card text is Spanish; null otherwise. `shown` stays English for every reader that parses it.
+  const read = useCardWords();
+  const words = read && shown ? shownWords({ name: shown.name, text: shown.text }, { ...read(shown.code), englishTraits: traitLine(shown.traits) }, back ? "B" : "A") : null;
+  return { twoSided, side: back ? ("B" as const) : ("A" as const), setSide, shown, words, picture };
 }
 
 /** The Side A / Side B switch, centred, or at the start of a column that reads from it. */

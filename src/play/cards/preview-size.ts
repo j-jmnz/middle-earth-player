@@ -1,5 +1,6 @@
 // How large the long-press preview (card-preview.tsx) draws a card. Pure, so tests read it in Node.
 
+import { MEDIUM_MIN } from "../../ui/size-class.ts";
 import { touch } from "../../ui/ui-scale.ts";
 
 // The preview's place over the rest of its screen. A screen draws it as its last child, but a phone flattens the plain views between it
@@ -23,6 +24,41 @@ export function previewSize(width: number, height: number, landscape: boolean, s
   }
   const w = Math.min(roomW - 16, roomH * CARD_ASPECT, 440);
   return { width: Math.round(w * scale), height: Math.round((w / CARD_ASPECT) * scale) };
+}
+
+/** What stands under an upright large card while the card text is Spanish: nothing, the two names (the picture is Spanish and says the rest) or the words. */
+export type UnderWords = "none" | "names" | "text";
+
+// The share of an upright window's height the words under a large card ask for.
+const WORDS_SHARE = 0.32;
+// The card keeps at least this share of the width it has with no words under it.
+const LEAST_SHARE = 0.85;
+
+/**
+ * The upright large card and the height of the words panel under it. The card is previewSize's; for the panel it gives up height, also that which previewSize keeps for a row of buttons where there
+ * is none, and no more than leaves it LEAST_SHARE of its width and the width of the card page's picture (src/screens/pool/card-picture.ts). `roomH` is the window's height less its safe insets,
+ * `strip` what previewStrip counts.
+ */
+export function uprightCard({ width, roomH, strip, landscape, s, fontScale, buttons, under }: {
+  width: number;
+  roomH: number;
+  strip: number;
+  landscape: boolean;
+  s: number;
+  fontScale: number;
+  buttons: boolean;
+  under: UnderWords;
+}): { size: { width: number; height: number }; panel: number } {
+  const full = previewSize(width, roomH - strip, landscape, s);
+  if (under === "none") return { size: full, panel: 0 };
+  const gap = 12 * s;
+  const room = roomH - strip - gap - (buttons ? touch(s, 44) + 32 * s : 16 * s);
+  const wanted = under === "names" ? Math.round(64 * s * Math.max(1, fontScale)) : Math.round(roomH * WORDS_SHARE - gap);
+  const page = Math.min(width - 96 * s, (width / s < MEDIUM_MIN ? 236 : 360) * s);
+  const least = Math.max(LEAST_SHARE, Math.min(page, full.width) / full.width);
+  const share = Math.max(least, Math.min(1, (room - wanted) / full.height));
+  const size = { width: Math.round(full.width * share), height: Math.round(full.height * share) };
+  return { size, panel: Math.max(0, Math.min(wanted, room - size.height)) };
 }
 
 /** A card fitted inside a box sized for another (the quest advance screen's stage box holding a picked encounter card), so the box never moves. */

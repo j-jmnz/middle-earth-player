@@ -42,7 +42,21 @@ export function sphereLabel(sphereName: string | null | undefined, w: Words): st
   }
 }
 
-// A card type's chip word in the table's language: the types the app names (the ones a deck holds, the MotK heroes chip); any other type as the data gives it.
+function objectiveLabel(name: string, w: Words): string {
+  switch (name) {
+    case "Objective Ally":
+      return w.plTypeObjectiveAlly;
+    case "Objective Hero":
+      return w.plTypeObjectiveHero;
+    case "Objective Location":
+      return w.plTypeObjectiveLocation;
+    default:
+      return w.plTypeQuestObjective;
+  }
+}
+
+// A card type's chip word in the table's language: the types the app names; any other type as the data gives it. One code can hold several types (an objective that is an ally, the campaign cards under
+// the treasure code), so those are told by the data's name.
 export function typeLabel(code: string, name: string, w: Words): string {
   switch (code) {
     case "hero":
@@ -61,6 +75,22 @@ export function typeLabel(code: string, name: string, w: Words): string {
       return w.plTypeSideQuest;
     case "motk-heroes":
       return w.plMotkHeroes;
+    case "enemy":
+      return w.plTypeEnemy;
+    case "location":
+      return w.plTypeLocation;
+    case "treachery":
+      return w.plTypeTreachery;
+    case "quest":
+      return w.plTypeQuest;
+    case "encounter-side-quest":
+      return w.plTypeEncounterSideQuest;
+    case "campaign":
+      return w.plTypeCampaign;
+    case "treasure":
+      return name === "Campaign" ? w.plTypeCampaign : w.plTypeTreasure;
+    case "objective":
+      return objectiveLabel(name, w);
     default:
       return name;
   }

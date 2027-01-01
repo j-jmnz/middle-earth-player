@@ -104,7 +104,7 @@ export default function CardScreen() {
   const [spread, setSpread] = useState<PicturePane | null>(null);
   const row = useCardRow(code);
   // A two-sided card shows one side at a time (card-side.tsx). `side=B` (the Spend XP rows of a card with an Upgraded side) opens it on side B.
-  const { twoSided, side, setSide, shown, picture: shownPicture } = useCardSide(row, routeCode(params.side) === "B" ? "B" : "A");
+  const { twoSided, side, setSide, shown, words, picture: shownPicture } = useCardSide(row, routeCode(params.side) === "B" ? "B" : "A");
   // A tap on the picture opens it large, as a long press does in a list, on the side shown with the other in its strip; Details is left
   // out, since this is the card's screen.
   const preview = useListPreview({ details: false });
@@ -125,8 +125,8 @@ export default function CardScreen() {
 
   const picture =
     shown && previewSource && intrinsic && maxWidth != null ? (
-      <CardPicture row={shown} preview={previewSource} intrinsic={intrinsic} width={maxWidth} wrap={(image, box) => (
-          <Zoomable width={box.width} height={box.height} label={shown.name} onTap={openLarge}>
+      <CardPicture row={words ? { ...shown, name: words.name } : shown} preview={previewSource} intrinsic={intrinsic} width={maxWidth} wrap={(image, box) => (
+          <Zoomable width={box.width} height={box.height} label={words?.name ?? shown.name} onTap={openLarge}>
             {image}
           </Zoomable>
         )}
@@ -137,8 +137,8 @@ export default function CardScreen() {
   const details = row && shown ? (
     <>
       {twoSided ? <CardSideSwitch side={side} onSide={setSide} align={align} /> : null}
-      <CardName row={shown} align={align} copies={counted ? copiesLine(params, w) : null} />
-      <CardFacts row={shown} noteUnapplied={side === "A"} align={align} />
+      <CardName row={shown} words={words} align={align} copies={counted ? copiesLine(params, w) : null} />
+      <CardFacts row={shown} words={words} noteUnapplied={side === "A"} align={align} />
       <DeckUse code={row.code} />
     </>
   ) : (

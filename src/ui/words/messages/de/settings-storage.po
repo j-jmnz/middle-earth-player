@@ -382,7 +382,15 @@ msgstr "Auf diesem Gerät · einige Karten auf Englisch"
 
 #. js-lingui-explicit-id
 msgid "languageEnglishOnly"
-msgstr "Kartennamen, Kartentext und Regeln in der App sind immer auf Englisch."
+msgstr "Kartennamen auf dem Tisch, die Fragen des Spiels und die Regeln sind immer auf Englisch."
+
+#. js-lingui-explicit-id
+msgid "languageCardText"
+msgstr "Kartentext"
+
+#. js-lingui-explicit-id
+msgid "languageCardTextLine"
+msgstr "Für die Kartenseite und die große Kartenansicht. Eine Karte ohne geprüften spanischen Text zeigt den englischen."
 
 #. js-lingui-explicit-id
 msgid "languageAlwaysHere"

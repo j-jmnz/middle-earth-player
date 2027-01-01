@@ -337,6 +337,10 @@ msgid "acctRefuseRateLimitedMin"
 msgstr "Hai fatto troppe richieste. Riprova tra {minutes} min."
 
 #. js-lingui-explicit-id
+msgid "acctRefuseRateLimitedHour"
+msgstr "Hai fatto troppe richieste. Riprova tra {hours} ore."
+
+#. js-lingui-explicit-id
 msgid "acctRefuseRateLimited"
 msgstr "Hai fatto troppe richieste. Riprova più tardi."
 

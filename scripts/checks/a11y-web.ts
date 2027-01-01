@@ -22,9 +22,9 @@ import { runScript, type Log } from "../log.ts";
 // acting"), but axe joins the visible text of sibling blocks with no space on react-native-web ("1A Shadow of the Past3 quest stages", "Mirkwood
 // Paths5 scenarios", "20P1") and finds no such run in the name. They are axe's text join on react-native-web's output, not wording; VoiceOver and
 // TalkBack read the names as written. Axe counts only the rows in view, and the counts are those of a phone's screen at its first interface size,
-// Small (src/screens/settings/default-scale.ts), which shows more rows than Medium did.
+// Small (src/screens/settings/default-scale.ts), which shows more rows than Medium did. Decks counts the covers of a new player's first three decks.
 const OPEN: Readonly<Record<string, Readonly<Record<string, number>>>> = {
-  "label-content-name-mismatch": { Campaigns: 2, Scenarios: 4, History: 1, Decks: 2 },
+  "label-content-name-mismatch": { Campaigns: 2, Scenarios: 4, History: 1, Decks: 3 },
 };
 
 // Only these fail the run; minor and moderate findings are listed.

@@ -134,7 +134,7 @@ Yes. Under Settings, Appearance, set the cards in play to Portraits. Each card i
 <details>
 <summary>Can I use the app in my language?</summary>
 
-Settings, Language has two parts. The menus are in English, Italian, Spanish, German, French and Brazilian Portuguese. Card names, card text and the rules stay in English in every one of them. The card pictures can be English, Italian, Spanish or German; a language other than English is a separate download on the same page.
+Settings, Language has three parts. The menus are in English, Italian, Spanish, German, French and Brazilian Portuguese. Card text is English or Spanish: it follows the menus until you choose, and Spanish shows on the card page and the large card view. A card with no checked Spanish text shows English. Card names on the table, the game's questions and the rules stay in English. The card pictures can be English, Italian, Spanish or German; a language other than English is a separate download on the same page.
 
 </details>
 <details>
@@ -175,11 +175,13 @@ No. It is in Settings, About, and it resets the settings only. Your games, your 
 
 Tap Import on the Decks tab and paste a decklist link or its number. You can also import your own RingsDB deck while you have it shared. With no network, use Import from file on the same screen: it reads RingsDB's text file, OCTGN file or JSON.
 
+The same screen lists the decks that official products print, the ones you start with included. Import one again to get the original back beside your changed copy.
+
 </details>
 <details>
 <summary>How do I reorder my decks?</summary>
 
-Long-press a deck and drag it. Or tap Manage and use Move up and Move down. Manage also has Duplicate, Delete, and Reset for the pre-built decks. Tap ☆ on a deck to keep it at the top with your favourites, or put decks into deck lists that you name.
+Long-press a deck and drag it. Or tap Manage and use Move up and Move down. Manage also has Duplicate and Delete. The two Fellowship of the Ring decks have Reset in place of Delete. Tap ☆ on a deck to keep it at the top with your favourites, or put decks into deck lists that you name.
 
 </details>
 <details>
@@ -221,6 +223,12 @@ Online play is a beta: two players share one table, each on their own device.
 <summary>How do I play with a friend?</summary>
 
 On the Scenarios tab, under Play online, tap Open a table. Choose the scenario and your deck, then send your friend the link or read out the six-character code. They open the link, or tap Join with a code. Each of you signs in with Google or Discord the first time and picks a display name.
+
+</details>
+<details>
+<summary>The app says it cannot reach the table server. What can I do?</summary>
+
+Online tables use their own server, `rooms.ringsplayer.app`, over a WebSocket connection. A VPN, a firewall, an antivirus or a filter on the router can block it while the rest of the app works. Try another network first, such as mobile data. If that works, allow `rooms.ringsplayer.app` in the filter of your own network.
 
 </details>
 <details>

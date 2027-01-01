@@ -8,7 +8,7 @@ import { closeAllStores, onlineConfig, openSpecOf, storeOf } from "../../campaig
 import { ENGINE_VERSION } from "../../campaign/replay";
 import { reply, signedInIo } from "../account/test-io";
 import { chosenDeck } from "./chosen";
-import { HOST_KEY, startHosting } from "./host-run";
+import { HOST_KEY, OPEN_MS, OPEN_TRIES, startHosting } from "./host-run";
 import type { SocketLike } from "./socket";
 
 vi.mock("react-native", () => ({ AppState: { addEventListener: () => ({ remove: () => undefined }) } }));
@@ -45,6 +45,7 @@ class FakeWebSocket implements SocketLike {
 afterEach(() => {
   closeAllStores();
   FakeWebSocket.made = [];
+  vi.useRealTimers();
 });
 
 const CODE = "C".repeat(22);
@@ -60,8 +61,13 @@ const joined = {
   deal: null,
 };
 
-async function host(ticket: Response | null = null, more: { send?: boolean; kept?: boolean } = {}) {
-  const io = await signedInIo({ fetch: async () => ticket ?? reply(200, { ticket: "t-1", expiresAt: 1 }) });
+/** Runs the clock in steps, so the promises between two timers settle. */
+async function pass(ms: number): Promise<void> {
+  for (let gone = 0; gone < ms; gone += 250) await vi.advanceTimersByTimeAsync(250);
+}
+
+async function host(ticket: Response | null = null, more: { send?: boolean; kept?: boolean } = {}, asked: () => void = () => undefined) {
+  const io = await signedInIo({ fetch: async () => (asked(), ticket ?? reply(200, { ticket: "t-1", expiresAt: 1 })) });
   const config = onlineConfig({ worldFor: () => null, nonce: "h", openSpec: spec });
   return startHosting({ user: openUser(), io, config, deck, face, deckId: "deck-1", ...more, live: true, socket: FakeWebSocket, host: "wss://rooms.test" })!;
 }
@@ -98,6 +104,86 @@ describe("startHosting", () => {
     const hosting = await host(reply(409, { error: "no_name", message: "m" }));
     expect(await hosting.done).toEqual({ kind: "blocked", reason: "no_name" });
     expect(storeOf(HOST_KEY)).toBeNull();
+  });
+
+  it("ends after a few tries when the room server cannot be reached, and asks for no more tickets", async () => {
+    vi.useFakeTimers();
+    let tickets = 0;
+    const hosting = await host(null, {}, () => (tickets += 1));
+    for (let n = 0; n < OPEN_TRIES; n += 1) {
+      await pass(6000);
+      FakeWebSocket.made[n]?.onclose?.();
+    }
+    expect(await hosting.done).toEqual({ kind: "failed", reason: "no_socket" });
+    await pass(120_000);
+    expect([tickets, FakeWebSocket.made.length, storeOf(HOST_KEY)]).toEqual([OPEN_TRIES, OPEN_TRIES, null]);
+  });
+
+  it("ends in time when nothing answers at all: a socket that never opens, and a room that never speaks", async () => {
+    vi.useFakeTimers();
+    const silent = await host();
+    await pass(OPEN_MS);
+    expect(await silent.done).toEqual({ kind: "failed", reason: "no_socket" });
+    FakeWebSocket.made = [];
+    const mute = await host();
+    await pass(250);
+    FakeWebSocket.made[0]?.onopen?.();
+    await pass(OPEN_MS);
+    expect(await mute.done).toEqual({ kind: "failed", reason: "no_answer" });
+  });
+
+  it("ends at once at the day's limit of tickets, with the time to wait", async () => {
+    const limited = reply(429, { error: "rate_limited", message: "m" });
+    limited.headers.set("retry-after", "7300");
+    const hosting = await host(limited);
+    expect(await hosting.done).toEqual({ kind: "failed", reason: "rate_limited", retryAfter: 7300 });
+    expect(storeOf(HOST_KEY)).toBeNull();
+  });
+
+  it("ends when the room closes the place before it gave one, and when it reads another protocol", async () => {
+    for (const [refused, end] of [
+      [{ type: "refused", reason: "closed" }, { kind: "refused" }],
+      [{ type: "refused", reason: "protocol", update: "app" }, { kind: "update" }],
+    ] as const) {
+      FakeWebSocket.made = [];
+      const hosting = await host();
+      await settle();
+      FakeWebSocket.made[0]?.onopen?.();
+      FakeWebSocket.made[0]?.onmessage?.({ data: JSON.stringify(refused) });
+      expect(await hosting.done).toEqual(end);
+      expect(storeOf(HOST_KEY)).toBeNull();
+    }
+  });
+
+  it("ends an opening the player left when a new one starts, and the old one's clock does not close the new table", async () => {
+    vi.useFakeTimers();
+    const left = await host();
+    await pass(10_000);
+    const next = await host();
+    expect(await left.done).toEqual({ kind: "blocked", reason: "cancelled" });
+    left.cancel();
+    await pass(10_000);
+    FakeWebSocket.made[1]?.onclose?.();
+    await pass(12_000);
+    expect([storeOf(HOST_KEY)?.running, FakeWebSocket.made.length]).toEqual([true, 3]);
+    FakeWebSocket.made[2]?.onopen?.();
+    FakeWebSocket.made[2]?.onmessage?.({ data: JSON.stringify(joined) });
+    expect(await next.done).toEqual({ kind: "opened", code: CODE });
+  });
+
+  it("does not count the time in the background, and keeps the reason of a try that failed before it", async () => {
+    vi.useFakeTimers();
+    const hosting = await host();
+    let ended = false;
+    void hosting.done.then(() => (ended = true));
+    await pass(6000);
+    FakeWebSocket.made[0]?.onclose?.();
+    storeOf(HOST_KEY)?.background();
+    await pass(10 * OPEN_MS);
+    expect(ended).toBe(false);
+    storeOf(HOST_KEY)?.foreground();
+    await pass(OPEN_MS);
+    expect(await hosting.done).toEqual({ kind: "failed", reason: "no_socket" });
   });
 
   it("closes the table on Cancel", async () => {
