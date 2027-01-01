@@ -6,7 +6,7 @@ export const CHANNEL = "#feats";
 export const SERVER_NAME = "Middle-Earth Player";
 
 /** The project's invite to the server (README, Get involved). It opens in the browser; the desktop's policy allows exactly this address (desktop/policy.ts, `DISCORD_INVITE`). */
-export const INVITE_URL = "https://discord.gg/9tY2jVy32";
+export const INVITE_URL = "https://discord.gg/d3jWHRd8ZE";
 
 /** The name the post shows: the linked Discord name when the session is Discord's, else the member's own name on the server. The bot reads the nickname the player set in the server first. */
 export const nameWords = (name: string | null, w: Words = wordsNow()): string => name ?? w.ftNickname;
