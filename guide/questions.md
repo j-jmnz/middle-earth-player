@@ -175,11 +175,13 @@ No. It is in Settings, About, and it resets the settings only. Your games, your 
 
 Tap Import on the Decks tab and paste a decklist link or its number. You can also import your own RingsDB deck while you have it shared. With no network, use Import from file on the same screen: it reads RingsDB's text file, OCTGN file or JSON.
 
+The same screen lists the decks that official products print, the ones you start with included. Import one again to get the original back beside your changed copy.
+
 </details>
 <details>
 <summary>How do I reorder my decks?</summary>
 
-Long-press a deck and drag it. Or tap Manage and use Move up and Move down. Manage also has Duplicate, Delete, and Reset for the pre-built decks. Tap ☆ on a deck to keep it at the top with your favourites, or put decks into deck lists that you name.
+Long-press a deck and drag it. Or tap Manage and use Move up and Move down. Manage also has Duplicate and Delete. The two Fellowship of the Ring decks have Reset in place of Delete. Tap ☆ on a deck to keep it at the top with your favourites, or put decks into deck lists that you name.
 
 </details>
 <details>

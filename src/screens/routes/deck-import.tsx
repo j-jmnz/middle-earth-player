@@ -217,7 +217,7 @@ export default function DeckImportScreen() {
       heroes: built.heroes,
       cards: built.cards,
       side: built.side,
-      // The editor's note line also carries the deck's note: a printed condition, or why a core deck is short of 50.
+      // The editor's note line also carries the deck's note: a printed condition, the change for two decks played together, or why a core deck is short of 50.
       droppedNote: [droppedSentence(built.droppedCodes, 0, w), deck.note].filter((text) => text).join(" ") || null,
     });
     router.push({ pathname: "/deck/[id]", params: { id: "new" } });

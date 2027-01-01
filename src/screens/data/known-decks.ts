@@ -1,9 +1,8 @@
-// The decks a product prints ready to play, for the run's "pre-built deck unchanged" fact (src/campaign/run-facts/run-setup.ts): the pre-built decks of data/decks/prebuilt.json
-// and the two starter decks the campaign card prints (src/screens/deck/starter-decks.ts). Parsed on the first call, then kept.
+// The decks a product prints ready to play, for the run's "pre-built deck unchanged" fact (src/campaign/run-facts/run-setup.ts): the pre-built decks of data/decks/prebuilt.json,
+// the two starters included. Parsed on the first call, then kept.
 import prebuiltJson from "../../../data/decks/prebuilt.json";
 import type { KnownDeck } from "../../campaign/run-facts/run-setup";
 import { prebuiltDecksSchema } from "../../catalog/prebuilt-deck";
-import { STEALTH_ID, WISDOM_ID, starterDeck } from "../deck/starter-decks";
 
 let known: readonly KnownDeck[] | null | undefined;
 
@@ -11,9 +10,9 @@ let known: readonly KnownDeck[] | null | undefined;
 export function knownDecks(): readonly KnownDeck[] | null {
   if (known !== undefined) return known;
   try {
-    known = [...prebuiltDecksSchema.parse(prebuiltJson), ...[STEALTH_ID, WISDOM_ID].map((id) => starterDeck(id))];
+    known = prebuiltDecksSchema.parse(prebuiltJson);
   } catch (error: unknown) {
-    // The starter lists come from the Fellowship campaign's data: a build that lacks them cannot say a deck is unchanged, so it says nothing.
+    // A build that cannot read the lists cannot say a deck is unchanged, so it says nothing.
     console.warn(`The pre-built decks could not be listed (${error instanceof Error ? error.message : "unknown error"}); runs are written with no word on a changed deck`);
     known = null;
   }

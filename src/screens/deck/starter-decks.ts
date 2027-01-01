@@ -2,6 +2,7 @@ import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { campaignOf } from "../data/campaign-data";
 import { decks } from "../data/user-schema";
+import { prebuiltDecks } from "./import";
 
 export const STEALTH_ID = "stealth-and-steadfastness";
 export const WISDOM_ID = "wisdom-and-wizardry";
@@ -163,19 +164,26 @@ export function completeStarterInsert(run: () => void): void {
   markStarterSeedReady();
 }
 
+/** The four 2019 Starter Decks, as the import screen lists them (data/decks/prebuilt.json). */
+function newPlayerDecks() {
+  return prebuiltDecks().filter((deck) => deck.group === "Starter Decks");
+}
+
+/**
+ * Puts back each missing starter. A device with no deck at all is a new player's: it also gets the four Starter Decks, once, as the
+ * player's own decks (they can be deleted, and the import screen has them). Every other device always holds a starter, so a player
+ * who already has decks gets none. One transaction, so a launch cut short leaves the device new.
+ */
 export function insertStarterDecks<TRun>(user: BaseSQLiteDatabase<"sync", TRun>): void {
   const existing = user
     .select({ id: decks.id })
     .from(decks)
     .all()
     .map((row) => row.id);
-  const missing = startersToInsert(existing);
-  for (const deck of missing) {
-    user.insert(decks).values({
-      id: deck.id,
-      name: deck.name,
-      heroes: [...deck.heroes],
-      cards: deck.cards.map((card) => ({ code: card.code, count: card.count })),
-    }).run();
-  }
+  const missing = startersToInsert(existing).map((deck) => ({ ...deck, sideboard: [] }));
+  const added = [...missing, ...(existing.length === 0 ? newPlayerDecks() : [])];
+  const copied = (cards: readonly { code: string; count: number }[]) => cards.map((card) => ({ code: card.code, count: card.count }));
+  user.transaction((tx) => {
+    for (const deck of added) tx.insert(decks).values({ id: deck.id, name: deck.name, heroes: [...deck.heroes], cards: copied(deck.cards), side: copied(deck.sideboard) }).run();
+  });
 }
