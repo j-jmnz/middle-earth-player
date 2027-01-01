@@ -15,7 +15,8 @@ import { placedLimit } from "../../rules/families/uncharted/limit.ts";
 import { defenseAsDefender, modifiedStat, toughnessOf } from "../../rules/core/keywords.ts";
 import { questSeat } from "../store/selectors.ts";
 import { viewOf } from "../../rules/families/breaking/areas.ts";
-import { committedWillpower, failQuest, questPointsOf, questStatOf, stagingThreat } from "../../rules/quest/quest.ts";
+import { committedPreview } from "../../rules/quest/commit-preview.ts";
+import { committedWillpower, failQuest, questPointsOf, stagingThreat } from "../../rules/quest/quest.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { NO_SEATS_REMAIN } from "../../rules/core/eliminate.ts";
 import { flagged, livingSeats } from "../../rules/core/state.ts";
@@ -254,35 +255,33 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
       const willpower = hideWillpower(game, game.activeSeat, [...(data?.committedIds ?? []), ...(choice?.ids ?? [])], ctx);
       return { kind: "hide", stats: [WILL(willpower)], result: data ? `Hide ${data.x}: against the threat discarded next` : null };
     }
-    // The commit window and its list (List) count the characters picked in them.
+    // The commit window and its list (List) count the characters picked in them. Every number and word below reads the table as the
+    // rules will once they are committed (rules/quest/commit-preview.ts), so "while committed" effects count before the commit is sent.
     const picked = sheet && commitOptions(sheet).length > 0 ? (choice?.ids ?? []).filter((id) => !game.cards[id]?.committed) : [];
-    const added = picked.reduce((sum, id) => {
-      const card = game.cards[id];
-      return sum + (card ? modifiedStat(game, card, questStatOf(game, id, ctx.cards), ctx.cards) : 0);
-    }, 0);
+    const after = committedPreview(game, picked, ctx);
     // The acting seat quests against its own staging area once stages are separate.
-    const seat = questSeat(game);
-    const willpower = committedWillpower(game, ctx.cards, seat) + added;
-    const threat = stagingThreatNow(game, ctx, seat);
-    const stat = questStatNow(game, ctx);
+    const seat = questSeat(after);
+    const willpower = committedWillpower(after, ctx.cards, seat);
+    const threat = stagingThreatNow(after, ctx, seat);
+    const stat = questStatNow(after, ctx);
     // Sundown on the Shire: the progress that holds Packleader back is said before anything else, so a short dock still shows it.
-    const hunted = huntWords(game, ctx, willpower - threat);
-    if (game.mode === "questCommit") return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${hunted ? `${hunted}. ` : ""}${commitWords(game, ctx, picked, cardName)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}` };
+    const hunted = huntWords(after, ctx, willpower - threat);
+    if (game.mode === "questCommit") return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${hunted ? `${hunted}. ` : ""}${commitWords(after, ctx, picked, cardName)}${blackGateQuestEnd(after)}${mountDoomQuestNote(after, ctx)}` };
     // A stage with Defense (mec112.defense): the Threat that beats the Willpower is progress the encounter deck places, so no player's threat rises and no elimination is warned of.
-    if (stageHasDefense(game)) return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: defenseQuestResult(willpower, threat, defenseOutcome(game, ctx)) };
+    if (stageHasDefense(after)) return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: defenseQuestResult(willpower, threat, defenseOutcome(after, ctx)) };
     // Stage 3B of The Battle of the Pelennor Fields (Assault) places no progress on the stage and damages Minas Tirith instead of raising threat, and stage 4B deals the progress as damage: neither warns of an elimination.
-    const pelennor = pelennorQuestWords(game, ctx, willpower - threat);
+    const pelennor = pelennorQuestWords(after, ctx, willpower - threat);
     if (pelennor) return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: pelennor };
     // Shelob's Lair holds some progress back (stage 2B's cap, an Underground location on stage 1): the split the engine would place; stage 3B of The Passing of the Grey Company says the progress pays the Stone's travel; stage 1B of The Siege of Gondor says Great Corsair Ship holds it.
-    const held = lairProgressWords(game, ctx, willpower - threat) ?? companyProgressWords(game, ctx, willpower - threat) ?? erechQuestWords(game, ctx, willpower - threat) ?? downsQuestWords(game, ctx, willpower - threat);
+    const held = lairProgressWords(after, ctx, willpower - threat) ?? companyProgressWords(after, ctx, willpower - threat) ?? erechQuestWords(after, ctx, willpower - threat) ?? downsQuestWords(after, ctx, willpower - threat);
     // The Siege's words carry their own "if nothing changes" ("4 progress if nothing changes: held while Great Corsair Ship is in play").
     // Stage 1B of Encounter at Amon Dîn moves villager tokens in place of progress.
-    const villagers = questMovesWords(game, ctx, willpower - threat, cardName);
-    const siege = siegeProgressWords(game, ctx, willpower - threat) ?? (villagers ? `${villagers} if nothing changes` : null);
+    const villagers = questMovesWords(after, ctx, willpower - threat, cardName);
+    const siege = siegeProgressWords(after, ctx, willpower - threat) ?? (villagers ? `${villagers} if nothing changes` : null);
     // The Old Forest's stage 3B: progress that would fill it, and the card that holds the win.
     // Fog on the Barrow-downs' stage 3B: the progress it takes none of while a Great Barrow is in play, and the defeat it holds until every player is at it with Standing Stones in the victory display.
-    const holds = forestHoldWords(game, ctx, willpower - threat) ?? downsHoldWords(game, ctx, willpower - threat) ?? beaconHoldWords(game, ctx, willpower - threat) ?? mountHoldWords(game, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code) ?? aldburgCapWords(game, willpower - threat);
-    return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (held ? `${held} if nothing changes` : questResult(willpower, threat))}${holds ? `; ${holds}` : ""}${hunted ? `; ${hunted}` : ""}${eliminationWords(game, ctx, threat - willpower, seat)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}${addsNoThreatNotes(game, seat ?? 0, cardName)}` };
+    const holds = forestHoldWords(after, ctx, willpower - threat) ?? downsHoldWords(after, ctx, willpower - threat) ?? beaconHoldWords(after, ctx, willpower - threat) ?? mountHoldWords(after, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code) ?? aldburgCapWords(after, willpower - threat);
+    return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (held ? `${held} if nothing changes` : questResult(willpower, threat))}${holds ? `; ${holds}` : ""}${hunted ? `; ${hunted}` : ""}${eliminationWords(after, ctx, threat - willpower, seat)}${blackGateQuestEnd(after)}${mountDoomQuestNote(after, ctx)}${addsNoThreatNotes(after, seat ?? 0, cardName)}` };
   }
   return null;
 }
