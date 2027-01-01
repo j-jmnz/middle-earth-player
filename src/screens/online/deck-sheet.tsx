@@ -40,7 +40,7 @@ function Tile({ row, imagesrc, night, testID, onOpen }: { row: DeckRow; imagesrc
   const width = TILE_WIDTH * s;
   const height = TILE_HEIGHT * s;
   return (
-    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={deckCardLabel(row.name, row.line, row.copies)} accessibilityHint={w.onShowsCardLarge} onPress={() => onOpen(row.code, row.name, picture)} style={{ width }}>
+    <Pressable testID={testID} accessibilityRole="button" accessibilityLabel={deckCardLabel(row.shownName ?? row.name, row.line, row.copies)} accessibilityHint={w.onShowsCardLarge} onPress={() => onOpen(row.code, row.name, picture)} style={{ width }}>
       {({ pressed }) => (
         <>
           <View className="overflow-hidden bg-raised" style={{ width, height, borderRadius: cardCorner(width, height), opacity: pressed ? 0.8 : 1 }}>
@@ -51,8 +51,8 @@ function Tile({ row, imagesrc, night, testID, onOpen }: { row: DeckRow; imagesrc
               </View>
             ) : null}
           </View>
-          <Text numberOfLines={2} className={`mt-1 text-label ${night ? "text-bone" : "text-ink"}`}>
-            {row.name}
+          <Text verbatim numberOfLines={2} className={`mt-1 text-label ${night ? "text-bone" : "text-ink"}`}>
+            {row.shownName ?? row.name}
           </Text>
         </>
       )}

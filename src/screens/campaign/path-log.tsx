@@ -1,5 +1,6 @@
 // The campaign log's short form beside the road in a large window (docs/design-system.md, Campaign path): the heroes, the fallen,
 // the threat, the boons, the burdens and the total, worded as the log words them. A list with nothing in it is left out. A card's name opens its preview.
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { inArray } from "drizzle-orm";
 import { useMemo } from "react";
 import { View } from "react-native";
@@ -18,6 +19,7 @@ import { poolKindLines, seatLines, type Line } from "./log-facts";
 
 export function PathLog({ save, onCard }: { save: Save; onCard: (code: string) => void }) {
   const w = useWords();
+  const shown = useShownName();
   const { catalog } = useDatabases();
   const { log, seatCount } = save;
   const rows = useMemo(() => {
@@ -25,7 +27,7 @@ export function PathLog({ save, onCard }: { save: Save; onCard: (code: string) =
     return codes.length === 0 ? [] : catalog.select().from(cards).where(inArray(cards.code, [...new Set(codes)])).all();
   }, [catalog, log]);
   const printed = useMemo(() => printedMap(rows), [rows]);
-  const nameOf = (code: string) => rows.find((row) => row.code === code)?.name ?? code;
+  const nameOf = (code: string) => shown(code, rows.find((row) => row.code === code)?.name ?? code);
   const pool = (kind: "boon" | "burden") => poolKindLines(log.campaignPool, (code) => printed.get(code)?.campaignKind === kind, log.usedOnce, seatCount, nameOf, w);
   const named: readonly (readonly [string, string, readonly Line[]])[] = [
     ["heroes", w.logHeroes, seatLines(log.heroesBySeat, seatCount, nameOf, w)],

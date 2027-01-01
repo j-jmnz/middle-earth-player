@@ -1,5 +1,6 @@
 // The waiting room while the room is in its lobby (docs/design-system.md, Online play; docs/brief.md, Screens): the scenario's banner, the two seats side by side, the fellowship panel, this player's deck as one row with its picker, the invite
 // and the bar that holds Ready. The room decides everything the table shows, the deal included (it counts three seconds once both seats are ready): this view sends the player's deck, Ready, Leave, Remove and Close as intents and draws the room's answer (`lobbyOf`). No rule runs here.
+import { shownNameOf, useSpanishNames } from "../../play/cards/spanish/card-names";
 import { useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useMemo, useState } from "react";
 import { useWindowDimensions, View } from "react-native";
@@ -57,6 +58,7 @@ type Props = { store: OnlineStore; code: string; room: RoomView; seat: Seat | nu
 
 export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const w = useWords();
+  const names = useSpanishNames();
   const router = useRouter();
   const { catalog, user } = useDatabases();
   const scenario = scenarioOf(room.scenarioId);
@@ -125,11 +127,11 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
     if (sendKey !== null) send();
   }, [sendKey]);
 
-  const nameOf = (item: string): string => world?.cards.get(item)?.name ?? item;
+  const nameOf = (item: string): string => shownNameOf(names)(item, world?.cards.get(item)?.name ?? item);
   const lobby = useMemo(() => lobbyOf(room, seat, (item) => world?.cards.get(item)?.name ?? item), [room, seat, world]);
   const heroCodes = useMemo(() => [...new Set(room.seats.flatMap((item) => item.face?.heroes ?? []))], [room.seats]);
   const faces = useMemo(() => (heroCodes.length === 0 ? NO_FACES : deckFaces(catalog, heroCodes)), [catalog, heroCodes]);
-  const heroesOf = (index: 0 | 1) => (lobby.seats[index]?.face?.heroes ?? []).map((item) => heroFace(faces, item, nameOf(item)));
+  const heroesOf = (index: 0 | 1) => (lobby.seats[index]?.face?.heroes ?? []).map((item) => heroFace(faces, item, world?.cards.get(item)?.name ?? item));
 
   // A room built before the count waits for the host's deal: the host's client sends it once both seats are Ready and the room's picture holds no count.
   const deal = useEffectEvent(() => store.dispatch({ type: "deal" }));
@@ -160,7 +162,7 @@ export function LobbyView({ store, code, room, seat, dropped }: Props) {
   const mineLine = seat === null ? null : lobby.seats[seat];
   // The other player's deck, readable while the table has Open hands on and their face lists it.
   const theirs = openHands && seat !== null ? (lobby.seats[seat === 0 ? 1 : 0] ?? null) : null;
-  const theirDeck = theirs?.face?.cards && world ? deckRows(theirs.face, (code) => world.cards.get(code)) : null;
+  const theirDeck = theirs?.face?.cards && world ? deckRows(theirs.face, (code) => world.cards.get(code), names) : null;
 
   return (
     <BriefingScreen

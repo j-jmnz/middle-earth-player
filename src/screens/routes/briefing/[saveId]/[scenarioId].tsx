@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useShownName } from "../../../../play/cards/spanish/card-names";
 import { useMemo, useState } from "react";
 import { View } from "react-native";
 
@@ -68,6 +69,7 @@ function comingSoonLine(scenarioId: string, w: Words): string {
 export default function Briefing() {
   const router = useRouter();
   const w = useWords();
+  const shownName = useShownName();
   const params = useLocalSearchParams<{ saveId: string; scenarioId: string }>();
   const saveId = routeCode(params.saveId);
   const scenarioId = routeCode(params.scenarioId);
@@ -177,8 +179,8 @@ export default function Briefing() {
     );
   }
 
-  const nameOf = (code: string) => world.cards.get(code)?.name ?? code;
-  const faceOf = (code: string) => heroFace(briefingDecks.faces, code, nameOf(code));
+  const nameOf = (code: string) => shownName(code, world.cards.get(code)?.name ?? code);
+  const faceOf = (code: string) => heroFace(briefingDecks.faces, code, world.cards.get(code)?.name ?? code);
   const asked = result.needs ? needWords(result.needs.seat, result.needs.options, (code) => world.cards.get(code)?.traits ?? [], nameOf, w) : null;
   // What the choice is, when the options alone do not say (a search of the encounter deck for cards the log's line removes).
   const intro = asked?.intro ?? result.needs?.note ?? null;

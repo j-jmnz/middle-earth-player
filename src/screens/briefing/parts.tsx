@@ -1,6 +1,7 @@
 // What the campaign briefing and the standalone briefing share: the screen's frame (the scenario's scene under a floating Back and
 // Booklet), the saved decks and the Ring-bearer candidates (briefing-decks.ts), the scenario's details (stages, difficulty, sets, special rules) and the
 // pinned Deal bar. One seat's fellowship is seat-picker.tsx.
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { useRouter } from "expo-router";
 import { createContext, useDeferredValue, useMemo, useRef, useState, type ComponentProps, type ReactNode, type Ref } from "react";
 import { ScrollView, View, type LayoutChangeEvent, type NativeScrollEvent, type NativeSyntheticEvent } from "react-native";
@@ -308,7 +309,7 @@ function StageChips({ stages }: { stages: readonly string[] }) {
       {stages.map((stage, index) => (
         <View key={`${stage}:${index}`} className="flex-row items-center gap-1.5">
           {/* The chevron trails its chip, so a wrapped line never opens on one. */}
-          <Chip label={`${index + 1} ${stage}`} onArt />
+          <Chip label={`${index + 1} ${stage}`} onArt verbatim />
           {index < stages.length - 1 ? <Chevron direction="right" color={palette.faint} size={6} /> : null}
         </View>
       ))}
@@ -319,11 +320,13 @@ function StageChips({ stages }: { stages: readonly string[] }) {
 /** Over the scene: an overline with the scenario's number and its campaign, its name large, and its stages in order as chips. */
 export function ScenarioBanner({ facts, eyebrow, scenarioId }: { facts: ScenarioFacts; eyebrow: string; scenarioId?: string }) {
   const low = lowScene(useSizeClass());
+  const shown = useShownName();
+  const stages = facts.stages.map((stage, index) => shown(facts.stageCodes[index] ?? "", stage));
   return (
     <>
       <BannerWords eyebrow={eyebrow} name={facts.name} titleTestID="briefing-title" />
       {/* A low scene has no room for them; a briefing's Quest cards rows open each stage. */}
-      {low ? null : <StageChips stages={facts.stages} />}
+      {low ? null : <StageChips stages={stages} />}
       {/* The frame puts it under a low scene, which has no room for it. */}
       {scenarioId && fanMadeShown() && !low ? <FanMadeNote scenarioId={scenarioId} /> : null}
     </>

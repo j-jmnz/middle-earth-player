@@ -3,6 +3,7 @@
 // it. A card opens what it is (a playthrough's path; a game's table, outcome or a new deal). Manage, in the bar (or a long press on
 // a card), folds each card to its head and puts Archive or Restore and Delete in a band at its foot: Archive and Restore act at once
 // with Undo in a toast, Delete asks in place. The list is a FlashList of flat items (history/list.ts).
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useFocusEffect, useRouter, type Href } from "expo-router";
 import { useCallback, useEffect, useEffectEvent, useRef, useState, type ReactNode } from "react";
@@ -85,6 +86,7 @@ type Managed = { id: string; name: string; described: string; sentence: string; 
 export function HistoryView({ initial, reveal = null }: { initial: RunKind; reveal?: string | null }) {
   const router = useRouter();
   const w = useWords();
+  const shownName = useShownName();
   // Beside a rail or sidebar the list is a wide column, each run on one line (docs/design-system.md, History).
   const { rail, s } = useSizeClass();
   const list = useListGutter(rail ? "wide" : "readable");
@@ -123,7 +125,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
     ...[...library.saves, ...library.archivedSaves].flatMap((ref) => partyCodes(ref.save)),
     ...[...library.games, ...library.archivedGames].flatMap((game) => game.loadout?.seats.flatMap((seat) => seat.heroes) ?? []),
   ]);
-  const nameOf = (code: string) => faces.get(code)?.name ?? code;
+  const nameOf = (code: string) => shownName(code, faces.get(code)?.name ?? code);
   // The name of the progression a game was dealt for, while the player has it: its card wears the mark and the name.
   const progressions = useProgressions();
   const progressionName = (id: string) => progressions.find((item) => item.id === id)?.name ?? null;

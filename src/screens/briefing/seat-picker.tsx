@@ -1,5 +1,6 @@
 // One seat's fellowship on a briefing (docs/design-system.md, Briefing): the saved decks to choose from, then the picked deck as its
 // name and Change over its heroes, on the ground, with the Ring-bearer's rows when it needs one. Shared by the campaign briefing and the standalone briefing.
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { useRouter } from "expo-router";
 import { useContext, useRef, useState, type ComponentProps } from "react";
 import { View, type LayoutChangeEvent } from "react-native";
@@ -117,6 +118,7 @@ export function SeatPicker({
   const pickedDeck = kept ?? null;
   const listed = kept && !shown.includes(kept) ? [kept, ...shown] : shown;
   const wide = size === "expanded" && view !== "List" && listed.length > 0 && listWidth > 0 && coverColumns(listWidth, s) === 2;
+  const shownName = useShownName();
   const faceOf = (code: string): HeroFace => heroFace(faces, code, nameOf(code));
   const slot = index === 0 && needsRingBearer;
   const choosing = !pickedDeck || changing;
@@ -136,7 +138,7 @@ export function SeatPicker({
     const played = heroesOf(deck);
     if (played.every((code, at) => code === deck.heroes[at])) return readiness.get(deck.id) ?? { ready: false, text: w.seatNotReadYet };
     // The minimum is the saved deck's: a hero swap does not make a printed list another deck.
-    return deckReadiness({ ...deck, heroes: [...played] }, faces, saga, deckMinimum(deck, casual), w);
+    return deckReadiness({ ...deck, heroes: [...played] }, faces, saga, deckMinimum(deck, casual), w, shownName);
   };
   const state = seatState({
     seeded,
@@ -401,7 +403,7 @@ export function SeatPicker({
                   testID={`ringbearer-${candidate.code}`}
                   detail={candidate.packName}
                   reason={null}
-                  spoken={w.a11yChooseHero({ name: candidate.name, pack: candidate.packName ? candidate.packName : null })}
+                  spoken={w.a11yChooseHero({ name: shownName(candidate.code, candidate.name), pack: candidate.packName ? candidate.packName : null })}
                   onPress={() => pickRingBearer(candidate.code)}
                   onShow={() => openCard(candidate.code)}
                 />

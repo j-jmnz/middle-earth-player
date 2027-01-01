@@ -1,5 +1,6 @@
 // The saved decks the briefing's seats pick from (docs/brief.md, Deckbuilding): read in the Decks tab's order, narrowed to the open deck list,
 // with the Ring-bearer candidates, the hero faces, readiness and the one filter every seat's list shares.
+import { useShownName, useSpanishNames, type SpanishNames } from "../../play/cards/spanish/card-names";
 import { and, eq, like } from "drizzle-orm";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState, useSyncExternalStore } from "react";
@@ -40,6 +41,8 @@ export type BriefingDecks = {
   threats: number[];
   traits: string[];
   shown: SavedDeck[];
+  // The Spanish card names while the card text is Spanish, for the list's search.
+  names: SpanishNames | null;
   // A saved deck holds a fan-made card: the list's bar then offers Official only and With fan-made.
   fanMade: boolean;
   // The codes whose printed text the app does not apply (src/play/cards/not-applied.ts), and each card's type for its loss words.
@@ -63,6 +66,8 @@ export type BriefingProgression = { id: string; list: string; through: PoolReach
 // `extraHeroes`: heroes outside every saved deck whose faces the seats show (a campaign's hero swaps, src/campaign/heroes/hero-swaps.ts).
 export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[], held?: BriefingProgression): BriefingDecks {
   const w = useWords();
+  const shownName = useShownName();
+  const names = useSpanishNames();
   const { catalog, user } = useDatabases();
   // The starter decks are inserted just after launch; read the list again when that finishes.
   const seeded = useSyncExternalStore(subscribeStarterSeed, starterSeedStatus, () => "pending" as const);
@@ -100,7 +105,7 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[],
     [catalog, candidates, savedDecks, extraKey],
   );
   const casual = useCasualDecks();
-  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual), w)] as const)), [savedDecks, faces, saga, casual, w]);
+  const readiness = useMemo(() => new Map(savedDecks.map((deck) => [deck.id, deckReadiness(deck, faces, saga, deckMinimum(deck, casual), w, shownName)] as const)), [savedDecks, faces, saga, casual, w, shownName]);
   const [filter, setFilter] = useState<DeckListFilter>(emptyDeckListFilter);
   // The picker opens on the deck list the player had open last (docs/brief.md, Deckbuilding).
   const { listed: inList, savedIds, open: openList } = useOpenListDecks(savedDecks, held?.list ?? null);
@@ -109,7 +114,7 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[],
   const threats = useMemo(() => deckListThreats(inList, faces), [inList, faces]);
   const traits = useMemo(() => deckListTraits(inList, faces), [inList, faces]);
   const fanMade = useMemo(() => deckListHasFanMade(inList, faces), [inList, faces]);
-  const shown = useMemo(() => filterDecks(inList, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [inList, filter, faces, readiness, inactive]);
+  const shown = useMemo(() => filterDecks(inList, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive, names), [inList, filter, faces, readiness, inactive, names]);
   const typeOf = useCallback((code: string) => faces.get(code)?.typeCode ?? null, [faces]);
   // The decks the gate refuses are known once the scenario's world is (the briefing route, `withLaterCards`); until then none is.
   const heldId = held?.id;
@@ -124,7 +129,7 @@ export function useBriefingDecks(saga: boolean, extraHeroes?: readonly string[],
     [user, heldList],
   );
   const progression = held && heldId !== undefined && heldList !== undefined ? { id: heldId, list: heldList, note: w.progOnlyUpTo({ step: reachWord(held.through, w) }), later: NONE_LATER, offers, add } : null;
-  return { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf, progression };
+  return { savedDecks, seeded, seedReason, candidates, faces, readiness, inList, openList, savedIds, filter, setFilter, spheres, threats, traits, shown, fanMade, inactive, typeOf, progression, names };
 }
 
 /**
@@ -134,6 +139,6 @@ export function withLaterCards(decks: BriefingDecks, later: ReadonlyMap<string, 
   if (!decks.progression || later.size === 0) return decks;
   const readiness = new Map(decks.readiness);
   for (const [id, count] of later) readiness.set(id, { ready: false, text: words(count) });
-  const shown = filterDecks(decks.inList, decks.filter, decks.faces, (deck) => readiness.get(deck.id)?.ready ?? false, decks.inactive);
+  const shown = filterDecks(decks.inList, decks.filter, decks.faces, (deck) => readiness.get(deck.id)?.ready ?? false, decks.inactive, decks.names);
   return { ...decks, readiness, shown, progression: { ...decks.progression, later } };
 }

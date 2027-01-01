@@ -25,6 +25,7 @@ export function CardLines({ lines, empty, onCard, testID, className, speech }: {
             segment.code ? (
               <Text
                 key={index}
+                verbatim
                 testID={`${testID}-card-${segment.code}`}
                 accessibilityRole="link"
                 accessibilityHint={w.a11yShowsCard}

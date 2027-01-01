@@ -37,7 +37,7 @@ export function RateRow({ testID, title, rate, rateWords, line, said, leading, a
       {leading ? <View className="mr-3">{leading}</View> : null}
       <View className="flex-1">
         <View className="flex-row items-center gap-3">
-          <Text numberOfLines={2} className="flex-1 font-display text-heading text-bone">
+          <Text verbatim numberOfLines={2} className="flex-1 font-display text-heading text-bone">
             {title}
           </Text>
           {rateWords ? <Text className="font-display text-heading text-accentHigh">{rateWords}</Text> : null}

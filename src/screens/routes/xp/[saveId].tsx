@@ -1,5 +1,6 @@
 // Spend XP (docs/design-system.md, Spend XP): the Dream-chaser Campaign Log's scalable and upgradable cards, between scenarios. One XP marks one
 // box beside a card (dcce.scalable-upgradable); the players pick the cards, nothing is spent for them, and Mark writes the boxes to the log.
+import { useShownName } from "../../../play/cards/spanish/card-names";
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
@@ -79,13 +80,17 @@ function CardRow({
   const t = useTableTokens();
   const s = useUiScale();
   const w = useWords();
+  const shown = useShownName();
+  // The row's name and its spoken label as the screens show the card; `row.name` is what the log compares.
+  const name = shown(row.code, row.name);
+  const label = row.label.replace(row.name, name);
   const live = enabled && row.canPick;
   const dimmed = !live && row.picked === 0 && !row.full;
   const reason = enabled ? row.reason : w.xpOnlyBetween;
   const face = (pressed: boolean) => (
     <View className="min-h-14 justify-center overflow-hidden rounded-item px-3.5 py-2" style={{ ...rowSurface(pressed && live, t), opacity: dimmed ? DIMMED : 1 }}>
       <View className="flex-row items-center justify-between gap-2">
-        <Text className="shrink font-display text-heading text-bone">{row.name}</Text>
+        <Text verbatim className="shrink font-display text-heading text-bone">{name}</Text>
         <Text testID={`xp-words-${row.code}`} className="text-label text-muted">
           {row.note ?? row.words}
         </Text>
@@ -96,7 +101,7 @@ function CardRow({
   return (
     <View className="mb-1.5 flex-row items-center">
       {row.full && row.picked === 0 ? (
-        <View testID={`xp-row-${row.code}`} accessible accessibilityLabel={w.xpRowFull({ label: row.label })} className="flex-1">
+        <View testID={`xp-row-${row.code}`} accessible accessibilityLabel={w.xpRowFull({ label })} className="flex-1">
           {face(false)}
         </View>
       ) : (
@@ -104,7 +109,7 @@ function CardRow({
           testID={`xp-row-${row.code}`}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={live ? w.xpRowMark({ label: row.label }) : row.label}
+          accessibilityLabel={live ? w.xpRowMark({ label }) : label}
           accessibilityHint={live ? undefined : (reason ?? undefined)}
           accessibilityState={{ disabled: !live }}
           onPress={live ? onPick : () => onRefuse(reason ?? w.xpCannotPick)}
@@ -114,9 +119,9 @@ function CardRow({
         </Pressable>
       )}
       <View style={{ width: UNDO_SLOT * s }} className="items-center">
-        {row.picked > 0 ? <TextButton label={w.xpUndo} testID={`xp-unpick-${row.code}`} tone="accent" accessibilityLabel={w.xpTakeBack({ name: row.name })} onPress={onUnpick} /> : null}
+        {row.picked > 0 ? <TextButton label={w.xpUndo} testID={`xp-unpick-${row.code}`} tone="accent" accessibilityLabel={w.xpTakeBack({ name })} onPress={onUnpick} /> : null}
       </View>
-      <IconButton glyph="i" label={w.xpInspect({ name: row.name })} testID={`xp-info-${row.code}`} tone="bone" onPress={onInspect} />
+      <IconButton glyph="i" label={w.xpInspect({ name })} testID={`xp-info-${row.code}`} tone="bone" onPress={onInspect} />
     </View>
   );
 }

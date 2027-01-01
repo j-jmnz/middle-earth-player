@@ -1,6 +1,7 @@
 // A hero to choose, as a briefing row (docs/design-system.md, Briefing): the painting in the Ring-bearer rows' frame, the name, a muted line and a chevron,
 // the whole row a button; a long press, or Show card, opens the card large. The Ring-bearer rows and the hero list (hero-choice.tsx) share it. A hero
 // that cannot be chosen keeps its long press: its painting is dimmed, its name faint, and its reason in danger at full strength.
+import { printedName, useShownName } from "../../play/cards/spanish/card-names";
 import { Pressable, View } from "react-native";
 
 import { longPressA11y } from "../../ui/long-press-action";
@@ -42,6 +43,7 @@ export function HeroRow({
   const w = useWords();
   const palette = usePalette();
   const why = reason ?? waits;
+  const name = useShownName()(face.code, face.name);
   const blocked = why != null;
   return (
     <Pressable
@@ -61,7 +63,7 @@ export function HeroRow({
             <HeroPainting face={face} />
           </View>
           <View className="min-w-0 flex-1">
-            <Text className={`font-display text-heading ${blocked ? "text-faint" : "text-bone"}`}>{face.name}</Text>
+            <Text {...printedName(name, face.name)} className={`font-display text-heading ${blocked ? "text-faint" : "text-bone"}`}>{name}</Text>
             {detail ? <Text className="text-label text-muted">{detail}</Text> : null}
             {reason ? <Text className="text-label text-danger">{reason}</Text> : null}
           </View>

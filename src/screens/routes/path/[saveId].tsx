@@ -1,4 +1,5 @@
 import { useLocalSearchParams, useRouter } from "expo-router";
+import { useShownName } from "../../../play/cards/spanish/card-names";
 import { useMemo, useRef, useState, type ComponentRef } from "react";
 import { View, type LayoutChangeEvent, type ScrollView } from "react-native";
 
@@ -52,7 +53,7 @@ function StageChips({ names }: { names: readonly string[] }) {
   return (
     <View className="flex-row flex-wrap gap-1.5" accessible accessibilityLabel={w.pathStages({ names: names.join(", ") })}>
       {names.map((stage, index) => (
-        <Chip key={`${stage}:${index}`} label={`${index + 1} ${stage}`} />
+        <Chip key={`${stage}:${index}`} label={`${index + 1} ${stage}`} verbatim />
       ))}
     </View>
   );
@@ -85,6 +86,7 @@ const SUMMARY_TOP = 120;
 
 export default function CampaignPath() {
   const w = useWords();
+  const shown = useShownName();
   const { size, large, small } = useSizeClass();
   const router = useRouter();
   const params = useLocalSearchParams<{ saveId: string }>();
@@ -126,7 +128,7 @@ export default function CampaignPath() {
   const open = openNode(nodes, save.loadout?.scenarioId);
   // The open scenario asks to be continued or restarted when it opens (the same rule as the lists: needsChoiceBeforeOpen).
   const asksChoice = open != null && save.active != null && needsChoiceBeforeOpen(save.active, save.active.intents.length, save.active.checks?.length ?? null);
-  const name = (code: string) => names.get(code) ?? code;
+  const name = (code: string) => shown(code, names.get(code) ?? code);
   // The pool on one line, the cards a comma apart, each name opening its card.
   const poolLines: Line[] = save.log.campaignPool.length === 0 ? [] : [save.log.campaignPool.flatMap((card, at) => [...(at > 0 ? [{ text: ", " }] : []), ...poolCardLine(card, save.log.usedOnce, name, w)])];
 
@@ -228,7 +230,7 @@ export default function CampaignPath() {
     </View>
   );
   const pickedNode = picked ? (nodes.find((node) => node.id === picked && node.status === "completed") ?? null) : null;
-  const stagesOf = (id: string) => (scenarioOf(id)?.stages ?? []).map((code) => names.get(code) ?? stageNames.get(code) ?? code);
+  const stagesOf = (id: string) => (scenarioOf(id)?.stages ?? []).map((code) => shown(code, names.get(code) ?? stageNames.get(code) ?? code));
   // The end's lines are centred on a phone; on a wider page they start where the button does.
   const endAlign = size === "compact" ? "text-center" : "";
   const newCampaign = <PrimaryButton label={w.pathNewCampaign} testID="path-new-campaign" onPress={() => leaveToTab(router, { pathname: "/", params: { start: "1" } })} />;

@@ -1,4 +1,5 @@
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
+import { useShownName, useSpanishNames } from "../../../play/cards/spanish/card-names";
 import { useFocusEffect, useRouter } from "expo-router";
 import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState, useSyncExternalStore } from "react";
 import { View } from "react-native";
@@ -81,6 +82,8 @@ function listRows(shown: readonly SavedDeck[], total: number, seed: StarterSeed,
 export default function Decks() {
   const router = useRouter();
   const w = useWords();
+  const shownName = useShownName();
+  const spanishNames = useSpanishNames();
   const s = useUiScale();
   const { size, rail, large } = useSizeClass();
   // The head's More menu on a small phone (head-actions.tsx).
@@ -133,14 +136,14 @@ export default function Decks() {
 
   const faces = useMemo(() => deckFaces(catalog, saved.flatMap((deck) => [...deck.heroes, ...deck.cards.map((card) => card.code), ...deck.side.map((card) => card.code)])), [catalog, saved]);
   const casual = useCasualDecks();
-  const readiness = useMemo(() => new Map(saved.map((deck) => [deck.id, deckReadiness(deck, faces, true, deckMinimum(deck, casual), w)])), [saved, faces, casual, w]);
+  const readiness = useMemo(() => new Map(saved.map((deck) => [deck.id, deckReadiness(deck, faces, true, deckMinimum(deck, casual), w, shownName)])), [saved, faces, casual, w, shownName]);
   // The cards whose text the app does not apply: each deck says how many it holds (docs/brief.md, Three layers).
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
   const spheres = useMemo(() => deckListSpheres(listed, faces), [listed, faces]);
   const threats = useMemo(() => deckListThreats(listed, faces), [listed, faces]);
   const traits = useMemo(() => deckListTraits(listed, faces), [listed, faces]);
   const fanMade = useMemo(() => deckListHasFanMade(listed, faces), [listed, faces]);
-  const shown = useMemo(() => filterDecks(listed, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive), [listed, filter, faces, readiness, inactive]);
+  const shown = useMemo(() => filterDecks(listed, filter, faces, (deck) => readiness.get(deck.id)?.ready ?? false, inactive, spanishNames), [listed, filter, faces, readiness, inactive, spanishNames]);
   const rows = useMemo(() => listRows(shown, listed.length, seed, openList != null, w), [shown, listed, openList, seed, w]);
   // The decks can be dragged into a new order while the whole list shows; a filtered list or a deck list is only part of it. A deck moves among
   // the decks of its group: the favourites, or the others.

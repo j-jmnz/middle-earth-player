@@ -1,4 +1,5 @@
 import type { ReactNode } from "react";
+import { printedName, shownNameOf, useShownName, type ShownName } from "../../play/cards/spanish/card-names";
 import { Pressable, View } from "react-native";
 
 import { CroppedArt } from "./art";
@@ -17,7 +18,7 @@ import { usePalette } from "../kit/palette-hook";
 import { textSize, useUiScale } from "../../ui/ui-scale";
 import { withSound } from "../../ui/sound/sound";
 import { Text } from "../../ui/text";
-import { useWords, wordsNow, type Words } from "../../ui/words";
+import { useWords, type Words } from "../../ui/words";
 
 export type HeroFace = {
   code: string;
@@ -86,6 +87,7 @@ export function HeroTile({
   const s = useUiScale();
   const preview = useCardPreview(hero.code, hero.imagesrc);
   const w = useWords();
+  const name = useShownName()(hero.code, hero.name);
   const sphere = sphereLabel(hero.sphereName, w);
   const mark = markedSphere(hero.sphereCode);
   // The long press is also an action in the reader's menu (docs/design-system.md, Screen reader); its hint joins the tap's.
@@ -130,8 +132,8 @@ export function HeroTile({
                   {ringBearer ? <RingMark size={10} state="current" /> : null}
                 </View>
               ) : null}
-              <Text className={`font-display ${dense ? "" : "text-heading"} ${ringBearer ? "text-accentHigh" : "text-bone"}`} style={dense ? { fontSize: textSize(s, 12), lineHeight: 15 * s } : undefined} numberOfLines={2}>
-                {hero.name}
+              <Text className={`font-display ${dense ? "" : "text-heading"} ${ringBearer ? "text-accentHigh" : "text-bone"}`} style={dense ? { fontSize: textSize(s, 12), lineHeight: 15 * s } : undefined} numberOfLines={2} {...printedName(name, hero.name)}>
+                {name}
               </Text>
               {dense ? null : (
                 <View className="mt-0.5 flex-row flex-wrap items-center gap-x-1">
@@ -173,7 +175,7 @@ export function HeroTile({
           testID={`hero-${hero.code}`}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={`${hero.name}, ${sphere}${loss ? `, ${loss}` : ""}${fanMade ? `, ${w.groupFanMade.toLowerCase()}` : ""}`}
+          accessibilityLabel={`${name}, ${sphere}${loss ? `, ${loss}` : ""}${fanMade ? `, ${w.groupFanMade.toLowerCase()}` : ""}`}
           accessibilityHint={[w.a11yOpensCard, longPress?.accessibilityHint].filter(Boolean).join(". ")}
           {...(longPress ? { accessibilityActions: longPress.accessibilityActions, onAccessibilityAction: longPress.onAccessibilityAction } : {})}
           onPress={onPress}
@@ -196,7 +198,7 @@ export function HeroTile({
           testID={`hero-remove-${hero.code}`}
           collapsable={false}
           accessibilityRole="button"
-          accessibilityLabel={removeLabel ?? `Remove ${hero.name}`}
+          accessibilityLabel={removeLabel ?? `Remove ${name}`}
           onPress={onRemove}
           className="absolute right-0 top-0 min-h-touch min-w-touch items-center justify-center"
         >
@@ -276,7 +278,7 @@ type DeckSummary = {
 };
 
 // The press props of a deck in the list (a button) or in the briefing's picker (a radio).
-function pressProps({ name, heroes, detail, status, note, onPress, onLongPress, onMove, canMove, testID, selected, disabled, beside }: DeckSummary, w: Words = wordsNow()) {
+function pressProps({ name, heroes, detail, status, note, onPress, onLongPress, onMove, canMove, testID, selected, disabled, beside }: DeckSummary, w: Words, shown: ShownName) {
   const picker = selected !== undefined;
   const moves = onMove && canMove ? [...(canMove.up ? [{ name: "moveUp", label: w.a11yActionMoveUp }] : []), ...(canMove.down ? [{ name: "moveDown", label: w.a11yActionMoveDown }] : [])] : [];
   const said = status.ready ? "" : `, ${status.text}`;
@@ -297,7 +299,7 @@ function pressProps({ name, heroes, detail, status, note, onPress, onLongPress, 
     collapsable: false,
     accessibilityRole: picker ? ("radio" as const) : ("button" as const),
     accessibilityState: picker ? { selected, disabled: disabled ?? false } : beside ? { selected: beside.shown } : undefined,
-    accessibilityLabel: `${name}, ${heroNames(heroes, w)}, ${detail}${said}${note ? `, ${note}` : ""}`,
+    accessibilityLabel: `${name}, ${heroNames(heroes, w, shown)}, ${detail}${said}${note ? `, ${note}` : ""}`,
     accessibilityHint: picker ? undefined : beside && !beside.shown ? w.scnShowsBeside : w.a11yOpensDeck,
     accessibilityActions: actions && actions.accessibilityActions && actions.accessibilityActions.length > 0 ? actions.accessibilityActions : undefined,
     onAccessibilityAction: actions?.onAccessibilityAction,
@@ -320,8 +322,8 @@ function SelectedMark({ selected }: { selected: boolean | undefined }) {
   );
 }
 
-function heroNames(heroes: readonly HeroFace[], w: Words): string {
-  return heroes.length > 0 ? heroes.map((hero) => hero.name).join(", ") : w.heroNoneYet;
+function heroNames(heroes: readonly HeroFace[], w: Words, shown: ShownName = shownNameOf(null)): string {
+  return heroes.length > 0 ? heroes.map((hero) => shown(hero.code, hero.name)).join(", ") : w.heroNoneYet;
 }
 
 function StatusLine({ testID, short, status, note }: { testID: string; short?: string | null; status: DeckSummary["status"]; note?: string | null }) {
@@ -355,11 +357,12 @@ export function DeckCover(props: DeckSummary & { height: number }) {
   const s = useUiScale();
   const { name, heroes, short, status, note, height, testID, children, selected, disabled, favourite, beside } = props;
   const w = useWords();
+  const shown = useShownName();
   const count = shortToShow(short, status, w);
   const foot = t.depth === "light" ? palette.raised : palette.dusk;
   return (
     <View className="overflow-hidden rounded-item" style={{ backgroundColor: foot, ...(selected || beside?.shown ? { boxShadow: selectedRingOf(t) } : {}) }}>
-      <Pressable {...pressProps(props)}>
+      <Pressable {...pressProps(props, w, shown)}>
         {({ pressed }) => (
           <View style={pressed && !disabled ? rowSurface(true, t) : undefined}>
             <View className="flex-row" style={{ height, opacity: disabled ? 0.45 : 1, gap: 1, backgroundColor: palette.night }}>
@@ -381,8 +384,8 @@ export function DeckCover(props: DeckSummary & { height: number }) {
                   <SelectedMark selected={selected} />
                 </View>
               </View>
-              <Text className="mt-0.5 min-w-0 text-label text-muted" numberOfLines={1}>
-                {heroNames(heroes, w)}
+              <Text className="mt-0.5 min-w-0 text-label text-muted" numberOfLines={1} {...printedName(heroNames(heroes, w, shown), heroNames(heroes, w))}>
+                {heroNames(heroes, w, shown)}
               </Text>
               <Readiness testID={`${testID}-status`} status={status} lines={2} />
               {count ? <Text className="text-label text-faint">{count}</Text> : null}
@@ -424,11 +427,13 @@ export function DeckRow(props: DeckSummary) {
   const palette = usePalette();
   const t = useTableTokens();
   const { name, heroes, short, status, note, testID, children, selected, disabled, favourite, threat, beside } = props;
+  const w = useWords();
+  const shown = useShownName();
   return (
     <View className="mb-1.5 overflow-hidden rounded-item" style={selected || beside?.shown ? { boxShadow: selectedRingOf(t) } : undefined}>
       <View>
         {/* The surface is on a view inside: NativeWind drops a style function on a Pressable that also has a className. */}
-        <Pressable {...pressProps(props)}>
+        <Pressable {...pressProps(props, w, shown)}>
           {({ pressed }) => (
             <View className={`min-h-16 flex-row items-center gap-3 py-2 pl-3 ${favourite ? "pr-12" : "pr-3"}`} style={rowSurface(pressed && !disabled, t)}>
               <HeroTrio heroes={heroes} placeholder dim={disabled} />
