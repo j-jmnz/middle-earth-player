@@ -26,6 +26,10 @@ msgid "cpAdjust"
 msgstr "Regola per mostrare le altre carte con questa"
 
 #. js-lingui-explicit-id
+msgid "cpAdjustHand"
+msgstr "Regola per mostrare le altre carte della mano"
+
+#. js-lingui-explicit-id
 msgid "cpNotPlayable"
 msgstr "Non giocabile ora"
 
@@ -56,6 +60,10 @@ msgstr "{stat} {value} (stampato {printed})"
 #. js-lingui-explicit-id
 msgid "cpPosition"
 msgstr "{at} di {count}"
+
+#. js-lingui-explicit-id
+msgid "cpInHand"
+msgstr "{at} di {count} nella mano"
 
 #. js-lingui-explicit-id
 msgid "cpEarlierStages"

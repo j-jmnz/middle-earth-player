@@ -11,6 +11,7 @@ import { useStore } from "zustand";
 import { createBeats } from "../../play/store/beat-store";
 import { useCanvasReads } from "./use-canvas-reads";
 import { CardPreview } from "../../play/cards/card-preview";
+import { usePreviewHand } from "../../play/cards/preview/use-preview-hand";
 import { standInText } from "../../play/cards/dungeon-preview";
 import { dockPills, dockTextWidth, foldAids, SORT_ID, titleRead } from "../../play/choice/dock/extras";
 import { ChoiceTray } from "../../play/choice/tray";
@@ -50,7 +51,7 @@ import { useQuestAdvance } from "../../play/readouts/use-quest-advance";
 import { usePeek } from "../../play/store/use-peek";
 import { AreaSummary } from "../../play/canvas/area-summary";
 import { useTableChoice } from "../../play/choice/use-table-choice";
-import { useTableWiring } from "../../play/chrome/use-table-wiring";
+import { useTableWiring, type PreviewTarget } from "../../play/chrome/use-table-wiring";
 import { trayCount } from "../../play/choice/tray-logic";
 import { withAlphaHex } from "../../ui/tokens";
 import { useTableTokens } from "../../ui/use-table-tokens";
@@ -154,7 +155,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   useKeepAwake();
   const look = useLook();
   // The card shown large, and cards listed with it that are not on the table (the Look window's).
-  const [preview, setPreview] = useState<{ id: string; extra: readonly string[] } | null>(null);
+  const [preview, setPreview] = useState<PreviewTarget | null>(null);
   // The cards listed in the preview from the menu's Setup card (large, a preview of its own: the card need not be on the table; user request, 2026-11-01) or the quest advance screen's Earlier stages, or null.
   const [listed, setListed] = useState<"setup" | "earlier" | null>(null);
   const setupShown = listed != null;
@@ -187,6 +188,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const choice = useTableChoice({ store, ctx, names, beats, onPreview, onPile, onOutcome, hold: advance.held, both });
   // A card shown large reads its picture from the cache, so it is described again when a file lands (pictureAt) while it is up.
   const revision = useImageRevision(preview != null || advance.shown != null);
+  const previewHand = usePreviewHand({ store, ctx, names, choice, preview, setPreview, hold: advance.held });
   // The quiet pills: Undo and up to two others, or Undo and More, or every one behind More at a larger text size when the room is short (dock/extras.ts); More opens a popover (dock/more.tsx).
   // Sort hand is the last of them (dock/hand-sort.tsx); a sheet opened from the table leaves it out.
   const handSort = useHandSort(store, choice.overlayOpen || choice.sheet.kind === "outcome", choice.resetKey);
@@ -459,7 +461,8 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
       {/* After the quest advance screen, so a card read from its options stands over it. */}
       {preview && previewed && shown ? (
         <CardPreview
-          key={preview.id}
+          key={preview.key ?? preview.id}
+          hand={previewHand}
           card={shown}
           related={previewed.cards.filter((_, index) => index !== previewed.start)}
           onClose={() => setPreview(null)}

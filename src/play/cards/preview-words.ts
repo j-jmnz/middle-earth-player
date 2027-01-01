@@ -25,6 +25,11 @@ export function previewValue(card: Said, at: number, count: number, w: Words = w
   return [card.title ?? card.name, ...(card.detail ? [card.detail] : []), w.cpPosition({ at: at + 1, count })].join(", ");
 }
 
+/** The same for a card of the hand, whose place is said in the hand: "Gandalf, 3 of 7 in the hand". */
+export function handValue(card: Said, place: string): string {
+  return [card.title ?? card.name, ...(card.detail ? [card.detail] : []), place].join(", ");
+}
+
 /** An earlier stage as a row of the wide list reads it: "Stage 1B · Three is Company"; any other card reads its name. */
 export function rowName(card: Said): string {
   return isStage(card.role) && card.title ? `${card.title} · ${card.name}` : card.name;
