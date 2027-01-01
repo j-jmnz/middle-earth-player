@@ -1,5 +1,5 @@
-// The table's gestures on the web and the desktop (docs/design-system-table.md, Pointer and keys): the phone's (hand-gestures.native.ts), unchanged and returned as they
-// are, plus a mouse's. metro.config.js serves this file in place of the phone's on the web platform only, and it imports the phone's without the file extension (Metro
+// The table's gestures on the web and the desktop (docs/design-system-table.md, Pointer and keys): the phone's (hand-gestures.native.ts), returned with its scrub's
+// refusal made to hold on the web (web/scrub-refuse.ts), plus a mouse's. metro.config.js serves this file in place of the phone's on the web platform only, and it imports the phone's without the file extension (Metro
 // keeps one answer for a specifier a folder asks twice), so the phone's bundle never sees it. The mouse adds to what a press already does (the drag, the tap, the 350 ms
 // hold and the 150 ms scrub stay):
 //   - a pointer resting over a hand card lifts that card in place, with no haptic (hand-hover.ts); the hand never rises, spreads or slides under a mouse; the lift
@@ -37,6 +37,7 @@ import { createRig } from "./web/hand-rig.ts";
 import { registerPadCanvas } from "./web/pad-table.ts";
 import { setScrubUnder, type MouseLift } from "./web/scrub-under.ts";
 import type { TouchMark } from "./web/touch-press.ts";
+import { refusingScrub } from "./web/scrub-refuse.ts";
 import type { CardSlot } from "../layout/layout.ts";
 import { keyPrefs } from "../../ui/web/key-prefs.ts";
 import { tableSettings } from "../../ui/table-settings.ts";
@@ -277,5 +278,6 @@ export function useTableGestures(args: Args) {
   const shut = useDerivedValue(() => live.get() || stepping.get(), [live, stepping]);
   const mouse = useMouse({ ...args, live: shut });
   const scrub = useMemo(() => ({ ...phone.scrub, mouse }), [phone.scrub, mouse]);
-  return { ...phone, scrub };
+  const gesture = useMemo(() => refusingScrub(phone.gesture), [phone.gesture]);
+  return { ...phone, gesture, scrub };
 }

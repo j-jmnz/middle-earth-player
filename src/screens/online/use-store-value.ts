@@ -15,6 +15,7 @@ export const openHandsOf = (snapshot: OnlineSnapshot) => snapshot.openHands;
 export const statusOfSnapshot = (snapshot: OnlineSnapshot) => snapshot.status;
 export const seatOfSnapshot = (snapshot: OnlineSnapshot) => snapshot.seat;
 export const blockedOf = (snapshot: OnlineSnapshot) => snapshot.blocked;
+export const failedOf = (snapshot: OnlineSnapshot) => snapshot.failed;
 export const canActOf = (snapshot: OnlineSnapshot) => snapshot.canAct;
 export const whyNotOf = (snapshot: OnlineSnapshot) => snapshot.whyNot;
 export const shownOf = (snapshot: OnlineSnapshot) => snapshot.shown;

@@ -13,6 +13,7 @@ import { Text } from "../../ui/text";
 import { goBack } from "../nav/go-back";
 import { ChatLayer, ChatProvider } from "./chat/host";
 import { CloseTable } from "./close-table";
+import { OPEN_TRIES } from "./host-run";
 import { ContactText } from "./chat/contact-text";
 import { LobbyView } from "./lobby-view";
 import { nonceOf } from "./open-table";
@@ -24,10 +25,10 @@ import { finishTable, openTable } from "./table";
 import { useOnlineAccount } from "./use-account";
 import { useClaimReturn } from "./use-return";
 import { useSeatEnd } from "./seat/use-seat-flow";
-import { blockedOf, canCloseOf, roomOf, seatOfSnapshot, shownOf, statusOfSnapshot, useStoreValue } from "./use-store-value";
+import { blockedOf, canCloseOf, failedOf, roomOf, seatOfSnapshot, shownOf, statusOfSnapshot, useStoreValue } from "./use-store-value";
 import { finishInviteReturn } from "./return";
 import { bannedSentence } from "./chat/words";
-import { statusLine, blockedWords, endedWords, updateTableLine } from "./words";
+import { statusLine, blockedWords, endedWords, failedWords, updateTableLine } from "./words";
 import { worldForCatalog } from "./world-for";
 import { useWords } from "../../ui/words";
 
@@ -98,6 +99,7 @@ function Room({ store, code, at }: { store: OnlineStore; code: string; at: "lobb
   const status = useStoreValue(store, statusOfSnapshot);
   const seat = useStoreValue(store, seatOfSnapshot);
   const blocked = useStoreValue(store, blockedOf);
+  const failed = useStoreValue(store, failedOf);
   const canClose = useStoreValue(store, canCloseOf);
   const dealt = useStoreValue(store, shownOf) !== null;
   const [sheet, setSheet] = useState<"sign-in" | "name" | null>(null);
@@ -154,6 +156,8 @@ function Room({ store, code, at }: { store: OnlineStore; code: string; at: "lobb
   if (status.kind === "update") return <UpdateNeededFrame needs={status.needs} code={code} />;
   // The deal did not open on this device: the host can close the table, and the other player has the way out.
   if (status.kind === "stopped") return <Frame {...(canClose ? { action: <CloseTable store={store} code={code} /> } : { home: true })}>{statusLine(status, null, true, 0, w) ?? w.onTableStarting}</Frame>;
+  // Two tries failed: the line says why, and the link goes on trying, so the loader stays.
+  if (room === null && failed !== null && failed.tries >= OPEN_TRIES) return <Frame loading>{failedWords(failed, w)}</Frame>;
   if (room === null) return <Frame loading={status.kind !== "disconnected"}>{status.kind === "disconnected" ? w.onDroppedLine : w.onConnectingLine}</Frame>;
   if (room.phase !== "lobby" || status.kind !== "lobby") {
     // Dropped in the lobby: the screen stays and says so. Dealt or over: the table's route is next.

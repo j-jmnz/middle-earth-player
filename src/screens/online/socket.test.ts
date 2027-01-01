@@ -110,6 +110,33 @@ describe("the opener", () => {
     expect(FakeWebSocket.made.map((socket) => socket.closes)).toEqual([1, 0]);
   });
 
+  it("ends the link's socket when the wait runs out on a platform that sends no close event, and keeps a late open shut", async () => {
+    vi.useFakeTimers();
+    const r = await rig(() => reply(200, { ticket: "t", expiresAt: 1 }));
+    const link = await r.open();
+    const raw = FakeWebSocket.made[0]!;
+    raw.close = () => void (raw.closes += 1);
+    const seen: string[] = [];
+    link.onopen = () => seen.push("open");
+    link.onclose = () => seen.push("close");
+    vi.advanceTimersByTime(CONNECT_MS + 1);
+    raw.onopen?.();
+    raw.onclose?.();
+    expect([seen, raw.closes]).toEqual([["close"], 2]);
+  });
+
+  it("closes a late open of a socket the link let go while it connected", async () => {
+    const r = await rig(() => reply(200, { ticket: "t", expiresAt: 1 }));
+    const link = await r.open();
+    const raw = FakeWebSocket.made[0]!;
+    raw.close = () => void (raw.closes += 1);
+    const opens = vi.fn();
+    link.onopen = opens;
+    link.close();
+    raw.onopen?.();
+    expect([opens.mock.calls.length, raw.closes]).toEqual([0, 2]);
+  });
+
   it("rejects when the ticket is refused and says why, with no socket made", async () => {
     const r = await rig(() => reply(409, { error: "no_name", message: "m" }));
     await expect(r.open()).rejects.toThrow("no_name");

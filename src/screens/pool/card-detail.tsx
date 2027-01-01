@@ -18,6 +18,9 @@ import { usePictureFor } from "../images/lookup";
 import { usePalette } from "../kit/palette-hook";
 import { cardCorner } from "../../ui/card-corner";
 import { CardTextView } from "../../play/cards/card-text-view";
+import type { ShownWords } from "../../play/cards/spanish/card-words";
+import { EnglishName, EnglishTextNote } from "../../play/cards/spanish/card-words-view";
+import { inLanguage } from "../../play/cards/spanish/spoken";
 import { traitLine } from "../../play/cards/card-text";
 import { GameIcon } from "../../ui/game-icon";
 import { SPHERE_TINT, sphereIcon, typeIcon, type IconName } from "../../ui/icon-map";
@@ -186,13 +189,13 @@ function Stat({ label, value, icon, width }: { label: string; value: string; ico
  * The name in Marcellus SC with the unique mark before it, then type, sphere and traits on one line, centred or (`align`) at the start. `copies`: the line under them that says how
  * many copies the open game holds (card-copies.ts).
  */
-export function CardName({ row, size = 28, align, copies = null }: { row: CardRow; size?: number; align?: "start"; copies?: string | null }) {
+export function CardName({ row, words = null, size = 28, align, copies = null }: { row: CardRow; words?: ShownWords | null; size?: number; align?: "start"; copies?: string | null }) {
   const s = useUiScale();
   const w = useWords();
   const shadow = useTitleShadow();
   const type = typeIcon(row.typeCode);
   const sphere = row.sphereName || type ? sphereLabel(row.sphereName, w) : null;
-  const traits = traitLine(row.traits);
+  const traits = words ? words.traits : traitLine(row.traits);
   const mark = sphereIcon(row.sphereCode);
   const centred = align !== "start";
   const justify = centred ? "justify-center " : "";
@@ -201,10 +204,11 @@ export function CardName({ row, size = 28, align, copies = null }: { row: CardRo
     <View className={centred ? "items-center" : "items-start"}>
       <View className={`flex-row items-center ${justify}gap-2`}>
         {row.isUnique ? <GameIcon name="unique" size={(size * 0.62) * s} tint="bone" /> : null}
-        <Text accessibilityRole="header" className={`${centred ? "text-center" : "shrink"} font-display text-bone`} style={{ fontSize: size * s, lineHeight: size * 1.2 * s, ...shadow }}>
-          {row.name ?? row.code}
+        <Text verbatim accessibilityRole="header" {...inLanguage(words?.englishName ? "es" : undefined)} className={`${centred ? "text-center" : "shrink"} font-display text-bone`} style={{ fontSize: size * s, lineHeight: size * 1.2 * s, ...shadow }}>
+          {words?.name ?? row.name ?? row.code}
         </Text>
       </View>
+      <EnglishName words={words} centred={centred} />
       <View testID="card-kind" className={`mt-1.5 flex-row flex-wrap items-center ${justify}gap-x-3 gap-y-1`}>
         <View className="flex-row items-center gap-1.5">
           {type ? <GameIcon name={type} size={14 * s} tint="muted" /> : null}
@@ -217,7 +221,7 @@ export function CardName({ row, size = 28, align, copies = null }: { row: CardRo
           </View>
         ) : null}
         {traits ? (
-          <Text testID="card-traits" className="text-label italic text-muted">
+          <Text testID="card-traits" verbatim {...inLanguage(words ? (words.spanishTraits ? "es" : "en") : undefined)} className="text-label italic text-muted">
             {traits}
           </Text>
         ) : null}
@@ -258,13 +262,15 @@ function FanMadeLines({ fanMade, centred }: { fanMade: NonNullable<CardRow["fanM
  * The row of stats and the card's text, with the lines no effect record reads and what the card still does without them. `noteUnapplied`
  * false leaves that note out: the card screen's side B, whose lines are not the ones the note reads.
  */
-export function CardFacts({ row, noteUnapplied = true, align }: { row: CardRow; noteUnapplied?: boolean; align?: "start" }) {
+export function CardFacts({ row, words = null, noteUnapplied = true, align }: { row: CardRow; words?: ShownWords | null; noteUnapplied?: boolean; align?: "start" }) {
   const w = useWords();
   const s = useUiScale();
   const { fontScale } = useWindowDimensions();
   const [room, setRoom] = useState(0);
   const unapplied: NotApplied | null = noteUnapplied ? notApplied(row.code, row.typeCode, row.errata ?? row.text, undefined, w) : null;
   const cost = costOrThreat(row);
+  // Spanish for the eye alone: "Not applied" and its lines read the English text.
+  const text = words ? words.text : row.text;
   const stats: { label: string; value: string; icon: IconName }[] = [
     ...(cost ? [{ label: cost.stat === "cost" ? w.plStatCost : w.plStatThreat, value: cost.value, icon: cost.stat }] : []),
     ...(row.willpower != null ? [{ label: w.plStatWillpower, value: String(row.willpower), icon: "willpower" as const }] : []),
@@ -286,11 +292,14 @@ export function CardFacts({ row, noteUnapplied = true, align }: { row: CardRow; 
           ))}
         </View>
       ) : null}
-      {row.text || unapplied ? (
+      {text || unapplied ? (
         <View className="mt-5">
-          <CardTextView text={row.text} testID="card-text" />
+          <EnglishTextNote words={words} />
+          <View className={words?.inEnglish ? "mt-2" : undefined}>
+            <CardTextView text={text} testID="card-text" language={words ? (words.inEnglish ? "en" : "es") : undefined} />
+          </View>
           {unapplied ? (
-            <View className={row.text ? "mt-3 pt-3" : undefined}>
+            <View className={text ? "mt-3 pt-3" : undefined}>
               <NotAppliedView notApplied={unapplied} />
             </View>
           ) : null}
@@ -300,7 +309,7 @@ export function CardFacts({ row, noteUnapplied = true, align }: { row: CardRow; 
         <View className="mt-5">
           <Eyebrow tone="accent" header>{w.plErrata}</Eyebrow>
           <View className="mt-2">
-            <CardTextView text={row.errata} />
+            <CardTextView text={row.errata} language={words ? "en" : undefined} />
           </View>
         </View>
       ) : null}

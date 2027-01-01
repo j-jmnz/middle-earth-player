@@ -55,6 +55,9 @@ export function spanishReport(cards: readonly Card[], words: readonly SpanishCar
     const like = codes.length === 1 ? common.find((other) => oneLetter(word, other)) : undefined;
     return like ? [`${word}>${like} ${codes[0]}`] : [];
   });
+  // The site gives one name for a card whose sides it names alike, and side B then takes side A's (spanish-match.ts): read these against their pictures.
+  const oneTitle = words.filter((entry) => byCode.get(entry.code)?.back && entry.name !== undefined && entry.nameB === entry.name).map((entry) => entry.code);
+  lines.push(`side B under side A's title, all ${oneTitle.length}: ${oneTitle.join(" ")}`);
   lines.push(`rare words one letter from a common one, ${rare.length}: ${rare.sort().join(", ")}`);
   return lines;
 }

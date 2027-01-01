@@ -93,6 +93,14 @@ msgid "onTableNotOpened"
 msgstr "La table ne s’est pas ouverte. Vérifiez la connexion, puis réessayez."
 
 #. js-lingui-explicit-id
+msgid "onNoTableServer"
+msgstr "Cet appareil ne peut pas joindre le serveur de tables. Un VPN, un pare-feu ou un filtre réseau peut le bloquer. Essayez un autre réseau, par exemple les données mobiles."
+
+#. js-lingui-explicit-id
+msgid "onNoTableAnswer"
+msgstr "Le serveur de tables n’a pas répondu. Vérifiez la connexion, puis réessayez."
+
+#. js-lingui-explicit-id
 msgid "onSignInTitle"
 msgstr "Connectez-vous pour jouer en ligne"
 

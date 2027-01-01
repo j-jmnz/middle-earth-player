@@ -59,8 +59,8 @@ const COPIES: readonly { phone: string; web: string; from?: string; to?: string;
     web: "src/ui/web/text.canvaskit.tsx",
     from: "// Bold Text (the phone's",
     edits: [
-      ["export function Text({ className, ...props }:", "export function Text({ className, children, ...props }:"],
-      ["  return <NativeText className={face} {...props} />;\n", "  const language = useStore(tableSettings, (state) => state.settings.language);\n  const pad = usePadActive();\n  return (\n    <NativeText className={face} {...props}>\n      {clickChildren(children, language, pad)}\n    </NativeText>\n  );\n"],
+      ["export function Text({ className, ...props }:", "export function Text({ className, children, verbatim, ...props }:"],
+      ["  return <NativeText className={face} {...props} />;\n", "  const language = useStore(tableSettings, (state) => state.settings.language);\n  const pad = usePadActive();\n  return (\n    <NativeText className={face} {...props}>\n      {verbatim ? children : clickChildren(children, language, pad)}\n    </NativeText>\n  );\n"],
     ],
   },
   {

@@ -153,7 +153,7 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
     const file = campaign.kind === "cycle" ? Object.fromEntries(Object.entries(campaign).filter(([key]) => key !== "campaignCards" && key !== "prelude")) : campaign;
     writeFileSync(path.join(campaignDir, `${campaign.id}.json`), `${JSON.stringify(file, null, 2)}\n`);
   }
-  // Pre-built player decks (data/prebuilt-decks.json): the Learn to Play's core decks and the DragnCards starter decks.
+  // Pre-built player decks (data/prebuilt-decks.json): the Learn to Play's core decks, the two starters and every printed decklist.
   const prebuilt = log.step("pre-built decks", () => loadPrebuiltDecks(raw, cards, entries));
   mkdirSync(path.join(outDir, "decks"), { recursive: true });
   writeFileSync(path.join(outDir, "decks", "prebuilt.json"), `${JSON.stringify(prebuilt, null, 2)}\n`);

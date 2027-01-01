@@ -14,3 +14,10 @@ export const numberLocale = (language: Language): string => (language === "fr" ?
 // LANGUAGE_CODES, which scripts/checks/language-codes.test.ts holds equal). It is a setting of its own: the menus may be in one language and the pictures in another.
 export const PICTURE_LANGUAGE_OPTIONS = ["en", "it", "es", "de"] as const;
 export type PictureLanguage = (typeof PICTURE_LANGUAGE_OPTIONS)[number];
+
+// The languages the card page and the large card view give a card's name, traits and text in (data/cards-es.json; docs/architecture.md, Spanish card text). A setting of its own, apart from the pictures.
+export const CARD_TEXT_LANGUAGE_OPTIONS = ["en", "es"] as const;
+export type CardTextLanguage = (typeof CARD_TEXT_LANGUAGE_OPTIONS)[number];
+
+/** The card text's language: the player's choice, and before one, Spanish when the menus are Spanish and English otherwise (user instruction, 2027-01-01). */
+export const shownCardTextLanguage = (chosen: CardTextLanguage | null, menus: Language): CardTextLanguage => chosen ?? (menus === "es" ? "es" : "en");

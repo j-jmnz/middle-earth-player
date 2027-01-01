@@ -93,6 +93,14 @@ msgid "onTableNotOpened"
 msgstr "Der Tisch wurde nicht geöffnet. Prüfe die Verbindung und versuche es dann noch einmal."
 
 #. js-lingui-explicit-id
+msgid "onNoTableServer"
+msgstr "Dieses Gerät erreicht den Tischserver nicht. Ein VPN, eine Firewall oder ein Netzwerkfilter kann ihn blockieren. Versuche es in einem anderen Netz, zum Beispiel mit mobilen Daten."
+
+#. js-lingui-explicit-id
+msgid "onNoTableAnswer"
+msgstr "Der Tischserver hat nicht geantwortet. Prüfe die Verbindung und versuche es dann noch einmal."
+
+#. js-lingui-explicit-id
 msgid "onSignInTitle"
 msgstr "Melde dich an, um online zu spielen"
 

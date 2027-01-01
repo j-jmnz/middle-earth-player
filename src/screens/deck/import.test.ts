@@ -222,12 +222,13 @@ describe("pre-built decks", () => {
 
   it("lists the four Learn to Play core decks first, then the printed decklists", () => {
     expect(prebuiltDecks().slice(0, 5).map((deck) => deck.id)).toEqual(["core-leadership", "core-tactics", "core-spirit", "core-lore", "dwarves-of-durin"]);
-    expect(prebuiltDecks().length).toBe(35);
+    expect(prebuiltDecks().length).toBe(37);
   });
 
   it("names the product in the detail only when the group and the name do not", () => {
     const named = (id: string) => prebuiltDetail(prebuiltDecks().find((deck) => deck.id === id)!, () => "H");
     expect(named("dunedain")).toBe("Angmar Awakened · H, H, H");
+    expect(named("wisdom-and-wizardry")).toBe("The Fellowship of the Ring · H, H, H");
     expect(named("valor-and-vigilance")).toBe("The Return of the King · H, H, H");
     expect(named("over-hill-1")).toBe("H, H, H");
     expect(named("road-darkens-1")).toBe("H, H, H");
@@ -246,7 +247,7 @@ describe("pre-built decks", () => {
       "The Hobbit",
       "Community Deck Lists",
     ]);
-    expect(rows.filter((row) => row.kind === "deck")).toHaveLength(35);
+    expect(rows.filter((row) => row.kind === "deck")).toHaveLength(37);
   });
 });
 

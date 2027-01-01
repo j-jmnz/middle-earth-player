@@ -93,6 +93,7 @@ export function recordOf(hover: string): SiteRecord | null {
   if (bracket !== undefined) numbers[enemy ? "engagementCost" : "questPoints"] = bracket;
   const stage = /\((\d+) ([A-Z])-[A-Z]\)/.exec(stats);
   // A double-sided card's name is "<side A> / <side B>", or one name when both sides have it.
+  // With one name, side B's is side A's, right or not: `pnpm data build -- --verbose` lists those cards (spanish/report.ts).
   const [nameA = "", nameB = nameA] = text(name).split(" / ").map((side) => side.trim());
   return { name: nameA, nameB, type: text(type), numbers, stage: stage ? `${stage[1]}${stage[2]}` : null, ...(cost !== undefined ? { cost } : {}), ...(sphere !== "" ? { sphere } : {}) };
 }

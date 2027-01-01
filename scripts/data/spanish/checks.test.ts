@@ -38,6 +38,8 @@ describe("textProblems", () => {
     ["keywords", "Peril.\nRanged.", "A Distancia."],
     ["keywords", "Sentinel.", "Centinela.\nRestringido."],
     ["keywords", "Immune to player card effects.", "No se puede."],
+    ["spacing", "Each <b><i>Camp</i></b> location is immune.", "Cada lugar <b>Campamento</b>es inmune."],
+    ["spacing", "When a <b><i>Goblin</i></b> engages.", "Cuando un Enemigo<b><i>Trasgo</i></b> se enfrente."],
   ])("fails %s", (check, english, spanish) => {
     expect(textProblems(fields(english), fields(spanish))).toContain(check);
   });
@@ -52,6 +54,10 @@ describe("textProblems", () => {
   it("reads a keyword once and a sentence that only names one not at all", () => {
     expect(textProblems(fields("Ranged.\nRanged. Response: Draw 1 card."), fields("A distancia.\nRespuesta: Roba 1 carta."))).toEqual([]);
     expect(textProblems(fields("Gains ranged and sentinel."), fields("Gana A distancia y Centinela."))).toEqual([]);
+  });
+
+  it("takes a tag that has its space or its mark beside it", () => {
+    expect(textProblems(fields("Forced: Each Goblin (Goblin)."), fields("<b>Obligado:</b> Cada <b><i>Trasgo</i></b> (<i>Trasgo</i>)."))).toEqual([]);
   });
 
   it("holds each field against its own", () => {

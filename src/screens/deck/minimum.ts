@@ -36,7 +36,7 @@ export function deckMinimum(deck: Listed, casual: boolean): number {
   return casual ? CASUAL_DECK_MINIMUM : DECK_MINIMUM;
 }
 
-/** The minimum a briefing seat carries: only one under 50, so a loadout of a 50-card deck is stored as it always was (BriefingSeat). */
+/** The minimum a briefing seat carries: only one under 50, so a loadout of a full deck the player built names none (BriefingSeat). */
 export function seatMinimum(deck: Listed | undefined, casual: boolean): { minimum?: number } {
   const minimum = deck ? deckMinimum(deck, casual) : DECK_MINIMUM;
   return minimum < DECK_MINIMUM ? { minimum } : {};
