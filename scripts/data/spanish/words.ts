@@ -1,6 +1,6 @@
 import type { Card } from "../../../src/catalog/card-facts.ts";
 import type { SpanishTextRow } from "../sources/spanish-text-parse.ts";
-import { brokenAccents, iconNames, textProblems, type Check, type TextFields } from "./checks.ts";
+import { brokenAccents, iconNames, TEXT_FIELDS, textProblems, type Check, type TextFields } from "./checks.ts";
 import type { SpanishOverrides } from "./overrides.ts";
 
 // data/cards-es.json from data/raw/spanish/text.json (docs/architecture.md, Spanish card text): every official card with the Spanish name and text that passed the checks, and why the rest is held back.
@@ -80,11 +80,26 @@ function wordsOf(card: Card, row: SpanishTextRow): Words {
 function corrected(code: string, words: Words, overrides: SpanishOverrides): Words {
   const next = { ...words };
   for (const fix of overrides.corrections.filter((entry) => entry.code === code)) {
-    const parts = next[fix.field].split(fix.from);
-    if (parts.length !== 2) throw new Error(`data/overrides-es.json: ${code} ${fix.field} holds ${JSON.stringify(fix.from)} ${parts.length - 1} times, not once`);
-    next[fix.field] = parts.join(fix.to);
+    if (fix.field !== "traits") next[fix.field] = replaced(code, fix.field, next[fix.field], fix.from, fix.to);
   }
   return next;
+}
+
+function replaced(code: string, field: string, value: string, from: string, to: string): string {
+  const parts = value.split(from);
+  if (parts.length !== 2) throw new Error(`data/overrides-es.json: ${code} ${field} holds ${JSON.stringify(from)} ${parts.length - 1} times, not once`);
+  return parts.join(to);
+}
+
+/** A text with the misspelt words of the table put right, and the words it used in `used`. */
+export function spelled(text: string, spelling: Readonly<Record<string, string>>, used?: Set<string>): string {
+  return text.replace(/\p{L}+/gu, (word) => {
+    const key = word.toLowerCase();
+    const right = Object.hasOwn(spelling, key) ? spelling[key] : undefined;
+    if (right === undefined) return word;
+    used?.add(key);
+    return word.charAt(0) === key.charAt(0) ? right : right.charAt(0).toUpperCase() + right.slice(1);
+  });
 }
 
 /** Cards that print the same in English: one can take the other's Spanish words. */
@@ -102,10 +117,16 @@ export function buildSpanishWords({ cards, rows, overrides, errata }: SpanishInp
   for (const { code } of overrides.corrections) if (!rowByCode.has(code)) throw new Error(`data/overrides-es.json: ${code} has a correction and no record`);
 
   const recorded = new Map<string, Words>();
+  const used = new Set<string>();
   for (const card of official) {
     const row = rowByCode.get(card.code);
-    if (row) recorded.set(card.code, corrected(card.code, wordsOf(card, row), overrides));
+    if (!row) continue;
+    const words = corrected(card.code, wordsOf(card, row), overrides);
+    for (const field of TEXT_FIELDS) words[field] = spelled(words[field], overrides.spelling, used);
+    recorded.set(card.code, words);
   }
+  const idle = Object.keys(overrides.spelling).filter((word) => !used.has(word));
+  if (idle.length > 0) throw new Error(`data/overrides-es.json: no record holds the misspelling ${idle.join(", ")}`);
   const names = iconNames(cards.map((card) => card.name));
   const donors = new Map<string, string>();
   for (const card of official) if (recorded.has(card.code) && !donors.has(twinKey(card))) donors.set(twinKey(card), card.code);
@@ -123,6 +144,7 @@ export function buildSpanishWords({ cards, rows, overrides, errata }: SpanishInp
       return entry;
     }
     const nameHold = own(overrides.hold).find((item) => item.part === "name");
+    if (nameHold && (words.name === "" || brokenAccents(words.name) || brokenAccents(words.nameB))) throw new Error(`data/overrides-es.json: ${card.code} holds a name that is held without it`);
     if (words.name === "" || brokenAccents(words.name) || brokenAccents(words.nameB)) entry.noName = words.name === "" ? "empty" : "accents";
     else if (nameHold) entry.noName = `read: ${nameHold.reason}`;
     else {
@@ -131,9 +153,10 @@ export function buildSpanishWords({ cards, rows, overrides, errata }: SpanishInp
     }
     const traits = card.traits.map((trait) => overrides.traits[trait]);
     if (traits.length > 0 && traits.every((trait) => trait !== undefined)) entry.traits = traits.map((trait) => `${trait}.`).join(" ");
+    for (const fix of overrides.corrections.filter((item) => item.code === card.code && item.field === "traits")) entry.traits = replaced(card.code, fix.field, entry.traits ?? "", fix.from, fix.to);
     if (!hasText(english) && !hasText(words)) return entry;
 
-    const failed: string[] = textProblems(english, words, names);
+    const failed: string[] = textProblems(english, words, names, overrides.traits);
     if (card.hasErrata || card.errata !== null || errata.has(card.code) || words.errata) failed.push("errata" satisfies Check);
     const allowed = own(overrides.allow).flatMap((item) => item.checks as readonly string[]);
     for (const item of overrides.allow.filter((row) => row.code === card.code)) {
@@ -142,7 +165,10 @@ export function buildSpanishWords({ cards, rows, overrides, errata }: SpanishInp
     }
     const held = failed.filter((check) => !allowed.includes(check));
     if (words.sides) held.push("sides");
-    for (const item of own(overrides.hold)) if (item.part === "text") held.push(`read: ${item.reason}`);
+    for (const item of own(overrides.hold).filter((row) => row.part === "text")) {
+      if (held.length > 0 && item.code === card.code) throw new Error(`data/overrides-es.json: ${card.code} holds a text that ${held.join(", ")} holds without it`);
+      held.push(`read: ${item.reason}`);
+    }
     if (held.length > 0) entry.held = held;
     else {
       if (words.text !== "") entry.text = words.text;

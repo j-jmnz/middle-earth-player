@@ -80,12 +80,23 @@ function markedText(html: string): string {
   );
 }
 
+// A few records are a cell of a spreadsheet export: the whole text in quotation marks with each inner one doubled, or a mark left alone on a line.
+function unquoted(block: string): string {
+  const [, inner, stop = ""] = /^"(.*)"(\.?)$/s.exec(block) ?? [];
+  const text = inner !== undefined && !inner.replaceAll('""', "").includes('"') ? `${inner.replaceAll('""', '"')}${inner.endsWith(".") || inner.endsWith('."') ? "" : stop}` : block;
+  return text
+    .split("\n")
+    .map((line) => line.trim())
+    .filter((line) => line !== "" && line !== '"')
+    .join("\n");
+}
+
 /** Reads the hover text of a code (`textout` of the site's answer), or null when it has no card. */
 export function textOf(hover: string): SpanishText | null {
   const record = recordOf(hover);
   if (!record) return null;
   const html = mended(hover);
   const traits = markedText(/class="cardpanel-traits">(.*?)<\/div>/s.exec(html)?.[1] ?? "").replace(/<\/?[bi]>/g, "");
-  const blocks = [...html.matchAll(/<div class="cardtext"[^>]*>(.*?)<\/div>/gs)].map((match) => markedText(match[1] ?? ""));
+  const blocks = [...html.matchAll(/<div class="cardtext"[^>]*>(.*?)<\/div>/gs)].map((match) => unquoted(markedText(match[1] ?? "")));
   return { name: record.name, nameB: record.nameB, traits, blocks, errata: /class="errata"|<strike>|<s>/i.test(html) };
 }

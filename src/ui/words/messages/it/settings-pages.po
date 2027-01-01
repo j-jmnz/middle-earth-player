@@ -358,7 +358,7 @@ msgstr "Immagini delle carte in italiano: di Nickfilth (Discord), servite dal se
 
 #. js-lingui-explicit-id
 msgid "spanishCredits"
-msgstr "Immagini delle carte in spagnolo: scansioni di wilk09 (GitHub) e di Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), e immagini originali di A Long-extended Party (alongextendedparty.com), servite da ringsplayer.app."
+msgstr "Immagini delle carte in spagnolo: preparate da Wilk e di Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), e immagini originali di A Long-extended Party (alongextendedparty.com), servite da ringsplayer.app."
 
 #. js-lingui-explicit-id
 msgid "spanishTextCredits"

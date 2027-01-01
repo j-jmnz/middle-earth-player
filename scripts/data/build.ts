@@ -36,6 +36,7 @@ import { buildEntries, indexSchema } from "./rules/spans.ts";
 import { renderIds, renderNames, shareLists } from "./share-lists.ts";
 import { readSpanishText } from "./sources/spanish-text.ts";
 import { spanishOverridesSchema } from "./spanish/overrides.ts";
+import { spanishReport } from "./spanish/report.ts";
 import { buildSpanishWords, errataCodes, renderSpanishWords } from "./spanish/words.ts";
 import { renderStatsIds } from "./stats-lists.ts";
 
@@ -112,6 +113,7 @@ export function build(outDir = process.env.DATA_OUT ?? DATA_DIR, log: Log = buil
   );
   writeFileSync(path.join(outDir, "cards-es.json"), renderSpanishWords(spanish));
   log.info(`Spanish: ${spanish.filter((card) => card.name !== undefined).length} names, ${spanish.filter((card) => card.text !== undefined || card.shadow !== undefined || card.textB !== undefined).length} texts, ${spanish.filter((card) => card.held).length} texts held back`);
+  log.debug(spanishReport(cards, spanish).join("\n  "));
   const buildResult = log.step("scenarios", () => buildScenarios(raw, cards, overrides, entries));
   if (buildResult.problems.length > 0) {
     const perScenario = new Map<string, number>();

@@ -1,4 +1,4 @@
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, renameSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import type { Card } from "../../../src/catalog/card-facts.ts";
@@ -13,7 +13,7 @@ import { getSpanish, SPANISH_SITE, spanishCards, spanishPlayerRecordUrl, spanish
 
 // The Spanish card text of Susurros del Bosque Viejo (docs/architecture.md, Spanish card text). The records are the ones the picture adapter reads for names and numbers (spanish.ts): a player card or a
 // treasure is asked in the player folder first, any other card in the encounter folder, and a record is kept only when it is our card (`mismatch`, spanish-match.ts). Each answer is kept as it comes in
-// .cache/spanish-text, so a second run asks nothing; delete the folder to ask again. The parsed records are data/raw/spanish/text.json; `pnpm data build` checks them (scripts/data/spanish/checks.ts).
+// .cache/spanish-text, so a second run asks only the codes the site gave no answer for; delete the folder to ask all again. The parsed records are data/raw/spanish/text.json; `pnpm data build` checks them (scripts/data/spanish/checks.ts).
 // Run only when named (`pnpm data sync spanish-text`).
 
 const CONCURRENCY = 3;
@@ -71,8 +71,12 @@ export function cachedHover(log: Log, dir: string = spanishTextCacheDir, send: t
     const { status, body } = await getSpanish(url, log, send);
     if (status !== 200 && status !== 404) throw new Error(`GET ${url} answered ${status}`);
     const answer = status === 200 ? ((JSON.parse(new TextDecoder().decode(body)) as { textout?: string | null } | null)?.textout ?? "") : "";
-    mkdirSync(path.dirname(file), { recursive: true });
-    writeFileSync(file, answer);
+    // The site answers 500 for a code it does not know, and would for a fault of its own, so only a real answer is kept. Written whole or not at all: an interrupted run leaves no cut file.
+    if (status === 200) {
+      mkdirSync(path.dirname(file), { recursive: true });
+      writeFileSync(`${file}.tmp`, answer);
+      renameSync(`${file}.tmp`, file);
+    }
     asked += 1;
     if (asked % 250 === 0) log.info(`${asked} records asked`);
     await new Promise((resolve) => setTimeout(resolve, pace));

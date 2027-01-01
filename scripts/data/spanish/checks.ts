@@ -5,7 +5,7 @@ export type TextFields = { text: string; shadow: string; textB: string };
 export const TEXT_FIELDS = ["text", "shadow", "textB"] as const;
 
 /** The checks a person may pass for a card after reading it (data/overrides-es.json, `allow`). The rest say the text itself is wrong. */
-export const ALLOWABLE_CHECKS = ["errata", "missing", "icons", "labels", "numbers"] as const;
+export const ALLOWABLE_CHECKS = ["errata", "missing", "icons", "labels", "numbers", "keywords", "attachment"] as const;
 export const CHECKS = [...ALLOWABLE_CHECKS, "markup", "english", "accents"] as const;
 export type Check = (typeof CHECKS)[number];
 
@@ -66,6 +66,38 @@ const NUMBER_WORDS: Readonly<Record<string, string>> = {
 };
 const NUMBER = /\d+|(?<![\p{L}])(?:X|[\p{L}]+)(?![\p{L}])/gu;
 
+// A signed number beside a symbol is the rule itself: "-1 [attack]" for "+1 [attack]" is the opposite card. 1 counts here.
+const SIGNED = /([+\-–−])\s?(\d+|X)\s*(?=\[(?:[Ww]illpower|[Aa]ttack|[Dd]efense|[Tt]hreat)\]|(?:Willpower|Attack|Defense|Threat)\b)/g;
+export const signedNumbers = (text: string): string[] => [...tagless(text).matchAll(SIGNED)].map((match) => `${match[1] === "+" ? "+" : "-"}${match[2]}`).sort();
+
+// The keywords a line prints as sentences of their own, in each language.
+const KEYWORDS: readonly { keyword: string; english: RegExp; spanish: RegExp }[] = [
+  { keyword: "surge", english: /^Surge$/, spanish: /^Oleada$/ },
+  { keyword: "doomed", english: /^Doomed (\d+|X)$/, spanish: /^Maldito (\d+|X)$/ },
+  { keyword: "peril", english: /^Peril$/, spanish: /^Peligro$/ },
+  { keyword: "ranged", english: /^Ranged$/, spanish: /^A [Dd]istancia$/ },
+  { keyword: "sentinel", english: /^Sentinel$/, spanish: /^Centinela$/ },
+  { keyword: "restricted", english: /^Restricted$/, spanish: /^Restringid[oa]$/ },
+  { keyword: "immune", english: /^Immune to\b/, spanish: /^Inmune al?\b/ },
+];
+
+export function keywordsOf(text: string, language: "english" | "spanish"): string[] {
+  const sentences = tagless(text)
+    .split(/\r?\n|(?<=[.\]]\.?)\s*(?=\p{Lu})/u)
+    .map((sentence) => sentence.trim().replace(/\.$/, ""));
+  const found = sentences.flatMap((sentence) => KEYWORDS.flatMap((entry) => (entry[language].test(sentence) ? [`${entry.keyword} ${entry[language].exec(sentence)?.[1] ?? ""}`] : [])));
+  // A few English records print a keyword twice (the header and the text), so each counts once.
+  return [...new Set(found)].sort();
+}
+
+// "Counts as a Condition attachment" is "carta Vinculada de Estado", by the trait's word in the table.
+const ATTACHMENT = /[Cc]ounts as an? ([A-Z][\w-]+) attachment/g;
+const lostAttachment = (english: string, spanish: string, traits: Readonly<Record<string, string>>): boolean =>
+  [...tagless(english).matchAll(ATTACHMENT)].some((match) => {
+    const word = traits[match[1] ?? ""];
+    return word !== undefined && !new RegExp(`vinculada (?:de )?${word}(?![\\p{L}])`, "iu").test(tagless(spanish));
+  });
+
 /** The numbers a text prints, but 1. Order is the language's own, so they are sorted. */
 export const numbersOf = (text: string): string[] =>
   (tagless(text).match(NUMBER) ?? [])
@@ -75,14 +107,18 @@ export const numbersOf = (text: string): string[] =>
 
 // Words that stand in English and in no Spanish sentence. A card name or a trait in English is one word or two, never two of these.
 const ENGLISH_WORDS = /\b(the|and|you|your|when|after|each|this|with|must|from|cannot|until)\b/gi;
-// A replacement character, a letter of an old code page, a mis-read UTF-8 pair, or a question mark inside a word.
-const BROKEN = /[\u0080-\u009f\ufffd¢£¤]|Ã.|Â.|\p{L}\?\p{L}/u;
+// A replacement character, a letter of an old code page (with "¡" after a letter, its í), a mis-read UTF-8 pair, a question mark inside a word or as a quotation mark, or a word whose á was lost.
+const BROKEN = /[\u0080-\u009f\u201a\ufffd¢£¤]|\p{L}¡|Ã.|Â.|\p{L}\?\p{L}|\?<b>|\.\?|(?<![\p{L}])(?:rea|dem s|m s|est)(?![\p{L}])/u;
 
-export const isEnglish = (text: string): boolean => (tagless(text).match(ENGLISH_WORDS)?.length ?? 0) >= 2;
+// A hyphen word of the English cards that the Spanish ones translate.
+const ENGLISH_HYPHEN = /\bRing-bearer/i;
+
+export const isEnglish = (text: string): boolean => ENGLISH_HYPHEN.test(text) || (tagless(text).match(ENGLISH_WORDS)?.length ?? 0) >= 2;
 export const brokenAccents = (text: string): boolean => BROKEN.test(text);
 
-/** Only `<b>` and `<i>`, each closed on its line, and no bracket that is not an icon mark. */
+/** Only `<b>` and `<i>`, each closed on its line, no bracket that is not an icon mark, and no quotation mark an export left. */
 export function badMarkup(text: string): boolean {
+  if (text.includes('""') || /^\s*"\s*$/m.test(text)) return true;
   for (const line of text.split("\n")) {
     const open: string[] = [];
     for (const [, slash, tag] of line.matchAll(/<(\/?)([bi])>/g)) {
@@ -98,7 +134,7 @@ export function badMarkup(text: string): boolean {
 const same = (left: readonly string[], right: readonly string[]): boolean => left.length === right.length && left.every((item, index) => item === right[index]);
 
 /** The checks the Spanish fields fail against the English ones, each once, in the order of CHECKS. */
-export function textProblems(english: TextFields, spanish: TextFields, names: readonly string[] = []): Check[] {
+export function textProblems(english: TextFields, spanish: TextFields, names: readonly string[] = [], traits: Readonly<Record<string, string>> = {}): Check[] {
   const failed = new Set<Check>();
   for (const field of TEXT_FIELDS) {
     const [en, es] = [english[field], spanish[field]];
@@ -110,7 +146,9 @@ export function textProblems(english: TextFields, spanish: TextFields, names: re
     if (en === "") continue;
     if (!same(englishIcons(en, names), spanishIcons(es))) failed.add("icons");
     if (!same(timingLabels(en, "english").sort(), timingLabels(es, "spanish").sort())) failed.add("labels");
-    if (!same(numbersOf(en), numbersOf(es))) failed.add("numbers");
+    if (!same(numbersOf(en), numbersOf(es)) || !same(signedNumbers(en), signedNumbers(es))) failed.add("numbers");
+    if (!same(keywordsOf(en, "english"), keywordsOf(es, "spanish"))) failed.add("keywords");
+    if (lostAttachment(en, es, traits)) failed.add("attachment");
   }
   return CHECKS.filter((check) => failed.has(check));
 }
