@@ -1,5 +1,6 @@
 import { sideRefusedType, traitTokens } from "../../catalog/deck-save";
-import { matchCard, searchIndexOf, searchTerms, type SearchRow } from "./card-search";
+import { matchCard, searchIndexOf, searchTerms, type SearchRow, type SpanishSearchRow } from "./card-search";
+import { spanishCompare, type SpanishNames } from "../../play/cards/spanish/card-names";
 import { untagged } from "../groups/motk";
 import { sphereLabel, typeLabel } from "../kit/sphere-mark";
 import { wordsNow, type Words } from "../../ui/words";
@@ -141,14 +142,17 @@ export function filterPool<T extends PoolCard & SearchRow>(
   // While adding with "In deck" on: the codes of the pile the steppers change. Only those cards stay, owned or not, so a deck
   // imported with cards outside the collection still lists them.
   held: ReadonlySet<string> | null = null,
+  // While the card text is Spanish: the reader of the cards' Spanish words, which the search looks through as well. Read only while searching.
+  spanish: (() => ReadonlyMap<string, SpanishSearchRow>) | null = null,
 ): T[] {
   const terms = searchTerms(search);
   const searching = terms.length > 0;
+  const words = searching ? spanish?.() : undefined;
   const kept: { card: T; score: number; at: number }[] = [];
   for (const [at, card] of cards.entries()) {
     let score = 0;
     if (searching) {
-      const found = matchCard(searchIndexOf(card), terms);
+      const found = matchCard(searchIndexOf(card, words?.get(card.code)), terms);
       if (found == null) continue;
       score = found;
     }
@@ -167,14 +171,31 @@ export function filterPool<T extends PoolCard & SearchRow>(
   return kept.map((entry) => entry.card);
 }
 
-/** The pool in name order, a printing's leading tag ignored (the untagged printing first), then by code. Each key is worked out once. */
-export function sortPool<T extends { code: string; name: string }>(cards: readonly T[]): T[] {
+/**
+ * The pool in name order, a printing's leading tag ignored (the untagged printing first), then by code. Each key is worked out once. With `names` (the card text is
+ * Spanish) the order is that of the names shown, by the Spanish alphabet.
+ */
+export function sortPool<T extends { code: string; name: string }>(cards: readonly T[], names: SpanishNames | null = null): T[] {
   const keyed = cards.map((card) => {
-    const key = untagged(card.name);
-    return { card, key, tagged: key === card.name ? 0 : 1 };
+    const name = names?.get(card.code) ?? card.name;
+    const key = untagged(name);
+    return { card, key, tagged: key === name ? 0 : 1 };
   });
-  keyed.sort((left, right) => left.key.localeCompare(right.key) || left.tagged - right.tagged || left.card.code.localeCompare(right.card.code));
+  const compare = names ? spanishCompare : (left: string, right: string) => left.localeCompare(right);
+  keyed.sort((left, right) => compare(left.key, right.key) || left.tagged - right.tagged || left.card.code.localeCompare(right.card.code));
   return keyed.map((entry) => entry.card);
+}
+
+const ordered = new WeakMap<object, WeakMap<SpanishNames, readonly unknown[]>>();
+
+/** Rows held in English name order, in the order of the names shown: the same array with English names, else sorted once for each. */
+export function inShownOrder<T extends { code: string; name: string }>(rows: readonly T[], names: SpanishNames | null): readonly T[] {
+  if (!names) return rows;
+  let byNames = ordered.get(rows);
+  if (!byNames) ordered.set(rows, (byNames = new WeakMap()));
+  let found = byNames.get(names) as readonly T[] | undefined;
+  if (!found) byNames.set(names, (found = sortPool(rows, names)));
+  return found;
 }
 
 const NO_COST = "—";
@@ -286,10 +307,10 @@ export function startSource(fanMadeOn: boolean): PoolSource {
  * The rows a source lets in, in name order: the official ones, the fan-made ones (none when no fan-made card is on offer, so Fan-made never lists official cards), or both merged
  * (sortPool). The same array when the official side is asked for, or Both with no fan-made card.
  */
-export function sourceRows<T extends { code: string; name: string }>(source: PoolSource, official: readonly T[], fanMade: readonly T[]): readonly T[] {
-  if (source === "Official") return official;
-  if (source === "Fan-made") return fanMade;
-  return fanMade.length === 0 ? official : sortPool([...official, ...fanMade]);
+export function sourceRows<T extends { code: string; name: string }>(source: PoolSource, official: readonly T[], fanMade: readonly T[], names: SpanishNames | null = null): readonly T[] {
+  if (source === "Fan-made") return inShownOrder(fanMade, names);
+  if (source === "Official" || fanMade.length === 0) return inShownOrder(official, names);
+  return sortPool([...official, ...fanMade], names);
 }
 
 /** Whether the pool lists nothing because its Source is Fan-made and no fan-made set is on while adding to a deck. */

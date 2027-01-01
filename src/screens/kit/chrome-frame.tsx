@@ -143,6 +143,7 @@ export function ScreenScroll({
  */
 export function ListRow({
   label,
+  labelProps,
   detail,
   onPress,
   onLongPress,
@@ -159,6 +160,8 @@ export function ListRow({
   accessibilityHint,
 }: {
   label: string;
+  // The props of a label that is printed words (a card's name: printedName, play/cards/spanish/card-names.ts).
+  labelProps?: object;
   detail?: string;
   // A long press on a card row shows the card large (src/play/cards/card-preview.tsx).
   onLongPress?: () => void;
@@ -185,7 +188,7 @@ export function ListRow({
   const s = useUiScale();
   const w = useWords();
   // A trailing control of its own (a stepper) is a sibling of the row's press, never inside it.
-  if (trailing != null) return <SplitListRow label={label} detail={detail} onPress={onPress} onLongPress={onLongPress} longPressLabel={longPressLabel ?? w.a11yShowCard} testID={testID} leading={leading} trailing={trailing} detailIcons={detailIcons} selected={selected} />;
+  if (trailing != null) return <SplitListRow label={label} labelProps={labelProps} detail={detail} onPress={onPress} onLongPress={onLongPress} longPressLabel={longPressLabel ?? w.a11yShowCard} testID={testID} leading={leading} trailing={trailing} detailIcons={detailIcons} selected={selected} />;
   return (
     <Pressable
       testID={testID}
@@ -206,7 +209,7 @@ export function ListRow({
           {selected ? <View pointerEvents="none" style={{ position: "absolute", left: 0, top: 0, bottom: 0, width: 3 * s, backgroundColor: palette.accentHigh }} /> : null}
           {leading ? <View className="mr-3">{leading}</View> : null}
           <View className="flex-1">
-            <Text className={`font-display text-heading ${selected ? "text-accentHigh" : tone === "danger" ? "text-danger" : "text-bone"}`}>{label}</Text>
+            <Text {...labelProps} className={`font-display text-heading ${selected ? "text-accentHigh" : tone === "danger" ? "text-danger" : "text-bone"}`}>{label}</Text>
             {detail ? (
               <View className={`${dense ? "" : "mt-0.5 "}flex-row items-center gap-1.5`}>
                 {detailIcons}
