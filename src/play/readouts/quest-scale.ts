@@ -1,8 +1,8 @@
 // Rules: rr.step-3-4, ltp.quest-resolution, hon.battle, hon.siege (data/rules/entries.json).
 //
 // The table's quest scale (docs/design-system-table.md, Quest scale): the threat in the staging area against the willpower committed to the
-// quest, and how far apart they are (the "willpower" is the Attack of a quest with Battle and the Defense of one with Siege: `stat`). While the players commit, the dock's readout already adds the picked characters' willpower
-// (readout.ts), so the scale moves as each one is picked; otherwise it reads the engine's own totals. Pure, so a test reads it.
+// quest, and how far apart they are (the "willpower" is the Attack of a quest with Battle and the Defense of one with Siege: `stat`). While the players commit, the dock's readout reads both numbers as they will be
+// once the picked characters are committed (readout.ts), so either bar can move as each one is picked; otherwise it reads the engine's own totals. Pure, so a test reads it.
 import { committedWillpower } from "../../rules/quest/quest.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 

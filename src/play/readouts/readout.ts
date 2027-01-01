@@ -4,7 +4,8 @@
 //
 // The engine's numbers for the open moment, as the dock shows them beside the choice: attack against defense while an attack
 // is going on (an enemy can attack during staging), the Hide numbers, otherwise willpower against threat while questing.
-// Every number is read with the engine's own functions on the current state; the picks only say whose numbers to add.
+// Every number is read with the engine's own functions: on the current state, where the picks say whose numbers to add; for the quest
+// commit, on the table as it will be once the picks are committed, so the willpower and the threat can both move with a pick.
 import { attackStrength, characters } from "../../rules/combat/combat.ts";
 import { spendNextAttackBonuses } from "../../rules/families/attack/flow.ts";
 import { hasSpectral } from "../../rules/families/attack/spectral.ts";
@@ -15,10 +16,12 @@ import { placedLimit } from "../../rules/families/uncharted/limit.ts";
 import { defenseAsDefender, modifiedStat, toughnessOf } from "../../rules/core/keywords.ts";
 import { questSeat } from "../store/selectors.ts";
 import { viewOf } from "../../rules/families/breaking/areas.ts";
-import { committedWillpower, failQuest, questPointsOf, questStatOf, stagingThreat } from "../../rules/quest/quest.ts";
+import { questThreatCut } from "../../rules/families/fellsummer/quest-threat.ts";
+import { questThreatWaived, raiseQuestThreat } from "../../rules/families/quest/threat.ts";
+import { committedWillpower, failQuest, questPointsOf, stagingThreat } from "../../rules/quest/quest.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { NO_SEATS_REMAIN } from "../../rules/core/eliminate.ts";
-import { flagged, livingSeats } from "../../rules/core/state.ts";
+import { livingSeats } from "../../rules/core/state.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
 
@@ -53,7 +56,7 @@ import { sailingReadout } from "./sea-readout.ts";
 import type { Sheet, SheetStat } from "../choice/sheet-types.ts";
 import { escapeNumbers } from "../choice/escape-notes.ts";
 import { choiceFor, type Choice } from "../choice/table-choice.ts";
-import { commitOptions } from "../choice/commit-limit.ts";
+import { commitPicks, type CommitPicks } from "../choice/commit/commit-picks.ts";
 import { progressReadout } from "./against-the-shadow/druadan.ts";
 import { huntWords } from "./fell-summer/sundown.ts";
 import { questStatNow, questStatWord, type QuestStat } from "../phases/quest-stat.ts";
@@ -79,11 +82,18 @@ export function dockReadout(readout: Readout | null, meterShown: boolean): Reado
   return readout.result ? { ...readout, stats: [] } : null;
 }
 
-/** What a quest resolved now would do: "2 progress", "Threat +1", or neither. */
-export function questResult(willpower: number, threat: number): string {
+/** What a quest resolved now would do: "2 progress", "Threat +1", or neither. `raises`: what each questing player's threat would rise by when it fails, told apart by player when they differ. */
+export function questResult(willpower: number, threat: number, raises: readonly { seat: number; amount: number }[]): string {
   if (willpower > threat) return `${willpower - threat} progress if nothing changes`;
-  if (willpower < threat) return `Threat +${threat - willpower} if nothing changes`;
-  return "No progress and no threat if nothing changes";
+  if (willpower === threat || raises.every((raise) => raise.amount === 0)) return "No progress and no threat if nothing changes";
+  const same = raises.every((raise) => raise.amount === raises[0]?.amount);
+  return `Threat ${same ? `+${raises[0]?.amount}` : raises.map((raise) => `+${raise.amount} (Player ${raise.seat + 1})`).join(", ")} if nothing changes`;
+}
+
+// What the engine would raise each questing player's threat by for this shortfall: none when it is waived, less what cards take off (Emissary of the East, 308008:A:1).
+function questRaises(game: ScenarioState, ctx: ReduceContext, shortfall: number, only?: number): { seat: number; amount: number }[] {
+  const seats = (only == null ? livingSeats(game) : [only]).filter((seat) => seat !== game.ally);
+  return seats.map((seat) => ({ seat, amount: questThreatWaived(game, seat) ? 0 : Math.max(0, shortfall - questThreatCut(game, seat, ctx)) }));
 }
 
 // `placed`: the most a card that limits the damage placed on it takes at a time (Revenant, 11181:A:3).
@@ -123,8 +133,8 @@ function destroyedWords(game: ScenarioState, ctx: ReduceContext, cardId: string,
   return words ? `; ${words}` : "";
 }
 
-/** The numbers to show beside the open sheet, or null when the moment has none. */
-export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet | null, held: Choice | null, cardName: (cardId: string) => string): Readout | null {
+/** The numbers to show beside the open sheet, or null when the moment has none. `picks`: the caller's own `commitPicks` of this sheet, so it is not worked out twice. */
+export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet | null, held: Choice | null, cardName: (cardId: string) => string, picks?: CommitPicks): Readout | null {
   // Once the scenario is won or lost no number is in play: an attack the loss cut short is not shown.
   if (game.lost || game.stageCleared) return null;
   const choice = sheet ? choiceFor(sheet, held) : null;
@@ -254,47 +264,44 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
       const willpower = hideWillpower(game, game.activeSeat, [...(data?.committedIds ?? []), ...(choice?.ids ?? [])], ctx);
       return { kind: "hide", stats: [WILL(willpower)], result: data ? `Hide ${data.x}: against the threat discarded next` : null };
     }
-    // The commit window and its list (List) count the characters picked in them.
-    const picked = sheet && commitOptions(sheet).length > 0 ? (choice?.ids ?? []).filter((id) => !game.cards[id]?.committed) : [];
-    const added = picked.reduce((sum, id) => {
-      const card = game.cards[id];
-      return sum + (card ? modifiedStat(game, card, questStatOf(game, id, ctx.cards), ctx.cards) : 0);
-    }, 0);
+    // The commit window and its list (List) count the characters picked in them. Every number and word below reads the table as the
+    // rules will once they are committed (choice/commit/commit-picks.ts), so "while committed" effects count before the commit is sent.
+    const { game: after } = picks ?? commitPicks(game, ctx, sheet, held);
     // The acting seat quests against its own staging area once stages are separate.
-    const seat = questSeat(game);
-    const willpower = committedWillpower(game, ctx.cards, seat) + added;
-    const threat = stagingThreatNow(game, ctx, seat);
-    const stat = questStatNow(game, ctx);
+    const seat = questSeat(after);
+    const willpower = committedWillpower(after, ctx.cards, seat);
+    const threat = stagingThreatNow(after, ctx, seat);
+    const stat = questStatNow(after, ctx);
     // Sundown on the Shire: the progress that holds Packleader back is said before anything else, so a short dock still shows it.
-    const hunted = huntWords(game, ctx, willpower - threat);
-    if (game.mode === "questCommit") return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${hunted ? `${hunted}. ` : ""}${commitWords(game, ctx, picked, cardName)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}` };
+    const hunted = huntWords(after, ctx, willpower - threat);
+    if (game.mode === "questCommit") return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${hunted ? `${hunted}. ` : ""}${commitWords(after, ctx, cardName)}${blackGateQuestEnd(after)}${mountDoomQuestNote(after, ctx)}` };
     // A stage with Defense (mec112.defense): the Threat that beats the Willpower is progress the encounter deck places, so no player's threat rises and no elimination is warned of.
-    if (stageHasDefense(game)) return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: defenseQuestResult(willpower, threat, defenseOutcome(game, ctx)) };
+    if (stageHasDefense(after)) return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: defenseQuestResult(willpower, threat, defenseOutcome(after, ctx)) };
     // Stage 3B of The Battle of the Pelennor Fields (Assault) places no progress on the stage and damages Minas Tirith instead of raising threat, and stage 4B deals the progress as damage: neither warns of an elimination.
-    const pelennor = pelennorQuestWords(game, ctx, willpower - threat);
+    const pelennor = pelennorQuestWords(after, ctx, willpower - threat);
     if (pelennor) return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: pelennor };
     // Shelob's Lair holds some progress back (stage 2B's cap, an Underground location on stage 1): the split the engine would place; stage 3B of The Passing of the Grey Company says the progress pays the Stone's travel; stage 1B of The Siege of Gondor says Great Corsair Ship holds it.
-    const held = lairProgressWords(game, ctx, willpower - threat) ?? companyProgressWords(game, ctx, willpower - threat) ?? erechQuestWords(game, ctx, willpower - threat) ?? downsQuestWords(game, ctx, willpower - threat);
+    const kept = lairProgressWords(after, ctx, willpower - threat) ?? companyProgressWords(after, ctx, willpower - threat) ?? erechQuestWords(after, ctx, willpower - threat) ?? downsQuestWords(after, ctx, willpower - threat);
     // The Siege's words carry their own "if nothing changes" ("4 progress if nothing changes: held while Great Corsair Ship is in play").
     // Stage 1B of Encounter at Amon Dîn moves villager tokens in place of progress.
-    const villagers = questMovesWords(game, ctx, willpower - threat, cardName);
-    const siege = siegeProgressWords(game, ctx, willpower - threat) ?? (villagers ? `${villagers} if nothing changes` : null);
+    const villagers = questMovesWords(after, ctx, willpower - threat, cardName);
+    const siege = siegeProgressWords(after, ctx, willpower - threat) ?? (villagers ? `${villagers} if nothing changes` : null);
     // The Old Forest's stage 3B: progress that would fill it, and the card that holds the win.
     // Fog on the Barrow-downs' stage 3B: the progress it takes none of while a Great Barrow is in play, and the defeat it holds until every player is at it with Standing Stones in the victory display.
-    const holds = forestHoldWords(game, ctx, willpower - threat) ?? downsHoldWords(game, ctx, willpower - threat) ?? beaconHoldWords(game, ctx, willpower - threat) ?? mountHoldWords(game, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code) ?? aldburgCapWords(game, willpower - threat);
-    return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (held ? `${held} if nothing changes` : questResult(willpower, threat))}${holds ? `; ${holds}` : ""}${hunted ? `; ${hunted}` : ""}${eliminationWords(game, ctx, threat - willpower, seat)}${blackGateQuestEnd(game)}${mountDoomQuestNote(game, ctx)}${addsNoThreatNotes(game, seat ?? 0, cardName)}` };
+    const holds = forestHoldWords(after, ctx, willpower - threat) ?? downsHoldWords(after, ctx, willpower - threat) ?? beaconHoldWords(after, ctx, willpower - threat) ?? mountHoldWords(after, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code) ?? aldburgCapWords(after, willpower - threat);
+    return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (kept ? `${kept} if nothing changes` : questResult(willpower, threat, willpower < threat ? questRaises(after, ctx, threat - willpower, seat) : []))}${holds ? `; ${holds}` : ""}${hunted ? `; ${hunted}` : ""}${eliminationWords(after, ctx, threat - willpower, seat)}${blackGateQuestEnd(after)}${mountDoomQuestNote(after, ctx)}${addsNoThreatNotes(after, seat ?? 0, cardName)}` };
   }
   return null;
 }
 
-// While committing: what staging reveals next, and what the commit leaves for combat (the video's "hold back some heroes"):
+// While committing (`game`: the table with the picks committed, so a picked character that does not exhaust to commit stands ready): what staging reveals next, and what the commit leaves for combat (the video's "hold back some heroes"):
 // the seat's characters still ready after the commit against the enemies it will face this round. A committed character counts while it
 // stands ready (Aragorn's Response readied it, 01001:A:2), and so does a picked one that does not exhaust to commit (Light of Valinor).
-function commitWords(game: ScenarioState, ctx: ReduceContext, picked: readonly string[], cardName: (cardId: string) => string): string {
+function commitWords(game: ScenarioState, ctx: ReduceContext, cardName: (cardId: string) => string): string {
   const seat = game.activeSeat;
   const reveals = game.seatCount > 1 ? "Staging reveals 1 card per player next" : "Staging reveals 1 card next";
   if (!game.seats[seat]) return reveals;
-  const ready = characters(game, seat, ctx.cards).filter((id) => !game.cards[id]?.exhausted && (!picked.includes(id) || flagged(game, id, "noExhaustQuest"))).length;
+  const ready = characters(game, seat, ctx.cards).filter((id) => !game.cards[id]?.exhausted).length;
   // An enemy considered engaged whose Threat a player card took out (Radagast's Cunning) is said before the enemies to face, so a narrow dock still reads it.
   const quiet = addsNoThreatNotes(game, seat, cardName);
   const enemies = enemiesToFace(game, ctx, seat);
@@ -306,11 +313,11 @@ function commitWords(game: ScenarioState, ctx: ReduceContext, picked: readonly s
   return `${reveals}. Ready after this: ${ready}${quiet} · Enemies to face: ${enemies.length} (${attacks.join(", ")} attack)`;
 }
 
-// A quest that would fail by `shortfall`, as the engine fails it on a copy (failQuest): a seat whose threat reaches 50 is
+// A quest that would fail by `shortfall`, as the engine fails it on a copy (failQuest with the quest's own raise, which takes off a waiver and what cards reduce it by): a seat whose threat reaches 50 is
 // eliminated (rr.threat-elimination-level), and with no seat left the game is lost.
 function eliminationWords(game: ScenarioState, ctx: ReduceContext, shortfall: number, only?: number): string {
   if (shortfall <= 0) return "";
-  const after = failQuest(game, shortfall, [], only == null ? undefined : [only]);
+  const after = failQuest(game, shortfall, [], only == null ? undefined : [only], (state, seat, amount) => raiseQuestThreat(state, seat, amount, ctx, []));
   // The elimination level: 99 while the main quest is Dire (mec113.dire), five less for a seat holding The One Ring; it is the level of the seat that goes out, the first of them when several do.
   const out = livingSeats(game).filter((seat) => !livingSeats(after).includes(seat));
   const level = seatLevel(game, out[0] ?? only ?? livingSeats(game)[0] ?? 0);
