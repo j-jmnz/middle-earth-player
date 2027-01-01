@@ -1,6 +1,6 @@
 import { triggerIntents, triggerReason } from "../player/actions.ts";
 import { attackDeclared, canAttack, canDefend, characters, declarableEnemies, defenderIds, hasLegalAttack, undefendedTargets } from "../combat/combat.ts";
-import { archeryRecipients } from "../combat/archery.ts";
+import { archeryRecipients, archeryRoom, archeryShares } from "../combat/archery.ts";
 import { optionIntents, optionReason } from "../windows/choices.ts";
 import { mulliganTriggers } from "../families/deck/play.ts";
 import { hideCommitReason, hideCommitters } from "../quest/hide.ts";
@@ -77,7 +77,7 @@ export function legalIntents(state: ScenarioState, ctx: ReduceContext): LegalInt
     case "defense":
       return state.pendingAttack?.undefended ? [{ type: "Undefended" }] : mustDefend(state, ctx) ? [{ type: "DeclareDefender" }] : [{ type: "DeclareDefender" }, { type: "Undefended" }];
     case "archery":
-      return [{ type: "Distribute", total: window.total }];
+      return [{ type: "Distribute", total: archeryShares(state, ctx.cards, window.total, window.seat).due }];
     case "playerAttack":
       return hasLegalAttack(state, state.activeSeat, ctx.cards)
         ? [{ type: "DeclareAttackers" }, { type: "DeclineAttack" }]
@@ -436,10 +436,11 @@ function distributeReason(
   for (const assignment of intent.assignments) {
     if (!Number.isInteger(assignment.amount) || assignment.amount < 0) return "That assignment is not a share of the total";
     if (seen.has(assignment.cardId) || !legal.has(assignment.cardId)) return "That character cannot take archery damage";
+    if (assignment.amount > archeryRoom(state, ctx.cards, assignment.cardId)) return "A character cannot be assigned more archery damage than it has hit points left";
     seen.add(assignment.cardId);
     sum += assignment.amount;
   }
-  if (sum !== state.window.total) return "Those amounts must sum to the total";
+  if (sum !== archeryShares(state, ctx.cards, state.window.total, state.window.seat).due) return "Those amounts must sum to the total";
   // Ithilien Overlook (902005:A:2): the damage stays on one character until it is destroyed.
   return focusReason(state, intent.assignments, ctx.cards);
 }

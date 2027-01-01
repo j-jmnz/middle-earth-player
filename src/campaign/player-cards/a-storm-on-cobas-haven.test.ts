@@ -167,6 +167,19 @@ describe("Vigilant Guard (12113:A:1, A:2)", () => {
   });
 });
 
+describe("Vigilant Guard and archery (12113:A:3, ruling 3.316)", () => {
+  it("3.316 moves 1 of the archery damage assigned to another character to the attached one", () => {
+    const tab = table(EFFECTS, { heroes: [{ code: TACTICS, seat: 0 }, { code: SPIRIT, seat: 0 }], allies: [{ code: SWORD_ELF, seat: 0 }], hand: [{ code: GUARD, seat: 0 }] });
+    const [guarded, other, guard] = [idsOf(tab, SWORD_ELF), idsOf(tab, SPIRIT), idsOf(tab, GUARD)];
+    const attached = play(begin(tab.state), tab, guard, guarded).state;
+    const open = { ...attached, window: { kind: "archery" as const, total: 2 } };
+    let run = sendUnledgered(begin(open), { type: "Distribute", assignments: [{ cardId: other, amount: 2 }] }, tab.ctx);
+    expect(triggers(run.state, tab)).toContain("12113:response:1");
+    run = sendUnledgered(run, { type: "Trigger", cardId: guard, effectId: "12113:response:1" }, tab.ctx);
+    expect([run.state.cards[other]?.damage, run.state.cards[guarded]?.damage]).toEqual([1, 1]);
+  });
+});
+
 describe("Windfola (12116:A:1, A:2)", () => {
   // "Attach to a Spirit hero, or to Éowyn. Restricted.": the Spirit hero and Éowyn (a Tactics hero) are offered; the Tactics hero, the Pal
   // and the Spirit ally are not.

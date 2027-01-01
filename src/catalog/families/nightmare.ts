@@ -198,7 +198,7 @@ const FLAGS = [
   // On a card, until the end of the round: a card with the modifier's source's title dealt it damage this round (DamageOncePerRound, 900704:A:1).
   "damagedByTitle",
   // On "table": archery damage assigned to a character goes on that character until it is destroyed or no damage is left: one character takes the assignment, the points over its hit points are assigned again ("you must continue assigning archery damage to that
-  // character until that character is destroyed or there is no more archery damage to assign", 902005:A:2). Read by combat.ts assignArchery and legal.ts distributeReason through families/nightmare/heirs.ts.
+  // character until that character is destroyed or there is no more archery damage to assign", 902005:A:2). Read by legal.ts distributeReason and south/damage.ts through families/nightmare/heirs.ts.
   "archeryFocus",
   // On "table": the Battleground locations in play are recipients of archery damage beside the characters ("Damage from each round's archery total may be assigned to Battleground locations, as well as characters", 902102:A:2). Read by combat.ts archeryRecipients.
   "archeryToBattleground",
@@ -232,7 +232,7 @@ const FLAGS = [
   "setupSearchRandom",
   // On an enemy: it cannot be attached to an objective as its guard ("Raider Flagship cannot guard objectives", 905301:A:3). Read by AttachGuard and by the guard filters of a pick (families/objectives/guard.ts, pick.ts).
   "cannotGuard",
-  // On "table": archery damage must be assigned to Ship objectives, if able ("damage from the archery keyword must be applied to Ship objectives", 905306:A:1). Read by archeryRecipients (rules/combat/archery.ts).
+  // On "table": only Ship objectives take archery damage while one is in play, and what they cannot take is lost ("damage from the archery keyword must be applied to Ship objectives", 905306:A:1). Read by archeryRecipients (rules/combat/archery.ts).
   "archeryToShips",
   // On "table": the first X progress that would be placed on the current quest each round is cancelled ("cancel the first X progress that would be placed on the current quest each round, where X is the highest number of resources on a Raider enemy in play", 905405:A:1); the holders'
   // amounts add, read live, and `questProgressCancelled` is the progress cancelled this round (engine use). Read by putOnStage (rules/quest/quest.ts, families/sea/bridge.ts).

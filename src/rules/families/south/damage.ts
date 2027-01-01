@@ -13,8 +13,9 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { discardDestination } from "../../core/destroy.ts";
 import { placeDamage } from "../../core/keywords.ts";
 import { modifiedStat } from "../../core/modified-stat.ts";
-import { printedOf } from "../../core/printed.ts";
+import { isCharacterType, printedOf } from "../../core/printed.ts";
 import { archeryFocused } from "../nightmare/heirs.ts";
+import { assignableDamage } from "../../core/damage.ts";
 import { damageBarred } from "../defense/damage.ts";
 import { exhaustCard } from "../../interpret/player-verbs.ts";
 import { discardFromHand, moveCard } from "../../core/zones.ts";
@@ -41,7 +42,9 @@ export function assignDamage(state: ScenarioState, instruction: Assign, focus: F
   }
   if (instruction.left <= 0) return state;
   // A character that takes no damage from this card (Bilbo Baggins in the riddle area, rr.cannot) is not one to choose.
-  const options = pickCandidates(state, instruction.pick, focus.seat, [], focus.sourceId, ctx).filter((id) => inPlay(state.cards[id]?.zone ?? "removed") && !damageBarred(state, id, "framework", focus.sourceId));
+  // A total divided point by point is not over-assigned (ruling 3.132): a character with no hit point left is not one to choose either, and with none the rest is lost. `single` is one card's damage, not a division.
+  const room = (id: string) => instruction.single === true || !isCharacterType(printedOf(ctx.cards, state.cards[id]?.code ?? "")) || assignableDamage(state, id, ctx.cards, focus.sourceId) > 0;
+  const options = pickCandidates(state, instruction.pick, focus.seat, [], focus.sourceId, ctx).filter((id) => inPlay(state.cards[id]?.zone ?? "removed") && !damageBarred(state, id, "framework", focus.sourceId) && room(id));
   if (options.length === 0) return state;
   const chosen = focus.chosen && options.includes(focus.chosen) ? focus.chosen : options.length === 1 ? options[0] : undefined;
   if (!chosen) return effectData(state) ? askTarget(state, { instruction, seat: focus.seat, chosen: null, cause }, options) : state;

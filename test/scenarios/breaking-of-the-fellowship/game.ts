@@ -1,3 +1,4 @@
+import { archeryAssignment } from "../../harness/combat/archery-kit.ts";
 import { checklist } from "../../../src/campaign/checklist.ts";
 import { emptyLog, type CampaignLog } from "../../../src/campaign/log.ts";
 import { buildStart } from "../../../src/campaign/start.ts";
@@ -87,7 +88,7 @@ export function breakingIntent(state: ScenarioState, ctx: ReduceContext, memory:
   // Archery damage goes on a strong hero, never the Ring-bearer.
   if (state.window?.kind === "archery") {
     const recipient = legalTargets(state, { type: "Distribute" }, ctx).find((id) => HEROES.includes(state.cards[id]?.code ?? ""));
-    if (recipient) return { type: "Distribute", assignments: [{ cardId: recipient, amount: state.window.total }] };
+    if (recipient) return archeryAssignment(state, ctx, [recipient])!;
   }
   if (state.window?.kind === "choose") {
     // A stage 3A: the seat's preferred title among the options it is offered.

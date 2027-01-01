@@ -1,3 +1,4 @@
+import { archeryAssignment } from "./combat/archery-kit.ts";
 import { costOfKind } from "../../src/catalog/costs.ts";
 import { playCost } from "../../src/rules/player/attach.ts";
 import { expectOk } from "../../src/rules/core/test-fixture.ts";
@@ -178,9 +179,9 @@ export function nextIntent(
       return { type: "Undefended", heroId: heroes.find((id) => state.cards[id]?.code !== options.protect) ?? heroes[0] };
     }
     case "archery": {
-      const recipient = legalTargets(state, { type: "Distribute" }, ctx)[0];
-      if (!recipient) throw new Error("No archery recipient");
-      return { type: "Distribute", assignments: [{ cardId: recipient, amount: window.total }] };
+      const archery = archeryAssignment(state, ctx);
+      if (!archery?.assignments.length) throw new Error("No archery recipient");
+      return archery;
     }
     case "playerAttack":
       return { type: "DeclineAttack" };

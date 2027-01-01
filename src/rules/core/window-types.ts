@@ -8,7 +8,8 @@ export type Window =
   | { kind: "chooseEnemy"; reason: "engagement" | "attack"; seat: number; options: readonly string[] }
   | { kind: "defense"; enemyId: string; seat: number }
   // `seat`: separate stages total archery per stage, and only that stage's seat assigns it (mec109.multiple-staging-areas).
-  | { kind: "archery"; total: number; seat?: number }
+  // `total`: the damage still to divide. `assigned`: what an earlier Distribute gave the characters an "if able" rule lists first; none of it is placed yet (archery is dealt at one time).
+  | { kind: "archery"; total: number; seat?: number; assigned?: readonly { cardId: string; amount: number }[] }
   // `targets`: a card opened the window (OfferAttacks): the seat may attack only these enemies, each once, as extra attacks.
   | { kind: "playerAttack"; targets?: readonly string[] }
   | { kind: "hideCommit"; seat: number }
