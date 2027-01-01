@@ -1,6 +1,7 @@
 // The deck editor's cards with what the catalog says of each, and what the editor asks of them: which + and move marks are refused,
 // and the side deck in its order. The grid (grid.tsx) and the deck's card list (card-list.tsx) both read them.
 import { sideRefusedType } from "../../catalog/deck-save";
+import { byShownName, type SpanishNames } from "../../play/cards/spanish/card-names";
 import { fanMadeShown } from "../data/fan-made";
 import { draftAddRefused, draftMoveRefused, targetPicks, type DraftAdd, type DraftCard, type DraftPicks, type DraftPile, type TitleLookup } from "./draft";
 import { cardCopies, type DeckFace } from "./status";
@@ -10,6 +11,8 @@ export type EditorCard = {
   count: number;
   cost: string | null;
   name: string;
+  // The name the rows draw and sort by while the card text is Spanish; `name` stays the English one the draft compares.
+  shownName?: string;
   typeCode: string | null;
   imagesrc: string | null;
   deckLimit: number | null;
@@ -22,7 +25,7 @@ export type EditorCard = {
 };
 
 /** The deck's or the side deck's cards with what the catalog says of each. */
-export function editorCardsOf(cards: readonly DraftCard[], faces: ReadonlyMap<string, DeckFace>, pile: DraftPile): EditorCard[] {
+export function editorCardsOf(cards: readonly DraftCard[], faces: ReadonlyMap<string, DeckFace>, pile: DraftPile, names: SpanishNames | null = null): EditorCard[] {
   return cards.map((card) => {
     const face = faces.get(card.code);
     return {
@@ -30,6 +33,7 @@ export function editorCardsOf(cards: readonly DraftCard[], faces: ReadonlyMap<st
       count: card.count,
       cost: face?.cost ?? null,
       name: face?.name ?? card.code,
+      ...(names ? { shownName: names.get(card.code) ?? face?.name ?? card.code } : {}),
       typeCode: face?.typeCode ?? null,
       imagesrc: face?.imagesrc ?? null,
       deckLimit: face?.deckLimit ?? null,
@@ -41,9 +45,9 @@ export function editorCardsOf(cards: readonly DraftCard[], faces: ReadonlyMap<st
   });
 }
 
-/** The side deck's cards by name (then code), and its number of copies. */
-export function sortedSide<TCard extends { code: string; name: string; count: number }>(cards: readonly TCard[]): { sorted: TCard[]; count: number } {
-  const sorted = [...cards].sort((left, right) => left.name.localeCompare(right.name) || left.code.localeCompare(right.code));
+/** The side deck's cards by the name shown (then code), and its number of copies. */
+export function sortedSide<TCard extends { code: string; name: string; shownName?: string; count: number }>(cards: readonly TCard[]): { sorted: TCard[]; count: number } {
+  const sorted = [...cards].sort(byShownName);
   return { sorted, count: cardCopies(sorted) };
 }
 

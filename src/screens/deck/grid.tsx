@@ -122,6 +122,7 @@ function sameCell(left: DeckCardCellProps, right: DeckCardCellProps): boolean {
     a.count === b.count &&
     a.cost === b.cost &&
     a.name === b.name &&
+    a.shownName === b.shownName &&
     a.typeCode === b.typeCode &&
     a.imagesrc === b.imagesrc &&
     a.deckLimit === b.deckLimit &&
@@ -152,7 +153,7 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
         testID={side ? `deck-side-card-${card.code}` : `deck-card-${card.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${w.a11yCardLine({ name: card.name, count: card.count, side })}${loss ? `, ${loss}` : ""}${later ? `, ${w.progLaterPack.toLowerCase()}` : unowned ? `, ${(card.fanMade ? w.coSetOff : w.coNotOwned).toLowerCase()}` : ""}${card.fanMade ? `, ${w.groupFanMade.toLowerCase()}` : ""}`}
+        accessibilityLabel={`${w.a11yCardLine({ name: card.shownName ?? card.name, count: card.count, side })}${loss ? `, ${loss}` : ""}${later ? `, ${w.progLaterPack.toLowerCase()}` : unowned ? `, ${(card.fanMade ? w.coSetOff : w.coNotOwned).toLowerCase()}` : ""}${card.fanMade ? `, ${w.groupFanMade.toLowerCase()}` : ""}`}
         {...longPressA11y(w.a11yShowCard, () => onPreview(card.code, card.name, picture), w)}
         accessibilityHint={w.a11yOpensCardHold}
         onPress={() => router.push({ pathname: "/card/[code]", params: { code: card.code } })}
@@ -181,7 +182,7 @@ export const DeckCardCell = memo(function DeckCardCell({ card, width, full, look
       <View className="absolute left-0 right-0 items-center" style={{ top: height - 22 * s }}>
         <CountStepper
           code={card.code}
-          name={card.name}
+          name={card.shownName ?? card.name}
           count={card.count}
           full={full}
           where={side ? "side deck" : undefined}

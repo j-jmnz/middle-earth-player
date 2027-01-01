@@ -20,6 +20,7 @@ import type { HeroFace } from "../art/hero-tile";
 import { usePalette } from "../kit/palette-hook";
 import { touch, useUiScale } from "../../ui/ui-scale";
 import { Text, TextInput } from "../../ui/text";
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { useWords } from "../../ui/words";
 
 const NO_JUMPS: readonly Jump[] = [];
@@ -46,12 +47,13 @@ function FanCard({ hero, width, height, onPreview }: { hero: HeroFace; width: nu
   const router = useRouter();
   const picture = useCardPreview(hero.code, hero.imagesrc);
   const w = useWords();
+  const shown = useShownName();
   return (
     <Pressable
       testID={`fan-hero-${hero.code}`}
       collapsable={false}
       accessibilityRole="button"
-      accessibilityLabel={hero.name}
+      accessibilityLabel={shown(hero.code, hero.name)}
       {...longPressA11y(w.a11yShowCard, () => onPreview(hero.code, hero.name, picture), w)}
       accessibilityHint={w.a11yOpensCardHold}
       onPress={() => router.push({ pathname: "/card/[code]", params: { code: hero.code } })}

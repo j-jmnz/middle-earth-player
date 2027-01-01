@@ -1,3 +1,4 @@
+import { byShownName, shownNameOf, type ShownName } from "../../play/cards/spanish/card-names.ts";
 import { deckReadyRefusal, encounterKeywordCodes } from "../../catalog/deck-ready";
 import { DECK_MINIMUM, formatDeckRefusal, outsideDeckType, type DeckSaveCard, type DeckSaveRefusal } from "../../catalog/deck-save";
 import { lootCodes, lootRuleOf, lootWords, type LootRule } from "../../catalog/loot";
@@ -68,9 +69,10 @@ export function deckLootRule(cards: DeckContent["cards"]): LootRule | null {
  * The line under the side deck's heading in the editor: what the deck's contract takes from it and how much of it is there
  * ("The Burglar's Turn takes its loot deck from here: 14 different Item or Artifact attachments, 9 so far."), or what a side deck is.
  */
-export function sideDeckNote(loot: LootRule | null, side: DeckContent["cards"], faces: ReadonlyMap<string, DeckSaveCard>, w: Words = wordsNow()): string {
+export function sideDeckNote(loot: LootRule | null, side: DeckContent["cards"], faces: ReadonlyMap<string, DeckSaveCard>, w: Words = wordsNow(), shown: ShownName = shownNameOf(null)): string {
   if (!loot) return w.dkSideNote;
-  const name = faces.get(loot.cardCode)?.name ?? w.dkTheContract;
+  const english = faces.get(loot.cardCode)?.name;
+  const name = english === undefined ? w.dkTheContract : shown(loot.cardCode, english);
   const found = lootCodes(loot, side, faces).length;
   const extra = found - loot.size;
   return w.dkLootNote({ name, loot: lootWords(loot), found, extra: extra > 0 ? extra : 0 });
@@ -84,10 +86,11 @@ export type DeckReadiness = { ready: true; text: string } | { ready: false; text
  * (`saga` false: the briefing of a campaign or box that is not one) a Fellowship-sphere hero makes the deck not ready too
  * (mec109.the-fellowship-sphere).
  */
-export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>, saga = true, minimum: number = DECK_MINIMUM, w: Words = wordsNow()): DeckReadiness {
+export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, DeckSaveCard>, saga = true, minimum: number = DECK_MINIMUM, w: Words = wordsNow(), shown: ShownName = shownNameOf(null)): DeckReadiness {
   if (!saga) {
-    const fellowship = deck.heroes.map((code) => faces.get(code)).find((face) => face?.sphereCode === "fellowship");
-    if (fellowship) return { ready: false, text: w.dkFellowshipOnly({ name: fellowship.name }) };
+    const code = deck.heroes.find((hero) => faces.get(hero)?.sphereCode === "fellowship");
+    const fellowship = faces.get(code ?? "");
+    if (code !== undefined && fellowship) return { ready: false, text: w.dkFellowshipOnly({ name: shown(code, fellowship.name) }) };
   }
   const refusal = deckRefusal(deck, faces, minimum);
   if (!refusal) return { ready: true, text: "" };
@@ -98,7 +101,9 @@ export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, Deck
     return { ready: false, text: w.dkNeedsMore({ missing }) };
   }
   if (refusal.rule === "At least one hero.") return { ready: false, text: w.dkNeedsHero };
-  return { ready: false, text: formatDeckRefusal(refusal) };
+  // A rule that names a card names it by the name the screens show.
+  const named = refusal.cardName === undefined ? undefined : [...faces].find(([, face]) => face.name === refusal.cardName)?.[0];
+  return { ready: false, text: formatDeckRefusal(named === undefined ? refusal : { ...refusal, cardName: shown(named, refusal.cardName ?? "") }) };
 }
 
 /** "3 heroes · 47 of 50 cards"; "3 heroes · 47 cards, As printed" for a deck with a size mark (deckSizeMark), so the spoken count says it too. */
@@ -195,11 +200,11 @@ export type DeckSectionRow<TCard> =
 const ALWAYS_SHOWN = ["ally", "attachment", "event"];
 
 /**
- * The deck's cards under one heading per type (Allies · 18), each group by name. Allies, attachments and events always
+ * The deck's cards under one heading per type (Allies · 18), each group by the name shown. Allies, attachments and events always
  * have a heading, with an empty row when the deck has none; another type shows when the deck holds one. A card the
  * catalog lacks goes last.
  */
-export function deckSections<TCard extends { code: string; count: number; name: string; typeCode: string | null }>(
+export function deckSections<TCard extends { code: string; count: number; name: string; shownName?: string; typeCode: string | null }>(
   cards: readonly TCard[],
   w: Words = wordsNow(),
 ): DeckSectionRow<TCard>[] {
@@ -216,7 +221,7 @@ export function deckSections<TCard extends { code: string; count: number; name: 
   };
   const rows: DeckSectionRow<TCard>[] = [];
   for (const type of [...groups.keys()].sort((left, right) => rank(left) - rank(right) || left.localeCompare(right))) {
-    const group = (groups.get(type) ?? []).sort((left, right) => left.name.localeCompare(right.name) || left.code.localeCompare(right.code));
+    const group = (groups.get(type) ?? []).sort(byShownName);
     const title = typeTitle(type, w);
     rows.push({ kind: "type", key: `type-${type}`, type, title, count: cardCopies(group) });
     if (group.length === 0) rows.push({ kind: "empty", key: `empty-${type}`, type, title });

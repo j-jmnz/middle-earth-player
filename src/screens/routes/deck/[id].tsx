@@ -31,6 +31,7 @@ import { MEDIUM_ACTION_GROUP, measuredWidth, roomWidth } from "../../../ui/size-
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
+import { useShownName } from "../../../play/cards/spanish/card-names";
 import { useWords } from "../../../ui/words";
 import { useTopInset } from "../../nav/use-top-inset";
 import { fanMadeShown } from "../../data/fan-made";
@@ -67,6 +68,7 @@ export default function DeckEditor() {
   const top = useTopInset();
   const s = useUiScale();
   const draft = useDeckDraft();
+  const shown = useShownName();
   const list = useRef<FlashListRef<EditorRow>>(null);
   const { catalog, user } = useDatabases();
   const preview = useListPreview();
@@ -120,11 +122,11 @@ export default function DeckEditor() {
     { kind: "type", key: "type-hero", type: "hero", title: w.dkHeroesHead, count: draft.heroes.length },
     { kind: "heroes", key: "heroes" },
     ...gridRows(sections, cols),
-    ...sideRows(sideCards, cols, sideDeckNote(loot, draft.side, faces, w), loot != null, w),
+    ...sideRows(sideCards, cols, sideDeckNote(loot, draft.side, faces, w, shown), loot != null, w),
   ];
   const casual = useCasualDecks();
   const minimum = deckMinimum(draft, casual);
-  const readiness = deckReadiness(draft, faces, true, minimum, w);
+  const readiness = deckReadiness(draft, faces, true, minimum, w, shown);
   const casualHelps = casualWouldHelp(draft, faces, casual, minimum);
   // The cards whose printed text the app does not apply: a line under the readiness, and the loss on each row.
   const inactive = useMemo(() => notAppliedIn(faces), [faces]);
@@ -411,7 +413,7 @@ export default function DeckEditor() {
           poolMemory={poolKept}
           onPreview={preview.open}
           noteOf={listNote}
-          sideNote={loot != null ? sideDeckNote(loot, draft.side, faces, w) : null}
+          sideNote={loot != null ? sideDeckNote(loot, draft.side, faces, w, shown) : null}
         />
       ) : expanded && adding ? (
         <AddingPanes
