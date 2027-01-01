@@ -1,8 +1,9 @@
 // A host opens a table (docs/architecture.md, Online session, The screens): the store is made with the open spec, started, and when the room answers with its code the host's deck goes to the room, the store moves to the
-// code and the screen goes to `/online/<code>`. A ticket refused for good (no name, signed out, too many tables) ends it with the reason. No React here.
+// code and the screen goes to `/online/<code>`. A ticket refused for good (no name, signed out, too many tables) ends it with the reason, and so do a few failed tries (`OPEN_TRIES`, `OPEN_MS`): each try takes one of the account's
+// tickets for the day, so a device that cannot reach the room server is told so and the link does not go on. No React here.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import { closeStore, jsonOf, rekeyStore, type OnlineDeck, type OnlineStore, type SessionConfig } from "../../campaign/online";
+import { NO_ANSWER, closeStore, jsonOf, rekeyStore, type OnlineDeck, type OnlineStore, type SessionConfig } from "../../campaign/online";
 import type { Face } from "../../campaign/online/protocol";
 import type { AccountIo } from "../account/io";
 import { rememberDeck } from "./chosen";
@@ -14,9 +15,16 @@ type UserDb = BaseSQLiteDatabase<"sync", unknown>;
 /** The key a host's table is held by until the room gives its code. */
 export const HOST_KEY = "opening";
 
+/** The tries to connect before the opening ends with the last one's reason, and the longest it takes whatever the tries did. */
+export const OPEN_TRIES = 2;
+export const OPEN_MS = 30_000;
+
+/** How an opening ended: the room's code; `blocked`, a ticket refused for good (or `cancelled`); `update`, a room that reads another protocol; or `failed`, no table for now (`FailedTries.reason`). */
+export type Opened = { kind: "opened"; code: string } | { kind: "blocked"; reason: string } | { kind: "update" } | { kind: "failed"; reason: string; retryAfter?: number };
+
 export type Hosting = {
-  /** Resolves with the room's code, or the reason the ticket was refused for good. */
-  done: Promise<{ kind: "opened"; code: string } | { kind: "blocked"; reason: string }>;
+  /** Resolves with the room's code, or why no table opened. It always resolves, within `OPEN_MS`. */
+  done: Promise<Opened>;
   /** Closes the table that is opening. Does nothing once the room answered. */
   cancel(): void;
 };
@@ -44,35 +52,39 @@ export function startHosting(args: HostArgs): Hosting | null {
   closeStore(HOST_KEY);
   const store: OnlineStore | null = openTable({ user: args.user, io: args.io, config: args.config, code: null, key: HOST_KEY, ...(args.live !== undefined ? { live: args.live } : {}), ...(args.socket ? { socket: args.socket } : {}), ...(args.host ? { host: args.host } : {}) });
   if (store === null) return null;
-  let finished = false;
-  let stop = (): void => undefined;
-  const done = new Promise<Awaited<Hosting["done"]>>((resolve) => {
-    const unsubscribe = store.subscribe(() => {
-      if (finished) return;
-      const snapshot = store.getSnapshot();
-      if (snapshot.blocked !== null) {
-        finished = true;
-        unsubscribe();
-        closeStore(HOST_KEY);
-        resolve({ kind: "blocked", reason: snapshot.blocked });
-      } else if (snapshot.room !== null && snapshot.seat === 0) {
-        finished = true;
-        unsubscribe();
-        const code = snapshot.room.code;
-        rememberDeck(code, args.deckId, args.deck.ringBearer, args.kept === true);
-        if (args.send !== false) store.dispatch({ type: "deck", deck: jsonOf(args.deck), face: args.face });
-        rekeyStore(HOST_KEY, code);
-        resolve({ kind: "opened", code });
-      }
-    });
-    stop = () => {
+  let cancel = (): void => undefined;
+  const done = new Promise<Opened>((resolve) => {
+    let finished = false;
+    const finish = (how: Opened): void => {
       if (finished) return;
       finished = true;
       unsubscribe();
-      closeStore(HOST_KEY);
-      resolve({ kind: "blocked", reason: "cancelled" });
+      clearTimeout(timer);
+      if (how.kind !== "opened") closeStore(HOST_KEY);
+      resolve(how);
     };
+    const failure = (): Opened => {
+      const failed = store.getSnapshot().failed;
+      return { kind: "failed", reason: failed?.reason ?? NO_ANSWER, ...(failed?.retryAfter !== undefined ? { retryAfter: failed.retryAfter } : {}) };
+    };
+    const unsubscribe = store.subscribe(() => {
+      if (finished) return;
+      const { blocked, room, seat, status, failed } = store.getSnapshot();
+      if (blocked !== null) finish({ kind: "blocked", reason: blocked });
+      else if (room !== null && seat === 0) {
+        const code = room.code;
+        rememberDeck(code, args.deckId, args.deck.ringBearer, args.kept === true);
+        finish({ kind: "opened", code });
+        if (args.send !== false) store.dispatch({ type: "deck", deck: jsonOf(args.deck), face: args.face });
+        rekeyStore(HOST_KEY, code);
+      } else if (status.kind === "update") finish({ kind: "update" });
+      // The room closed the place before it gave one: the account server did not take the new table.
+      else if (status.kind === "ended") finish({ kind: "failed", reason: NO_ANSWER });
+      else if (failed !== null && (failed.tries >= OPEN_TRIES || failed.reason === "rate_limited")) finish(failure());
+    });
+    const timer = setTimeout(() => finish(failure()), OPEN_MS);
+    cancel = () => finish({ kind: "blocked", reason: "cancelled" });
   });
   store.start();
-  return { done, cancel: () => stop() };
+  return { done, cancel: () => cancel() };
 }

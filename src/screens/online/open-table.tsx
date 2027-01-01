@@ -3,7 +3,7 @@
 // where online play is live; the briefing renders none of it otherwise.
 import { useRouter } from "expo-router";
 import { useState } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import type { BriefingSeat, Problem } from "../../campaign/briefing";
 import { faceOf, onlineConfig, onlineDeckOf, openSpecOf } from "../../campaign/online";
@@ -21,7 +21,7 @@ import { NameSheet, SignInSheet } from "./sheets";
 import { useOnlineAccount } from "./use-account";
 import { useClaimReturn } from "./use-return";
 import { finishBriefingReturn } from "./return";
-import { blockedWords } from "./words";
+import { notOpenedWords } from "./words";
 import { worldForCatalog } from "./world-for";
 import { useWords, wordsNow } from "../../ui/words";
 import { useSizeClass } from "../../ui/use-size-class";
@@ -124,10 +124,12 @@ export function OnlineBar({ scenarioId, world, difficulty, startingResources, se
     const done = await hosting.done;
     setOpening(null);
     if (done.kind === "opened") return router.replace({ pathname: "/online/[code]", params: { code: done.code } });
-    if (done.reason === "cancelled") return;
-    if (done.reason === "no_name") return setSheet("name");
-    if (done.reason === "unauthorized") return setSheet("sign-in");
-    setSaid(blockedWords(done.reason));
+    if (done.kind === "blocked") {
+      if (done.reason === "cancelled") return;
+      if (done.reason === "no_name") return setSheet("name");
+      if (done.reason === "unauthorized") return setSheet("sign-in");
+    }
+    setSaid(notOpenedWords(done, Platform.OS === "web"));
   }
 
   const notes = (

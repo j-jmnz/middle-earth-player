@@ -1,7 +1,7 @@
 // The socket of an online table (docs/architecture.md, Online session, The opener): `OpenSocket` for the session's link, built on the platform's `WebSocket` (the web app, the desktop app and React Native all have one).
 // Each connect asks the account server for a new ticket right before it opens the socket, since a ticket lives 60 seconds and is used once; the ticket is in the address and the session token never is (it stays in
 // the header of the ticket request, `src/screens/account/api.ts`). Nothing is queued: a socket that does not open is a rejection, and the link waits and asks again.
-import type { LinkSocket, OpenSocket } from "../../campaign/online/session";
+import { NoTicket, type LinkSocket, type OpenSocket } from "../../campaign/online/session";
 import { askTicket, type Refusal, type TicketFor } from "../account/api";
 import { onlinePlayLive, roomOrigin } from "../account/host";
 import type { AccountIo } from "../account/io";
@@ -48,7 +48,7 @@ export function webSocketOpener(options: SocketOptions): OpenSocket {
     const ticket = await askTicket(options.io, request);
     if (!ticket.ok) {
       options.onRefusal?.(ticket.refusal);
-      throw new Error(`No ticket: ${ticket.refusal.reason}`);
+      throw new NoTicket(ticket.refusal.reason, ticket.refusal.retryAfter);
     }
     const Socket = options.socket ?? (globalThis.WebSocket as unknown as SocketConstructor);
     const raw = new Socket(socketUrl(request, ticket.value.ticket, options.host));
@@ -65,9 +65,6 @@ function socketThrew(call: "send" | "close", error: unknown): void {
 function wrap(raw: SocketLike, connectMs: number): LinkSocket {
   let opened = false;
   let ended = false;
-  const timer = setTimeout(() => {
-    if (!opened) raw.close();
-  }, connectMs);
   const link: LinkSocket = {
     onopen: null,
     onmessage: null,
@@ -87,7 +84,20 @@ function wrap(raw: SocketLike, connectMs: number): LinkSocket {
       }
     },
   };
+  const end = (): void => {
+    clearTimeout(timer);
+    if (ended) return;
+    ended = true;
+    link.onclose?.();
+  };
+  // React Native on Android sends no close event for a socket closed before it opened, so the wait that ran out ends the socket here.
+  const timer = setTimeout(() => {
+    if (opened) return;
+    link.close();
+    end();
+  }, connectMs);
   raw.onopen = () => {
+    if (ended) return link.close();
     opened = true;
     clearTimeout(timer);
     link.onopen?.();
@@ -96,11 +106,6 @@ function wrap(raw: SocketLike, connectMs: number): LinkSocket {
     if (typeof event.data === "string") link.onmessage?.(event.data);
   };
   raw.onerror = () => undefined;
-  raw.onclose = () => {
-    clearTimeout(timer);
-    if (ended) return;
-    ended = true;
-    link.onclose?.();
-  };
+  raw.onclose = end;
   return link;
 }

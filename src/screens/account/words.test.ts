@@ -207,6 +207,8 @@ describe("a refusal", () => {
 
   it("says how long a rate limit asks to wait, in minutes", () => {
     expect(refusalText("rate_limited", 120)).toBe("You did that too often. Try again in 2 min.");
+    expect(refusalText("rate_limited", 7200)).toBe("You did that too often. Try again in 120 min.");
+    expect(refusalText("rate_limited", 50_000)).toBe("You did that too often. Try again in 14 h.");
     expect(refusalText("rate_limited")).toBe("You did that too often. Try again later.");
   });
 });

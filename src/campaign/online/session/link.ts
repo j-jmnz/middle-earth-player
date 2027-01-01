@@ -16,7 +16,30 @@ export interface LinkSocket {
   onclose: (() => void) | null;
 }
 
-/** Asks for a ticket (`POST /rooms/ticket`, section 9's client) and opens the socket with it; rejects when it cannot. */
+/** The rejection of an `OpenSocket` whose ticket was refused: the account server's reason and, for a rate limit, the seconds to wait. */
+export class NoTicket extends Error {
+  readonly reason: string;
+  readonly retryAfter: number | undefined;
+  constructor(reason: string, retryAfter?: number) {
+    super(`No ticket: ${reason}`);
+    this.reason = reason;
+    this.retryAfter = retryAfter;
+  }
+}
+
+/** The ticket was given and the socket did not open: something between the device and the room server stops it. */
+export const NO_SOCKET = "no_socket";
+/** The socket opened and closed before the room gave a place, or the connect failed in a way that has no name. */
+export const NO_ANSWER = "no_answer";
+
+/** The tries to connect that failed in a row, and why the last one did: a reason of the account server, `NO_SOCKET` or `NO_ANSWER`. */
+export interface FailedTries {
+  tries: number;
+  reason: string;
+  retryAfter?: number;
+}
+
+/** Asks for a ticket (`POST /rooms/ticket`, section 9's client) and opens the socket with it; rejects when it cannot (`NoTicket` for a refused ticket). */
 export type OpenSocket = () => Promise<LinkSocket>;
 
 /** The waits after the first reconnect, by attempt: longer each time, and the last one holds. */
@@ -83,6 +106,8 @@ export interface Link {
   readonly session: Session;
   /** When the link will connect again (`now()` and the wait), or null when no try is waiting (one is under way, or the link is up or stopped). */
   readonly retryAt: number | null;
+  /** The failed tries since the link started or last had a place at the table, or null while none failed. The link goes on trying; the screens say why it waits. */
+  readonly failed: FailedTries | null;
 }
 
 export function createLink(deps: LinkDeps): Link {
@@ -99,6 +124,7 @@ export function createLink(deps: LinkDeps): Link {
   let cancelFrame: (() => void) | null = null;
   // When the room last said anything (a pong or any frame); a silent socket is let go (`SILENT_MS`).
   let heardAt = 0;
+  let failed: FailedTries | null = null;
 
   function apply(effect: Effect): void {
     if (effect.type === "send") {
@@ -116,6 +142,7 @@ export function createLink(deps: LinkDeps): Link {
   function feed(input: Input): void {
     const out = onlineStep(session, input, deps.now());
     session = out.session;
+    if (session.joined) failed = null;
     for (const effect of out.effects) apply(effect);
     deps.onSession(session);
   }
@@ -152,6 +179,10 @@ export function createLink(deps: LinkDeps): Link {
     });
     // The step that lost the socket was published before the wait was set: the screens read the wait from the next one.
     deps.onSession(session);
+  }
+
+  function fail(reason: string, retryAfter?: number): void {
+    failed = { tries: (failed?.tries ?? 0) + 1, reason, ...(retryAfter !== undefined ? { retryAfter } : {}) };
   }
 
   function lost(from: LinkSocket): void {
@@ -197,11 +228,16 @@ export function createLink(deps: LinkDeps): Link {
           if (parsed.ok && (parsed.message.type === "joined" || parsed.message.type === "refused")) deps.onChat?.(parsed.message);
           feed(parsed.ok ? { type: "message", message: parsed.message } : { type: "unread", why: parsed.why });
         };
-        opened.onclose = () => lost(opened);
+        opened.onclose = () => {
+          if (socket === opened && !stopped && !session.joined) fail(live ? NO_ANSWER : NO_SOCKET);
+          lost(opened);
+        };
       },
-      () => {
+      (error: unknown) => {
         connecting = false;
         if (stopped) return;
+        if (error instanceof NoTicket) fail(error.reason, error.retryAfter);
+        else fail(NO_ANSWER);
         retry(reconnectDelay(attempt, deps.random));
         attempt += 1;
       },
@@ -213,6 +249,7 @@ export function createLink(deps: LinkDeps): Link {
       if (!stopped) return;
       stopped = false;
       attempt = 0;
+      failed = null;
       scheduleTick();
       // A session opened from a copy reads its entries in frames before the socket is up.
       if (session.confirmed && session.applied < heldOf(session)) apply({ type: "work" });
@@ -261,6 +298,9 @@ export function createLink(deps: LinkDeps): Link {
     },
     get retryAt() {
       return retryAt;
+    },
+    get failed() {
+      return failed;
     },
   };
 }

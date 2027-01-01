@@ -1,12 +1,29 @@
 // The table's one quiet line (docs/architecture.md, The table and the result): each status names the connection, the other player and the newer-stamp case in its own words.
 import { describe, expect, it } from "vitest";
 
-import { endedWords, inviteRowLine, resignAsked, statusLine, statusMismatch, updateTableLine, waitingUpdateLine } from "./words";
+import { endedWords, failedWords, inviteRowLine, notOpenedWords, resignAsked, statusLine, statusMismatch, updateTableLine, waitingUpdateLine } from "./words";
 import { tableLine } from "./public/words";
 import { giveSeatButton, givenTitle, leaveSheetBody } from "./seat/words";
 import { wordsNow } from "../../ui/words";
 
 const NOW = Date.UTC(2026, 11, 16, 12, 0);
+
+describe("no place at a table", () => {
+  it("says what stopped the connect: the table server out of reach, a room that did not answer, or the account server's refusal", () => {
+    const w = wordsNow();
+    expect(failedWords({ reason: "no_socket" }, w)).toBe("This device cannot reach the table server. A VPN, a firewall or a network filter can block it. Try another network, such as mobile data.");
+    expect(failedWords({ reason: "no_answer" }, w)).toBe("The table server did not answer. Check the connection, then try again.");
+    expect(failedWords({ reason: "rate_limited", retryAfter: 36_000 }, w)).toBe("You did that too often. Try again in 10 h.");
+    expect(failedWords({ reason: "offline" }, w)).toBe(w.acctRefuseOffline);
+  });
+
+  it("gives the host the reason of each way an opening ends", () => {
+    const w = wordsNow();
+    expect(notOpenedWords({ kind: "blocked", reason: "room_limit" }, true, w)).toBe(w.acctRefuseRoomLimit);
+    expect(notOpenedWords({ kind: "update" }, false, w)).toBe(updateTableLine(false, w));
+    expect(notOpenedWords({ kind: "failed", reason: "no_socket" }, true, w)).toBe(w.onNoTableServer);
+  });
+});
 
 describe("statusLine", () => {
   it("says nothing while the table is live and the other player is here", () => {

@@ -5,7 +5,7 @@ import { PING_EVERY_MS, PING_TEXT, PONG_TEXT } from "../protocol/index.ts";
 import { ENGINE_VERSION } from "../../../rules/engine/version.ts";
 import type { Effect } from "./types.ts";
 
-import { createLink, reconnectDelay, RECONNECT_LATER_MS, type LinkSocket } from "./link.ts";
+import { createLink, NO_ANSWER, NO_SOCKET, NoTicket, reconnectDelay, RECONNECT_LATER_MS, type LinkSocket } from "./link.ts";
 import { openSession, UNREAD } from "./step.ts";
 
 class FakeSocket implements LinkSocket {
@@ -23,7 +23,7 @@ class FakeSocket implements LinkSocket {
   }
 }
 
-function rig(options: { failTickets?: number } = {}) {
+function rig(options: { failTickets?: number; refusal?: Error } = {}) {
   let clock = 0;
   const timers: { at: number; run: () => void; live: boolean }[] = [];
   const frames: (() => void)[] = [];
@@ -37,7 +37,7 @@ function rig(options: { failTickets?: number } = {}) {
     openSocket: () => {
       if (tickets > 0) {
         tickets -= 1;
-        return Promise.reject(new Error("no ticket"));
+        return Promise.reject(options.refusal ?? new Error("no ticket"));
       }
       const socket = new FakeSocket();
       sockets.push(socket);
@@ -172,6 +172,33 @@ describe("the link", () => {
     expect(r.sockets).toHaveLength(0);
     await r.advance(5000);
     expect(r.sockets).toHaveLength(1);
+  });
+
+  it("counts the tries that failed in a row and says why: a refused ticket, a socket that did not open, a room that did not answer", async () => {
+    const r = rig({ failTickets: 1, refusal: new NoTicket("rate_limited", 90) });
+    r.link.start();
+    await r.advance(0);
+    expect(r.link.failed).toEqual({ tries: 1, reason: "rate_limited", retryAfter: 90 });
+    await r.advance(1000);
+    r.sockets[0]?.onclose?.();
+    expect(r.link.failed).toEqual({ tries: 2, reason: NO_SOCKET });
+    await r.advance(5000);
+    r.sockets[1]?.onopen?.();
+    r.sockets[1]?.onclose?.();
+    expect(r.link.failed).toEqual({ tries: 3, reason: NO_ANSWER });
+    r.link.stop();
+    r.link.start();
+    expect(r.link.failed).toBeNull();
+  });
+
+  it("counts no failed try for a socket the app closes itself", async () => {
+    const r = rig();
+    r.link.start();
+    await r.advance(0);
+    r.link.wake();
+    await r.advance(0);
+    r.link.stop();
+    expect([r.sockets.length, r.link.failed]).toEqual([2, null]);
   });
 
   it("connects at once when the app comes back, and closes the old socket", async () => {

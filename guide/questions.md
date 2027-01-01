@@ -224,6 +224,12 @@ On the Scenarios tab, under Play online, tap Open a table. Choose the scenario a
 
 </details>
 <details>
+<summary>The app says it cannot reach the table server. What can I do?</summary>
+
+Online tables use their own server, `rooms.ringsplayer.app`, over a WebSocket connection. A VPN, a firewall, an antivirus or a filter on the router can block it while the rest of the app works. Try another network first, such as mobile data. If that works, allow `rooms.ringsplayer.app` in the filter of your own network.
+
+</details>
+<details>
 <summary>How do I find someone to play with?</summary>
 
 Open your table as public. Every signed-in player sees it under Public tables, and you can also announce it on the project's [Discord server](https://discord.gg/9tY2jVy32). There is no automatic matchmaking.
