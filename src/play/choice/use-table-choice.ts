@@ -219,8 +219,8 @@ export function useTableChoice({
   // What the dock says: the options listed over the table (the tray, the quest advance screen) need no word of the other player's window.
   const asks = tells && !panelOpen && !hold ? other : null;
   const { dock, header } = momentWords({ sheet, choice, names, dock: plainDock, header: headerOf(sheet, game, useSeatWho(store)), confirmTime, readerMode, howTo: guideOn || reader, stopsOn, reason, limit: limit?.note ?? null, other: asks }, w);
-  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable), elsewhere: other != null && allElsewhere(sheet, other.hot), both, shown, refused: limit?.refused.map((row) => row.id) ?? [] });
-  const highlight = useMemo((): TableHighlight => highlightOf({ glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey }), [glow, pickedKey, share, dim, markKey, mutedKey, keepKey]);
+  const { glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey, zones: zoneKey } = highlightKeys({ game, seat: acting, sheet, choice, panel: boardUnlit(panel, sheet, onTable), elsewhere: other != null && allElsewhere(sheet, other.hot), both, shown, refused: limit?.refused.map((row) => row.id) ?? [] });
+  const highlight = useMemo((): TableHighlight => highlightOf({ glow, picked: pickedKey, share, dim, marks: markKey, muted: mutedKey, keep: keepKey, zones: zoneKey }), [glow, pickedKey, share, dim, markKey, mutedKey, keepKey, zoneKey]);
   const fightNow = fightPreview(game, sheet, choice);
   const fightKey = fightNow ? `${fightNow.enemyId}:${fightNow.kind}:${fightNow.ids.join(",")}` : "";
   const fight = useMemo(() => fightOf(fightKey), [fightKey]);

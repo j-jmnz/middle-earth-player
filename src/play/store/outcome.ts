@@ -8,6 +8,7 @@ import type { ScenarioState } from "../../rules/core/state.ts";
 
 import type { LogMark } from "./log/log.ts";
 import { plural } from "../words/list.ts";
+import { mayRead, searchResult, searchTitle } from "./log/search-words.ts";
 import { raceTestLine, raceTestTitle } from "../words/scenarios/mordor/race-test.ts";
 import { reshuffleWords } from "./pile-ids.ts";
 import { detachLine, grappleLine } from "../words/scenarios/grapple.ts";
@@ -47,7 +48,7 @@ import { seatInText, seatName, seatOwns } from "../words/seat.ts";
 // `cards`: the cards a line touches (the shadow card, the card damaged or destroyed), ringed on the table while the last move's line shows it.
 export type MomentLine = { text: string; mark: LogMark; cards?: readonly string[] };
 export type MomentTone = "good" | "bad" | "plain";
-export type Moment = { title: string; tone: MomentTone; lines: readonly MomentLine[] };
+export type Moment = { title: string; tone: MomentTone; lines: readonly MomentLine[]; search?: string }; // `search`: a deck search's result, kept across a tap (last-move-time.ts).
 
 export const MOST = 5;
 
@@ -55,7 +56,7 @@ export const MOST = 5;
 // stage that say how it is won or held (not its When Revealed effects), or null.
 // `revealed` gives the printed When Revealed lines of a card (the Stormcaller's stage the C side of which was just revealed), or null.
 const SIDE_QUEST_TITLE = "End of the planning phase";
-type Names = { spotlit?: (targetId: string) => boolean; seat?: number; card: (cardId: string) => string; typeOf?: (cardId: string) => string | null; back?: (cardId: string) => { name: string | null; typeName?: string; traits?: readonly string[] } | undefined; questStat?: (before: ScenarioState) => "willpower" | "attack" | "defense"; passes?: (cardId: string) => boolean; shadow?: (cardId: string) => string | null; stage?: (cardId: string) => string | null; revealed?: (cardId: string) => string | null; stageName?: (cardId: string) => string | null; mustBypass?: (cardId: string) => string | null; atStaging?: (cardId: string) => boolean; fate?: FateNames; forestAdvance?: (before: ScenarioState, after: ScenarioState, stageId: string) => string | null; immuneProgress?: (before: ScenarioState, step: Extract<EngineStep, { kind: "progress" }>) => string | null };
+type Names = { searcher?: number; spotlit?: (targetId: string) => boolean; seat?: number; card: (cardId: string) => string; typeOf?: (cardId: string) => string | null; back?: (cardId: string) => { name: string | null; typeName?: string; traits?: readonly string[] } | undefined; questStat?: (before: ScenarioState) => "willpower" | "attack" | "defense"; passes?: (cardId: string) => boolean; shadow?: (cardId: string) => string | null; stage?: (cardId: string) => string | null; revealed?: (cardId: string) => string | null; stageName?: (cardId: string) => string | null; mustBypass?: (cardId: string) => string | null; atStaging?: (cardId: string) => boolean; fate?: FateNames; forestAdvance?: (before: ScenarioState, after: ScenarioState, stageId: string) => string | null; immuneProgress?: (before: ScenarioState, step: Extract<EngineStep, { kind: "progress" }>) => string | null };
 
 // "stage 3 of 4" for the Stormcaller's stage `cardId` (the area's current stage once it has advanced), or "its next stage" for a state that moved on.
 function stormcallerStageWords(state: ScenarioState, cardId: string): string {
@@ -69,7 +70,7 @@ const seatWord = (state: ScenarioState, seat: number): string => (state.seatCoun
 // `early`: the group is told right after the lead, ahead of the other groups (the villager tokens of Encounter at Amon Dîn, which the quest result moved).
 // `seen` on a line or a group: the table shows that fact once the intent is resolved (the card in its row, the tokens, the dial, the spotlight), so the last-move line leaves it out; a reader still hears it.
 type Told = MomentLine & { seen?: boolean; lead?: boolean };
-type Group = { rank: number; title: string; tone: MomentTone; lines: Told[]; whole?: boolean; early?: true; firm?: true; seen?: true };
+type Group = { rank: number; title: string; tone: MomentTone; lines: Told[]; whole?: boolean; early?: true; firm?: true; seen?: true; brief?: string };
 
 /**
  * The banner for one accepted intent, or null when it changed nothing worth one (a draw, a resource, a pass that only moved
@@ -145,6 +146,15 @@ export function momentsOf(before: ScenarioState, after: ScenarioState, steps: re
         const stat = names.questStat?.(before) ?? "willpower";
         group.lines.push({ text: `${STAT_WORD[stat]} ${step.willpower} against threat ${step.threat}`, mark: stat });
         if (tone === "plain") group.lines.push({ text: "No progress, no threat", mark: null, seen: true });
+        return;
+      }
+      // A search of a deck (rr.search) shows nothing on the table (log/search-words.ts). The result is the title, so a cut never takes it.
+      case "search": {
+        const who = after.seatCount > 1 ? seatName(after, step.seat) : null;
+        const result = searchResult(step, true, names.card, mayRead(step.seat, names.searcher));
+        open(2, result, "plain").brief = who ? `${who}: ${result}` : result;
+        line(searchTitle(step, who));
+        close();
         return;
       }
       case "push": {
@@ -456,12 +466,12 @@ function compose(groups: readonly Group[], most: number | null): Moment | null {
   const firm = ordered.filter((group) => group.firm).flatMap(told);
   const loose = ordered.filter((group) => !group.firm).flatMap(told);
   // The lean telling, never cut, leads with the lines marked `lead`; a title that became a line keeps its place among the rest.
-  const flowLines: Told[] = ordered.filter((group) => !group.firm).flatMap((group) => (group === lead || !group.title ? group.lines : [{ text: group.title, mark: null }, ...group.lines]));
+  const flowLines: Told[] = ordered.filter((group) => !group.firm).flatMap((group) => (group === lead || !group.title ? group.lines : group.brief && most == null ? [{ text: group.brief, mark: null }] : [{ text: group.title, mark: null }, ...group.lines]));
   const kept = most == null ? [...flowLines.filter((told) => told.lead), ...flowLines.filter((told) => !told.lead)].map(plainLine) : loose.slice(0, Math.max(most - firm.length, 1));
   kept.push(...firm);
-  const cut = loose.length - (kept.length - firm.length);
+  const cut = most == null ? 0 : loose.length - (kept.length - firm.length);
   if (cut > 0) kept.push({ text: `And ${cut} more in the log`, mark: null });
-  return { title: lead.title || "This turn", tone: lead.tone, lines: [...kept, ...shown.filter((group) => group.whole).flatMap(told)] };
+  return { title: lead.title || "This turn", tone: lead.tone, lines: [...kept, ...shown.filter((group) => group.whole).flatMap(told)], search: shown.flatMap((group) => group.brief ?? []).join(" · ") || undefined };
 }
 
 /**

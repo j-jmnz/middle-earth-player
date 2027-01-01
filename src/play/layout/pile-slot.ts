@@ -36,7 +36,7 @@ export function pileSlot(view: PileView, rect: Rect, deckTop: CardInstance | nul
 /** The encounter cards attached to a player's deck (Iron Shackles): they peek out above it and are drawn before it, so the label under the deck never covers them. */
 export function attachedSlots(deck: PileView, rect: Rect, peek: number): CardSlot[] {
   const held = deck.attached ?? [];
-  return held.map((attached, at) => slotOf(attached, "play", "attachment", { x: rect.x, y: rect.y - (held.length - at) * peek, w: rect.w, h: rect.h }));
+  return held.map((attached, at) => ({ ...slotOf(attached, "play", "attachment", { x: rect.x, y: rect.y - (held.length - at) * peek, w: rect.w, h: rect.h }), onDeck: true as const }));
 }
 
 /** The places of the piles only some games have: the second slot's deck in its left place, its discard pile in the right one, and the victory display. */

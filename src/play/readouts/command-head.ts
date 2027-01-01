@@ -24,15 +24,17 @@ export const MOVE_STRIP = 24;
 export const MOVE_STRIP_GAP = 2;
 
 export type MoveMode = "full" | "row" | "strip" | "hidden";
-/** `inside`: the line stands in the head's own room, and the meter gives it that height; else it stands over the band a covered row holds. */
-export type MovePlan = { mode: MoveMode; inside: boolean };
+/** `inside`: the line stands in the head's own room, and the meter gives it that height; else it stands over the band a covered row holds.
+ * `compact`: the meter is drawn compact while the line waits, whatever room it has. */
+export type MovePlan = { mode: MoveMode; inside: boolean; compact?: true };
 
 /**
  * How the last move's line stands beside a meter in `meter` mode. In the head's `room` the meter keeps the least height of its mode and the line
  * takes what is left: whole, or folded. With less left than the folded line needs, it still stands folded, over the band of the column's top that a
  * row holds, just above the meter or the dock, while the column has that height free above them (`bare`: the room with no row counted): what it says
  * is nowhere else on the table, and it goes with the player's next send. With less than the folded line needs there (a defense window with the
- * beginner hint on a 390 pt screen), it is a strip, one row of words, in whatever band the column has free; under that, nothing.
+ * beginner hint on a 390 pt screen), it is a strip, one row of words, in whatever band the column has free. With no band for that either (the
+ * quest meter on a 667 × 375 phone), the meter is compact and the line stands in the room that gives, folded or a strip; under that, nothing.
  */
 export function movePlan(room: number, bare: number, meter: HeadMode, scale = 1, text = 1): MovePlan {
   const kept = meter === "full" ? METER_FULL_LEAST : meter === "compact" ? HEAD_COMPACT : 0;
@@ -43,12 +45,17 @@ export function movePlan(room: number, bare: number, meter: HeadMode, scale = 1,
   // A meter with less than that left takes all of the head's room.
   const free = bare - (meter === "hidden" ? 0 : room);
   if (free >= row) return { mode: "row", inside: false };
-  return free >= (MOVE_STRIP * text + MOVE_STRIP_GAP) * scale ? { mode: "strip", inside: false } : { mode: "hidden", inside: false };
+  const strip = (MOVE_STRIP * text + MOVE_STRIP_GAP) * scale;
+  if (free >= strip) return { mode: "strip", inside: false };
+  const spare = meter === "hidden" ? 0 : room - HEAD_COMPACT * scale;
+  if (spare >= row) return { mode: "row", inside: true, compact: true };
+  return spare >= strip ? { mode: "strip", inside: true, compact: true } : { mode: "hidden", inside: false };
 }
 
 /** The room the line holds of the head, its gap included: none when it stands outside it. */
 export function moveRoom(plan: MovePlan, scale = 1, text = 1): number {
   if (plan.mode === "hidden" || !plan.inside) return 0;
+  if (plan.mode === "strip") return (MOVE_STRIP * text + MOVE_STRIP_GAP) * scale;
   return ((plan.mode === "full" ? MOVE_FULL : MOVE_ROW) * text + MOVE_GAP) * scale;
 }
 

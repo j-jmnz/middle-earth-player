@@ -26,7 +26,7 @@ import { sphereIcon } from "../../ui/icon-map.ts";
 import { HandScrub } from "./hand-scrub.native.tsx";
 import { useTableGestures } from "./hand-gestures.native.ts";
 import { tableLayout, type CardSlot, type Rect } from "../layout/layout.ts";
-import { slotBounds } from "../layout/hits.ts";
+import { slotBounds, zoneRect } from "../layout/hits.ts";
 import { inHand } from "../layout/slots.ts";
 import type { HalfViews } from "../layout/halves.ts";
 import { bothLayout, engagedZones, halfTally } from "./both/both-layout.ts";
@@ -37,6 +37,7 @@ import { rowFeet } from "../layout/column-reach.ts";
 import { areaFacts } from "../store/stormcaller-table.ts";
 import { areaWordsOf } from "../words/area-words.ts";
 import { NO_DRAG, NO_HIGHLIGHT, NO_TARGETS } from "../store/peek.ts";
+import { zoneRects } from "../choice/zone-pick.ts";
 import { seenTop } from "../store/seen-top.ts";
 import { actingSeat, lookedOf, shownSeat, stacksUnder } from "../store/selectors.ts";
 import type { TableCanvasProps } from "./table-canvas-types.ts";
@@ -69,6 +70,7 @@ import { HOLD_W, PANEL_LEAST, PANEL_W, RevealHoldEach, RevealPanel } from "../mo
 import { asideOf } from "../motion/reveal-aside.ts";
 import { captionOf } from "../motion/reveal-run.ts";
 import { revealCaption, revealLines } from "../store/reveal-words.ts";
+import { searcherOf } from "../store/log/search-words.ts";
 import type { TableTokens } from "../../ui/tokens.ts";
 import { useSpotlight } from "../spotlight/use-spotlight.ts";
 import { drawBody, TablePiece } from "./table-piece.native.tsx";
@@ -96,6 +98,11 @@ function heldOf(host: AvatarStats | null, hostId: string, id: string): { encount
   return { encounter: held?.encounter ?? false, sphere: held?.sphere ?? null };
 }
 
+// A zone that takes the open moment's tap or the dragged card's drop; `picked`: it is the answer picked and not confirmed yet.
+function ZoneOutline({ rect, picked, t, s }: { rect: Rect; picked: boolean; t: TableTokens; s: number }) {
+  return <RoundedRect x={rect.x - 4 * s} y={rect.y - 4 * s} width={rect.w + 8 * s} height={rect.h + 8 * s} r={RADIUS * s * 2} color={t.accent} style="stroke" strokeWidth={(picked ? 3 : 1.5) * s} />;
+}
+
 // A faint word in an empty zone, so the player knows what the space is for. `foot`: the y a card above the zone reaches into it (the staging row's peeks over an empty engagement row); the word stands under it.
 function ZoneWord({ rect, text, font, t, s, foot }: { rect: Rect; text: string; font: SkFont; t: TableTokens; s: number; foot?: number }) {
   return <Text x={rect.x + 6 * s} y={Math.max(rect.y, foot ?? rect.y) + 16 * s} text={text} font={font} color={t.faint} />;
@@ -114,6 +121,7 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   // lifted or dropped, and the hand carries a veil: a tap only opens a preview (use-table-choice.ts).
   const seat = useStore(store, (state) => shownSeat(state.game, state.viewedSeat, state.mySeat));
   const acting = useStore(store, (state) => actingSeat(state.game));
+  const searcher = useStore(store, searcherOf);
   const peeking = useStore(store, (state) => state.viewedSeat != null || state.watching);
   const highlight = peeking ? NO_HIGHLIGHT : marked;
   // The cards the last move's line names are ringed; this canvas alone reads them, so a beat draws it and not the screen (beat-store.ts).
@@ -271,14 +279,17 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   }, [online, store, reachable]);
   // The places a Point can name (zones and piles of the seat shown), made again only when the layout changes.
   const spots = online ? spotRects(reachable, seat) : null;
-  const { gesture, liftTransform, scrub } = useTableGestures({ layout: reachable, canvas: { width, height, bottom: bottomInset }, draggable, targets, row, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed, onPlaced, onOrder, ...(attention ? { onRest: attention.rest, onDragAt: attention.drag, onHoldAt: attention.hold } : {}) });
+  // The zones the open moment asks about, where the gestures test a tap and the outline is drawn.
+  const asked = useMemo(() => zoneRects(reachable, highlight.zones), [reachable, highlight]);
+  const { gesture, liftTransform, scrub } = useTableGestures({ layout: reachable, canvas: { width, height, bottom: bottomInset }, draggable, targets, asked, row, k, hurry, revealed, live, swallow, select, onTap, onEmptyTap, onPreview, onDrop, onLetGo, onHomed, onPlaced, onOrder, ...(attention ? { onRest: attention.rest, onDragAt: attention.drag, onHoldAt: attention.hold } : {}) });
   // The lifted copy: the selected card's, or the copy of one let go on a target on its way home, while the card still stands where it was let go from.
   const homing = letGo ? (layout.slots.find((slot) => slot.id === letGo.cardId && slot.kind === "card" && slot.x === letGo.from.x && slot.y === letGo.from.y) ?? null) : null;
   const lifted = (selected ? (layout.slots.find((slot) => slot.id === selected && slot.kind === "card") ?? null) : null) ?? homing;
 
   // Whose area the staging row is once the table is split between players: the tag at the row's left end, the empty row's word, and the quest strip's seat.
   const owner = seatTag(game, seat);
-  const targetZones = useMemo(() => targets.flatMap((target) => (target.kind === "zone" ? [layout.zones[target.zone]] : [])), [targets, layout]);
+  // The zones outlined, once each: those the open moment asks about, and those the dragged card may be dropped in.
+  const outlined = useMemo(() => [...new Set([...highlight.zones.map((item) => item.zone), ...targets.flatMap((target) => (target.kind === "zone" ? [target.zone] : []))])], [highlight, targets]);
 
   // The Stormcaller's stage wears its number and, while the players are at another stage, the Apart plate.
   const stageFacts = areaFacts(game);
@@ -295,8 +306,8 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
   const captionAt = { x: shownAt.x, y: Math.min(shownAt.y + shownAt.h / 2 + 10 * s, layout.zones.hand.y - (CAPTION_H + 4) * s) };
   const lines = useMemo(() => {
     const card = (cardId: string) => nameOf(game.cards[cardId]?.code ?? "");
-    return moves.visits.map((visit) => revealLines(visit.reveal, card, revealFacts?.(visit.slot.code) ?? null));
-  }, [moves, game, nameOf, revealFacts]);
+    return moves.visits.map((visit) => revealLines({ ...visit.reveal, searcher }, card, revealFacts?.(visit.slot.code) ?? null));
+  }, [moves, game, nameOf, revealFacts, searcher]);
   const captions = useMemo(() => {
     // The pill is at most the card's width as drawn large plus 40 pt on each side, so it reads as the card's (its 12 pt padding inside).
     return moves.visits.map((visit, index) => {
@@ -352,8 +363,8 @@ function Table({ assets, store, width, height, column, reach, onRowFeet, avatars
           {emptyWords.map(([rect, text, foot]) => (
             <ZoneWord key={`${text}:${rect.x}`} rect={rect} text={text} font={fonts.small} t={t} s={s} {...(foot != null ? { foot } : {})} />
           ))}
-          {targetZones.map((rect, index) => (
-            <RoundedRect key={`z${index}`} x={rect.x - 4 * s} y={rect.y - 4 * s} width={rect.w + 8 * s} height={rect.h + 8 * s} r={RADIUS * s * 2} color={t.accent} style="stroke" strokeWidth={1.5 * s} />
+          {outlined.map((zone) => (
+            <ZoneOutline key={zone} rect={zoneRect(reachable, zone)} picked={highlight.zones.some((item) => item.zone === zone && highlight.picked.has(item.id))} t={t} s={s} />
           ))}
           {ghosts.map((ghost) => (
             <Leaving key={`ghost:${ghost.slot.id}:${moves.at}`} ghost={ghost} clock={clock}>

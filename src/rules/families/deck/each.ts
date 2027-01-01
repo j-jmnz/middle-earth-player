@@ -13,9 +13,11 @@ import type { ReduceContext } from "../../interpret/interpret.ts";
 import { feedsDiscard, pickCandidates } from "../../interpret/pick.ts";
 import { leavesPlayPickedInEach } from "../pelargir/vale/cannot-leave.ts";
 import { printedOf } from "../../core/printed.ts";
+import type { EngineStep } from "../../core/intents.ts";
 import type { Frame, QueueItem, ScenarioState } from "../../core/state.ts";
 import { distinctChoices } from "../../core/state.ts";
 import { patchTop, topFrame } from "../../windows/windows.ts";
+import { noteSearch, noteSearching } from "./search.ts";
 
 type EachInstruction = Extract<Instruction, { verb: "Each" }>;
 
@@ -43,9 +45,14 @@ function remaining(state: ScenarioState, instruction: EachInstruction, taken: re
   });
 }
 
+/** The filter of the Pick that binds one card an Each already has: no search of its own, the Each's one step tells it (search.ts). A pick from anywhere but a deck is left as it is. */
+export function boundPick(pick: EachInstruction["pick"]): EachInstruction["pick"] {
+  return pick.from === "deck" ? { ...pick, noSearch: true } : pick;
+}
+
 /** Runs an Each with `upTo` for the queue item: asks for the next card, or, once the actor stops (or no card or no choice is
  * left), queues the instructions for each chosen card. */
-export function chooseEach(state: ScenarioState, item: QueueItem, frame: Pick<Frame, "cardId">, ctx: ReduceContext): ScenarioState {
+export function chooseEach(state: ScenarioState, item: QueueItem, frame: Pick<Frame, "cardId">, ctx: ReduceContext, steps: EngineStep[]): ScenarioState {
   const instruction = item.instruction;
   const data = topFrame(state)?.data;
   if (instruction.verb !== "Each" || instruction.upTo == null || data?.kind !== "effect") return state;
@@ -55,10 +62,15 @@ export function chooseEach(state: ScenarioState, item: QueueItem, frame: Pick<Fr
   const options = item.chosen === DONE || taken.length >= limit ? [] : found;
   // `rest`: the actor keeps exactly `limit` cards (he cannot stop early) and the others matching are the rest; with no more than he may keep, all stay and nothing is asked.
   const keepAll = instruction.rest != null && found.length <= limit - taken.length;
-  if (options.length > 0 && !keepAll) return askTarget(state, { ...item, instruction: { ...instruction, taken }, chosen: null }, instruction.rest ? distinctChoices(state, options) : [...distinctChoices(state, options), DONE]);
+  if (options.length > 0 && !keepAll) {
+    noteSearching(instruction.pick, item.seat, frame.cardId, steps);
+    return askTarget(state, { ...item, instruction: { ...instruction, taken }, chosen: null }, instruction.rest ? distinctChoices(state, options) : [...distinctChoices(state, options), DONE]);
+  }
   const cause = item.cause ? { cause: item.cause } : {};
-  const pick = { verb: "Pick" as const, pick: instruction.pick };
+  // The Pick that binds each chosen card is no search of its own: the step is pushed once, above.
+  const pick = { verb: "Pick" as const, pick: boundPick(instruction.pick) };
   const kept = keepAll ? [...taken, ...found] : taken;
+  const noted = noteSearch(state, { spec: instruction.pick, seat: item.seat, sourceId: frame.cardId, taken: kept, matched: kept.length + found.length > 0, limited: instruction.totalCost != null }, ctx, steps);
   const forEach = (ids: readonly string[], list: readonly Instruction[]): QueueItem[] => ids.flatMap((id): QueueItem[] => [
     { instruction: pick, seat: item.seat, chosen: id, ...cause },
     ...list.map((entry): QueueItem => ({ instruction: entry, seat: item.seat, chosen: null, ...cause })),
@@ -66,5 +78,6 @@ export function chooseEach(state: ScenarioState, item: QueueItem, frame: Pick<Fr
   const expanded = [...forEach(kept, instruction.instructions), ...(instruction.rest && !keepAll ? forEach(found, instruction.rest) : [])];
   // An Each whose instructions add to X builds X from its own cards ("reduce it by the Defense of each character exhausted", 506075:A:1): X is not first set to the count.
   const builds = instruction.instructions.some((entry) => entry.verb === "AddToX");
-  return patchTop(state, { data: { ...data, ...(builds ? {} : { x: kept.length }), queue: [...expanded, ...data.queue] } });
+  const current = topFrame(noted)?.data;
+  return current?.kind === "effect" ? patchTop(noted, { data: { ...current, ...(builds ? {} : { x: kept.length }), queue: [...expanded, ...current.queue] } }) : noted;
 }

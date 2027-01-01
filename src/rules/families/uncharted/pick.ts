@@ -25,11 +25,16 @@ export function unchartedPickMatches(state: ScenarioState, id: string, spec: Pic
   return true;
 }
 
+/** Whether the seat's deck "cannot be searched" now. */
+export function deckBarred(state: ScenarioState, seat: number): boolean {
+  return heldAmount(state, "table", "noDeckSearch") > 0 || heldAmount(state, `seat:${seat}`, "noDeckSearch") > 0;
+}
+
 /** The cards of a player's deck a filter starts from: the top `top`, the bottom `bottom`, or none while the deck cannot be searched ("your deck cannot be searched", 11069:A:1;
  * "players cannot ... search their decks", 11027:A:1). The cards an effect looked at are not a search and never come through here. */
 export function deckPool(state: ScenarioState, seat: number, spec: PickSpec): readonly string[] {
   const deck = state.seats[seat]?.deck ?? [];
   if (spec.bottom != null) return deck.slice(-spec.bottom);
-  if (heldAmount(state, "table", "noDeckSearch") > 0 || heldAmount(state, `seat:${seat}`, "noDeckSearch") > 0) return [];
+  if (deckBarred(state, seat)) return [];
   return deck.slice(0, spec.top ?? Number.MAX_SAFE_INTEGER);
 }

@@ -64,7 +64,7 @@ function cardOf(item: Item, names: LogNames): string | null {
   return card == null || item.line.text.includes(card) ? null : card;
 }
 
-const CARD_STEPS: ReadonlySet<EngineStep["kind"]> = new Set(["draw", "gainResource", "placeUnder", "discardedRandom", "deckDiscard", "reshuffleDeck", "resetEncounterDeck"]);
+const CARD_STEPS: ReadonlySet<EngineStep["kind"]> = new Set(["draw", "gainResource", "placeUnder", "search", "discardedRandom", "deckDiscard", "reshuffleDeck", "resetEncounterDeck"]);
 const CARD_MOVES: ReadonlySet<LogMove["intent"]["type"]> = new Set(["Mulligan", "PlayCard", "Trigger"]);
 
 function single(item: Item, names: LogNames): LogEntry {

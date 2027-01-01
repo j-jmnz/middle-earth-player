@@ -177,6 +177,18 @@ msgid "chChooseHost"
 msgstr "Scegli dove giocarla."
 
 #. js-lingui-explicit-id
+msgid "chIntoStaging"
+msgstr "Va nell'area di allestimento."
+
+#. js-lingui-explicit-id
+msgid "chIntoPlayArea"
+msgstr "Va nella tua area di gioco."
+
+#. js-lingui-explicit-id
+msgid "chOnThreatDial"
+msgstr "Va sul tuo quadrante della minaccia. La tua area di gioco lo rappresenta."
+
+#. js-lingui-explicit-id
 msgid "chCostsNothing"
 msgstr "Non costa nulla."
 
@@ -319,6 +331,10 @@ msgstr "Scegline una qui sopra."
 #. js-lingui-explicit-id
 msgid "dockPickGlow"
 msgstr "Tocca una carta luminosa."
+
+#. js-lingui-explicit-id
+msgid "dockPickZone"
+msgstr "Tocca l'area con il bordo."
 
 #. js-lingui-explicit-id
 msgid "dockPickGlowOne"

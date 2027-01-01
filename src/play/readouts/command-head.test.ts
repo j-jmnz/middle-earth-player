@@ -69,6 +69,18 @@ describe("movePlan", () => {
     expect(movePlan(0, 10, "hidden")).toEqual({ mode: "hidden", inside: false });
   });
 
+  it("draws the meter compact before it drops the line, and keeps the meter whole where the line has a band", () => {
+    // A 667 x 375 phone in the Quest phase: a full meter in 105 pt (at 1) with no covered band.
+    expect(movePlan(105, 105, "full")).toEqual({ mode: "row", inside: true, compact: true });
+    expect(moveRoom(movePlan(105, 105, "full"))).toBe(MOVE_ROW + MOVE_GAP);
+    const strip = MOVE_STRIP + MOVE_STRIP_GAP;
+    expect(movePlan(HEAD_COMPACT + strip, HEAD_COMPACT + strip, "compact")).toEqual({ mode: "strip", inside: true, compact: true });
+    expect(moveRoom({ mode: "strip", inside: true, compact: true })).toBe(strip);
+    expect(movePlan(HEAD_COMPACT + strip - 1, HEAD_COMPACT + strip - 1, "compact").mode).toBe("hidden");
+    // A band above the meter: the meter keeps its size.
+    expect(movePlan(105, 105 + strip, "full")).toEqual({ mode: "strip", inside: false });
+  });
+
   it("folds to a strip of one row where the free band holds less than the folded line", () => {
     const strip = MOVE_STRIP + MOVE_STRIP_GAP;
     expect(movePlan(0, strip, "hidden")).toEqual({ mode: "strip", inside: false });

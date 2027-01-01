@@ -20,6 +20,6 @@ export type Undoable = Rounds & { before: ScenarioState; intent: PlayerIntent; s
  * list is then that one move, as the moves before a reveal stay behind it. `entry` is the state before the intent, the log then, the intent and its steps.
  */
 export function nextUndoable(history: readonly Undoable[], after: ScenarioState, entry: Undoable): readonly Undoable[] {
-  if (showedHidden(entry.before, after)) return isOver(after) ? [entry] : [];
+  if (showedHidden(entry.before, after, entry.steps)) return isOver(after) ? [entry] : [];
   return [...history, entry];
 }

@@ -309,6 +309,8 @@ describe("pack scans", () => {
     expect(bleedCut({ width: 1568, height: 2140 })).toEqual({ left: 60, top: 51, width: 1448, height: 2038 });
     // The same cut on a quest laid down: its long side is its width.
     expect(bleedCut({ width: 2140, height: 1568 })).toEqual({ left: 51, top: 60, width: 2038, height: 1448 });
+    // JvZijp's remade proxies have the bleed too, though their shape is nearly a cut card's.
+    expect(bleedCut({ width: 1542, height: 2140 })).toEqual({ left: 59, top: 51, width: 1424, height: 2038 });
     // cardgame.tools' cut scans (1480 × 2100) and a Hall of Beorn render (429 × 600) have no bleed.
     expect(bleedCut({ width: 1480, height: 2100 })).toBeNull();
     expect(bleedCut({ width: 429, height: 600 })).toBeNull();

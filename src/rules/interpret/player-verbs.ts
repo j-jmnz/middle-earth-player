@@ -1,4 +1,5 @@
 // Rules: rr.exhausted, rr.in-play-and-out-of-play, rr.ownership-and-control, rr.damage, rr.explored, rr.cancel, rr.shadow-effects, rr.restricted, rr.initiating-abilities-playing-cards (data/rules/entries.json).
+import { flushSearch } from "../families/deck/search.ts";
 import { artifactBound } from "../families/fellsummer/bound.ts";
 import { firstPlayerFor } from "../families/breaking/areas.ts";
 import { counterCancel } from "../families/pelennor/combat.ts";
@@ -268,7 +269,7 @@ export function runPlayerVerb(
       const seat = state.seats[focus.seat];
       if (!seat) return state;
       const shuffled = shuffleIds(seat.deck, state.seed, state.seedCursor);
-      return { ...withSeat(state, focus.seat, { ...seat, deck: shuffled.ids }), seedCursor: shuffled.cursor };
+      return { ...withSeat(flushSearch(state, steps), focus.seat, { ...seat, deck: shuffled.ids }), seedCursor: shuffled.cursor };
     }
     case "MovePicked": {
       const id = lastPicked(state);

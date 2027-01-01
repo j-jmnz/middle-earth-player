@@ -2,6 +2,7 @@
 // and sends nothing. Rules: rr.action-windows (data/rules/entries.json).
 import { describe, expect, it } from "vitest";
 
+import { idOf, tableFromLayout } from "../../../test/harness/scene-kit.ts";
 import { legalIntents } from "../../rules/engine/reduce.ts";
 import { twoHanded } from "../store/seat-fixture.ts";
 
@@ -50,5 +51,18 @@ describe("swipeTaps", () => {
     const dock = { ...at.dock, single: true, primary: { label: "Discard", testID: "p", action: { kind: "intent", intent: { type: "Pass" } } } } as unknown as SwipeMoment["dock"];
     expect(pickResult(sheet, at.choice, card, at.table, dock).kind).toBe("primary");
     expect(swipeTaps({ ...at, sheet, dock }, card)).toBe(false);
+  });
+
+  // Ledger line 05017:A:1: a Trap goes into the staging area, which the play's sheet asks for (zone-pick.ts).
+  it("opens a Trap's play as a tap does, and sends nothing", () => {
+    const made = tableFromLayout("passage-through-mirkwood", { hand: ["05017"], phase: "Planning", heroResources: 5, heroes: [{ code: "01012", resources: 5 }], staging: ["01099"] }, { extra: ["05017", "01012"] });
+    const legal = legalIntents(made.state, made.ctx);
+    const sheet = sheetFor(made.state, made.ctx, legal, names) ?? windowSheet(made.state, made.ctx, legal, names);
+    const table = { game: made.state, ctx: made.ctx, legal, names };
+    const choice = choiceFor(sheet, null);
+    const dock = dockFor(sheet, choice, table, { overlay: false, passLegal: true, surface: "table" });
+    const card = idOf(made.state, "05017");
+    expect(pickResult(sheet, choice, card, table, dock).kind).toBe("open");
+    expect(swipeTaps({ sheet, choice, dock, table, panelOpen: false, reader: false, peeking: false }, card)).toBe(true);
   });
 });

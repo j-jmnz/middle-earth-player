@@ -94,6 +94,11 @@ const FILED_UNDER: Readonly<Record<string, string>> = {
   "TWR 3": "2a", "TWR 4": "2b", "TWR 5": "2c", "TWR 7": "6a", "TWR 8": "6b", "TWR 9": "6c",
   "TMoM 3": "2a", "TMoM 4": "2b", "TMoM 5": "2c", "TMoM 7": "6a", "TMoM 8": "6b", "TMoM 9": "6c",
   "EfKD 3": "2a", "EfKD 4": "2b", "EfKD 5": "2c", "EfKD 7": "6a", "EfKD 8": "6b", "EfKD 9": "6c",
+  // Cards cardgame.tools numbers in another order than their printings: Mirage, Seek Shade and Were-worm (The Sands of Harad), Necromancer's Warg and
+  // Dol Guldur Beastmaster (The Wizard's Quest), Lurking Malice and Dark and Dreadful (The Mines of Moria).
+  "TSoH 22": "28", "TSoH 23": "22", "TSoH 28": "23",
+  "TWQ 24": "25", "TWQ 25": "24",
+  "TMoM 35": "38", "TMoM 38": "35",
 };
 
 export type Product = { code: string; name: string; type: string };

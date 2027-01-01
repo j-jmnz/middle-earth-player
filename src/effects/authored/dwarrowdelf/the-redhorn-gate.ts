@@ -162,7 +162,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
     },
     { id: "04014:triggered:1", cardCode: ARWEN, lines: ["04014:A:3"], timing: "triggered", trigger: "leftPlay", subject: "self", instructions: [{ verb: "LoseGame" }] },
 
-    // 04015 Caradhras. A:1: while it is the active location every questing character gets -1 Willpower, read as characters commit (a constant). A:2: the players cannot travel to it except through quest card effects (Snowdrifts' MakeActive is not a Travel).
+    // 04015 Caradhras. A:1: while it is the active location every questing character gets -1 Willpower, read as characters commit (a constant). A:2: the players cannot travel to it, and no effect but a quest card's (Snowdrifts) can make it the active location (dwd.caradhras).
     {
       id: "04015:constant:1",
       cardCode: CARADHRAS,
@@ -171,7 +171,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = withCopies(
       condition: IN_ACTIVE,
       instructions: [{ verb: "ModifyStat", stat: "willpower", amount: -1, until: "whileSourceInPlay", holders: { type: "character", control: "any", committed: true } }],
     },
-    { id: "04015:constant:2", cardCode: CARADHRAS, lines: ["04015:A:2"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", location: CARADHRAS }] },
+    { id: "04015:constant:2", cardCode: CARADHRAS, lines: ["04015:A:2"], timing: "constant", instructions: [{ verb: "Restrict", what: "travel", location: CARADHRAS }, { verb: "Restrict", what: "makeActive", location: CARADHRAS }] },
 
     // 04016 Fanuidhol. While it is the active location every hero's Willpower counts only if its controller spends 1 resource from that hero's pool: a hero with no resource counts 0, and a player may keep a resource back. The question is asked when the quest total is counted
     // (after the staging step and the action window that follows it), in player order, for each committed hero with a resource (docs/scenarios/dwarrowdelf/the-redhorn-gate.md, The Redhorn Gate).

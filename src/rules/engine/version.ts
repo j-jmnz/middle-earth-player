@@ -336,9 +336,11 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: BOON_DEAL_VERSION, scenarios: ["the-oath", "the-caves-of-nibin-dum", "breaking-of-the-fellowship", "the-uruk-hai", "helms-deep", "the-road-to-isengard", "the-passage-of-the-marshes", "journey-to-the-cross-roads", "shelobs-lair", "the-passing-of-the-grey-company", "the-siege-of-gondor", "the-battle-of-the-pelennor-fields", "the-tower-of-cirith-ungol", "the-black-gate-opens", "mount-doom"], note: "The boons of The Oath and the gifts of Lórien can be attached only to a hero, as printed." },
   { version: 122, scenarios: "all", note: "Feint, Grimbold and the other cards that stop an enemy from attacking no longer end an attack that has started: play them before the attacker is chosen. Mr. Underhill still ends one." },
   { version: 122, scenarios: "all", note: "An enemy that cannot attack you is dealt no shadow card for an extra attack it would have made." },
+  { version: 123, scenarios: ["the-redhorn-gate"], note: "Only a quest card can make Caradhras the active location. Before, West Road Traveller, Thrór's Map, South Away! and The Hidden Way could do it as well." },
+  { version: 124, scenarios: "all", note: "Lindon Navigator stays exhausted when it commits to the quest while exhausted. Before, the commit readied it." },
 ];
 
-export const ENGINE_VERSION = 122;
+export const ENGINE_VERSION = 124;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {

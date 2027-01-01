@@ -257,11 +257,11 @@ export function CardPreview({
   // picture whose words are longer than its face keeps the upward move for its scroll; a tap on the table still plays it.
   const [scrolling, setScrolling] = useState<string | undefined | null>(null);
   const play = hand?.onPlay && at === 0 ? hand.onPlay : null;
-  const scrolls = shown.source == null && scrolling === card.id;
+  const wordsScroll = shown.source == null && scrolling === card.id;
   // Each gesture acts only on its own answer, so a swipe that turns after it starts never becomes the other one.
   const release = (gesture: "step" | "play", event: { translationX: number; translationY: number; velocityX: number; velocityY: number }) => {
     const end = { dx: event.translationX, dy: event.translationY, vx: event.velocityX, vy: event.velocityY };
-    const swiped = previewSwipe(end, { at: current, count, play: play != null, scrolls }, s);
+    const swiped = previewSwipe(end, { at: current, count, play: play != null, scrolls: wordsScroll }, s);
     if (swiped?.kind !== gesture) return;
     if (swiped.kind === "step") step(swiped.by);
     else {
@@ -277,7 +277,7 @@ export function CardPreview({
     .onEnd((event) => release("step", event));
   const up = Gesture.Pan()
     .runOnJS(true)
-    .enabled(play != null && !scrolls)
+    .enabled(play != null && !wordsScroll)
     .activeOffsetY(-12 * s)
     .failOffsetY(12 * s)
     .failOffsetX([-12 * s, 12 * s])
