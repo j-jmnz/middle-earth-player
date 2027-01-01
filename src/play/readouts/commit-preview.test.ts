@@ -1,7 +1,8 @@
 // Rules: rr.step-3-2, rr.constant-ability, rr.modifiers (data/rules/entries.json); ledger lines 02055:A:1, 145013:A:2, 145015:A:3,
 // 22110:A:2, 10008:A:1, 02116:A:1, 11009:A:1, 303082:A:2, 04015:A:1, 04016:A:1, 132040:A:3, 308030:A:1, 05049:A:1. The numbers shown
 // while characters are picked for the quest are the ones the table holds once they are committed (rules/quest/commit-preview.ts): in the
-// readout, the staging threat's list and the picked rows of the commit list, and reading them changes nothing.
+// readout, the staging threat's list and the picked rows of the commit list, and reading them changes nothing. The threat a failed
+// quest would raise is the engine's, less a waiver and Emissary of the East (rr.step-3-4, 308008:A:1).
 import { describe, expect, it } from "vitest";
 
 import { idOf, opened, send, start, tableFromLayout, type Layout } from "../../../test/harness/scene-kit.ts";
@@ -34,6 +35,9 @@ const RED_BOOK = "22110";
 const MERRY = "10001";
 const RANGER = "10008";
 const SCOUT_AHEAD = "10009";
+const EMISSARY = "308008";
+const EASTERLING = "308001";
+const OLD_FOREST_ROAD = "01099";
 const names: SheetNames = { card: (id) => id, line: () => null };
 
 // The side quest chosen as the current quest until the end of the phase (emce.side-quests-in-play).
@@ -41,7 +45,7 @@ const asCurrentQuest = (state: ScenarioState, id: string): ScenarioState => ({ .
 
 // The commit window with the cards named picked: the readout's two numbers and words, the spoken scale, and the same numbers once the commit is sent.
 function commit(layout: Layout, picks: readonly string[], scenario = ID, sideQuest?: string) {
-  const extra = [ESCORT, ARAGORN, BANNER, CARADHRAS, FANUIDHOL, SMAUG, TAVERN, SPIDER, DAIN, GIMLI, NAVIGATOR, FORESIGHT, ESQUIRE, FARAMIR, RED_BOOK, MERRY, RANGER, SCOUT_AHEAD];
+  const extra = [ESCORT, ARAGORN, BANNER, CARADHRAS, FANUIDHOL, SMAUG, TAVERN, SPIDER, DAIN, GIMLI, NAVIGATOR, FORESIGHT, ESQUIRE, FARAMIR, RED_BOOK, MERRY, RANGER, SCOUT_AHEAD, EMISSARY, EASTERLING];
   const made = tableFromLayout(scenario, { phase: "Quest", ...layout }, { extra });
   const { ctx } = made;
   const state = sideQuest ? opened(made, asCurrentQuest(made.state, idOf(made.state, sideQuest))).state : made.state;
@@ -178,4 +182,18 @@ describe("the quest numbers while characters are picked", () => {
       expect(made.listed).toBe(made.shown[1]);
     }
   });
+
+  it("say what a failed quest would raise, with Emissary of the East and a waiver (308008:A:1)", () => {
+    // Four Threat in staging against nobody's Willpower, at 46: one uncommitted Easterling takes 1 off, so the player ends at 49.
+    const layout: Layout = { threat: [46, 28], staging: ["f3", OLD_FOREST_ROAD], heroes: [EASTERLING], attached: [{ code: EMISSARY, to: "dh1" }] };
+    const made = tableFromLayout(ID, { phase: "Quest", ...layout }, { extra: [EMISSARY, EASTERLING, OLD_FOREST_ROAD] });
+    // The words a failed quest shows once the cards are staged.
+    const staged: ScenarioState = { ...made.state, mode: "resolution" };
+    expect(stagingThreat(staged, made.ctx.cards)).toBe(4);
+    const read = (state: ScenarioState) => readoutFor(state, made.ctx, null, null, (id) => id)?.result;
+    expect(read(staged)).toBe("Threat +3 if nothing changes");
+    const waived: ScenarioState = { ...staged, modifiers: [...staged.modifiers, { instanceId: "seat:0", sourceId: "table", stat: "noQuestThreat", amount: 1, until: "endOfRound" }] };
+    expect(read(waived)).toBe("No progress and no threat if nothing changes");
+  });
 });
+

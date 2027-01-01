@@ -16,6 +16,8 @@ import { placedLimit } from "../../rules/families/uncharted/limit.ts";
 import { defenseAsDefender, modifiedStat, toughnessOf } from "../../rules/core/keywords.ts";
 import { questSeat } from "../store/selectors.ts";
 import { viewOf } from "../../rules/families/breaking/areas.ts";
+import { questThreatCut } from "../../rules/families/fellsummer/quest-threat.ts";
+import { questThreatWaived, raiseQuestThreat } from "../../rules/families/quest/threat.ts";
 import { committedWillpower, failQuest, questPointsOf, stagingThreat } from "../../rules/quest/quest.ts";
 import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
 import { NO_SEATS_REMAIN } from "../../rules/core/eliminate.ts";
@@ -80,11 +82,18 @@ export function dockReadout(readout: Readout | null, meterShown: boolean): Reado
   return readout.result ? { ...readout, stats: [] } : null;
 }
 
-/** What a quest resolved now would do: "2 progress", "Threat +1", or neither. */
-export function questResult(willpower: number, threat: number): string {
+/** What a quest resolved now would do: "2 progress", "Threat +1", or neither. `raises`: what each questing player's threat would rise by when it fails, told apart by player when they differ. */
+export function questResult(willpower: number, threat: number, raises: readonly { seat: number; amount: number }[]): string {
   if (willpower > threat) return `${willpower - threat} progress if nothing changes`;
-  if (willpower < threat) return `Threat +${threat - willpower} if nothing changes`;
-  return "No progress and no threat if nothing changes";
+  if (willpower === threat || raises.every((raise) => raise.amount === 0)) return "No progress and no threat if nothing changes";
+  const same = raises.every((raise) => raise.amount === raises[0]?.amount);
+  return `Threat ${same ? `+${raises[0]?.amount}` : raises.map((raise) => `+${raise.amount} (Player ${raise.seat + 1})`).join(", ")} if nothing changes`;
+}
+
+// What the engine would raise each questing player's threat by for this shortfall: none when it is waived, less what cards take off (Emissary of the East, 308008:A:1).
+function questRaises(game: ScenarioState, ctx: ReduceContext, shortfall: number, only?: number): { seat: number; amount: number }[] {
+  const seats = (only == null ? livingSeats(game) : [only]).filter((seat) => seat !== game.ally);
+  return seats.map((seat) => ({ seat, amount: questThreatWaived(game, seat) ? 0 : Math.max(0, shortfall - questThreatCut(game, seat, ctx)) }));
 }
 
 // `placed`: the most a card that limits the damage placed on it takes at a time (Revenant, 11181:A:3).
@@ -280,7 +289,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
     // The Old Forest's stage 3B: progress that would fill it, and the card that holds the win.
     // Fog on the Barrow-downs' stage 3B: the progress it takes none of while a Great Barrow is in play, and the defeat it holds until every player is at it with Standing Stones in the victory display.
     const holds = forestHoldWords(after, ctx, willpower - threat) ?? downsHoldWords(after, ctx, willpower - threat) ?? beaconHoldWords(after, ctx, willpower - threat) ?? mountHoldWords(after, ctx, willpower - threat, (code) => ctx.cards.get(code)?.name ?? code) ?? aldburgCapWords(after, willpower - threat);
-    return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (kept ? `${kept} if nothing changes` : questResult(willpower, threat))}${holds ? `; ${holds}` : ""}${hunted ? `; ${hunted}` : ""}${eliminationWords(after, ctx, threat - willpower, seat)}${blackGateQuestEnd(after)}${mountDoomQuestNote(after, ctx)}${addsNoThreatNotes(after, seat ?? 0, cardName)}` };
+    return { kind: "quest", stats: [QUEST(stat, willpower), THREAT(threat)], result: `${siege ?? (kept ? `${kept} if nothing changes` : questResult(willpower, threat, willpower < threat ? questRaises(after, ctx, threat - willpower, seat) : []))}${holds ? `; ${holds}` : ""}${hunted ? `; ${hunted}` : ""}${eliminationWords(after, ctx, threat - willpower, seat)}${blackGateQuestEnd(after)}${mountDoomQuestNote(after, ctx)}${addsNoThreatNotes(after, seat ?? 0, cardName)}` };
   }
   return null;
 }
@@ -304,11 +313,11 @@ function commitWords(game: ScenarioState, ctx: ReduceContext, cardName: (cardId:
   return `${reveals}. Ready after this: ${ready}${quiet} · Enemies to face: ${enemies.length} (${attacks.join(", ")} attack)`;
 }
 
-// A quest that would fail by `shortfall`, as the engine fails it on a copy (failQuest): a seat whose threat reaches 50 is
+// A quest that would fail by `shortfall`, as the engine fails it on a copy (failQuest with the quest's own raise, which takes off a waiver and what cards reduce it by): a seat whose threat reaches 50 is
 // eliminated (rr.threat-elimination-level), and with no seat left the game is lost.
 function eliminationWords(game: ScenarioState, ctx: ReduceContext, shortfall: number, only?: number): string {
   if (shortfall <= 0) return "";
-  const after = failQuest(game, shortfall, [], only == null ? undefined : [only]);
+  const after = failQuest(game, shortfall, [], only == null ? undefined : [only], (state, seat, amount) => raiseQuestThreat(state, seat, amount, ctx, []));
   // The elimination level: 99 while the main quest is Dire (mec113.dire), five less for a seat holding The One Ring; it is the level of the seat that goes out, the first of them when several do.
   const out = livingSeats(game).filter((seat) => !livingSeats(after).includes(seat));
   const level = seatLevel(game, out[0] ?? only ?? livingSeats(game)[0] ?? 0);
