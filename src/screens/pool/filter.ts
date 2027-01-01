@@ -1,6 +1,6 @@
 import { sideRefusedType, traitTokens } from "../../catalog/deck-save";
-import { matchCard, searchIndexOf, searchTerms, type SearchRow, type SpanishSearchRow } from "./card-search";
-import { spanishCompare, type SpanishNames } from "../../play/cards/spanish/card-names";
+import { matchCard, matchedByEnglishName, searchIndexOf, searchTerms, spanishRow, type SearchRow, type SpanishSearchRow } from "./card-search";
+import { spanishCompare, type SpanishNames, type SpanishWords } from "../../play/cards/spanish/card-names";
 import { untagged } from "../groups/motk";
 import { sphereLabel, typeLabel } from "../kit/sphere-mark";
 import { wordsNow, type Words } from "../../ui/words";
@@ -152,7 +152,7 @@ export function filterPool<T extends PoolCard & SearchRow>(
   for (const [at, card] of cards.entries()) {
     let score = 0;
     if (searching) {
-      const found = matchCard(searchIndexOf(card, words?.get(card.code)), terms);
+      const found = matchCard(searchIndexOf(card, spanishRow(words, card.code)), terms);
       if (found == null) continue;
       score = found;
     }
@@ -169,6 +169,14 @@ export function filterPool<T extends PoolCard & SearchRow>(
   }
   if (searching) kept.sort((left, right) => left.score - right.score || left.at - right.at);
   return kept.map((entry) => entry.card);
+}
+
+/** The codes of the cards the query finds by their English name while the card text is Spanish (their rows say it). */
+export function englishNameCodes<T extends SearchRow & { code: string }>(cards: readonly T[], query: string, spanish: (() => SpanishWords) | null): ReadonlySet<string> {
+  const terms = searchTerms(query);
+  const words = terms.length > 0 ? spanish?.() : undefined;
+  if (!words) return new Set();
+  return new Set(cards.filter((card) => matchedByEnglishName(searchIndexOf(card, spanishRow(words, card.code)), terms)).map((card) => card.code));
 }
 
 /**

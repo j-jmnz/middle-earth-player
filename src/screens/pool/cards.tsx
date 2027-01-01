@@ -83,6 +83,7 @@ export const PoolCardRow = memo(function PoolCardRow({
   side = false,
   stat = null,
   statKey = "name",
+  englishName = false,
 }: {
   item: PoolRowCard;
   adding: boolean;
@@ -101,6 +102,8 @@ export const PoolCardRow = memo(function PoolCardRow({
   lookup: TitleLookup;
   onOpen: (code: string) => void;
   onPreview: (code: string, name: string, source: PictureSource | null) => void;
+  // The search found the card by its English name, not by the one shown.
+  englishName?: boolean;
 }) {
   const picture = useCardPreview(item.code, item.imagesrc);
   const s = useUiScale();
@@ -108,12 +111,15 @@ export const PoolCardRow = memo(function PoolCardRow({
   const card = { code: item.code, name: item.name, typeCode: item.typeCode, deckLimit: item.deckLimit };
   // The name shown; `item.name` stays what the draft, the preview and the search are handed.
   const name = useShownName()(item.code, item.name);
+  const detail = rowDetail(poolDetail(item, w), sideRefusedNote(side, item.typeCode, w), loss, unowned, stat, statKey, item.origin != null, w);
   return (
     <ListRow
       testID={`card-${item.code}`}
       label={name}
       labelProps={printedName(name, item.name)}
-      detail={rowDetail(poolDetail(item, w), sideRefusedNote(side, item.typeCode, w), loss, unowned, stat, statKey, item.origin != null, w)}
+      // A row the search found by the English name says it first, on a line that does not wrap.
+      detail={englishName ? `${item.name} · ${detail}` : detail}
+      detailLines={englishName ? 1 : undefined}
       detailIcons={<RowIcons sphere={item.sphereCode} />}
       leading={
         <View style={unowned ? { opacity: UNOWNED_OPACITY } : undefined}>

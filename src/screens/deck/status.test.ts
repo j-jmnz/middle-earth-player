@@ -1,6 +1,7 @@
 import { describe, expect, it, vi } from "vitest";
 
 import type { DeckSaveCard } from "../../catalog/deck-save";
+import { shownNameOf } from "../../play/cards/spanish/card-names.ts";
 import { deckButtonCount, deckNote, fanMadeLine, copyDeckName, costCurve, deckCardCount, deckContentsPhrase, deckCountLine, deckLootRule, deckReadiness, sideDeckNote, deckShortLine, deckSizeLine, deckSections, newDeckName, savedDeckName, shortToShow, sphereSplit, startingThreat } from "./status.ts";
 
 function fact(name: string, typeCode: string, deckLimit: number | null = 3): DeckSaveCard {
@@ -21,6 +22,15 @@ describe("deckReadiness", () => {
     const deck = { name: "x", heroes: ["frodo", "h1"], cards: allies };
     expect(deckReadiness(deck, faces, false)).toEqual({ ready: false, text: "Frodo Baggins: Fellowship heroes only in a saga" });
     expect(deckReadiness(deck, faces).ready).toBe(true);
+  });
+
+  it("names the card the refusal is about when two share a title", () => {
+    const faces = new Map(facts);
+    faces.set("c1", fact("The Burglar's Turn", "contract", 1));
+    faces.set("c2", fact("The Burglar's Turn", "contract", 1));
+    const shown = shownNameOf(new Map([["c1", "Primero"], ["c2", "Segundo"]]));
+    const deck = { name: "x", heroes: ["h1"], cards: [...allies, { code: "c2", count: 2 }] };
+    expect(deckReadiness(deck, faces, true, undefined, undefined, shown)).toEqual({ ready: false, text: "Segundo: At most one contract." });
   });
 
   it("is ready with a hero and fifty cards", () => {

@@ -1,6 +1,7 @@
 // What the briefing's Deal bar says (docs/design-system.md, Briefing). The validator's sentences are worded for the rules, with a card's
 // collector code; the bar shows them without codes, and words the missing Ring-bearer as the seat that needs one rather than
 // naming the first hero. Pure, so a test reads it.
+import { shownNameOf, type ShownName } from "../../play/cards/spanish/card-names.ts";
 import type { Problem } from "../../campaign/briefing";
 import { COUNSEL } from "../../play/words/scenarios/aflame";
 import { ruleSource } from "../rules/glossary";
@@ -57,20 +58,22 @@ export function gainLine(text: string | null | undefined): string | null {
 /**
  * What a campaign card's Setup choice says at the briefing: the sentence under "Seat N chooses" and the line the Deal bar gives while the choice
  * is unanswered. The Oath's choice (41050:A:2) is of Adaptation boons, which join the Campaign Pool; any other choice is a card.
+ * `nameOf` gives the English name, which the choice is told by; `shown` what the words call the card.
  */
-export function needWords(seat: number, options: readonly string[], traitsOf: (code: string) => readonly string[], nameOf?: (code: string) => string, w: Words = wordsNow()): { intro: string | null; waiting: string; cardWord: string } {
+export function needWords(seat: number, options: readonly string[], traitsOf: (code: string) => readonly string[], nameOf?: (code: string) => string, w: Words = wordsNow(), shown: ShownName = shownNameOf(null)): { intro: string | null; waiting: string; cardWord: string } {
   const codes = options.filter((option) => option !== "skip").map((option) => option.split(">")[0] ?? "");
   // One card for a hero of the seat: a pool card whose Setup attaches it to a hero (pool-cards/boon-choices.ts), its sentence the checklist's note.
   const [only] = codes;
   if (only != null && codes.every((code) => code === only) && options.every((option) => option.includes(">"))) {
-    return { intro: null, waiting: w.needHeroFor({ card: nameOf ? nameOf(only) : w.needTheCard, seat: seat + 1 }), cardWord: w.needCardHeading };
+    return { intro: null, waiting: w.needHeroFor({ card: nameOf ? shown(only, nameOf(only)) : w.needTheCard, seat: seat + 1 }), cardWord: w.needCardHeading };
   }
   const adaptation = codes.length > 0 && codes.every((code) => traitsOf(code).includes("Adaptation"));
   // Raid on the Grey Havens (11182:A:2): each player may take one Galdor's Counsel into hand; it joins the Campaign Pool only if the scenario is won.
   const counsel = codes.length > 0 && nameOf != null && codes.every((code) => nameOf(code) === COUNSEL);
+  const card = counsel ? shown(codes[0] ?? "", COUNSEL) : COUNSEL;
   return {
-    intro: adaptation ? w.needAdaptationIntro : counsel ? w.needCounselIntro({ card: COUNSEL }) : null,
-    waiting: adaptation ? w.needWaitingAdaptation({ seat: seat + 1 }) : counsel ? w.needWaitingCounsel({ card: COUNSEL, seat: seat + 1 }) : w.needWaitingCard({ seat: seat + 1 }),
+    intro: adaptation ? w.needAdaptationIntro : counsel ? w.needCounselIntro({ card }) : null,
+    waiting: adaptation ? w.needWaitingAdaptation({ seat: seat + 1 }) : counsel ? w.needWaitingCounsel({ card, seat: seat + 1 }) : w.needWaitingCard({ seat: seat + 1 }),
     // The heading over the cards when the choice is of a card for a hero.
     cardWord: adaptation ? w.needBoonHeading : w.needCardHeading,
   };

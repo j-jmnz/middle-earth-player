@@ -1,13 +1,14 @@
 // The hero list a campaign briefing opens for a seat (docs/design-system.md, Briefing): a fallen hero's place, or a trade of a living hero, filled
 // for this campaign only. The choice is a hero swap in the save's log (src/campaign/heroes/hero-swaps.ts); the saved deck is never changed, and the
 // briefing's checklist counts the change and its +1 penalty (ltp.fellowship-of-heroes).
-import { useShownName, useSpanishNames, useSpanishSearch } from "../../play/cards/spanish/card-names";
+import { printedName, useShownName, useSpanishNames, useSpanishSearch } from "../../play/cards/spanish/card-names";
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { useDeferredValue, useRef, useState } from "react";
 import { View } from "react-native";
 
-import { swapBar, withSwap } from "../../campaign/heroes/hero-swaps";
+import { withSwap } from "../../campaign/heroes/hero-swaps";
+import { heroBar } from "./hero-bars";
 import { unownedCodes } from "../../catalog/collection";
 import { useReduceMotion } from "../../ui/motion-run";
 import { Text } from "../../ui/text";
@@ -25,7 +26,7 @@ import { textSize } from "../../ui/ui-scale";
 import { PAGE_INSET } from "../../ui/size-class";
 import { useSizeClass } from "../../ui/use-size-class";
 import { poolOf, type PoolEntry } from "../pool/cache";
-import { matchCard, searchIndexOf, searchTerms } from "../pool/card-search";
+import { matchCard, searchIndexOf, searchTerms, spanishRow } from "../pool/card-search";
 import { inShownOrder } from "../pool/filter";
 import { HeroPainting } from "./card-thumb";
 import { HeroRow } from "./hero-row";
@@ -85,6 +86,7 @@ export function HeroChoice({
   const reduceMotion = useReduceMotion();
   const replaced = out ?? traded;
   const tradable = party.filter((code) => !fallen.includes(code));
+  // What is drawn and said. The trade's rules compare English titles (hero-bars.ts).
   const nameOf = (code: string): string => shownName(code, byCode.get(code)?.name ?? code);
   const faceOf = (code: string) => byCode.get(code) ?? { code, name: code, sphereCode: null, sphereName: null, imagesrc: null };
   const detailOf = (code: string): string => {
@@ -97,8 +99,8 @@ export function HeroChoice({
   // The heroes that can be chosen first, then the ones that cannot, each in name order.
   const matched: Shown[] = heroes
     .filter((hero) => !(owned && collectionSet && unowned.has(hero.code)))
-    .filter((hero) => terms.length === 0 || matchCard(searchIndexOf(hero, words?.get(hero.code)), terms) != null)
-    .map((hero) => ({ hero, bar: replaced ? swapBar(hero, { out: replaced, parties, seat, fallen, nameOf }) : null }));
+    .filter((hero) => terms.length === 0 || matchCard(searchIndexOf(hero, spanishRow(words, hero.code)), terms) != null)
+    .map((hero) => ({ hero, bar: replaced ? heroBar(hero, byCode, { out: replaced, parties, seat, fallen }) : null }));
   const shown = [...matched.filter((item) => item.bar == null), ...matched.filter((item) => item.bar != null)];
   const back = () => goBack(router, scenarioId ? { pathname: "/briefing/[saveId]/[scenarioId]", params: { saveId, scenarioId } } : { pathname: "/path/[saveId]", params: { saveId } });
   const openCard = (code: string) => router.push({ pathname: "/card/[code]", params: { code } });
@@ -163,7 +165,7 @@ export function HeroChoice({
                         </View>
                       ) : null}
                     </View>
-                    <Text verbatim className="min-w-0 flex-1 font-display text-body text-bone" numberOfLines={2}>
+                    <Text {...printedName(nameOf(code), byCode.get(code)?.name ?? code)} className="min-w-0 flex-1 font-display text-body text-bone" numberOfLines={2}>
                       {nameOf(code)}
                     </Text>
                   </RadioTile>
@@ -175,7 +177,7 @@ export function HeroChoice({
               <RadioTile key={code} selected={traded === code} testID={`hero-trade-out-${code}`} label={`${nameOf(code)}, ${detailOf(code)}`} onPress={() => setTraded(code)} className="min-h-14 flex-row items-center gap-3 px-3 py-2">
                 <HeroPainting face={faceOf(code)} />
                 <View className="min-w-0 flex-1">
-                  <Text verbatim className="font-display text-heading text-bone">{nameOf(code)}</Text>
+                  <Text {...printedName(nameOf(code), byCode.get(code)?.name ?? code)} className="font-display text-heading text-bone">{nameOf(code)}</Text>
                   <Text className="text-label text-muted">{detailOf(code)}</Text>
                 </View>
                 {traded === code ? <Text className="text-label font-semibold text-accent">{w.selectedMark}</Text> : null}

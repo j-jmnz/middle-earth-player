@@ -17,6 +17,9 @@ export function cardLine(card: CardWords): string {
   return `${word(card.type)} · ${sphere}`;
 }
 
+// English keeps its order by code units, then code.
+const byCodeUnits = (a: DeckRow, b: DeckRow): number => (a.name < b.name ? -1 : a.name > b.name ? 1 : a.code < b.code ? -1 : 1);
+
 /** The sheet's two lists: the heroes in the order the face gives them, and the deck's cards by name (then code). A code the world does not know shows as its code. */
 export function deckRows(face: Face, cardOf: (code: string) => CardWords | undefined, names: SpanishNames | null = null): { heroes: DeckRow[]; deck: DeckRow[]; count: number } {
   const row = (code: string, copies: number): DeckRow => {
@@ -24,6 +27,6 @@ export function deckRows(face: Face, cardOf: (code: string) => CardWords | undef
     const name = card?.name ?? code;
     return { code, name, ...(names ? { shownName: names.get(code) ?? name } : {}), line: card ? cardLine(card) : "", copies };
   };
-  const deck = (face.cards ?? []).map(([code, copies]) => row(code, copies)).sort(byShownName);
+  const deck = (face.cards ?? []).map(([code, copies]) => row(code, copies)).sort(names ? byShownName : byCodeUnits);
   return { heroes: face.heroes.map((code) => row(code, 1)), deck, count: deck.reduce((sum, one) => sum + one.copies, 0) };
 }

@@ -18,7 +18,7 @@ import { cardsWord } from "../groups/card-group";
 import { addingView, browseView } from "./view";
 import { PoolCardCell, PoolCardRow, type PoolRowCard } from "./cards";
 import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns, recyclePool } from "./grid";
-import { applyTypeRequest, emptyPoolFilter, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, packsPick, poolCountLine, typeChoices, typeRequestWords, type PoolFilter } from "./filter";
+import { applyTypeRequest, emptyPoolFilter, englishNameCodes, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, packsPick, poolCountLine, typeChoices, typeRequestWords, type PoolFilter } from "./filter";
 import { useSourcedPool, usePoolSources } from "./source";
 import { useSpanishSearch } from "../../play/cards/spanish/card-names";
 import { unownedCodes } from "../../catalog/collection";
@@ -241,6 +241,7 @@ export function CardPoolBody({
   }, [pointer, visible]);
   useEffect(() => () => pointer?.dismiss(), [pointer]);
   const allyNotes = motkOn ? motkNotes : null;
+  const byEnglish = useMemo(() => englishNameCodes(visible, query, spanish), [visible, query, spanish]);
   const unownedShown = useMemo(() => (applied.owned || !collectionSet ? 0 : visible.filter((card) => unowned.has(card.code)).length), [applied.owned, collectionSet, visible, unowned]);
   const types = useMemo(() => (!adding && motkRows.length > 0 ? [...typeChoices(rows), MOTK_CHOICE] : typeChoices(rows)), [adding, motkRows, rows]);
   const list = useRef<FlashListRef<PoolRowCard>>(null);
@@ -271,7 +272,7 @@ export function CardPoolBody({
       // While sorted by a stat, each card shows its number for it.
       const stat = sortedStat(item, sort);
       if (!grid) {
-        return <PoolCardRow item={item} adding={stepper} side={side} loss={loss} unowned={out} count={count} full={full} lookup={lookup} onOpen={openCard} onPreview={previewCard} stat={stat} statKey={sort.key} />;
+        return <PoolCardRow item={item} adding={stepper} side={side} loss={loss} unowned={out} count={count} full={full} lookup={lookup} onOpen={openCard} onPreview={previewCard} stat={stat} statKey={sort.key} englishName={byEnglish.has(item.code)} />;
       }
       return (
         <PoolCardCell
@@ -294,7 +295,7 @@ export function CardPoolBody({
         />
       );
     },
-    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, marked, draft, target, lookup, openCard, previewCard, selected, pointer, sort, w],
+    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, marked, draft, target, lookup, openCard, previewCard, selected, pointer, sort, w, byEnglish],
   );
 
   function openSheet(): void {

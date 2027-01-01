@@ -179,9 +179,10 @@ export default function Briefing() {
     );
   }
 
-  const nameOf = (code: string) => shownName(code, world.cards.get(code)?.name ?? code);
+  const englishOf = (code: string) => world.cards.get(code)?.name ?? code;
+  const nameOf = (code: string) => shownName(code, englishOf(code));
   const faceOf = (code: string) => heroFace(briefingDecks.faces, code, world.cards.get(code)?.name ?? code);
-  const asked = result.needs ? needWords(result.needs.seat, result.needs.options, (code) => world.cards.get(code)?.traits ?? [], nameOf, w) : null;
+  const asked = result.needs ? needWords(result.needs.seat, result.needs.options, (code) => world.cards.get(code)?.traits ?? [], englishOf, w, shownName) : null;
   // What the choice is, when the options alone do not say (a search of the encounter deck for cards the log's line removes).
   const intro = asked?.intro ?? result.needs?.note ?? null;
   const completed = save.log.completed.includes(scenario.id);
@@ -346,6 +347,7 @@ export default function Briefing() {
             {...(result.needs.words ? { words: result.needs.words } : {})}
             {...(asked ? { cardWord: asked.cardWord } : {})}
             nameOf={nameOf}
+            englishOf={englishOf}
             faceOf={faceOf}
             onChoose={(option, label) => {
               const seat = result.needs?.seat ?? 0;

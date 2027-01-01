@@ -54,6 +54,14 @@ describe("campaign choice words (41050:A:2)", () => {
     expect(needWords(0, ["41047>02116", "41047>01001"], adaptation, nameOf)).toEqual({ intro: null, waiting: "Choose the hero for The Secret of Leadership for seat 1 above.", cardWord: "Card" });
   });
 
+  it("tells a Counsel by its English name and says the name shown", () => {
+    const english = () => "Galdor's Counsel";
+    const words = needWords(0, ["11182", "skip"], adaptation, english, undefined, () => "Consejo de Galdor");
+    expect(words.intro).toContain("Consejo de Galdor");
+    expect(words.waiting).toContain("Consejo de Galdor");
+    expect(needWords(0, ["41047>02116"], adaptation, () => "The Secret of Leadership", undefined, () => "El secreto del Liderazgo").waiting).toContain("El secreto del Liderazgo");
+  });
+
   it("says a card for any other choice and adds no explanation", () => {
     expect(needWords(0, ["02001", "skip"], adaptation)).toEqual({ intro: null, waiting: "Choose a card for seat 1 above.", cardWord: "Card" });
   });

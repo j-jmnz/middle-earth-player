@@ -16,6 +16,7 @@ export function SplitListRow({
   label,
   labelProps,
   detail,
+  detailLines,
   onPress,
   onLongPress,
   longPressLabel,
@@ -28,6 +29,7 @@ export function SplitListRow({
   label: string;
   labelProps?: object;
   detail?: string;
+  detailLines?: number;
   onLongPress?: () => void;
   longPressLabel: string;
   detailIcons?: ReactNode;
@@ -66,7 +68,7 @@ export function SplitListRow({
             {detail ? (
               <View className="mt-0.5 flex-row items-center gap-1.5">
                 {detailIcons}
-                <Text className="shrink text-label text-muted">{detail}</Text>
+                <Text className="shrink text-label text-muted" numberOfLines={detailLines}>{detail}</Text>
               </View>
             ) : null}
           </View>

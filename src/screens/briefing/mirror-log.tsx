@@ -1,6 +1,5 @@
 // The Mirror log on a seat's briefing (alep.the-mirror-of-galadriel-earning-a-boon, docs/design-system.md, Briefing): the boons the player has earned against each Villain, one count for each boon. A game of the app adds what it earns; a game played
 // elsewhere is told here. The seat keeps a log for each Villain objective (BriefingSeat `mirrorLog`); a count of 0 keeps nothing.
-import { useSpanishNames } from "../../play/cards/spanish/card-names";
 import { useState } from "react";
 import { Pressable, View } from "react-native";
 
@@ -88,9 +87,6 @@ export function MirrorLog({ index, choice, nameOf }: { index: number; choice: Mi
     setTouched(new Set());
   };
   const total = mirrorTotal(logs, villain);
-  // The short names the chips use are English; with Spanish card text a chip takes the card's whole Spanish name.
-  const spanish = useSpanishNames();
-  const villainName = (code: string): string => (spanish ? nameOf(code) : (MIRROR_VILLAIN_NAMES[code] ?? nameOf(code)));
   return (
     <View testID={`briefing-mirror-${index}`} className="mt-4">
       <View className="flex-row items-center gap-2">
@@ -107,7 +103,7 @@ export function MirrorLog({ index, choice, nameOf }: { index: number; choice: Mi
       ) : null}
       <View className="mt-2 flex-row flex-wrap gap-2">
         {MIRROR_VILLAINS.map((code) => (
-          <ToggleChip key={code} testID={`briefing-mirror-villain-${index}-${code}`} label={`${villainName(code)} · ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} accessibilityLabel={`${villainName(code)}, ${nameOf(code)}, ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} selected={villain === code} onPress={() => pickVillain(code)} />
+          <ToggleChip key={code} testID={`briefing-mirror-villain-${index}-${code}`} label={`${MIRROR_VILLAIN_NAMES[code] ?? nameOf(code)} · ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} accessibilityLabel={`${MIRROR_VILLAIN_NAMES[code] ?? nameOf(code)}, ${nameOf(code)}, ${w.mirrorLogCount({ count: mirrorTotal(logs, code) })}`} selected={villain === code} onPress={() => pickVillain(code)} />
         ))}
       </View>
       {total === 0 ? (

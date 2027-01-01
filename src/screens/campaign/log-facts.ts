@@ -52,3 +52,8 @@ export function seatLines(lists: readonly (readonly string[])[], seatCount: numb
 export function poolKindLines(pool: readonly { code: string; attachedTo?: string | null; seat?: number | null }[], isKind: (code: string) => boolean, usedOnce: readonly string[], seatCount: number, nameOf: (code: string) => string, w: Words = wordsNow()): Line[] {
   return pool.filter((card) => isKind(card.code)).map((card) => [{ text: seatCount > 1 && card.attachedTo && card.seat != null ? w.logPlayerPrefix({ seat: card.seat + 1 }) : "" }, ...poolCardLine(card, usedOnce, nameOf, w)]);
 }
+
+/** The Dream-chaser's marked cards, each with its boxes. A row is a line of the printed log sheet, so it keeps its English words ("Dream-chaser (location)") whatever language the card names are shown in. */
+export function markedLines(rows: readonly { code: string; name: string; boxes: string }[]): Line[] {
+  return rows.map((row) => [{ text: row.name, code: row.code }, { text: ` ${row.boxes}` }]);
+}

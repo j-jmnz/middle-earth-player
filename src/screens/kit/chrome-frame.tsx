@@ -145,6 +145,7 @@ export function ListRow({
   label,
   labelProps,
   detail,
+  detailLines,
   onPress,
   onLongPress,
   longPressLabel,
@@ -163,6 +164,8 @@ export function ListRow({
   // The props of a label that is printed words (a card's name: printedName, play/cards/spanish/card-names.ts).
   labelProps?: object;
   detail?: string;
+  // The lines the detail is held to; left out, it wraps.
+  detailLines?: number;
   // A long press on a card row shows the card large (src/play/cards/card-preview.tsx).
   onLongPress?: () => void;
   // What a screen reader's actions menu calls the long press (docs/design-system.md, Screen reader).
@@ -188,7 +191,7 @@ export function ListRow({
   const s = useUiScale();
   const w = useWords();
   // A trailing control of its own (a stepper) is a sibling of the row's press, never inside it.
-  if (trailing != null) return <SplitListRow label={label} labelProps={labelProps} detail={detail} onPress={onPress} onLongPress={onLongPress} longPressLabel={longPressLabel ?? w.a11yShowCard} testID={testID} leading={leading} trailing={trailing} detailIcons={detailIcons} selected={selected} />;
+  if (trailing != null) return <SplitListRow label={label} labelProps={labelProps} detail={detail} detailLines={detailLines} onPress={onPress} onLongPress={onLongPress} longPressLabel={longPressLabel ?? w.a11yShowCard} testID={testID} leading={leading} trailing={trailing} detailIcons={detailIcons} selected={selected} />;
   return (
     <Pressable
       testID={testID}
@@ -213,7 +216,7 @@ export function ListRow({
             {detail ? (
               <View className={`${dense ? "" : "mt-0.5 "}flex-row items-center gap-1.5`}>
                 {detailIcons}
-                <Text className="shrink text-label text-muted">{detail}</Text>
+                <Text className="shrink text-label text-muted" numberOfLines={detailLines}>{detail}</Text>
               </View>
             ) : null}
           </View>

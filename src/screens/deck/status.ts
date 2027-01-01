@@ -102,8 +102,9 @@ export function deckReadiness(deck: DeckContent, faces: ReadonlyMap<string, Deck
   }
   if (refusal.rule === "At least one hero.") return { ready: false, text: w.dkNeedsHero };
   // A rule that names a card names it by the name the screens show.
-  const named = refusal.cardName === undefined ? undefined : [...faces].find(([, face]) => face.name === refusal.cardName)?.[0];
-  return { ready: false, text: formatDeckRefusal(named === undefined ? refusal : { ...refusal, cardName: shown(named, refusal.cardName ?? "") }) };
+  // Two cards can share a name, so the refusal's code is read first.
+  const named = refusal.cardCode ?? [...faces].find(([, face]) => face.name === refusal.cardName)?.[0];
+  return { ready: false, text: formatDeckRefusal(named == null || refusal.cardName == null ? refusal : { ...refusal, cardName: shown(named, refusal.cardName) }) };
 }
 
 /** "3 heroes · 47 of 50 cards"; "3 heroes · 47 cards, As printed" for a deck with a size mark (deckSizeMark), so the spoken count says it too. */

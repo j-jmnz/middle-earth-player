@@ -10,12 +10,14 @@ import { temporaryCatalog } from "../../../../test/harness/temp-catalog.ts";
 import { cardNamesSource, shownNameNow, shownNameOf, spanishCompare, useShownName, useSpanishSearch } from "../../../play/cards/spanish/card-names.ts";
 import { tableSettings } from "../../../ui/table-settings.ts";
 import { sortedSide } from "../../deck/editor-cards.ts";
-import { addDraftCard, getDeckDraft, startNewDeck } from "../../deck/draft.ts";
+import { addDraftCard, announceDraftChange, getDeckDraft, startNewDeck } from "../../deck/draft.ts";
 import { deckExportText, exportFaces } from "../../deck/export-text.ts";
 import { emptyDeckListFilter, filterDecks } from "../../deck/list.ts";
-import { matchCard, searchIndexOf } from "../../pool/card-search.ts";
-import { inShownOrder, sortPool } from "../../pool/filter.ts";
+import { matchCard, searchIndexOf, spanishRow } from "../../pool/card-search.ts";
+import { englishNameCodes, inShownOrder, sortPool } from "../../pool/filter.ts";
 import { spanishNamesOf, spanishWordsOf } from "./card-names.ts";
+import { getToast } from "../../kit/toast.ts";
+import { clickWords } from "../../../ui/web/click-words.ts";
 
 const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
 const before = tableSettings.getState().settings;
@@ -61,6 +63,38 @@ describe("search", () => {
     const filter = { ...emptyDeckListFilter, query: "gimlí hijo" };
     expect(filterDecks(decks as never, filter, heroes as never, () => true, new Set(), new Map([["x", "Gimli hijo de Glóin"]]))).toHaveLength(1);
     expect(filterDecks(decks as never, filter, heroes as never, () => true)).toHaveLength(0);
+  });
+});
+
+describe("search by type, sphere and symbol", () => {
+  const row = { name: "Steward of Gondor", traits: "Title.", text: "Gain [willpower].", typeCode: "attachment", typeName: "Attachment", sphereName: "Leadership" };
+
+  it("takes the Spanish words with Spanish card text only", () => {
+    const es = searchIndexOf(row, { name: "Senescal de Gondor", traits: "Título.", text: "Añade [willpower]." });
+    for (const query of ["vinculada", "liderazgo", "voluntad", "leadership", "attachment", "willpower"]) expect(matchCard(es, query), query).not.toBeNull();
+    for (const query of ["vinculada", "liderazgo", "voluntad"]) expect(matchCard(searchIndexOf(row), query), query).toBeNull();
+    const heroRow = { name: "Gimli", traits: null, typeCode: "hero", typeName: "Hero", sphereName: "Lore" };
+    const bare = searchIndexOf(heroRow, spanishRow(new Map(), "x"));
+    for (const query of ["héroe", "saber"]) expect(matchCard(bare, query), query).not.toBeNull();
+    expect(spanishRow(undefined, "x")).toBeUndefined();
+  });
+
+  it("marks a row found by its English name alone", () => {
+    const words = new Map([["1", { name: "Senescal de Gondor", traits: null, text: null }]]);
+    const pool = [{ code: "1", name: "Steward of Gondor", traits: null }];
+    const codes = (query: string) => [...englishNameCodes(pool, query, () => words)];
+    expect(codes("steward")).toEqual(["1"]);
+    for (const query of ["senescal", "gondor", ""]) expect(codes(query), query).toEqual([]);
+    expect([...englishNameCodes(pool, "steward", null)]).toEqual([]);
+  });
+});
+
+describe("a card's name in a sentence", () => {
+  it("is not reworded on the web: a toast of the deck says its words are printed", () => {
+    // "Le Toca al Saqueador" (22024) holds the Spanish word the web turns into "Haz clic en".
+    expect(clickWords("Añadido Le Toca al Saqueador", "es")).not.toContain("Le Toca");
+    announceDraftChange({ ok: false, text: "Le Toca al Saqueador: x" });
+    expect(getToast()?.printed).toBe(true);
   });
 });
 
