@@ -291,7 +291,7 @@ Yes. When a finished playthrough holds cards for a new campaign, its setup offer
 <details>
 <summary>Where are my finished, archived or deleted games?</summary>
 
-History holds every playthrough and game with its runs: the result, rounds, threat, score and time played. It opens from the menu button on the Campaigns and Scenarios tabs, or from the side bar in a wide window. Tap Manage, or long-press a card, to archive, restore or delete it. A delete asks twice and can't be undone; your decks stay.
+History holds every playthrough, progression and game, with its runs: the result, rounds, threat, score and time played. It opens from the menu button on the Campaigns and Scenarios tabs, or from the side bar in a wide window. Tap Manage, or long-press a card, to archive, restore or delete it. A delete asks twice and can't be undone; your decks stay.
 
 </details>
 <details>

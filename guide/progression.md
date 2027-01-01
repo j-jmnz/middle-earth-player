@@ -42,8 +42,10 @@ A progression has its own deck list. On the Decks tab it is the list with the ri
 
 When you win the last quest of a step, the next step opens, and its new cards join your pool (with **Player cards by cycle**, a new cycle brings all its cards at once, and the steps inside it bring none). The result screen then shows **Add new cards to** with the name of your deck. Tap it to open the deck on the new cards, and go back to play the next quest.
 
-## Undo, delete and rename
+## Undo, rename, archive and delete
 
-Undo on the result screen takes the win back. The progression reads your finished games, so a win you take back is not counted. In the menu of the Release order screen you can rename a progression or delete it. Deleting it keeps your decks and your finished games.
+Undo on the result screen takes the win back. The progression reads your finished games, so a win you take back is not counted. In the menu of the Release order screen you can rename a progression, archive it or delete it. Deleting it keeps your decks and your finished games.
+
+Archiving takes a progression off the Campaigns tab and keeps everything in it. You can also archive one from the **⋯** button on its row under Other journeys. It waits in History, under Archived, where **Manage** lets you restore it or delete it.
 
 You can have more than one progression. Each is a journey on the Campaigns tab, and the briefing and the table menu name the one a game is for.

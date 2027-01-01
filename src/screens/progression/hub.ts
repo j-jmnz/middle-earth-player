@@ -3,7 +3,7 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { findProgressionPath } from "../../campaign/progression/paths";
-import type { Progression } from "../../campaign/progression/row";
+import { isArchived, type Progression } from "../../campaign/progression/row";
 import { listWonRuns, progressionGames, type ProgressionGames } from "./data";
 import { deckListsStore } from "../deck/deck-lists-store";
 import { readDeck } from "../deck/store";
@@ -37,4 +37,9 @@ export function readJourneys<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, progr
     const heroes = games.last?.heroes ?? (deck ? [deck.heroes] : []);
     return [{ progression, standing: standingOf(progress), games, heroes, at: games.at }];
   });
+}
+
+/** The journeys the hub and the briefing's note show: those of the progressions that are not archived. */
+export function readHubJourneys<TRun>(user: BaseSQLiteDatabase<"sync", TRun>, progressions: readonly Progression[]): Journey[] {
+  return readJourneys(user, progressions.filter((item) => !isArchived(item)));
 }

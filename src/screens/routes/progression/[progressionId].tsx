@@ -7,6 +7,7 @@ import { ScrollView, View } from "react-native";
 
 import { findProgressionPath } from "../../../campaign/progression/paths";
 import { choicesOf, reachOf } from "../../../campaign/progression/pool";
+import { isArchived } from "../../../campaign/progression/row";
 import { campaignOf } from "../../data/campaign-data";
 import { useDatabases } from "../../data/databases";
 import { progressionStore, useProgressions } from "../../data/progression-store";
@@ -27,8 +28,11 @@ import { poolOf } from "../../pool/cache";
 import { packsParam } from "../../pool/filter";
 import { AskInPlace } from "../../kit/ask-in-place";
 import { BodyText, Label, NavBar, PrimaryButton, Screen, Section } from "../../kit/chrome";
+import { useToast } from "../../kit/toast";
+import { ToastView } from "../../kit/toast-view";
 import { goBack } from "../../nav/go-back";
 import { routeCode } from "../../nav/route-code";
+import { useBottomInset } from "../../nav/use-bottom-inset";
 import { PAGE_INSET, capWidth } from "../../../ui/size-class";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useWords } from "../../../ui/words";
@@ -51,6 +55,8 @@ export default function ReleaseOrder() {
   const [deleting, setDeleting] = useState(false);
   const menu = useRunMenu();
   const closeMenu = menu.close;
+  const toast = useToast();
+  const bottom = useBottomInset();
   const pool = poolOf(catalog);
   const fanMade = useFanMadeOn();
   // A window with room (wide.ts) has two panes: the current step and the decks stay in view, the steps scroll beside them.
@@ -108,12 +114,7 @@ export default function ReleaseOrder() {
     setDeleting(false);
     goBack(router, "/");
   }
-  // Archive and Restore go back, as Delete does: the list the progression left or joined is there, with the toast and its Undo.
-  function putAway(): void {
-    if (progression) putAwayProgression(progression, w);
-    goBack(router, "/");
-  }
-  const archived = progression.archivedAt !== undefined;
+  const archived = isArchived(progression);
   const putAwayLabel = archived ? w.histRestore : w.histArchive;
 
   return (
@@ -137,7 +138,7 @@ export default function ReleaseOrder() {
                     anchor,
                     items: [
                       { testID: "progression-release-rename", label: w.progMenuRename, accessibilityLabel: `${w.progMenuRename}, ${progression.name}`, onPress: () => setRenaming(true) },
-                      { testID: archived ? "progression-release-restore" : "progression-release-archive", label: putAwayLabel, accessibilityLabel: `${putAwayLabel}, ${progression.name}`, ...(archived ? {} : { accessibilityHint: w.runArchiveHint }), onPress: putAway },
+                      { testID: archived ? "progression-release-restore" : "progression-release-archive", label: putAwayLabel, accessibilityLabel: `${putAwayLabel}, ${progression.name}`, ...(archived ? {} : { accessibilityHint: w.runArchiveHint }), onPress: () => putAwayProgression(progression, w) },
                       { testID: "progression-release-delete", label: w.progMenuDelete, accessibilityLabel: `${w.progMenuDelete}, ${progression.name}`, onPress: () => setDeleting(true) },
                     ],
                   })
@@ -180,6 +181,10 @@ export default function ReleaseOrder() {
               renderItem={({ item }) => (item.kind === "group" ? <Section title={w.progGroupTitle({ name: item.title, year: item.year })} className="mt-3" /> : item.kind === "decks" ? decksBlock : <StepCard row={item.row} actions={actions} />)}
             />
           </View>
+        </View>
+        {/* Archive and Restore stay here with their Undo: the screen Back leads to (a briefing) may draw no toast. The inset is the toast's own, so with none the list runs to the foot. */}
+        <View className="px-6" style={{ paddingBottom: toast ? bottom : 0 }}>
+          <ToastView />
         </View>
       </View>
       <RunMenu menu={menu} idPrefix="progression-release" />

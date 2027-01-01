@@ -101,18 +101,23 @@ export function removeProgression(list: readonly Progression[], id: string): rea
 
 /** The list with this progression archived at `now`: it leaves the Campaigns hub and waits in History. All else of it stays, so its Release order, decks and open game work as before. One already archived leaves the list as it was. */
 export function archiveProgression(list: readonly Progression[], id: string, now: number): readonly Progression[] {
-  if (!list.some((item) => item.id === id && item.archivedAt === undefined)) return list;
+  if (!list.some((item) => item.id === id && !isArchived(item))) return list;
   return list.map((item) => (item.id === id ? { ...item, archivedAt: now } : item));
 }
 
 /** The list with this progression back on the hub; one that is not archived leaves the list as it was. */
 export function restoreProgression(list: readonly Progression[], id: string): readonly Progression[] {
-  if (!list.some((item) => item.id === id && item.archivedAt !== undefined)) return list;
+  if (!list.some((item) => item.id === id && isArchived(item))) return list;
   return list.map((item) => {
     if (item.id !== id) return item;
     const { archivedAt: _archivedAt, ...rest } = item;
     return rest;
   });
+}
+
+/** Whether the player archived this progression: the hub leaves it out and History lists it under Archived. */
+export function isArchived(progression: Pick<Progression, "archivedAt">): boolean {
+  return progression.archivedAt !== undefined;
 }
 
 /** The progression with this id. */

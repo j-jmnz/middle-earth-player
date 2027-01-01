@@ -217,7 +217,8 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
       name: progression.name,
       described: progressionDescribed(journey, w),
       sentence: w.progDeleteAsk({ name: progression.name }),
-      archive: () => progressionStore.getState().archive(id),
+      // Undo of a Restore keeps the time it was archived at, as putAwayProgression does.
+      archive: () => progressionStore.getState().archive(id, progression.archivedAt),
       restore: () => progressionStore.getState().restore(id),
       remove: () => deleteProgression(progression),
     };

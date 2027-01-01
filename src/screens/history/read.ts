@@ -2,7 +2,7 @@
 // open and archived standalone games, and where each progression stands.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
-import type { Progression } from "../../campaign/progression/row";
+import { isArchived, type Progression } from "../../campaign/progression/row";
 import type { RunRecord } from "../../campaign/runs";
 import type { ListedStandalone } from "../../campaign/standalone";
 import { campaignOf } from "../data/campaign-data";
@@ -38,8 +38,8 @@ export function libraryJourneys(read: readonly Journey[], progressions: readonly
   });
   const putAwayAt = (item: LibraryJourney) => item.journey.progression.archivedAt ?? 0;
   return {
-    live: all.filter((item) => item.journey.progression.archivedAt === undefined).sort((a, b) => b.journey.at - a.journey.at),
-    archived: all.filter((item) => item.journey.progression.archivedAt !== undefined).sort((a, b) => putAwayAt(b) - putAwayAt(a)),
+    live: all.filter((item) => !isArchived(item.journey.progression)).sort((a, b) => b.journey.at - a.journey.at),
+    archived: all.filter((item) => isArchived(item.journey.progression)).sort((a, b) => putAwayAt(b) - putAwayAt(a)),
   };
 }
 
