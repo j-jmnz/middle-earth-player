@@ -301,6 +301,7 @@ A progression is how many players play the card game: every quest in the order i
 - **Fan-made steps** come after the official ones and only while a fan-made set is on in a collection (Data sources, Fan-made content).
 - **A quest is won at Easy or Normal**, with one seat or two. Easy is the way past a quest the player cannot win. Nightmare is offered only on a quest already won, since the Nightmare decks came out years after their quests. A progression's game has no Starting resources house rule: its briefing does not show the choice, and the game deals the number its difficulty prints.
 - **A progression can start at a later step**, chosen only when it is made. The earlier steps show as skipped, not as won. After the start, the only way forward is a win.
+- **A progression can be archived**, as a campaign can. It leaves the Campaigns hub and waits in History, where it can be restored as it was or deleted. Its Release order, its decks and its open game work while it is archived.
 - **Card text is the text the app has**, errata included. The mode sets which cards are in the pool, not which printing.
 - **The words.** The mode is Progression, never "progress". Its units are quest and step, and its screen is Release order. Scenario, campaign path and campaign log stay the campaign's words.
 

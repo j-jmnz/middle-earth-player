@@ -114,7 +114,7 @@ export default function CampaignList() {
 
   // Archive acts at once and can be taken back from the toast, as in History; the playthrough waits there, under Archived.
   function archive(save: ListedSave, name: string): void {
-    actWithUndo(`Archived ${name}`, () => archiveSave(user, save.id), () => restoreSave(user, save.id), refresh);
+    actWithUndo(w.histToastArchived({ name }), () => archiveSave(user, save.id), () => restoreSave(user, save.id), refresh);
   }
 
   const hero = heroEntry?.kind === "campaign" ? heroEntry.save : null;

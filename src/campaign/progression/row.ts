@@ -32,9 +32,11 @@ export type Progression = {
   skipped: readonly string[];
   // The id of its deck list (src/screens/deck/deck-lists.ts).
   deckList: string;
+  // When the player archived it (ms); absent while it is on the Campaigns hub.
+  archivedAt?: number;
 };
 
-const itemSchema = z.object({ id: z.string().min(1), name: z.string(), path: z.string().min(1), sagas: z.boolean(), cards: z.enum(CARDS_OPEN).default("pack"), start: z.string().min(1), skipped: z.array(z.string()), deckList: z.string() });
+const itemSchema = z.object({ id: z.string().min(1), name: z.string(), path: z.string().min(1), sagas: z.boolean(), cards: z.enum(CARDS_OPEN).default("pack"), start: z.string().min(1), skipped: z.array(z.string()), deckList: z.string(), archivedAt: z.number().optional().catch(undefined) });
 const rowSchema = z.object({ progressions: z.array(z.unknown()) });
 
 /** A name as the player typed it, trimmed and cut to the limit; null when nothing is left. */
@@ -42,6 +44,8 @@ export function cleanProgressionName(name: string): string | null {
   const trimmed = name.trim().replace(/\s+/g, " ").slice(0, PROGRESSION_NAME_MAX).trim();
   return trimmed.length > 0 ? trimmed : null;
 }
+
+const archivedMark = (at: number | undefined): { archivedAt?: number } => (at === undefined ? {} : { archivedAt: at });
 
 /** The saved row: each progression it can read, a duplicate id once, a blank name as "Progression". Each item is read on its own: one a build cannot read (a row from a newer build) is left out and does not take the others with it. */
 export function parseProgressions(value: unknown): readonly Progression[] {
@@ -54,13 +58,13 @@ export function parseProgressions(value: unknown): readonly Progression[] {
     const item = read.data;
     if (seen.has(item.id)) return [];
     seen.add(item.id);
-    return [{ id: item.id, name: cleanProgressionName(item.name) ?? PROGRESSION_NAME, path: item.path, sagas: item.sagas, cards: item.cards, start: item.start, skipped: [...new Set(item.skipped)], deckList: item.deckList }];
+    return [{ id: item.id, name: cleanProgressionName(item.name) ?? PROGRESSION_NAME, path: item.path, sagas: item.sagas, cards: item.cards, start: item.start, skipped: [...new Set(item.skipped)], deckList: item.deckList, ...archivedMark(item.archivedAt) }];
   });
 }
 
 /** The row to save. */
-export function progressionsRow(list: readonly Progression[]): { progressions: { id: string; name: string; path: string; sagas: boolean; cards: CardsOpen; start: string; skipped: string[]; deckList: string }[] } {
-  return { progressions: list.map((item) => ({ id: item.id, name: item.name, path: item.path, sagas: item.sagas, cards: item.cards, start: item.start, skipped: [...item.skipped], deckList: item.deckList })) };
+export function progressionsRow(list: readonly Progression[]): { progressions: { id: string; name: string; path: string; sagas: boolean; cards: CardsOpen; start: string; skipped: string[]; deckList: string; archivedAt?: number }[] } {
+  return { progressions: list.map((item) => ({ id: item.id, name: item.name, path: item.path, sagas: item.sagas, cards: item.cards, start: item.start, skipped: [...item.skipped], deckList: item.deckList, ...archivedMark(item.archivedAt) })) };
 }
 
 /** The name a new progression takes: "Progression", else "Progression 2" and so on, the first not in use. */
@@ -93,6 +97,22 @@ export function renameProgression(list: readonly Progression[], id: string, name
 /** The list without this progression. Its decks and its run records stay (the runs keep their tag, which no progression reads). */
 export function removeProgression(list: readonly Progression[], id: string): readonly Progression[] {
   return list.some((item) => item.id === id) ? list.filter((item) => item.id !== id) : list;
+}
+
+/** The list with this progression archived at `now`: it leaves the Campaigns hub and waits in History. All else of it stays, so its Release order, decks and open game work as before. One already archived leaves the list as it was. */
+export function archiveProgression(list: readonly Progression[], id: string, now: number): readonly Progression[] {
+  if (!list.some((item) => item.id === id && item.archivedAt === undefined)) return list;
+  return list.map((item) => (item.id === id ? { ...item, archivedAt: now } : item));
+}
+
+/** The list with this progression back on the hub; one that is not archived leaves the list as it was. */
+export function restoreProgression(list: readonly Progression[], id: string): readonly Progression[] {
+  if (!list.some((item) => item.id === id && item.archivedAt !== undefined)) return list;
+  return list.map((item) => {
+    if (item.id !== id) return item;
+    const { archivedAt: _archivedAt, ...rest } = item;
+    return rest;
+  });
 }
 
 /** The progression with this id. */

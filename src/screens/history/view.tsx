@@ -1,6 +1,6 @@
-// History (docs/design-system.md, History): the library of one kind, the playthroughs or the standalone games, each one card with the
-// runs it wrote. A switch picks the kind. In progress and Finished are open; Archived folds, folded until the player opens
-// it. A card opens what it is (a playthrough's path; a game's table, outcome or a new deal). Manage, in the bar (or a long press on
+// History (docs/design-system.md, History): the library of one kind, the playthroughs (with the progressions) or the standalone games,
+// each one card with the runs it wrote. A switch picks the kind. In progress and Finished are open; Archived folds, folded until the player opens
+// it. A card opens what it is (a playthrough's path; a progression's Release order; a game's table, outcome or a new deal). Manage, in the bar (or a long press on
 // a card), folds each card to its head and puts Archive or Restore and Delete in a band at its foot: Archive and Restore act at once
 // with Undo in a toast, Delete asks in place. The list is a FlashList of flat items (history/list.ts).
 import { FlashList, type FlashListRef } from "@shopify/flash-list";
@@ -19,9 +19,9 @@ import { useDatabases } from "../data/databases";
 import { FoldHeader, useFolds } from "../kit/fold-section";
 import { afterPaint } from "../nav/after-paint";
 import { goBack } from "../nav/go-back";
-import { deleteGameSentence, gameColumns, gameDestination, gameWords, saveWords, type CardState, type CardWords, type GameDestination } from "./entries";
+import { deleteGameSentence, gameColumns, gameDestination, gameWords, progressionDescribed, progressionWords, saveWords, type CardState, type CardWords, type GameDestination } from "./entries";
 import { libraryItems, type FoldedSection, type LibraryItem, type OpenSection } from "./list";
-import { EMPTY_LIBRARY, readLibrary, type Library, type LibrarySave } from "./read";
+import { EMPTY_LIBRARY, libraryJourneys, readLibrary, type Library, type LibraryJourney, type LibrarySave } from "./read";
 import { CardActions, HistoryCard } from "./rows";
 import { actWithUndo } from "./put-away";
 import { emptyWords } from "./words";
@@ -32,7 +32,8 @@ import { useSizeClass } from "../../ui/use-size-class";
 import { pathHref } from "../campaign/scenario-links";
 import { deleteSentence, describe, partyCodes } from "./save-line";
 import { archiveStandalone, deleteStandalone, restoreStandalone } from "../data/standalone-store";
-import { useProgressions } from "../data/progression-store";
+import { progressionStore, useProgressions } from "../data/progression-store";
+import { deleteProgression } from "../progression/put-away";
 import { gameLink } from "./game-link";
 import { gameCaption } from "./standalone-words";
 import { recordUnclosedRun } from "../session/table-session";
@@ -63,7 +64,7 @@ function sectionTitle(section: OpenSection | FoldedSection, w: Words): string {
 }
 
 
-type Item = LibraryItem<LibrarySave, ListedStandalone>;
+type Item = LibraryItem<LibrarySave, ListedStandalone, LibraryJourney>;
 
 // What a fold counts: playthroughs or games.
 const foldUnit = (kind: RunKind, w: Words): ((count: number) => string) => (kind === "campaign" ? (count) => w.histCountPlaythroughs({ count }) : (count) => w.histCountGames({ count }));
@@ -103,7 +104,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
   const listRef = useRef<FlashListRef<Item>>(null);
 
   const refresh = useCallback(() => {
-    setLibrary(readLibrary(user));
+    setLibrary(readLibrary(user, progressionStore.getState().progressions));
     setAsking(null);
   }, [user]);
   useFocusEffect(
@@ -122,11 +123,13 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
     ...runs.flatMap((run) => [...run.heroes.flat(), ...(run.reward ?? [])]),
     ...[...library.saves, ...library.archivedSaves].flatMap((ref) => partyCodes(ref.save)),
     ...[...library.games, ...library.archivedGames].flatMap((game) => game.loadout?.seats.flatMap((seat) => seat.heroes) ?? []),
+    ...library.journeys.flatMap((journey) => journey.heroes.flat()),
   ]);
   const nameOf = (code: string) => faces.get(code)?.name ?? code;
   // The name of the progression a game was dealt for, while the player has it: its card wears the mark and the name.
   const progressions = useProgressions();
   const progressionName = (id: string) => progressions.find((item) => item.id === id)?.name ?? null;
+  const journeys = libraryJourneys(library.journeys, progressions);
   // A fold is stored per kind, folded until the player opens it.
   const foldId = (section: FoldedSection) => `history-${kind}-${section}`;
   const items = libraryItems({
@@ -135,9 +138,12 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
     archivedSaves: library.archivedSaves,
     games: library.games,
     archivedGames: library.archivedGames,
+    journeys: journeys.live,
+    archivedJourneys: journeys.archived,
     runs,
     folded: (section) => folds.folded(foldId(section), true),
     finished: (ref) => ref.line.next.kind === "finished",
+    walked: ({ journey }) => journey.standing === null,
     playing: (game) => isOpenStatus(standaloneStatus(game)) && unsettledOutcome(game) == null,
   });
   // A feat's game is scrolled to once the library is read, marked for a moment (a still outline, so reduced motion needs nothing), named to a screen reader, and the route param is cleared so a later visit does not
@@ -165,7 +171,7 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
     const timer = setTimeout(() => setMarked(null), 2500);
     return () => clearTimeout(timer);
   }, [marked]);
-  const anyRef = kind === "campaign" ? library.saves.length + library.archivedSaves.length > 0 : library.games.length + library.archivedGames.length > 0;
+  const anyRef = kind === "campaign" ? library.saves.length + library.archivedSaves.length + journeys.live.length + journeys.archived.length > 0 : library.games.length + library.archivedGames.length > 0;
 
   const go = (href: Href) => () => router.push(href);
   const startManaging = () => {
@@ -204,6 +210,18 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
       deleteSave(user, ref.id);
     },
   });
+  const managedJourney = ({ id, journey }: LibraryJourney): Managed => {
+    const { progression } = journey;
+    return {
+      id,
+      name: progression.name,
+      described: progressionDescribed(journey, w),
+      sentence: w.progDeleteAsk({ name: progression.name }),
+      archive: () => progressionStore.getState().archive(id),
+      restore: () => progressionStore.getState().restore(id),
+      remove: () => deleteProgression(progression),
+    };
+  };
   const managedGame = (game: ListedStandalone): Managed => ({
     id: game.id,
     name: scenarioName(game.scenarioId),
@@ -301,6 +319,15 @@ export function HistoryView({ initial, reveal = null }: { initial: RunKind; reve
             <Marked on={marked === item.save.id}>
             {card(`entry-${item.save.id}`, item.archived ? "archived" : "live", saveWords(item.save, item.runs, item.started, item.archived, nameOf, w), item.runs, { onPress: go(pathHref(item.save.id)), verb: "", hint: w.histHintOpens }, actions(entry, item.archived))}
             </Marked>
+          </View>
+        );
+      }
+      case "progression": {
+        const { id } = item.journey;
+        const open: Href = { pathname: "/progression/[progressionId]", params: { progressionId: id } };
+        return (
+          <View className="pb-3">
+            {card(`entry-${id}`, item.archived ? "archived" : "live", progressionWords(item.journey.journey, item.archived, nameOf, w), [], { onPress: go(open), verb: "", hint: w.progOpensHint }, actions(managedJourney(item.journey), item.archived))}
           </View>
         );
       }

@@ -1,7 +1,9 @@
-// How History words each card (docs/design-system.md, History): a playthrough, a standalone game, as the title, lines, chip and the sentence a screen reader hears. Where a card leads is the view's. Pure.
+// How History words each card (docs/design-system.md, History): a playthrough, a progression, a standalone game, as the title, lines, chip and the sentence a screen reader hears. Where a card leads is the view's. Pure.
 import { causeWords, runEnded, type RunRecord } from "../../campaign/runs";
 import { isOpenStatus, standaloneStatus, unsettledOutcome, type ListedStandalone, type StandaloneStatus } from "../../campaign/standalone";
 import { BOXES, boxOf, publisherOfCampaign, scenarioName, scenarioOf } from "../data/campaign-data";
+import type { Journey } from "../progression/hub";
+import { journeySpoken } from "../progression/journeys";
 import type { LibrarySave } from "./read";
 import { heroesWords, playthroughWords, runDate, runDetail, runLabel } from "./words";
 import { describe, nextSummary, partySeats } from "./save-line";
@@ -111,6 +113,27 @@ export function saveWords(ref: LibrarySave, runs: readonly RunRecord[], started:
     spoken: [describe(worded, w), next, runsSpoken(runs, nameOf, w)].join(". "),
     firstSeat: seats[0] ?? [],
     seats,
+  };
+}
+
+/** A progression as a screen reader hears it and Delete names it: its kind, its name and how far it is ("Progression: Progression 2, step 4, 3 of 72 steps won"). */
+export function progressionDescribed({ progression, standing }: Pick<Journey, "progression" | "standing">, w: Words = wordsNow()): string {
+  return w.progHistorySpoken({ name: standing ? journeySpoken(progression.name, standing, w) : progression.name });
+}
+
+/** A progression: its name, the seats of its last game and the steps won, the heroes, and the quest it is at (or that every step is won). Its games are cards of their own, under Standalone. */
+export function progressionWords(journey: Journey, archived: boolean, nameOf: NameOf, w: Words = wordsNow()): CardWords {
+  const { progression, standing, games, heroes } = journey;
+  const progress = [games.last ? seatLabel(games.last.seats, w) : null, standing ? w.progStepsWon({ done: standing.done, total: standing.total }) : null].filter((part) => part != null).join(" · ");
+  const next = standing ? w.nextSummaryLine({ word: w.nextWordNext, name: scenarioName(standing.scenarioId) }) : w.progDone;
+  return {
+    title: progression.name,
+    lines: [...line(progress || null, "muted"), ...line(heroesWords(heroes, nameOf), "muted"), ...line(next, nextTone(archived))],
+    chip: null,
+    fanMade: false,
+    spoken: [progressionDescribed(journey, w), next].join(". "),
+    firstSeat: heroes[0] ?? [],
+    seats: heroes,
   };
 }
 

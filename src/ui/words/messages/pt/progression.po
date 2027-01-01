@@ -37,6 +37,10 @@ msgid "progDescribe"
 msgstr "{name}, passo {step}, {done} de {total} passos vencidos"
 
 #. js-lingui-explicit-id
+msgid "progStepsWon"
+msgstr "{done} de {total} passos vencidos"
+
+#. js-lingui-explicit-id
 msgid "progResumeLabel"
 msgstr "Retomar {quest}, {kind, select, true {progressão } other {}}{name}"
 

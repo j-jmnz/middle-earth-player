@@ -15,6 +15,7 @@ import { RunMenu, RunMoreButton, useRunMenu } from "../../campaign/run-menu";
 import { useFanMadeOn } from "../../progression/computed";
 import { cardsOfPacks, groupName, scenarioName } from "../../progression/names";
 import { playParams } from "../../progression/play-link";
+import { deleteProgression, putAwayProgression } from "../../progression/put-away";
 import { progressionProgress } from "../../progression/progress";
 import { releaseItems, type ReleaseItem, type StepRow } from "../../progression/release-rows";
 import { RenameSheet } from "../../progression/release-sheets";
@@ -103,13 +104,17 @@ export default function ReleaseOrder() {
     deckListsStore.getState().rename(progression?.deckList ?? "", name);
   }
   function remove(): void {
-    const list = progression?.deckList ?? "";
-    progressionStore.getState().remove(pid);
-    // The list goes and its decks stay, in no list.
-    deckListsStore.getState().remove(list);
+    if (progression) deleteProgression(progression);
     setDeleting(false);
     goBack(router, "/");
   }
+  // Archive and Restore go back, as Delete does: the list the progression left or joined is there, with the toast and its Undo.
+  function putAway(): void {
+    if (progression) putAwayProgression(progression, w);
+    goBack(router, "/");
+  }
+  const archived = progression.archivedAt !== undefined;
+  const putAwayLabel = archived ? w.histRestore : w.histArchive;
 
   return (
     <Screen scene="calm" testID="progression-release" inset={false}>
@@ -132,6 +137,7 @@ export default function ReleaseOrder() {
                     anchor,
                     items: [
                       { testID: "progression-release-rename", label: w.progMenuRename, accessibilityLabel: `${w.progMenuRename}, ${progression.name}`, onPress: () => setRenaming(true) },
+                      { testID: archived ? "progression-release-restore" : "progression-release-archive", label: putAwayLabel, accessibilityLabel: `${putAwayLabel}, ${progression.name}`, ...(archived ? {} : { accessibilityHint: w.runArchiveHint }), onPress: putAway },
                       { testID: "progression-release-delete", label: w.progMenuDelete, accessibilityLabel: `${w.progMenuDelete}, ${progression.name}`, onPress: () => setDeleting(true) },
                     ],
                   })
