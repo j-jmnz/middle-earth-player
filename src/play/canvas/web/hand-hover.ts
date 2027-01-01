@@ -4,7 +4,7 @@
 import type { CardSlot, Rect, TableLayout } from "../../layout/layout.ts";
 import { contains, hitSlot } from "../../layout/hits.ts";
 import { inHand } from "../../layout/slots.ts";
-import { SCRUB_SLOP } from "../hand-scrub.ts";
+import { HOLD_DRIFT } from "../hand-scrub.ts";
 
 // A lifted card keeps this far above the bottom edge and from the canvas's sides and top, rises at least `RISE` (so a hand that rests whole still shows the lift), and
 // keeps the pointer this far into the next card's slice. Medium's points; the layout's UI scale multiplies them.
@@ -138,8 +138,8 @@ export function onHandCard(hand: MouseHand, card: number, lifted: number, x: num
 const GRAB_X = [0.5, 0.3, 0.7, 0.15, 0.85];
 const GRAB_Y = [0.12, 0.2, 0.3, 0.45];
 
-/** How far below the grab point the drag's first move goes: the phone's drag starts counting from where it has gone past the slop (`SCRUB_SLOP`, 6 pt), so that point is on the card too. */
-export const GRAB_STEP = SCRUB_SLOP + 2;
+/** How far below the grab point the drag's first move goes: the phone's drag starts counting from where it has gone past the drift (`HOLD_DRIFT`, 10 pt), so that point is on the card too. */
+export const GRAB_STEP = HOLD_DRIFT + 2;
 
 /**
  * The point on the resting card `id` (the hand's layout, with the phone's own hit test) where a press, and the step of `GRAB_STEP` below it, pick that card, or null when no

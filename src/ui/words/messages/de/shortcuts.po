@@ -72,7 +72,7 @@ msgstr "Drückt die anderen Buttons des Docks, von links gezählt, zum Beispiel 
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
-msgstr "Hebt die Hand an und bewegt sich an ihren Karten entlang."
+msgstr "Hebt die Hand an und bewegt sich an ihren Karten entlang. Bei groß gezeigter Handkarte wird die nächste oder vorherige gezeigt."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.moveCard"

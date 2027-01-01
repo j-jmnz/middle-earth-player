@@ -1,6 +1,6 @@
 // The table canvas's gestures (docs/design-system-table.md, Gestures; phase 25), moved out of table-canvas.native.tsx with the hand
-// scrub. They race: a drag (a pan from 6 pt) plays a card, a tap picks, a long press (350 ms) previews a card on the table, and a
-// pan that activates after a 150 ms hold on the hand scrubs through it. A move before the 150 ms is a drag, so the drag-to-play path
+// scrub. They race: a drag (a pan from `dragMinDistance`) plays a card, a tap picks, a long press (350 ms) previews a card on the table, and a
+// pan that activates after a 150 ms hold on the hand scrubs through it. A longer move before the 150 ms is a drag, so the drag-to-play path
 // is never delayed; the scrub is a gesture of its own that fails at once for a press that is not on the hand. All of it runs on the
 // UI thread: the finger is read there, the canvas draws from the shared values, and only a change of the card under the finger
 // (for the selection tick, the preview at the release, and the pick-up on a forward push) crosses to JavaScript.
@@ -12,13 +12,14 @@
 // played is carried too, and let go it shakes and goes home. Any card of the player's own hand can be dragged along it to another place (hand-gap.native.ts): that orders the
 // hand, sends no intent, and gives way to a drop target under the finger.
 import { useCallback, useEffect, useLayoutEffect, useMemo } from "react";
+import { Platform } from "react-native";
 import { Gesture } from "react-native-gesture-handler";
 import { cancelAnimation, useDerivedValue, useSharedValue, withDelay, withSequence, withTiming, type SharedValue } from "react-native-reanimated";
 import { scheduleOnRN } from "react-native-worklets";
 
 import { finishMotions, type Hurry } from "../motion/card-motion.native.tsx";
 import { onRevealed, type RevealHit } from "../motion/reveal.ts";
-import { NO_SPREAD, pick, pushed, pushing, pushMove, SCRUB_HOLD_MS, SCRUB_SLOP, spreadLayout, startCard, startsScrub, type Push, type Spread } from "./hand-scrub.ts";
+import { dragMinDistance, HOLD_DRIFT, heldPick, NO_SPREAD, NOT_HELD, pushed, pushing, pushMove, SCRUB_HOLD_MS, slide, spreadLayout, startCard, startsScrub, type Held, type Push, type Spread } from "./hand-scrub.ts";
 import { useHandGap, type HandGap } from "./hand/hand-gap.native.ts";
 import type { HandRow } from "./hand/hand-row.ts";
 import { tickArmed } from "../../ui/haptics.ts";
@@ -106,6 +107,9 @@ export function useTableGestures({ layout, canvas, draggable, targets, asked, ro
   const { gap, lifted, over, landing, shut, onHand } = useHandGap(row, k);
   // Where the finger's current forward run started during the scrub.
   const push = useSharedValue<Push>({ x: 0, y: 0 });
+  // Where the finger came down, which names the card pressed (the finger has drifted by the time a drag or the hold starts), and the card the scrub holds.
+  const press = useSharedValue({ x: 0, y: 0 });
+  const held = useSharedValue<Held>(NOT_HELD);
   const dragging = useSharedValue(-1);
   const reportedAt = useSharedValue(0);
   const dx = useSharedValue(0);
@@ -305,10 +309,13 @@ export function useTableGestures({ layout, canvas, draggable, targets, asked, ro
 
   // Built once per set of callbacks, not on every render. The worklets read the shared values, never React state.
   const gesture = useMemo(() => {
-    const pan = Gesture.Pan()
-      .minDistance(6)
+    const dragAt = dragMinDistance(Platform.OS);
+    const drag = Gesture.Pan();
+    if (dragAt != null) drag.minDistance(dragAt);
+    const pan = drag
       // A new touch cancels a return still in progress: the card snaps home.
       .onBegin((event) => {
+        press.set({ x: event.x, y: event.y });
         cancelAnimation(dx);
         cancelAnimation(dy);
         cancelAnimation(lift);
@@ -326,7 +333,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, asked, ro
       })
       // The drag starts once the finger has moved; a tap never lifts a card. The card is the one under the first touch.
       .onStart((event) => {
-        const at = hitSlot(slots.get(), event.x - event.translationX, event.y - event.translationY);
+        const at = hitSlot(slots.get(), press.get().x, press.get().y);
         const slot = slots.get()[at];
         if (at < 0 || !slot || !lifts.get()[at] || swallow.get() || hurryStepping.get()) {
           dragging.set(-1);
@@ -359,10 +366,12 @@ export function useTableGestures({ layout, canvas, draggable, targets, asked, ro
       return true;
     };
 
-    const tap = Gesture.Tap().onEnd((event) => {
-      const slot = slots.get()[hitSlot(slots.get(), event.x, event.y)];
-      if (swallow.get() || onShown(event.x, event.y)) return;
-      const zone = hitZone(zones.get(), slot, event.x, event.y);
+    // A tap and a long press read the card that was pressed, as the drag and the scrub do.
+    const tap = Gesture.Tap().onEnd(() => {
+      const { x, y } = press.get();
+      const slot = slots.get()[hitSlot(slots.get(), x, y)];
+      if (swallow.get() || onShown(x, y)) return;
+      const zone = hitZone(zones.get(), slot, x, y);
       if (zone !== "") scheduleOnRN(onTap, zone);
       else if (slot) scheduleOnRN(onTap, slot.id);
       else if (onEmptyTap) scheduleOnRN(onEmptyTap);
@@ -372,10 +381,11 @@ export function useTableGestures({ layout, canvas, draggable, targets, asked, ro
     // scrub gets there first (150 ms), and its release opens the same preview.
     const hold = Gesture.LongPress()
       .minDuration(350)
-      .onStart((event) => {
-        const slot = slots.get()[hitSlot(slots.get(), event.x, event.y)];
-        if (swallow.get() || onShown(event.x, event.y)) return;
-        if (onHoldAt && holdsPlace(slot)) return void scheduleOnRN(onHoldAt, event.x, event.y);
+      .onStart(() => {
+        const { x, y } = press.get();
+        const slot = slots.get()[hitSlot(slots.get(), x, y)];
+        if (swallow.get() || onShown(x, y)) return;
+        if (onHoldAt && holdsPlace(slot)) return void scheduleOnRN(onHoldAt, x, y);
         if (!slot) return;
         if (slot.kind === "pile") scheduleOnRN(onTap, slot.id);
         // A facedown card of The Steward's Fear's underworld stack opens the location it lies under, as its tap does.
@@ -383,21 +393,23 @@ export function useTableGestures({ layout, canvas, draggable, targets, asked, ro
         else if (!slot.faceDown || slot.held || slot.dead) scheduleOnRN(onPreview, slot.id);
       });
 
-    // A press on the hand held still for 150 ms (a move of more than the slop before it fails this and is a drag) raises and
+    // A press on the hand held for 150 ms (a move past the platform's own limit before it fails this, and is a drag: `dragMinDistance`) raises and
     // spreads the hand; the finger then slides along it. A press anywhere else fails here at once, so the 350 ms press and the tap
     // are untouched. A scrub never starts for the touch that skipped a spotlight.
     const scrub = Gesture.Pan()
       .activateAfterLongPress(SCRUB_HOLD_MS)
-      .minDistance(SCRUB_SLOP)
+      .minDistance(HOLD_DRIFT)
       .maxPointers(1)
       .onTouchesDown((event, manager) => {
         const touch = event.allTouches[0];
-        if (!touch || hurryStepping.get() || !startsScrub(spreadNow.get(), slots.get(), touch.x, touch.y, hitSlot(slots.get(), touch.x, touch.y))) manager.fail();
+        if (!touch || hurryStepping.get() || !startsScrub(spreadNow.get(), slots.get(), touch.x, touch.y, hitSlot(slots.get(), touch.x, touch.y))) return void manager.fail();
+        press.set({ x: touch.x, y: touch.y });
       })
       .onStart((event) => {
         carrying.set(false);
-        const first = startCard(spreadNow.get(), slots.get(), event.x, event.y);
+        const first = startCard(spreadNow.get(), slots.get(), press.get().x, press.get().y);
         if (swallow.get() || first < 0) return;
+        held.set({ x: press.get().x, card: first, side: 0, peak: press.get().x });
         scrubbing.set(true);
         cancelAnimation(rise);
         cancelAnimation(apart);
@@ -445,7 +457,8 @@ export function useTableGestures({ layout, canvas, draggable, targets, asked, ro
         }
         // While a push is under way the lifted card stays lifted, though the finger drifts toward a neighbour.
         if (pushing(moved, event.x, event.y)) return;
-        const next = pick(now, event.x, event.y);
+        const next = heldPick(now, held.get(), event.x, event.y);
+        held.set(slide(now, held.get(), event.x));
         if (next === under) return;
         lifting(next);
         scheduleOnRN(onScrub, next, true);
@@ -459,7 +472,8 @@ export function useTableGestures({ layout, canvas, draggable, targets, asked, ro
         }
         if (!scrubbing.get()) return;
         const now = spreadNow.get();
-        const id = success ? now.ids[pick(now, event.x, event.y)] : undefined;
+        // Let go in the middle of a push, the card that is lifted opens.
+        const id = success ? now.ids[pushing(push.get(), event.x, event.y) ? index.get() : heldPick(now, held.get(), event.x, event.y)] : undefined;
         settle();
         if (id !== undefined) scheduleOnRN(onPreview, id);
       })
@@ -472,7 +486,7 @@ export function useTableGestures({ layout, canvas, draggable, targets, asked, ro
       });
 
     return Gesture.Race(pan, scrub, hold, tap);
-  }, [slots, lifts, drops, zones, lifted, over, spreadNow, push, carrying, grabX, grabY, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, revealed, swallow, live, settle, lifting, release, reportDrag, endReport, select, onTap, onEmptyTap, onPreview, onHoldAt, onScrub, onRest]);
+  }, [slots, lifts, drops, zones, lifted, over, spreadNow, push, carrying, grabX, grabY, press, held, dragging, dx, dy, lift, rise, apart, index, scrubbing, begun, k, liftTiming, riseTiming, apartTiming, hurryProgress, hurryStepping, hurryClear, revealed, swallow, live, settle, lifting, release, reportDrag, endReport, select, onTap, onEmptyTap, onPreview, onHoldAt, onScrub, onRest]);
 
   const scrub: Scrub = useMemo(() => ({ rise, apart, lift: scrubLift, index, left, drop, spread, gap }), [rise, apart, scrubLift, index, left, drop, spread, gap]);
   return { gesture, liftTransform, scrub };

@@ -253,6 +253,7 @@ export async function syncPictures(log: Log = createLog("pictures")): Promise<So
   const drive = await listDriveTree(JVZIJP_FOLDER, log);
   const listing = `${JSON.stringify(drive, null, 1)}\n`;
   writeFileSync(path.join(PICTURE_CACHE_DIR, "jvzijp.json"), listing);
+  // The folder's page as the URL marks the pin as a listing (isDriveListing).
   files.push({ path: "pictures/jvzijp.json", url: JVZIJP_SITE, sha256: sha256(listing), bytes: Buffer.byteLength(listing) });
   const jvzijp = jvzijpPictures(drive, packs);
   log.info(`JvZijp's Drive holds ${drive.length} files, ${jvzijp.length} of them card pictures`);

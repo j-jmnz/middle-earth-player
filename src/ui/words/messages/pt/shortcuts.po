@@ -70,7 +70,7 @@ msgstr "Aciona os outros botões da barra inferior, contando da esquerda, como P
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.arrows"
-msgstr "Levanta a mão e percorre as cartas dela."
+msgstr "Levanta a mão e percorre as cartas dela. Com uma carta da mão ampliada, mostra a seguinte ou a anterior."
 
 #. js-lingui-explicit-id
 msgid "shortcutDoes.moveCard"
