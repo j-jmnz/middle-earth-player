@@ -56,7 +56,7 @@ import { sailingReadout } from "./sea-readout.ts";
 import type { Sheet, SheetStat } from "../choice/sheet-types.ts";
 import { escapeNumbers } from "../choice/escape-notes.ts";
 import { choiceFor, type Choice } from "../choice/table-choice.ts";
-import { commitPicks, type CommitPicks } from "../choice/commit-picks.ts";
+import { commitPicks, type CommitPicks } from "../choice/commit/commit-picks.ts";
 import { progressReadout } from "./against-the-shadow/druadan.ts";
 import { huntWords } from "./fell-summer/sundown.ts";
 import { questStatNow, questStatWord, type QuestStat } from "../phases/quest-stat.ts";
@@ -265,7 +265,7 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
       return { kind: "hide", stats: [WILL(willpower)], result: data ? `Hide ${data.x}: against the threat discarded next` : null };
     }
     // The commit window and its list (List) count the characters picked in them. Every number and word below reads the table as the
-    // rules will once they are committed (choice/commit-picks.ts), so "while committed" effects count before the commit is sent.
+    // rules will once they are committed (choice/commit/commit-picks.ts), so "while committed" effects count before the commit is sent.
     const { game: after } = picks ?? commitPicks(game, ctx, sheet, held);
     // The acting seat quests against its own staging area once stages are separate.
     const seat = questSeat(after);

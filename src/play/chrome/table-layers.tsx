@@ -182,7 +182,7 @@ function DeckTopReading({ store, ctx, deck, seat, owner, names, nameOf, picture,
 }
 
 // The cards that make up the staging threat the quest meter draws (threat-sources.ts), each with the Threat it adds. `game` is the table
-// the meter reads: with the picks for the quest committed (choice/commit-picks.ts). A card the table hides the face of is not named.
+// the meter reads: with the picks for the quest committed (choice/commit/commit-picks.ts). A card the table hides the face of is not named.
 function ThreatSourceReading({ game, ctx, names, picture, onRead, onClose }: { game: ScenarioState; ctx: ReduceContext; names: SheetNames; picture: Pictures; onRead: (cardId: string) => void; onClose: () => void }) {
   const w = useWords();
   const read = threatSourcesOf(game, ctx);

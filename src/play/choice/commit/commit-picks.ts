@@ -3,18 +3,18 @@
 // The characters picked for the quest commit and the table as the rules will read it once they are committed
 // (rules/quest/commit-preview.ts). The table works this out once a change (use-table-choice.ts): the dock's readout and the meter, the
 // list of the staging threat and the rows of the commit list all read that one result. Pure, so a test reads it.
-import { committedPreview } from "../../rules/quest/commit-preview.ts";
-import { questStatOf } from "../../rules/quest/quest.ts";
-import { willpowerIgnored } from "../../rules/families/quest/conditions.ts";
-import { modifiedStat } from "../../rules/core/keywords.ts";
-import { viewOf } from "../../rules/families/breaking/areas.ts";
-import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
+import { committedPreview } from "../../../rules/quest/commit-preview.ts";
+import { questStatOf } from "../../../rules/quest/quest.ts";
+import { willpowerIgnored } from "../../../rules/families/quest/conditions.ts";
+import { modifiedStat } from "../../../rules/core/keywords.ts";
+import { viewOf } from "../../../rules/families/breaking/areas.ts";
+import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
 
-import { questStatWord } from "../phases/quest-stat.ts";
-import { questSeat } from "../store/selectors.ts";
-import { commitOptions } from "./commit-limit.ts";
-import { choiceFor, type Choice } from "./table-choice.ts";
-import type { Sheet, SheetOption } from "./sheet-types.ts";
+import { questStatWord } from "../../phases/quest-stat.ts";
+import { questSeat } from "../../store/selectors.ts";
+import { commitOptions } from "../commit-limit.ts";
+import { choiceFor, type Choice } from "../table-choice.ts";
+import type { Sheet, SheetOption } from "../sheet-types.ts";
 
 /** `game` is the table given when nothing is picked. */
 export type CommitPicks = { picked: readonly string[]; game: ScenarioState };

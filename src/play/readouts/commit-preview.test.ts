@@ -9,7 +9,7 @@ import { idOf, opened, send, start, tableFromLayout, type Layout } from "../../.
 import type { ScenarioState } from "../../rules/engine/reduce.ts";
 import { committedWillpower, stagingThreat } from "../../rules/quest/quest.ts";
 import { commitSheet } from "../choice/bar-sheets.ts";
-import { commitPicks, committedRows } from "../choice/commit-picks.ts";
+import { commitPicks, committedRows } from "../choice/commit/commit-picks.ts";
 import type { SheetNames } from "../choice/sheet-types.ts";
 import { questScaleOf, scaleLabel } from "./quest-scale.ts";
 import { readoutFor } from "./readout.ts";

@@ -5,7 +5,7 @@ import { useCallback, useEffect, useMemo, useState } from "react";
 import { useStore } from "zustand";
 
 import { actionsSheet, commitSheet, playSheet, windowSheet } from "./bar-sheets.ts";
-import { useCommitReadout } from "./use-commit-readout.ts";
+import { useCommitReadout } from "./commit/use-commit-readout.ts";
 import type { BeatStore } from "../store/beat-store.ts";
 import { tickSent } from "../../ui/haptics.ts";
 import { refusedFeedback } from "../../ui/sound/feedback.ts";

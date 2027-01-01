@@ -3,11 +3,11 @@
 // on that table.
 import { useMemo } from "react";
 
-import type { ReduceContext, ScenarioState } from "../../rules/engine/reduce.ts";
-import { readoutFor, type Readout } from "../readouts/readout.ts";
+import type { ReduceContext, ScenarioState } from "../../../rules/engine/reduce.ts";
+import { readoutFor, type Readout } from "../../readouts/readout.ts";
 import { commitPicks, committedRows } from "./commit-picks.ts";
-import type { Choice } from "./table-choice.ts";
-import type { Sheet, SheetNames } from "./sheet-types.ts";
+import type { Choice } from "../table-choice.ts";
+import type { Sheet, SheetNames } from "../sheet-types.ts";
 
 export type CommitReadout = { sheet: Sheet; committed: ScenarioState; readout: Readout | null };
 
