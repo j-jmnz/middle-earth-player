@@ -2,7 +2,7 @@ import { deflateRawSync } from "node:zlib";
 
 import { describe, expect, it } from "vitest";
 
-import { readZip } from "./zip.ts";
+import { readZip, zipEntries } from "./zip.ts";
 
 const u16 = (value: number) => [value & 255, (value >> 8) & 255];
 const u32 = (value: number) => [...u16(value & 0xffff), ...u16(value >>> 16)];
@@ -32,5 +32,29 @@ describe("reading a zip", () => {
 
   it("refuses bytes that are no zip", () => {
     expect(() => readZip(new Uint8Array(40))).toThrow("not a zip");
+  });
+
+  const text = (value: string) => new TextEncoder().encode(value);
+
+  it("unpacks an entry only when it is asked for, and never past the limit, whatever its directory claims", () => {
+    const zip = makeZip([["a.png", text("a".repeat(20))], ["b.png", text("b".repeat(4000))]]);
+    const entries = zipEntries(zip, 100);
+    expect(new TextDecoder().decode(entries[0]!.read())).toBe("a".repeat(20));
+    expect(() => entries[1]!.read()).toThrow(/b.png is 4000 bytes, over the limit of 100/);
+    // A directory that claims less than the data inflates to.
+    const lying = Uint8Array.from(zip);
+    const view = new DataView(lying.buffer);
+    let at = view.getUint32(lying.length - 22 + 16, true);
+    at += 46 + view.getUint16(at + 28, true);
+    view.setUint32(at + 24, 50, true);
+    expect(() => zipEntries(lying, 100)[1]!.read()).toThrow();
+  });
+
+  it("refuses two entries of one name, and an encrypted entry with its reason", () => {
+    expect(() => zipEntries(makeZip([["a.png", text("1")], ["a.png", text("2")]]))).toThrow(/two entries named a.png/);
+    const zip = makeZip([["a.png", text("1")]]);
+    const view = new DataView(zip.buffer);
+    view.setUint16(view.getUint32(zip.length - 22 + 16, true) + 8, 1, true);
+    expect(() => zipEntries(zip)[0]!.read()).toThrow(/a.png is encrypted/);
   });
 });

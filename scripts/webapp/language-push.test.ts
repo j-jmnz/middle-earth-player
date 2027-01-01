@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 
 import { sha256 } from "../data/sources/fetch.ts";
-import { checkedLanguageBody, languagePlan, manifestBody, manifestKey, parseManifest, pushes, pushLanguages, unprepared, unpreparedMessage } from "./language-push.ts";
+import { checkedLanguageBody, lostRows, rowCounts, languagePlan, manifestBody, manifestKey, parseManifest, pushes, pushLanguages, unprepared, unpreparedMessage } from "./language-push.ts";
 
 const body = new TextEncoder().encode("jpeg");
 const row = (key: string, sha: string) => ({ key, sha256: sha, size: body.length, width: 1, height: 1 });
@@ -67,22 +67,43 @@ describe("the push", () => {
     putManifest: (code: string, text: string) => void events.push(`manifest ${code} ${JSON.parse(text).length}`),
   });
 
-  it("writes each manifest after the last file", () => {
+  it("writes each manifest after the last file", async () => {
     const events: string[] = [];
-    expect(pushLanguages(lists, io(events))).toEqual({ stored: 3, present: 1 });
+    expect(await pushLanguages(lists, io(events))).toEqual({ stored: 3, present: 1 });
     expect(events.map((event) => event.split(" ")[0])).toEqual(["put", "put", "put", "manifest", "manifest"]);
     expect(events.slice(3)).toEqual(["manifest es 4", "manifest de 1"]);
   });
 
-  it("writes no manifest when a file failed to store", () => {
+  it("writes no manifest when a file failed to store", async () => {
     const events: string[] = [];
-    expect(() => pushLanguages(lists, io(events, `es/${"3".repeat(64)}`))).toThrow(/could not store/);
+    await expect(pushLanguages(lists, io(events, `es/${"3".repeat(64)}`))).rejects.toThrow(/could not store/);
     expect(events.some((event) => event.startsWith("manifest"))).toBe(false);
   });
 
-  it("writes no manifest for a language with no row", () => {
+  it("writes no manifest for a language with no row", async () => {
     const events: string[] = [];
-    pushLanguages({ es: [], de: rows.slice(0, 1) }, io(events));
+    await pushLanguages({ es: [], de: rows.slice(0, 1) }, io(events));
     expect(events.filter((event) => event.startsWith("manifest"))).toEqual(["manifest de 1"]);
+  });
+});
+
+describe("a manifest that would lose a row", () => {
+  it("names the rows the new list lacks, none for a changed or an added row or a first push", () => {
+    expect(lostRows(rows, [rows[0]!, { ...rows[1]!, sha256: "9".repeat(64) }])).toEqual(["01003", "01004"]);
+    expect(lostRows(rows, [...rows, row("040076", "4".repeat(64))])).toEqual([]);
+    expect(lostRows(null, rows)).toEqual([]);
+  });
+
+  it("counts the rows kept, changed and added against it", () => {
+    expect(rowCounts(rows, [rows[0]!, { ...rows[1]!, sha256: "9".repeat(64) }, row("040076", "4".repeat(64))])).toEqual({ kept: 1, changed: 1, added: 1 });
+    expect(rowCounts(null, rows)).toEqual({ kept: 0, changed: 0, added: 4 });
+  });
+
+  it("needs a kept row's file in the bucket when the folder here lacks it", () => {
+    const all = pushes("es", rows);
+    const here = (_code: string, sha: string) => sha === "1".repeat(64);
+    expect(unprepared(all, here, (key) => key === `es/${"2".repeat(64)}`).map((push) => push.key)).toEqual([`es/${"3".repeat(64)}`]);
+    expect(unprepared(all, here, () => true)).toEqual([]);
+    expect(unprepared(all, here, null)).toHaveLength(2);
   });
 });
