@@ -17,7 +17,6 @@ import { scheduleOnRN } from "react-native-worklets";
 import { useStore } from "zustand";
 
 import { CardImage } from "../../ui/card-image.tsx";
-import { CardTextView } from "./card-text-view.tsx";
 import { drawnKeywords, type PreviewKeyword } from "./preview-keywords.ts";
 import { focusChip, KeywordBubble, KeywordChips, type PickChip } from "./keyword-tips.tsx";
 import type { Bubble, RuleTip } from "./keyword-tip-types.ts";
@@ -29,8 +28,9 @@ import { NotAppliedView } from "./not-applied-view.tsx";
 import { springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { numberRows, PREVIEW_Z, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
+import { FaceWords } from "./preview/face-words.tsx";
 import type { PreviewHand } from "./preview/preview-hand.ts";
-import { clampStep, swipedUp, swipeStep } from "./preview-swipe.ts";
+import { clampStep, previewSwipe } from "./preview-swipe.ts";
 import { useStepKeys } from "./preview/use-step-keys.ts";
 import { handValue, listHeading, previewValue, type ReadyState } from "./preview-words.ts";
 import { useWords } from "../../ui/words/index.ts";
@@ -92,7 +92,7 @@ export type PreviewCard = {
 
 // The card's picture, or (while it is not on the phone) its name and text on a card face (cardPaper, the printed card's own colour, in every theme). The quest advance screen draws its stage with it.
 // `imageKey`: the picture's own key when two cards of one code are shown in turn (a quest card's sides A and B); its code otherwise.
-export function PreviewPicture({ card, width, height, imageKey }: { card: PreviewCard; width: number; height: number; imageKey?: string }) {
+export function PreviewPicture({ card, width, height, imageKey, onScrolls }: { card: PreviewCard; width: number; height: number; imageKey?: string; onScrolls?: (scrolls: boolean) => void }) {
   const key = imageKey ?? card.code;
   const turn = ((card.turn ?? 0) % 360 + 360) % 360;
   if (card.source && turn !== 0) {
@@ -111,12 +111,7 @@ export function PreviewPicture({ card, width, height, imageKey }: { card: Previe
   return card.source ? (
     <CardImage source={card.source} recyclingKey={key} accessibilityLabel={card.name} width={width} height={height} />
   ) : (
-    <ScrollView className="flex-1 px-5 py-6">
-      <Text accessibilityRole="header" className="mb-4 text-center font-display text-title text-cardInk">
-        {card.name}
-      </Text>
-      <CardTextView text={card.text} tone="paper" />
-    </ScrollView>
+    <FaceWords key={key} name={card.name} text={card.text} onScrolls={onScrolls} />
   );
 }
 
@@ -258,30 +253,38 @@ export function CardPreview({
     if (inHand) hand.onStep(by);
     else setPlace({ id: card.id, at: clampStep(at, count, by) });
   };
-  const sideways12 = Gesture.Pan()
+  // A swipe up on the hand card closes the preview and does what a tap on it does at the table (choice/swipe-tap.ts). A card with no
+  // picture whose words are longer than its face keeps the upward move for its scroll; a tap on the table still plays it.
+  const [scrolling, setScrolling] = useState<string | undefined | null>(null);
+  const play = hand?.onPlay && at === 0 ? hand.onPlay : null;
+  const scrolls = shown.source == null && scrolling === card.id;
+  // Each gesture acts only on its own answer, so a swipe that turns after it starts never becomes the other one.
+  const release = (gesture: "step" | "play", event: { translationX: number; translationY: number; velocityX: number; velocityY: number }) => {
+    const end = { dx: event.translationX, dy: event.translationY, vx: event.velocityX, vy: event.velocityY };
+    const swiped = previewSwipe(end, { at: current, count, play: play != null, scrolls }, s);
+    if (swiped?.kind !== gesture) return;
+    if (swiped.kind === "step") step(swiped.by);
+    else {
+      onClose();
+      play?.();
+    }
+  };
+  const across = Gesture.Pan()
     .runOnJS(true)
     .enabled(count > 1)
     .activeOffsetX([-12 * s, 12 * s])
     .failOffsetY([-12 * s, 12 * s])
-    .onEnd((event) => {
-      const by = swipeStep(current, count, event.translationX, event.velocityX, s) - current;
-      if (by !== 0) step(by);
-    });
-  // A swipe up on the hand card closes the preview and does what a tap on it does at the table (choice/swipe-tap.ts). A card with no
-  // picture is words that scroll, so it takes no upward swipe; a tap on the table still plays it.
-  const play = hand?.onPlay && at === 0 ? hand.onPlay : null;
+    .onEnd((event) => release("step", event));
   const up = Gesture.Pan()
     .runOnJS(true)
-    .enabled(play != null && shown.source != null)
+    .enabled(play != null && !scrolls)
     .activeOffsetY(-12 * s)
     .failOffsetY(12 * s)
     .failOffsetX([-12 * s, 12 * s])
     .onEnd((event, success) => {
-      if (!success || play == null || !swipedUp(event.translationX, event.translationY, event.velocityY, s)) return;
-      onClose();
-      play();
+      if (success) release("play", event);
     });
-  const swipe = Gesture.Race(sideways12, up);
+  const swipe = Gesture.Race(across, up);
   useStepKeys(inHand ? step : null);
   const handPlace = inHand ? w.cpInHand({ at: hand.at + 1, count: hand.count }) : null;
   const frame = (
@@ -297,7 +300,7 @@ export function CardPreview({
         onAccessibilityAction={(event) => step(event.nativeEvent.actionName === "increment" ? 1 : -1)}
         style={[{ width: size.width, height: size.height, borderRadius: shown.source ? 0 : cardCorner(size.width, size.height), overflow: "hidden", backgroundColor: shown.source ? "transparent" : t.cardPaper }, cardStyle]}
       >
-        <PreviewPicture card={shown} width={size.width} height={size.height} imageKey={`${shown.code}:${at}`} />
+        <PreviewPicture card={shown} width={size.width} height={size.height} imageKey={`${shown.code}:${at}`} onScrolls={(scrolls) => setScrolling(scrolls ? card.id : null)} />
       </Animated.View>
     </GestureDetector>
   );

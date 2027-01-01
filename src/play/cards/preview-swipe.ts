@@ -24,3 +24,16 @@ export function swipeStep(at: number, count: number, dx: number, vx: number, s: 
 export function swipedUp(dx: number, dy: number, vy: number, s: number): boolean {
   return dy < 0 && -dy > Math.abs(dx) && (-dy >= SWIPE_DISTANCE * s || -vy >= SWIPE_FLICK * s);
 }
+
+/** Where a swipe on the large card ended: how far it moved in points, and its speed in points a second. */
+export type SwipeEnd = { dx: number; dy: number; vx: number; vy: number };
+
+/** What the large card offers a swipe: the card shown among those it steps through, whether a swipe up may play it, and whether its words scroll (they take the upward move). */
+export type SwipeOffers = { at: number; count: number; play: boolean; scrolls: boolean };
+
+/** What a swipe on the large card does: step `by` cards, play the card, or nothing. */
+export function previewSwipe(end: SwipeEnd, offers: SwipeOffers, s: number): { kind: "step"; by: number } | { kind: "play" } | null {
+  if (swipedUp(end.dx, end.dy, end.vy, s)) return offers.play && !offers.scrolls ? { kind: "play" } : null;
+  const by = swipeStep(offers.at, offers.count, end.dx, end.vx, s) - offers.at;
+  return by === 0 ? null : { kind: "step", by };
+}

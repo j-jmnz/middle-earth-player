@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import { clampStep, swipedUp, swipeStep } from "./preview-swipe.ts";
+import { clampStep, previewSwipe, swipedUp, swipeStep } from "./preview-swipe.ts";
 
 describe("swipeStep", () => {
   it("steps to the next card on a swipe to the left and back on a swipe to the right", () => {
@@ -45,5 +45,25 @@ describe("swipedUp", () => {
     expect(swipedUp(0, 60, 900, 1)).toBe(false);
     // At a larger UI scale the distance grows with it.
     expect(swipedUp(0, -60, 0, 1.5)).toBe(false);
+  });
+});
+
+describe("previewSwipe", () => {
+  const offers = { at: 2, count: 7, play: true, scrolls: false };
+  const end = (dx: number, dy: number) => ({ dx, dy, vx: 0, vy: 0 });
+
+  it("steps left and right, plays on a swipe up, and does nothing when the move is short", () => {
+    expect(previewSwipe(end(-90, 4), offers, 1)).toEqual({ kind: "step", by: 1 });
+    expect(previewSwipe(end(90, 0), offers, 1)).toEqual({ kind: "step", by: -1 });
+    expect(previewSwipe(end(0, -120), offers, 1)).toEqual({ kind: "play" });
+    expect(previewSwipe(end(0, -15), offers, 1)).toBeNull();
+    expect(previewSwipe(end(0, 120), offers, 1)).toBeNull();
+    expect(previewSwipe({ dx: 0, dy: -20, vx: 0, vy: -700 }, offers, 1)).toEqual({ kind: "play" });
+  });
+
+  it("does not play when no play is offered or the words scroll, and does not pass an end", () => {
+    expect(previewSwipe(end(0, -120), { ...offers, play: false }, 1)).toBeNull();
+    expect(previewSwipe(end(0, -120), { ...offers, scrolls: true }, 1)).toBeNull();
+    expect(previewSwipe(end(-90, 0), { ...offers, at: 6 }, 1)).toBeNull();
   });
 });
