@@ -88,7 +88,6 @@ describe("the push", () => {
 });
 
 describe("a manifest that would lose a row", () => {
-
   it("names the rows the new list lacks, none for a changed or an added row or a first push", () => {
     expect(lostRows(rows, [rows[0]!, { ...rows[1]!, sha256: "9".repeat(64) }])).toEqual(["01003", "01004"]);
     expect(lostRows(rows, [...rows, row("040076", "4".repeat(64))])).toEqual([]);
