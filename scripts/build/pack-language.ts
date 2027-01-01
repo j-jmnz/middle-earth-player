@@ -6,7 +6,7 @@
 // secrets, leaves the list empty with one warning. A plain pack writes the empty lists and reads no file and makes no request. No build bundles a language picture. An original the cache lacks comes
 // from the asset mirror, then its source URL, checked against its pin. A player's larger Spanish scan (`pnpm data sync spanish-hd`) takes the place of the site's picture of the same card and side; it has
 // no URL, so the cache or the mirror holds it. `--only <source>` and `--codes <code,...>` prepare only those pictures and keep every other row of the production manifest. A Spanish card whose title passed the upscale's check (`pnpm assets upscale spanish`) is prepared from the upscaled picture. A German photo is not straightened or cut. Preparing is deterministic for an original and a pinned sharp version.
-import { existsSync, mkdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, mkdirSync, readFileSync, rmSync, writeFileSync } from "node:fs";
 import path from "node:path";
 
 import sharp from "sharp";
@@ -20,7 +20,7 @@ import { ROOT } from "../data/paths.ts";
 import { fetchAtPin, sha256 } from "../data/sources/fetch.ts";
 import { eachAtOnce, hdCacheDir, keyOf, languageCacheDir, languagePinPath, politeGet, readHdRows, readLanguageRows, type HdFile, type LanguageFile, type LanguageSource } from "../data/sources/language-pictures.ts";
 import { bytes, isDirectRun, runPack, type Log } from "../log.ts";
-import { languageArguments, preparePartial, type Only } from "./pack-language-partial.ts";
+import { languageArguments, preparePartial, type Only, type PreparedFrom } from "./pack-language-partial.ts";
 import { aiEntryFor, readReport, upscaledFile } from "./upscale/report.ts";
 
 /** The environment variable that asks the pack for the rows; the release workflow sets it on the assets job. */
@@ -31,6 +31,18 @@ export const PREPARED_SIDE = 1200;
 
 /** Where the prepared files wait for the push: `<dir>/<language>/<sha256>`. */
 export const PREPARED_DIR = path.join(ROOT, ".cache", "language-prepared");
+
+/** Where a partial preparation says which production manifests its lists were made from; the push reads it. No other run leaves one. */
+export const PARTIAL_FILE = path.join(PREPARED_DIR, "partial.json");
+
+/** Writes the record of a partial preparation, or with null takes an earlier one away. */
+export function writePreparedFrom(from: PreparedFrom | null, file: string = PARTIAL_FILE): void {
+  if (!from) return void rmSync(file, { force: true });
+  mkdirSync(path.dirname(file), { recursive: true });
+  writeFileSync(file, `${JSON.stringify(from)}\n`);
+}
+
+export const readPreparedFrom = (file: string = PARTIAL_FILE): PreparedFrom | null => (existsSync(file) ? (JSON.parse(readFileSync(file, "utf8")) as PreparedFrom) : null);
 
 const AT_ONCE = 4;
 
@@ -115,7 +127,7 @@ export async function prepareLanguage(options: PrepareOptions): Promise<Prepared
  * The upscaled picture of a Spanish row (`pnpm assets upscale spanish`, data/raw/spanish/upscaled.json), read only when the report says `ai` for the original the row still has: the cache at its pin, else the asset mirror, each
  * checked against the pin. A report that names a file neither holds leaves the original in use, with one warning.
  */
-export function upscaledReader(options: { language: LanguageSource; mirror: PrepareOptions["mirror"]; log: Pick<Log, "warn">; cacheDir?: string; report?: ReturnType<typeof readReport> }): PrepareOptions["upscaled"] {
+export function upscaledReader(options: { language: LanguageSource; mirror: PrepareOptions["mirror"]; log: Pick<Log, "warn">; cacheDir?: string; report?: ReturnType<typeof readReport>; required?: boolean }): PrepareOptions["upscaled"] {
   if (options.language !== "spanish") return undefined;
   const report = options.report === undefined ? readReport(options.language) : options.report;
   return async (row) => {
@@ -125,7 +137,10 @@ export function upscaledReader(options: { language: LanguageSource; mirror: Prep
     const cached = existsSync(file) ? new Uint8Array(readFileSync(file)) : null;
     const body = cached && sha256(cached) === entry.file.sha256 ? cached : await options.mirror(entry.file.sha256);
     if (!body || sha256(body) !== entry.file.sha256) {
-      options.log.warn(`${keyOf(row)}: the upscaled picture ${entry.file.sha256} is neither cached nor in the mirror; the original is used`);
+      const lacks = `${keyOf(row)}: the upscaled picture ${entry.file.sha256} is neither cached nor in the mirror`;
+      // A partial preparation's rows go over the bucket's: the small original must not replace the upscaled picture there.
+      if (options.required) throw new Error(`${lacks}; set the mirror variables, or leave this card out of --only and --codes`);
+      options.log.warn(`${lacks}; the original is used`);
       return null;
     }
     if (body !== cached) {
@@ -196,24 +211,31 @@ export type Mode = { kind: "empty" } | { kind: "release"; read: ManifestReader |
 
 /** The pack's step, run by pack-scans.ts (empty, or release when `PACK_LANGUAGE` asks) and by `pnpm assets language` (prepare). */
 export async function runLanguagePack(mode: Mode, log: Log): Promise<void> {
-  const rows =
+  const { rows, from } =
     mode.kind === "empty"
-      ? noRows()
+      ? { rows: noRows(), from: null }
       : mode.kind === "release"
-        ? await manifestRows({ read: mode.read, bucket: mode.bucket, log })
+        ? { rows: await manifestRows({ read: mode.read, bucket: mode.bucket, log }), from: null }
         : await prepareHere(mode, log);
   writeLists(ROOT, rows);
+  writePreparedFrom(from);
   if (mode.kind === "prepare" || mode.kind === "partial") log.notice("the lists are written for this checkout only (never commit es.ts or de.ts): next pnpm webapp language push --target test|production, which writes the manifests a release lists from");
 }
 
+/** The preparation of a partial run's rows: as a full one, but an upscaled picture it cannot get stops it. */
+export function preparePartly(options: Pick<PrepareOptions, "preparedDir" | "mirror" | "get" | "log"> & { cacheDir?: (language: LanguageSource) => string; upscaledDir?: string; report?: ReturnType<typeof readReport> }) {
+  return (language: LanguageSource, rows: readonly LanguageFile[]): Promise<PreparedFile[]> => {
+    const upscaled = upscaledReader({ language, mirror: options.mirror, log: options.log, required: true, ...(options.upscaledDir === undefined ? {} : { cacheDir: options.upscaledDir }), ...(options.report === undefined ? {} : { report: options.report }) });
+    return prepareLanguage({ language, rows, cacheDir: (options.cacheDir ?? languageCacheDir)(language), preparedDir: options.preparedDir, mirror: options.mirror, get: options.get, log: options.log, upscaled });
+  };
+}
+
 // A local preparation on this machine's files and the asset mirror: every picture, or the ones a partial run names.
-async function prepareHere(mode: { kind: "prepare" } | Extract<Mode, { kind: "partial" }>, log: Log): Promise<Record<LanguageSource, PreparedFile[]>> {
+async function prepareHere(mode: { kind: "prepare" } | Extract<Mode, { kind: "partial" }>, log: Log): Promise<{ rows: Record<LanguageSource, PreparedFile[]>; from: PreparedFrom | null }> {
   const mirror = mirrorReader(mirrorFromEnv(), log);
   const get = (url: string) => politeGet(url, log);
-  if (mode.kind === "prepare") return prepareAll({ preparedDir: PREPARED_DIR, mirror, get, log });
-  const prepare = (language: LanguageSource, rows: readonly LanguageFile[]) =>
-    prepareLanguage({ language, rows, cacheDir: languageCacheDir(language), preparedDir: PREPARED_DIR, mirror, get, log, upscaled: upscaledReader({ language, mirror, log }) });
-  return preparePartial({ only: mode.only, read: mode.read, bucket: mode.bucket, languages: LANGUAGES, rowsOf, empty: noRows(), prepare, log });
+  if (mode.kind === "prepare") return { rows: await prepareAll({ preparedDir: PREPARED_DIR, mirror, get, log }), from: null };
+  return preparePartial({ only: mode.only, read: mode.read, bucket: mode.bucket, languages: LANGUAGES, rowsOf, empty: noRows(), prepare: preparePartly({ preparedDir: PREPARED_DIR, mirror, get, log }), log });
 }
 
 if (isDirectRun(import.meta.url)) {

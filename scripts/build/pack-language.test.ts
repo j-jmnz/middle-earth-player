@@ -8,8 +8,9 @@ import sharp from "sharp";
 import { describe, expect, it } from "vitest";
 
 import { sha256 } from "../data/sources/fetch.ts";
+import { manifestHash } from "../webapp/language-push.ts";
 import { keyOf, readHdRows, readLanguageRows, type HdFile, type LanguageFile } from "../data/sources/language-pictures.ts";
-import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, listSource, loadOriginal, manifestRows, noRows, preferHd, prepareAll, prepareLanguage, prepareOriginal, rowsOf, upscaledReader, writeLists, type PrepareOptions } from "./pack-language.ts";
+import { ASK_VARIABLE, LANGUAGES, PREPARED_SIDE, listSource, loadOriginal, manifestRows, noRows, preferHd, prepareAll, preparePartly, readPreparedFrom, writePreparedFrom, prepareLanguage, prepareOriginal, rowsOf, upscaledReader, writeLists, type PrepareOptions } from "./pack-language.ts";
 import { languageArguments, mergeRows, onlyRows, preparePartial, type PartialOptions } from "./pack-language-partial.ts";
 import { upscaledFile, type UpscaledReport } from "./upscale/report.ts";
 import { MAX_SIDE } from "./pack-scans.ts";
@@ -260,7 +261,8 @@ describe("a partial preparation", () => {
   });
 
   it("keeps every row of the manifest and puts the prepared ones in their places", async () => {
-    const result = await preparePartial(options({}));
+    const { rows: result, from } = await preparePartial(options({}));
+    expect(from).toEqual({ es: manifestHash([prepared("01001", "k"), prepared("02001", "o")]) });
     expect(result.spanish).toEqual([prepared("01001", "k"), prepared("02001")]);
     expect(result.german).toEqual([]);
     expect(mergeRows([prepared("01001")], [prepared("040076")]).map((row) => row.key)).toEqual(["01001", "040076"]);
@@ -271,11 +273,30 @@ describe("a partial preparation", () => {
     await expect(preparePartial(options({ read: () => Promise.resolve(null) }))).rejects.toThrow(/files.json is not there/);
     await expect(preparePartial(options({ read: () => Promise.reject(new Error("could not read")) }))).rejects.toThrow(/could not read/);
     await expect(preparePartial(options({ only: { codes: ["99999"] } }))).rejects.toThrow(/no picture/);
+    await expect(preparePartial(options({ only: { codes: ["02001", "99999"] } }))).rejects.toThrow(/no picture of 99999/);
+    await expect(preparePartial(options({ read: () => Promise.resolve([]) }))).rejects.toThrow(/lists nothing/);
   });
 
   it("is asked with --only and --codes, and a misspelt one throws", () => {
     expect(languageArguments([])).toBeNull();
     expect(languageArguments(["--only", "spanish-hd", "--codes", "02001,02002"])).toEqual({ source: "spanish-hd", codes: ["02001", "02002"] });
     for (const argv of [["--only", "spanishhd"], ["--only"], ["--codes"], ["--code", "02001"], ["spanish-hd"]]) expect(() => languageArguments(argv)).toThrow();
+  });
+
+  it("records the manifest it was made from, and any other preparation takes the record away", () => {
+    const file = path.join(mkdtempSync(path.join(tmpdir(), "pack-partial-")), "in", "partial.json");
+    writePreparedFrom({ es: "a" }, file);
+    expect(readPreparedFrom(file)).toEqual({ es: "a" });
+    writePreparedFrom(null, file);
+    expect(readPreparedFrom(file)).toBeNull();
+  });
+
+  it("stops at an upscaled picture it cannot get, so the small original never takes its place", async () => {
+    const root = mkdtempSync(path.join(tmpdir(), "pack-partial-"));
+    const body = await png(336, 480);
+    const row = rowFor("01001", "A", body);
+    const report: UpscaledReport = { version: 1, model: "m", ocrData: "d", files: [{ code: "01001", original: row.sha256, chosen: "ai", reason: "r", name: "N", aiDistance: 0, plainDistance: 0, aiRead: "N", plainRead: "N", file: { sha256: "e".repeat(64), size: 1, width: 1, height: 1, type: "webp" } }] };
+    const prepare = preparePartly({ preparedDir: path.join(root, "prepared"), cacheDir: () => path.join(root, "cache"), upscaledDir: path.join(root, "upscaled"), report, mirror: (hash) => Promise.resolve(hash === row.sha256 ? body : null), get: () => Promise.reject(new Error("no request")), log: quiet });
+    await expect(prepare("spanish", [row])).rejects.toThrow(/neither cached nor in the mirror/);
   });
 });

@@ -6,6 +6,10 @@ import type { LanguageCode } from "../../webapp/language.ts";
 import { parseArgs } from "../cli-args.ts";
 import { keyOf, readLanguageRows, type LanguageFile, type LanguageRowsSource, type LanguageSource } from "../data/sources/language-pictures.ts";
 import type { Log } from "../log.ts";
+import { manifestHash } from "../webapp/language-push.ts";
+
+/** The SHA-256 of the production manifest each language's rows were taken from, as the push compares it (scripts/webapp/language-push.ts, `manifestHash`). */
+export type PreparedFrom = Partial<Record<LanguageCode, string>>;
 
 /** What a partial preparation takes: the pictures of one source, of some cards, or both. */
 export type Only = { source?: LanguageRowsSource; codes?: readonly string[] };
@@ -58,19 +62,24 @@ export type PartialOptions = {
  * The rows of a partial preparation: for each language with a picture `only` names, the production manifest's rows with the prepared ones in their places. The other language gets no row, so a push
  * leaves its manifest as it is. No reader or no manifest stops the run: without the manifest's rows a push would take the others away.
  */
-export async function preparePartial(options: PartialOptions): Promise<Record<LanguageSource, PreparedFile[]>> {
+export async function preparePartial(options: PartialOptions): Promise<{ rows: Record<LanguageSource, PreparedFile[]>; from: PreparedFrom }> {
   const chosen = options.languages.map((language) => ({ ...language, rows: onlyRows(options.rowsOf(language.language), options.only, options.keysOf) })).filter(({ rows }) => rows.length > 0);
   if (chosen.length === 0) throw new Error("no picture is named by --only and --codes");
+  const named = new Set(chosen.flatMap(({ rows }) => rows.map((row) => row.code)));
+  const unknown = options.only.codes?.filter((code) => !named.has(code)) ?? [];
+  if (unknown.length > 0) throw new Error(`no picture of ${unknown.join(", ")} is named by --only and --codes`);
   if (!options.read) throw new Error("--only and --codes keep the rows of the production manifest, which needs CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID");
   const result = { ...options.empty };
+  const from: PreparedFrom = {};
   for (const { language, code, rows } of chosen) {
     const kept = await options.read(code);
-    if (!kept) throw new Error(`${options.bucket}/${code}/files.json is not there, so there are no rows to keep: run pnpm assets language with no --only and no --codes`);
+    if (!kept?.length) throw new Error(`${options.bucket}/${code}/files.json is not there or lists nothing, so there are no rows to keep: run pnpm assets language with no --only and no --codes`);
     const prepared = await options.prepare(language, rows);
     result[language] = mergeRows(kept, prepared);
+    from[code] = manifestHash(kept);
     const held = new Set(kept.map((row) => row.key));
     const added = prepared.filter((row) => !held.has(row.key)).length;
     options.log.info(`${language}: ${result[language].length} rows, ${result[language].length - prepared.length} kept from ${options.bucket}, ${prepared.length - added} replaced, ${added} added`);
   }
-  return result;
+  return { rows: result, from };
 }

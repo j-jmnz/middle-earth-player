@@ -70,7 +70,7 @@ void runScript("data:sync", async (log) => {
   // scans, pictures and nightmare read data/cards, so they run after a build; alep downloads the publisher's whole English picture set, and alep-spanish its Spanish one; italian reads data/cards and asks the Italian bucket for each picture; spanish and german do the same on their sites and keep each file in .cache/pictures-<language>; spanish-hd reads files on this machine (--from). A bare `data sync` leaves them to the explicit command.
   if (wanted.length === 0) {
     for (const id of ["scans", "pictures", "nightmare", "alep", "alep-spanish", "italian", "spanish", "spanish-hd", "german", "rulings", "upscale"]) ids.splice(ids.indexOf(id), 1);
-    log.info("scans, pictures, nightmare, alep, alep-spanish, italian, spanish, german, rulings and upscale are skipped without naming them (scans, pictures, nightmare, italian, spanish, german and rulings read data/cards; upscale downloads the Spanish upscale's model and OCR data: run pnpm data build, then pnpm data sync scans pictures nightmare italian spanish german rulings)");
+    log.info("scans, pictures, nightmare, alep, alep-spanish, italian, spanish, spanish-hd, german, rulings and upscale are skipped without naming them (scans, pictures, nightmare, italian, spanish, german and rulings read data/cards; upscale downloads the Spanish upscale's model and OCR data: run pnpm data build, then pnpm data sync scans pictures nightmare italian spanish german rulings)");
   }
   log.info(`sources: ${ids.join(", ")}`);
   const file = path.join(DATA_DIR, "sources.json");

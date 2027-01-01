@@ -11,20 +11,36 @@ import { loadCards } from "../load-cards.ts";
 import { sha256 } from "./fetch.ts";
 import { keyOf, readHdRows, type HdFile, type LanguageFile } from "./language-pictures.ts";
 import { checkAgainstSite, checkLines } from "./spanish-hd-check.ts";
-import { deliveredFiles, hdNameOf, hdRecord, mergeHdRows, readHdFiles, type Delivered } from "./spanish-hd.ts";
+import { RENUMBERED, deliveredFiles, hdNameOf, hdRecord, mergeHdRows, readHdFiles, type Delivered } from "./spanish-hd.ts";
 
 const cards = new Map(loadCards().filter((card) => card.origin === undefined).map((card) => [card.code, card]));
 
 const png = async (shade: number, width = 75, height = 105) => new Uint8Array(await sharp({ create: { width, height, channels: 3, background: { r: shade, g: shade, b: shade } } }).png().toBuffer());
 const file = (name: string, body: Uint8Array): Delivered => ({ name, body: () => body });
-const taken = (name: string) => {
-  const card = hdNameOf(name, cards);
+// The committed delivery's bytes of a file, by its name.
+const hashOf = (name: string) => RENUMBERED[name]?.[1] ?? "0".repeat(64);
+const taken = (name: string, hash = hashOf(name)) => {
+  const card = hdNameOf(name, hash, cards);
   return "reason" in card ? card.reason : keyOf(card);
 };
 
+/** A zip of stored entries, each holding its own name; `locked` has the encrypted flag. */
+function storedZip(names: readonly string[], locked: string): Uint8Array {
+  const u16 = (value: number) => [value & 255, (value >> 8) & 255];
+  const u32 = (value: number) => [...u16(value & 0xffff), ...u16(value >>> 16)];
+  const local: number[] = [];
+  const central: number[] = [];
+  for (const name of names) {
+    const bytes = [...new TextEncoder().encode(name)];
+    central.push(...u32(0x02014b50), ...u16(20), ...u16(20), ...u16(name === locked ? 1 : 0), ...u16(0), ...u32(0), ...u32(0), ...u32(bytes.length), ...u32(bytes.length), ...u16(bytes.length), ...u16(0), ...u16(0), ...u16(0), ...u16(0), ...u32(0), ...u32(local.length), ...bytes);
+    local.push(...u32(0x04034b50), ...u16(20), ...u16(0), ...u16(0), ...u32(0), ...u32(0), ...u32(bytes.length), ...u32(bytes.length), ...u16(bytes.length), ...u16(0), ...bytes, ...bytes);
+  }
+  return Uint8Array.from([...local, ...central, ...u32(0x06054b50), ...u16(0), ...u16(0), ...u16(names.length), ...u16(names.length), ...u32(central.length), ...u32(local.length), ...u16(0)]);
+}
+
 describe("the names of a delivery", () => {
   it("are a card's code with its side, six digits too", () => {
-    expect(["02001.png", "02011.b.png", "02011.B.png", "040076.png"].map(taken)).toEqual(["02001", "02011.B", "02011.B", "040076"]);
+    expect(["02001.png", "02011.b.png", "02011.B.png", "040076.png"].map((name) => taken(name))).toEqual(["02001", "02011.B", "02011.B", "040076"]);
   });
 
   it("are refused with the reason when they are no card of ours", () => {
@@ -50,20 +66,29 @@ describe("the names of a delivery", () => {
     expect(taken(name)).toBe(key);
     expect(taken(name.replace(/\.?b\.png$/, ".png"))).toBe(key.replace(".B", ""));
   });
+
+  it("move a file only when its bytes are the listed ones: a corrected file of that name is taken by its name", () => {
+    expect(taken("03070.b.png", "f".repeat(64))).toBe("03070.B");
+    for (const [name, [code, hash]] of Object.entries(RENUMBERED)) expect(readHdRows().find((row) => row.file === name), name).toMatchObject({ code, sha256: hash });
+  });
 });
 
 describe("reading a delivery", () => {
-  it("keeps each picture, leaves out the site's old one and refuses a file that is no picture, a cut one and a second file of a side", async () => {
+  it("keeps each picture and refuses a file that is no picture, a cut one and a second file of a side", async () => {
     const whole = await png(90);
     const run = await readHdFiles(
-      [file("02001.png", whole), file("03076.B.png", whole), file("02002.png", new Uint8Array([1, 2, 3])), file("02003.png", whole.subarray(0, 60)), file("02011.b.png", whole), file("02011.B.png", whole)],
+      [file("02001.png", whole), file("03076.B.png", whole), file("03073.png", whole), file("02002.png", new Uint8Array([1, 2, 3])), file("02003.png", whole.subarray(0, 60)), file("02011.b.png", whole), file("02011.B.png", whole)],
       cards,
     );
     expect(run.kept.map(({ row }) => [keyOf(row), row.file, row.width, row.height, row.type])).toEqual([
       ["02001", "02001.png", 75, 105, "png"],
       ["02011.B", "02011.b.png", 75, 105, "png"],
+      ["03073", "03073.png", 75, 105, "png"],
+      ["03076.B", "03076.B.png", 75, 105, "png"],
     ]);
-    expect(run.leftOut.map((each) => each.file)).toEqual(["03076.B.png"]);
+    // Neither is the listed file of its name, so each is taken by its name and named.
+    expect(run.leftOut).toEqual([]);
+    expect(run.listed.sort()).toEqual(["03073.png", "03076.B.png"]);
     expect(run.refused.map((each) => each.file).sort()).toEqual(["02002.png", "02003.png", "02011.B.png"]);
     expect(run.refused.find((each) => each.file === "02002.png")?.reason).toMatch(/not a picture/);
   });
@@ -74,7 +99,19 @@ describe("reading a delivery", () => {
       mkdirSync(path.dirname(path.join(dir, name)), { recursive: true });
       writeFileSync(path.join(dir, name), name);
     }
-    expect(deliveredFiles(dir).map((each) => each.name).sort()).toEqual(["02001.png", "02002.png"]);
+    expect(deliveredFiles(dir, { warn: () => {} }).map((each) => each.name).sort()).toEqual(["02001.png", "02002.png"]);
+  });
+
+  it("takes a zip's entries past a leading ./, names one with a . or .. part, and refuses one it cannot unpack", async () => {
+    const dir = mkdtempSync(path.join(tmpdir(), "spanish-hd-"));
+    const zip = path.join(dir, "d.zip");
+    writeFileSync(zip, storedZip(["./02001.png", "a/../02002.png", "__MACOSX/02003.png", "02004.png"], "02004.png"));
+    const warnings: string[] = [];
+    const files = deliveredFiles(zip, { warn: (line) => void warnings.push(line) });
+    expect(files.map((each) => each.name)).toEqual(["02001.png", "02004.png"]);
+    expect(warnings).toEqual([expect.stringContaining("a/../02002.png is skipped")]);
+    const run = await readHdFiles(files, cards);
+    expect(run.refused.find((each) => each.file === "02004.png")?.reason).toMatch(/encrypted/);
   });
 });
 

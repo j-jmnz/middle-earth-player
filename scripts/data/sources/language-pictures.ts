@@ -121,10 +121,10 @@ export function languageRecord(source: LanguageRowsSource, site: string, rows: r
 export const languageRawPath = (source: LanguageRowsSource): string => path.join(RAW_DIR, source, "files.json");
 
 /** The rows a sync wrote for a source, or none before its first. */
-export function readLanguageRows(source: LanguageRowsSource): LanguageFile[] {
+export function readLanguageRows<Row = LanguageFile>(source: LanguageRowsSource): Row[] {
   const raw = languageRawPath(source);
-  return existsSync(raw) ? (JSON.parse(readFileSync(raw, "utf8")) as { files: LanguageFile[] }).files : [];
+  return existsSync(raw) ? (JSON.parse(readFileSync(raw, "utf8")) as { files: Row[] }).files : [];
 }
 
 /** The rows of the larger Spanish scans, or none before their first sync. */
-export const readHdRows = (): HdFile[] => readLanguageRows("spanish-hd") as unknown as HdFile[];
+export const readHdRows = (): HdFile[] => readLanguageRows<HdFile>("spanish-hd");
