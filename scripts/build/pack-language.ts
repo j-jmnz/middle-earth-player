@@ -52,9 +52,10 @@ export const LANGUAGES: readonly Language[] = [
   { language: "german", code: "de", exportName: "GERMAN_FILES", file: "de.ts" },
 ];
 
-/** An original scaled to PREPARED_SIDE on its long side (never enlarged) as a JPEG, the English pictures' format; metadata is dropped, the picture is neither turned nor cut. A transparent corner is flattened onto black, the colour of the English pictures' frame. */
-export async function prepareOriginal(body: Uint8Array): Promise<Uint8Array> {
-  return new Uint8Array(await sharp(body).flatten({ background: "#000000" }).resize({ width: PREPARED_SIDE, height: PREPARED_SIDE, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85, mozjpeg: true }).toBuffer());
+/** An original scaled to PREPARED_SIDE on its long side (never enlarged) as a JPEG, the English pictures' format; metadata is dropped and the picture is not cut. It is turned only by `turn` degrees clockwise, for an original that lies on its side (`TURNED`, spanish-hd.ts). A transparent corner is flattened onto black, the colour of the English pictures' frame. */
+export async function prepareOriginal(body: Uint8Array, turn?: 90): Promise<Uint8Array> {
+  const image = turn === undefined ? sharp(body) : sharp(body).rotate(turn);
+  return new Uint8Array(await image.flatten({ background: "#000000" }).resize({ width: PREPARED_SIDE, height: PREPARED_SIDE, fit: "inside", withoutEnlargement: true }).jpeg({ quality: 85, mozjpeg: true }).toBuffer());
 }
 
 /** The source of es.ts or de.ts: one row a line, in key order. */
@@ -110,7 +111,7 @@ export async function prepareLanguage(options: PrepareOptions): Promise<Prepared
   mkdirSync(out, { recursive: true });
   const prepared: PreparedFile[] = [];
   await eachAtOnce(options.rows, AT_ONCE, async (row) => {
-    const picture = await prepareOriginal((await options.upscaled?.(row)) ?? (await loadOriginal(row, options)));
+    const picture = await prepareOriginal((await options.upscaled?.(row)) ?? (await loadOriginal(row, options)), row.turn);
     const meta = await sharp(picture).metadata();
     const hash = sha256(picture);
     const file = path.join(out, hash);
