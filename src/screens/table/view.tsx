@@ -245,7 +245,7 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
   const onDialBoxes = useDialSpots(online?.dials?.publish, peekRoom, s);
   // How a card code is shown large, by picture key (src/play/canvas/picture-key.ts): the preview's cards and the advanced stage.
   const describe = (code: string, key = code) => ({
-    name: nameOf(key),
+    name: nameOf(key), ...(key === code ? {} : { side: "B" as const }),
     source: pictureAt(key, revision, ownSide(key)),
     landscape: session.world.cards.get(code)?.type === "quest",
     // A revealed quest stage reads its B side.

@@ -194,10 +194,10 @@ msgstr "Online table"
 msgid "summaryLook"
 msgstr "{theme} · {scale} text · {carved, select, true {Carved} other {Plain}} titles · {tableLook}"
 
-#. values: menus: string, pictures: string | null
+#. values: menus: string, pictures: string | null, text: string | null
 #. js-lingui-explicit-id
 msgid "summaryLanguage"
-msgstr "Menus: {menus}{pictures, select, null {} other { · Pictures: {pictures}}}"
+msgstr "Menus: {menus}{pictures, select, null {} other { · Pictures: {pictures}}}{text, select, null {} other { · Text: {text}}}"
 
 #. values: speed: string
 #. derived: speedLower = speed.toLowerCase()
@@ -397,12 +397,16 @@ msgid "spanishCredits"
 msgstr "Spanish card pictures: scans by wilk09 (GitHub) and from Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), and A Long-extended Party's own pictures (alongextendedparty.com), served from ringsplayer.app."
 
 #. js-lingui-explicit-id
+msgid "spanishTextCredits"
+msgstr "Spanish card texts: from Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), checked with wilk09's text files (GitHub)."
+
+#. js-lingui-explicit-id
 msgid "germanCredits"
 msgstr "German card pictures: photos from the HdR-LCG Wiki (hdr-lcg.fandom.com/de), served from ringsplayer.app."
 
 #. js-lingui-explicit-id
 msgid "languageCreditsTitle"
-msgstr "Picture credits"
+msgstr "Credits"
 
 #. js-lingui-explicit-id
 msgid "thisAppTitle"

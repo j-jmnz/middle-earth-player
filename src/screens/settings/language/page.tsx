@@ -1,6 +1,6 @@
-// The Language page of Settings (docs/design-system.md, Settings; user decision, 2026-12-23): the two languages a player chooses, apart from each other. In a compact or a short window each is a card that says what it is set
-// to and opens its list in a sheet. In any other both lists stand open in a panel each, side by side where the room takes two, so a choice needs no sheet. A build that downloads no language's pictures shows the
-// menus alone. The page ends with what stays in English and the credits of the picture sources.
+// The Language page of Settings (docs/design-system.md, Settings; user decision, 2026-12-23): the languages a player chooses, apart from each other: menus, card text and card pictures. In a compact or a short window
+// each is a card that says what it is set to and opens its list in a sheet. In any other the lists stand open in a panel each, side by side where the room takes it, so a choice needs no sheet. A build that downloads
+// no language's pictures shows no pictures choice. The page ends with what stays in English and the credits of the picture sources.
 import { useState, type ReactNode } from "react";
 import { Pressable, useWindowDimensions, View } from "react-native";
 
@@ -14,6 +14,8 @@ import { Text } from "../../../ui/text";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { useTableTokens } from "../../../ui/use-table-tokens";
 import { LANGUAGE_NAMES, useWords } from "../../../ui/words";
+import { CARD_TEXT_LANGUAGE_OPTIONS, shownCardTextLanguage } from "../../../ui/words/languages";
+import { ChoiceList } from "../../../ui/choices/choice-list";
 import type { FanMade } from "../../images/fan-made/run";
 import { languageQueue } from "../../images/language/session";
 import { CardThumbFrame, useCardPreview } from "../../images/picture";
@@ -29,7 +31,7 @@ const RADIUS = 16;
 const PANEL_MIN = 260;
 const PAD = 16;
 
-type Which = "menus" | "pictures";
+type Which = "menus" | "text" | "pictures";
 type Change = (change: Partial<TableSettings>) => void;
 
 // The sample card as the table draws it now, so a change of picture language is seen; nothing in a build with no picture of it here.
@@ -112,6 +114,12 @@ function PicturesCard({ queue, onPress }: { queue: FanMade; onPress: () => void 
   return <ChoiceCard id="pictures" title={w.languagePictures} value={shown ? LANGUAGE_NAMES[shown.language] : "…"} line={shown ? shown.line : w.storageReading} sample={<SampleCard width={52 * s} height={73 * s} />} onPress={onPress} />;
 }
 
+// The card text's languages, each named in itself.
+function CardTextList({ settings, onChange }: { settings: TableSettings; onChange: Change }) {
+  const w = useWords();
+  return <ChoiceList fill choices={CARD_TEXT_LANGUAGE_OPTIONS.map((value) => ({ value, word: LANGUAGE_NAMES[value] }))} value={shownCardTextLanguage(settings.cardTextLanguage, settings.language)} onChange={(cardTextLanguage) => onChange({ cardTextLanguage })} testIDPrefix="app-settings-card-text" accessibilityLabel={w.languageCardText} />;
+}
+
 export function LanguagePage({ settings, onChange }: { settings: TableSettings; onChange: Change }) {
   const w = useWords();
   const { size, s, short } = useSizeClass();
@@ -121,14 +129,22 @@ export function LanguagePage({ settings, onChange }: { settings: TableSettings; 
   const cards = size === "compact" || short;
   if (!cards && open !== null) setOpen(null);
   const close = (): void => setOpen(null);
+  const textName = LANGUAGE_NAMES[shownCardTextLanguage(settings.cardTextLanguage, settings.language)];
   return (
     <View testID="app-settings-page-language" style={{ gap: 12 * s }}>
       {cards ? (
         <>
           <ChoiceCard id="menus" title={w.languageMenus} value={LANGUAGE_NAMES[settings.language]} onPress={() => setOpen("menus")} />
+          <ChoiceCard id="text" title={w.languageCardText} value={textName} onPress={() => setOpen("text")} />
           {languageQueue ? <PicturesCard queue={languageQueue} onPress={() => setOpen("pictures")} /> : null}
           <ListSheet open={open === "menus"} title={w.languageMenus} onClose={close}>
             <MenuLanguageList fill language={settings.language} onChange={onChange} testID="app-settings-language" accessibilityLabel={w.languageMenus} />
+          </ListSheet>
+          <ListSheet open={open === "text"} title={w.languageCardText} onClose={close}>
+            <View style={{ gap: 12 * s }}>
+              <CardTextList settings={settings} onChange={onChange} />
+              <Label testID="language-card-text-line">{w.languageCardTextLine}</Label>
+            </View>
           </ListSheet>
           {languageQueue ? (
             <ListSheet open={open === "pictures"} title={w.languagePictures} onClose={close}>
@@ -140,6 +156,10 @@ export function LanguagePage({ settings, onChange }: { settings: TableSettings; 
         <View className="flex-row flex-wrap items-start" style={{ gap: 16 * s }}>
           <ChoicePanel id="menus" title={w.languageMenus} paired={languageQueue != null}>
             <MenuLanguageList fill language={settings.language} onChange={onChange} testID="app-settings-language" accessibilityLabel={w.languageMenus} />
+          </ChoicePanel>
+          <ChoicePanel id="text" title={w.languageCardText} paired={languageQueue != null}>
+            <CardTextList settings={settings} onChange={onChange} />
+            <Label testID="language-card-text-line">{w.languageCardTextLine}</Label>
           </ChoicePanel>
           {languageQueue ? (
             <ChoicePanel id="pictures" title={w.languagePictures} paired sample={<SampleCard width={46 * s} height={64 * s} />}>
@@ -157,6 +177,7 @@ export function LanguagePage({ settings, onChange }: { settings: TableSettings; 
         <Label testID="app-settings-credits-italian">{w.italianCredits}</Label>
         <Label testID="app-settings-credits-spanish">{w.spanishCredits}</Label>
         <Label testID="app-settings-credits-german">{w.germanCredits}</Label>
+        <Label testID="app-settings-credits-spanish-text">{w.spanishTextCredits}</Label>
       </View>
     </View>
   );

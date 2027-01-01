@@ -2221,8 +2221,8 @@ export function makeWords(i18n: I18n) {
       const { scale } = values;
       return i18n._("summaryLook", { ...values, scaleLower: scale.toLowerCase() });
     },
-    summaryLanguage: (values: { menus: string; pictures: string | null }): string => {
-      return i18n._("summaryLanguage", { ...values, pictures: values.pictures ?? "null" });
+    summaryLanguage: (values: { menus: string; pictures: string | null; text: string | null }): string => {
+      return i18n._("summaryLanguage", { ...values, pictures: values.pictures ?? "null", text: values.text ?? "null" });
     },
     summarySpeed: (values: { speed: string }): string => {
       const { speed } = values;
@@ -2279,6 +2279,7 @@ export function makeWords(i18n: I18n) {
     englishPictureCredits: text("englishPictureCredits"),
     italianCredits: text("italianCredits"),
     spanishCredits: text("spanishCredits"),
+    spanishTextCredits: text("spanishTextCredits"),
     germanCredits: text("germanCredits"),
     languageCreditsTitle: text("languageCreditsTitle"),
     thisAppTitle: text("thisAppTitle"),
@@ -2468,6 +2469,9 @@ export function makeWords(i18n: I18n) {
     languagePicturesFallback: text("languagePicturesFallback"),
     languageSomeEnglish: text("languageSomeEnglish"),
     languageEnglishOnly: text("languageEnglishOnly"),
+    languageCardText: text("languageCardText"),
+    languageCardTextLine: text("languageCardTextLine"),
+    cardTextInEnglish: text("cardTextInEnglish"),
     languageAlwaysHere: text("languageAlwaysHere"),
     languageHere: text("languageHere"),
     languageTapDownload: text("languageTapDownload"),

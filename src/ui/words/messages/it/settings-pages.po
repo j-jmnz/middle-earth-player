@@ -182,7 +182,7 @@ msgstr "{theme} · Testo {scaleLower} · Titoli {carved, select, true {intagliat
 
 #. js-lingui-explicit-id
 msgid "summaryLanguage"
-msgstr "Menu: {menus}{pictures, select, null {} other { · Immagini: {pictures}}}"
+msgstr "Menu: {menus}{pictures, select, null {} other { · Immagini: {pictures}}}{text, select, null {} other { · Testo: {text}}}"
 
 #. js-lingui-explicit-id
 msgid "summarySpeed"
@@ -361,12 +361,16 @@ msgid "spanishCredits"
 msgstr "Immagini delle carte in spagnolo: scansioni di wilk09 (GitHub) e di Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), e immagini originali di A Long-extended Party (alongextendedparty.com), servite da ringsplayer.app."
 
 #. js-lingui-explicit-id
+msgid "spanishTextCredits"
+msgstr "Testi delle carte in spagnolo: da Susurros del Bosque Viejo (susurrosdelbosqueviejo.com), controllati con i file di testo di wilk09 (GitHub)."
+
+#. js-lingui-explicit-id
 msgid "germanCredits"
 msgstr "Immagini delle carte in tedesco: foto del HdR-LCG Wiki (hdr-lcg.fandom.com/de), servite da ringsplayer.app."
 
 #. js-lingui-explicit-id
 msgid "languageCreditsTitle"
-msgstr "Crediti delle immagini"
+msgstr "Crediti"
 
 #. js-lingui-explicit-id
 msgid "thisAppTitle"

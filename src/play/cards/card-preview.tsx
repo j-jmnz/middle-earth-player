@@ -29,6 +29,8 @@ import { springConfig, timing, useMotionScale } from "../../ui/motion-run.ts";
 import { MOTION } from "../../ui/motion-tokens.ts";
 import { numberRows, PREVIEW_Z, previewSideSize, previewSize, previewStrip, tokenLines } from "./preview-size.ts";
 import { FaceWords } from "./preview/face-words.tsx";
+import { inSpanish, useCardWords, type ShownWords } from "./spanish/card-words.ts";
+import { CardWordsBlock, CardWordsPanel, EnglishName, panelRoom } from "./spanish/card-words-view.tsx";
 import type { PreviewHand } from "./preview/preview-hand.ts";
 import { clampStep } from "./preview-swipe.ts";
 import { cardSwipes } from "./preview/preview-swipes.ts";
@@ -64,6 +66,10 @@ export type PreviewCard = {
   // Quest cards are printed sideways.
   landscape?: boolean;
   text?: string | null;
+  // The side of a two-sided card these words are (card-words.ts); side A when absent.
+  side?: "B";
+  // Its words in Spanish while the card text is Spanish (card-words.ts, inSpanish): drawn, never parsed.
+  spanish?: ShownWords;
   // Its numbers now, when it is in play (preview-numbers.ts): the printed ones changed by the effects on it, and its hit points left.
   numbers?: readonly PreviewNumber[];
   // The effects on the card now, in words, when it is on the table.
@@ -113,7 +119,7 @@ export function PreviewPicture({ card, width, height, imageKey, onScrolls }: { c
   return card.source ? (
     <CardImage source={card.source} recyclingKey={key} accessibilityLabel={card.name} width={width} height={height} />
   ) : (
-    <FaceWords key={key} name={card.name} text={card.text} onScrolls={onScrolls} />
+    <FaceWords key={key} name={card.name} text={card.text} words={card.spanish} onScrolls={onScrolls} />
   );
 }
 
@@ -160,7 +166,8 @@ export function CardPreview({
   const t = useTableTokens();
   const s = useUiScale();
   const progress = useSharedValue(scale === 0 ? 1 : 0);
-  const all = [card, ...related];
+  const readWords = useCardWords();
+  const all = readWords ? [card, ...related].map((item) => inSpanish(item, readWords)) : [card, ...related];
   // Which of the cards is shown, for this card alone: a step to another hand card shows that card itself.
   const [place, setPlace] = useState({ id: card.id, at: 0 });
   const at = place.id === card.id ? place.at : 0;
@@ -187,7 +194,11 @@ export function CardPreview({
   const tokenRows = Math.max(0, ...all.map((item) => ((item.tokens ?? []).length > 0 ? tokenLines((item.tokens ?? []).join(" · "), roomW - 32 * s, s, screen.fontScale) : 0)));
   const keywordRow = rule != null && all.some((item) => drawnKeywords(item.keywords, timingTips).length > 0);
   const strip = !wide ? previewStrip({ chips: all.length > 1, tokenRows, keywords: keywordRow, numberRows: Math.max(0, ...all.map((item) => numberRows((item.numbers ?? []).map((one) => (changeOf(one) == null ? numberText(one) : `${numberText(one)} \u25B2`)), roomW - 32 * s, s, screen.fontScale))) }, s, screen.fontScale) : 0;
-  const size = wide ? previewSideSize(roomW, roomH, sideways, s) : previewSize(screen.width, roomH - strip, sideways, s);
+  // Upright, Spanish words stand under the card, which gives up their room on every card alike, so a step between cards moves nothing.
+  const wordsRoom = !wide && readWords ? panelRoom(roomH) : 0;
+  const size = wide ? previewSideSize(roomW, roomH, sideways, s) : previewSize(screen.width, roomH - strip - wordsRoom, sideways, s);
+  // A card with no picture says its words on its own face (PreviewPicture), so they are not said again beside it.
+  const beside = shown.source ? shown.spanish : undefined;
 
   useEffect(() => {
     if (scale > 0) progress.set(withSpring(1, springConfig(MOTION.previewIn, scale)));
@@ -328,6 +339,7 @@ export function CardPreview({
       <Text testID="card-preview-name" accessibilityRole="header" className="font-display text-title text-bone">
         {shown.title ?? shown.name}
       </Text>
+      <EnglishName words={shown.spanish} />
       {shown.detail ? <Text testID="card-preview-detail" className="text-label text-muted">{shown.detail}</Text> : null}
       {shown.role ? <Text className="text-label text-muted">{shown.role}</Text> : null}
       {handPlace ? <Text testID="card-preview-place" className="text-label text-muted">{handPlace}</Text> : null}
@@ -381,6 +393,11 @@ export function CardPreview({
             ))}
           </View>
         ) : null}
+        {beside ? (
+          <View className={all.length > 1 ? "mt-3" : undefined}>
+            <CardWordsBlock words={beside} />
+          </View>
+        ) : null}
     </>
   );
 
@@ -398,7 +415,7 @@ export function CardPreview({
       >
         {frame}
         {wide ? (
-          <Animated.View style={[{ flex: 1, maxWidth: 360 * s, marginLeft: 20 * s, maxHeight: size.height, backgroundColor: t.night }, buttonsStyle]}>
+          <Animated.View style={[{ flex: 1, maxWidth: 360 * s, marginLeft: 20 * s, maxHeight: size.height, backgroundColor: t.night }, beside ? { maxHeight: Math.max(size.height, roomH - 32 * s) } : null, buttonsStyle]}>
             {/* Not a control of its own: a tap here reaches the scrim and closes the preview too; only Details and the rows of what is
                 with the card do something else (user request, 2026-10-29). */}
             <View style={{ flexShrink: 1 }}>
@@ -422,6 +439,11 @@ export function CardPreview({
           </Animated.View>
         ) : (
           <>
+            {wordsRoom > 0 ? (
+              <Animated.View style={[{ marginTop: 12 * s, width: Math.min(roomW - 32 * s, 520 * s) }, buttonsStyle]}>
+                <CardWordsPanel key={`${shown.id ?? shown.code}:${at}`} height={wordsRoom - 12 * s} name={shown.title ?? shown.name} words={beside} />
+              </Animated.View>
+            ) : null}
             {(shown.numbers ?? []).length > 0 ? (
               <Animated.View style={[{ marginTop: 12 * s, maxWidth: roomW - 32 * s }, buttonsStyle]}>
                 <PreviewStats numbers={shown.numbers ?? []} centred />

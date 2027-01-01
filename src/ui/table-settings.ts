@@ -11,7 +11,7 @@ import { isMusicLoop, type MusicLoop } from "./sound/music-map.ts";
 import { inListOrder } from "./sound/music-pieces.ts";
 import { parseScenarioMusic, type ScenarioMusic } from "./sound/scenario-music.ts";
 import { clampVolume } from "./sound/volume.ts";
-import { LANGUAGE_OPTIONS, PICTURE_LANGUAGE_OPTIONS, type Language, type PictureLanguage } from "./words/languages.ts";
+import { CARD_TEXT_LANGUAGE_OPTIONS, LANGUAGE_OPTIONS, PICTURE_LANGUAGE_OPTIONS, type CardTextLanguage, type Language, type PictureLanguage } from "./words/languages.ts";
 
 /** The step action windows the table can pass for the player, in round order (rail.ts names each). */
 export const STOP_POINTS = ["resourceActions", "3.3", "3.4", "4.2", "5.2", "5.3", "6.2", "defense", "shadow", "damage", "end", "strike", "7.4"] as const;
@@ -73,11 +73,13 @@ export type TableSettings = {
   reduceMotion: ReduceMotionOption;
   // Keep the screen from sleeping while a table is open.
   keepAwake: boolean;
-  // The language of the menus (src/ui/words, LANGUAGE_OPTIONS). It never changes the card pictures. Card names, card text, the game's own sentences and the rules stay English.
+  // The language of the menus (src/ui/words, LANGUAGE_OPTIONS). It never changes the card pictures. The game's own sentences, the table's card names and the rules stay English.
   language: Language;
   // The language of the card pictures, on its own (user request, 2026-12-23): the pictures of that language that are on the device are drawn, and English for the rest. null until the player chooses one or downloads
   // one: any language picture on the device is then drawn (src/screens/images/lookup.ts).
   pictureLanguage: PictureLanguage | null;
+  // The language of card names, traits and text on the card page and in the large view (user instruction, 2027-01-01). null until the player chooses one: it then follows the menus (shownCardTextLanguage).
+  cardTextLanguage: CardTextLanguage | null;
   // The colors: Dark, Light, or whichever the phone is set to.
   theme: ThemeOption;
   // How sharp the table's and the hand's card pictures are kept: High at the phone's pixel ratio, Low at half of it (table-pictures.ts, pictureRatio).
@@ -181,7 +183,7 @@ export function strongOutlines(option: StrongOutlinesOption, increaseContrast: b
 // The stops the video uses: after staging ("the golden action window") and before the shadow card turns.
 export const DEFAULT_STOPS: readonly string[] = ["3.3", "shadow"];
 
-export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", orientation: "auto", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, musicSource: "score", playlist: [], playlistOrder: "order", scenarioMusic: {}, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, bothPlayers: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, satDownNotice: null };
+export const DEFAULT_SETTINGS: TableSettings = { stopsOn: false, stops: DEFAULT_STOPS, alwaysUse: [], highContrast: "system", guide: true, guideSeen: {}, animationSpeed: "normal", revealSpeed: "normal", revealWait: "auto", spotlight: true, uiScale: "medium", orientation: "auto", haptics: true, sounds: true, soundVolume: 0.8, music: true, musicVolume: 0.5, menuShuffle: false, musicSource: "score", playlist: [], playlistOrder: "order", scenarioMusic: {}, stopOtherAudio: true, reduceMotion: "system", keepAwake: true, theme: "dark", cardQuality: "high", tableLook: "cards", portraitSize: "medium", portraitsHint: { notNow: 0, tried: false, answeredIn: "" }, fullCardWith: "press", fogDrift: true, tableAsList: "system", confirmTime: "standard", titleFace: "carved", timingTips: false, sphereTally: false, bothPlayers: false, checkUpdates: true, debugTools: false, casualDecks: false, startingResources: false, feats: "on", featsProgress: false, chatOff: false, chatPreview: true, marksShown: true, markColor: "blue", peekReturn: false, decisionSound: true, decisionHaptic: true, decisionNotify: false, language: "en", pictureLanguage: null, cardTextLanguage: null, satDownNotice: null };
 
 // The notice's record read back: a count that is a whole number from 0 up, a flag, and the key of the game last answered Not now in (empty for none).
 function portraitsHintOf(input: unknown): TableSettings["portraitsHint"] {
@@ -231,6 +233,7 @@ export function parseSettings(raw: unknown): TableSettings {
     theme: THEME_OPTIONS.find((option) => option === value.theme) ?? DEFAULT_SETTINGS.theme,
     language: LANGUAGE_OPTIONS.find((option) => option === value.language) ?? DEFAULT_SETTINGS.language,
     pictureLanguage: PICTURE_LANGUAGE_OPTIONS.find((option) => option === value.pictureLanguage) ?? null,
+    cardTextLanguage: CARD_TEXT_LANGUAGE_OPTIONS.find((option) => option === value.cardTextLanguage) ?? null,
     cardQuality: CARD_QUALITY_OPTIONS.find((option) => option === value.cardQuality) ?? DEFAULT_SETTINGS.cardQuality,
     tableLook: TABLE_LOOK_OPTIONS.find((option) => option === value.tableLook) ?? DEFAULT_SETTINGS.tableLook,
     portraitSize: PORTRAIT_SIZE_OPTIONS.find((option) => option === value.portraitSize) ?? DEFAULT_SETTINGS.portraitSize,

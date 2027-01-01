@@ -51,7 +51,7 @@ function previewSides(catalog: ReturnType<typeof useDatabases>["catalog"], sides
     const text = back ? sideBText(row) : (contract?.A ?? row.text ?? null);
     const role = entry.label ?? (back || hasSideB(row) ? (entry.side === "B" ? w.sideB : w.sideA) : null);
     // Side B takes the title it prints where it has its own (the Storm the Castle stages).
-    return [{ code: entry.code, name: (back ? row.backName : null) ?? row.name, source, landscape: row.typeCode === "quest", text, ...(role ? { role } : {}) }];
+    return [{ code: entry.code, ...(back ? { side: "B" as const } : {}), name: (back ? row.backName : null) ?? row.name, source, landscape: row.typeCode === "quest", text, ...(role ? { role } : {}) }];
   });
 }
 
