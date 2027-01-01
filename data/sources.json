@@ -106778,6 +106778,24 @@
         }
       ]
     },
+    "spanish-text": {
+      "id": "spanish-text",
+      "site": "https://susurrosdelbosqueviejo.com",
+      "pin": {
+        "kind": "sha256",
+        "value": "2540440fd249388f77516aa1abdc2b1675acda7f1ccf9852cf0af95500702301"
+      },
+      "fetchedAt": "2027-01-01T18:18:56.684Z",
+      "files": [
+        {
+          "path": "raw/spanish/text.json",
+          "url": "https://susurrosdelbosqueviejo.com",
+          "sha256": "55b4a47437dc66a88bfe20758fd617884455c9964101b64efc48c8c23d4664c7",
+          "bytes": 1429809
+        }
+      ],
+      "note": "The printed Spanish texts from the card records of Susurros del Bosque Viejo, compared once with the text files of Wilk. Both are credited."
+    },
     "upscale": {
       "id": "upscale",
       "site": "https://aihub.qualcomm.com and https://github.com/tesseract-ocr/tessdata_best",

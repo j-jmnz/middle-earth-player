@@ -51,11 +51,18 @@ export type SiteRecord = { name: string; nameB: string; type: string; numbers: P
 
 const ENTITIES: Record<string, string> = { amp: "&", lt: "<", gt: ">", quot: '"', apos: "'", nbsp: " " };
 /** The site's HTML entities as characters. */
-const decodeEntities = (html: string): string => html.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (all, dec?: string, hex?: string, name?: string) => (dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : (ENTITIES[(name ?? "").toLowerCase()] ?? all)));
+export const decodeEntities = (html: string): string => html.replace(/&(?:#(\d+)|#x([0-9a-f]+)|(\w+));/gi, (all, dec?: string, hex?: string, name?: string) => (dec ? String.fromCodePoint(Number(dec)) : hex ? String.fromCodePoint(parseInt(hex, 16)) : (ENTITIES[(name ?? "").toLowerCase()] ?? all)));
 
-// The records of The Land of Sorrow hold their accents in an old code page ("L\u00a0tigo del Supervisor (Traici¢n)"), told by a ¢ in the type.
-const OLD_ACCENTS: Readonly<Record<string, string>> = { "\u00a0": "á", "\u0082": "é", "¡": "í", "¢": "ó", "£": "ú", "¤": "ñ" };
-const mended = (html: string): string => (/class="card-info">[^<]*¢/.test(html) ? html.replace(/[\u00a0\u0082¡¢£¤]/g, (letter) => OLD_ACCENTS[letter] ?? letter) : html);
+// The records of The Land of Sorrow hold their accents in an old code page ("L¡mite", "Despu‚s", "Traici¢n"), told by a letter no Spanish text has. An á came through as a plain space, which is mended
+// only in the words these records hold, before a reader collapses the spaces; a lost quotation mark came through as "?".
+const OLD_ACCENTS: Readonly<Record<string, string>> = { "\u00a0": "á", "\u0082": "é", "\u201a": "é", "¡": "í", "¢": "ó", "£": "ú", "¤": "ñ" };
+const CODE_PAGE = /[\u0082\u201a¢£¤]/;
+const LOST_A: readonly [RegExp, string][] = [[/ {2}(?=rea\b)/g, " á"], [/\bdem s\b/g, "demás"], [/\bm s\b/g, "más"], [/\best {2}/g, "está "]];
+export const mended = (html: string): string => {
+  if (!CODE_PAGE.test(html)) return html;
+  const letters = html.replace(/[\u00a0\u0082\u201a¡¢£¤]/g, (letter) => OLD_ACCENTS[letter] ?? letter).replace(/(?<=: )\?(?=<b>)|(?<=\.)\?(?=\.)/g, '"');
+  return LOST_A.reduce((text, [lost, word]) => text.replace(lost, word), letters);
+};
 
 const text = (html: string): string => decodeEntities(html.replace(/<[^>]*>/g, "")).replace(/\s+/g, " ").trim();
 const NUMBER = /^\d+$/;
