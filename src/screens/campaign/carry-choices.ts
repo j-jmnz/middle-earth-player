@@ -13,6 +13,7 @@ import { deckFaces } from "../deck/store";
 import type { AppDatabases } from "../data/open-databases";
 import { seatLabel } from "../data/seats";
 import { useWords } from "../../ui/words";
+import { useShownName } from "../../play/cards/spanish/card-names";
 
 /** One offer as the setup screen draws it: the finished campaign, what tells it apart, and its cards in words. */
 export type CarryChoice = { saveId: string; label: string; source: string; words: string; cards: readonly PoolCard[] };
@@ -32,6 +33,7 @@ const NO_STORES: Stores = { saves: [], archived: [], saved: new Map() };
 export function useCarryChoices(catalog: AppDatabases["catalog"], user: AppDatabases["user"], campaignId: string | null): { carry: CarryChoice[]; continues: ContinueChoice[] } {
   const [stores, setStores] = useState<Stores>(NO_STORES);
   const w = useWords();
+  const shown = useShownName();
   useFocusEffect(
     useCallback(() => {
       setStores({ saves: listSaves(user), archived: listArchivedSaves(user), saved: savedAt(user) });
@@ -46,7 +48,7 @@ export function useCarryChoices(catalog: AppDatabases["catalog"], user: AppDatab
     saveId: offer.saveId,
     label: campaignOf(offer.campaignId)?.name ?? offer.campaignId,
     source: carrySource(seatLabel(offer.seatCount, w), stores.saved.get(offer.saveId) ?? null, offer.score, w),
-    words: carryWords(offer.cards, (code) => faces.get(code)?.name ?? code, carryTable(w)),
+    words: carryWords(offer.cards, (code) => shown(code, faces.get(code)?.name ?? code), carryTable(w)),
     cards: offer.cards,
   }));
   const continues = continuing.flatMap((offer): ContinueChoice[] => {

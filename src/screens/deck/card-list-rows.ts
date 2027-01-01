@@ -5,7 +5,7 @@ import { sortedSide, type EditorCard } from "./editor-cards";
 import { deckSections } from "./status";
 import { wordsNow, type Words } from "../../ui/words";
 
-export type CardListHero = { code: string; name: string; threat: number | null; sphereCode: string | null; imagesrc: string | null };
+export type CardListHero = { code: string; name: string; shownName?: string; threat: number | null; sphereCode: string | null; imagesrc: string | null };
 
 export type CardListRow =
   | { kind: "heading"; key: string; title: string; count: string }

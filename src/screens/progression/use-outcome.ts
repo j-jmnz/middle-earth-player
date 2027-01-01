@@ -1,4 +1,5 @@
 // The progression a standalone outcome belongs to and what it says (outcome.ts): read for the game, from the saved row and the run records.
+import { shownNameOf, useSpanishNames } from "../../play/cards/spanish/card-names";
 import { useMemo } from "react";
 
 import type { Difficulty } from "../../catalog/scenario-data";
@@ -11,6 +12,7 @@ import { useDatabases } from "../data/databases";
 import { openCampaignIds } from "./data";
 import { useProgressions } from "../data/progression-store";
 import { poolOf } from "../pool/cache";
+import { inShownOrder } from "../pool/filter";
 import { useFanMadeOn } from "./computed";
 import { cardsOfPacks } from "./names";
 import { namedCards, progressionOutcome, type ProgressionOutcome } from "./outcome";
@@ -30,6 +32,7 @@ export function useProgressionOutcome(game: GameOfProgression | null, pending: J
   const campaigns = useMemo(() => (tagged ? openCampaignIds(user) : new Set<string>()), [user, tagged]);
   const fanMade = useFanMadeOn();
   const pool = poolOf(catalog);
+  const names = useSpanishNames();
   return useMemo(() => {
     const path = progression ? findProgressionPath(progression.path) : undefined;
     if (!game || !progression || !path) return null;
@@ -44,8 +47,8 @@ export function useProgressionOutcome(game: GameOfProgression | null, pending: J
       pending,
       fanMade,
       campaignOpen: box !== null && campaigns.has(box.id),
-      newCards: (packs) => namedCards(cardsOfPacks(pool, packs)),
+      newCards: (packs) => namedCards(inShownOrder(cardsOfPacks(pool, packs), names).map((card) => ({ typeCode: card.typeCode, name: shownNameOf(names)(card.code, card.name) }))),
     });
     return { progression, outcome, campaignName: box?.name ?? null };
-  }, [game, progression, wins, campaigns, pending, pool, fanMade]);
+  }, [game, progression, wins, campaigns, pending, pool, fanMade, names]);
 }

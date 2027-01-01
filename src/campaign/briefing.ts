@@ -352,6 +352,8 @@ export type ScenarioFacts = {
   number: number;
   name: string;
   stages: string[];
+  // The same stages by card code, for the screens that show their names in the card text's language.
+  stageCodes: string[];
   sets: { name: string; count: number }[];
   deckSize: number;
   rules: string[];
@@ -392,10 +394,12 @@ export function scenarioFacts(world: World, difficulty: Difficulty, mode: PlayMo
   if (scenario.widgets.secondActiveLocation) rules.push("Second active location");
   if (scenario.widgets.perSeatStaging) rules.push("Separate staging areas");
   if (mode === "campaign" && waivesPenalty(world)) rules.push("No hero-change penalty");
+  const stageCodes = [...scenario.stages, ...(difficulty === "Nightmare" ? (scenario.nightmare?.questCards ?? []) : [])];
   return {
     number: scenario.number,
     name: printedScenarioName(scenario.name),
-    stages: [...scenario.stages, ...(difficulty === "Nightmare" ? (scenario.nightmare?.questCards ?? []) : [])].map((code) => (world.cards.has(code) ? printedOf(world.cards, code).name : code)),
+    stages: stageCodes.map((code) => (world.cards.has(code) ? printedOf(world.cards, code).name : code)),
+    stageCodes,
     sets,
     deckSize: encounter.reduce((sum, card) => sum + countOf(card), 0),
     rules,

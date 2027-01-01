@@ -1,4 +1,5 @@
 import { useFocusEffect, useRouter } from "expo-router";
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { useCallback, useRef, useState } from "react";
 import { FlashList } from "@shopify/flash-list";
 import { ScrollView, View, type ViewStyle } from "react-native";
@@ -114,6 +115,7 @@ async function whileBusy(setBusy: (busy: boolean) => void, run: () => Promise<vo
 export default function DeckImportScreen() {
   const router = useRouter();
   const w = useWords();
+  const shownName = useShownName();
   // Beside a rail or sidebar, where the width holds both, the form is a start column and the pre-built decks a grid beside it.
   // Without the two columns the screen keeps a reading column.
   const list = useListGutter("readable", 0);
@@ -291,7 +293,7 @@ export default function DeckImportScreen() {
       <ListRow
         testID={`deck-prebuilt-${deck.id}`}
         label={deck.name}
-        detail={withNotApplied(prebuiltDetail(deck, (code) => pool.get(code)?.name ?? code), prebuiltNotApplied(deck, inactive, w))}
+        detail={withNotApplied(prebuiltDetail(deck, (code) => shownName(code, pool.get(code)?.name ?? code)), prebuiltNotApplied(deck, inactive, w))}
         detailIcons={spheres(deck).map((sphere) => <SphereMark key={sphere} sphere={sphere} size={12} />)}
         onPress={() => onPrebuilt(deck)}
       />

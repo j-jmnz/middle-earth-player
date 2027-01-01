@@ -1,5 +1,6 @@
 // The decks of a progression for its Decks block (docs/design-system.md, Progression): the decks of its list as the Decks tab orders them, each with how it stands against the pool of the step
 // the progression has reached, the Core Set decks the list does not hold yet, and the hero faces of both. Read again each time the screen is shown, so a deck edited in the editor comes back current.
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { useFocusEffect } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 
@@ -33,6 +34,7 @@ export type ProgressionDecks = {
 /** `poolStep` is the step the progression's cards go up to (`ProgressionProgress.poolStep`). */
 export function useProgressionDecks(progression: Progression, path: ProgressionPath, poolStep: string): ProgressionDecks {
   const w = useWords();
+  const shownName = useShownName();
   const { catalog, user } = useDatabases();
   const lists = useDeckLists();
   const casual = useCasualDecks();
@@ -58,10 +60,10 @@ export function useProgressionDecks(progression: Progression, path: ProgressionP
     return listed.map((deck) => {
       const minimum = deckMinimum(deck, casual);
       const later = pool === null ? 0 : deckInPool(deck.heroes, deck.cards.map((card) => card.code), pool, packsOf).length;
-      const status = later > 0 ? { ready: false, text: w.progDeckRefused({ count: later }) } : deckReadiness(deck, faces, false, minimum, w);
+      const status = later > 0 ? { ready: false, text: w.progDeckRefused({ count: later }) } : deckReadiness(deck, faces, false, minimum, w, shownName);
       return { deck, detail: deckCountLine(deck, faces, minimum, w), short: deckSizeLine(deck, faces, minimum, w), status };
     });
-  }, [listed, path, poolStep, sagas, cards, start, fanMade, catalog, casual, faces, w]);
+  }, [listed, path, poolStep, sagas, cards, start, fanMade, catalog, casual, faces, w, shownName]);
   const offers = useMemo(() => coreDeckOffers(listed), [listed]);
   const names = useMemo(() => saved.map((deck) => deck.name), [saved]);
   const add = useCallback(

@@ -13,7 +13,7 @@ export function LeaveSheet({ visible, draft, readiness, onSave, onDiscard, onKee
   return (
     <SheetModal visible={visible} onRequestClose={onKeep} scrimLabel={w.dkKeepEditing}>
       <PaperSheet step={draft.saved ? w.dkUnsaved : w.dkNotSavedYet} title={draft.name.trim() || w.dkNewDeck}>
-        <Text className="text-body text-ink">
+        <Text verbatim className="text-body text-ink">
           {[draft.saved ? w.dkLeaveSaved : w.dkLeaveNew({ contents: deckContentsPhrase(draft, w) }), readiness.ready ? null : w.dkLeaveNotReady({ reason: readiness.text.replace(/\.$/, "") })]
             .filter((line) => line)
             .join(" ")}

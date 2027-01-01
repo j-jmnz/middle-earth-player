@@ -7,6 +7,7 @@ import { usePalette } from "../kit/palette-hook";
 import { dropShadowOf } from "../../ui/surfaces";
 import { Text } from "../../ui/text";
 import { useWords } from "../../ui/words";
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { touchSlop, useUiScale } from "../../ui/ui-scale";
 import { useTableTokens } from "../../ui/use-table-tokens";
 
@@ -37,6 +38,7 @@ export function MoveMark({ add, pile, count, full, lookup, inline = false }: { a
   const s = useUiScale();
   const w = useWords();
   const side = pile === "side";
+  const shown = useShownName();
   const height = MARK_HEIGHT * s;
   const slop = touchSlop(s, height);
   return (
@@ -44,7 +46,7 @@ export function MoveMark({ add, pile, count, full, lookup, inline = false }: { a
       testID={side ? `deck-move-side-${add.code}` : `deck-move-${add.code}`}
       collapsable={false}
       accessibilityRole="button"
-      accessibilityLabel={w.a11yMoveCopy({ last: count === 1, name: add.name, toSide: !side })}
+      accessibilityLabel={w.a11yMoveCopy({ last: count === 1, name: shown(add.code, add.name), toSide: !side })}
       accessibilityState={{ disabled: full }}
       hitSlop={{ top: slop, bottom: slop, left: slop, right: slop }}
       onPress={() => announceDraftChange(moveDraftCard(add, pile, lookup))}

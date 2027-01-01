@@ -592,7 +592,10 @@
   {"code": "901006", "field": "shadow", "from": "</b>Z en", "to": "</b> en", "reason": "a stray \"Z\""},
   {"code": "901006", "field": "text", "from": "eb juego", "to": "en juego", "reason": "\"eb\" for \"en\""},
   {"code": "901103", "field": "text", "from": "Enemigo<b>", "to": "Enemigo <b>", "reason": "two words joined"},
-  {"code": "901706", "field": "text", "from": "Sin nombre</i></b>descartado", "to": "Sin nombre</i></b> descartado", "reason": "two words joined"}
+  {"code": "901706", "field": "text", "from": "Sin nombre</i></b>descartado", "to": "Sin nombre</i></b> descartado", "reason": "two words joined"},
+  {"code": "01098", "field": "name", "from": "Murcielagos", "to": "Murciélagos", "reason": "the card prints \"Murciélagos\""},
+  {"code": "02116", "field": "name", "from": "Dain", "to": "Dáin", "reason": "the card prints \"Dáin\""},
+  {"code": "22005", "field": "name", "from": "!Tom", "to": "¡Tom", "reason": "the record opens with the wrong mark; the text of 22010 writes \"¡Tom Bombadillo!\""}
 ],
 "allow": [
   {"code": "08051", "checks": ["icons"], "reason": "\"Spirit\" is a trait here; the card prints \"Enemigo Espíritu\""},

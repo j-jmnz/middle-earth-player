@@ -1,5 +1,6 @@
 // The parts the two hubs share (docs/design-system.md, Campaigns (campaign list) and Scenarios): the hero over the current run's
 // scene, a row for each other run, a tile for each catalog entry and the locked tiles. The page frame that sets them in order is hub-page.tsx.
+import { useShownName } from "../../play/cards/spanish/card-names";
 import { Children, type ReactNode } from "react";
 import { Pressable, StyleSheet, View, type LayoutChangeEvent } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -43,6 +44,7 @@ export function RunHero({ title, detail, overline, next, seats, testID }: { titl
   const insets = useSafeAreaInsets();
   const shadow = useTitleShadow();
   const w = useWords();
+  const shown = useShownName();
   // A phone or a handheld on its side takes the phone's title, and paintings that leave Resume on the first screen.
   const low = isLowHero(size, height / s);
   const big = size === "compact" || low ? 38 : 60;
@@ -61,7 +63,7 @@ export function RunHero({ title, detail, overline, next, seats, testID }: { titl
   const slots = Math.max(3, ...rows.map((row) => row.length));
   // Four to a phone's row are as narrow as two seats' tiles, so their names take the dense size too, as does a tile too short for the large one.
   const dense = two || (size === "compact" && slots > 3) || ((size === "compact" || low) && tile < LARGE_NAME * s);
-  const names = (row: readonly HeroFace[]) => row.map((hero) => hero.name).join(", ");
+  const names = (row: readonly HeroFace[]) => row.map((hero) => shown(hero.code, hero.name)).join(", ");
   const spoken = two ? rows.map((row, seat) => w.hubPlayerNames({ seat: seat + 1, names: names(row) })).join("; ") : names(rows[0] ?? []);
   return (
     <View>

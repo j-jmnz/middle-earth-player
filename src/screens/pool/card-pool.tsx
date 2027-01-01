@@ -18,8 +18,9 @@ import { cardsWord } from "../groups/card-group";
 import { addingView, browseView } from "./view";
 import { PoolCardCell, PoolCardRow, type PoolRowCard } from "./cards";
 import { LIST_ROW_HEIGHT, gridCardWidth, gridOffset, poolCellHeight, poolColumns, recyclePool } from "./grid";
-import { applyTypeRequest, emptyPoolFilter, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, packsPick, poolCountLine, typeChoices, typeRequestWords, type PoolFilter } from "./filter";
+import { applyTypeRequest, emptyPoolFilter, englishNameCodes, filterBadge, filterPool, heldCodes, MOTK_TYPE, motkFilter, noSetOn, packsPick, poolCountLine, typeChoices, typeRequestWords, type PoolFilter } from "./filter";
 import { useSourcedPool, usePoolSources } from "./source";
+import { useSpanishSearch } from "../../play/cards/spanish/card-names";
 import { unownedCodes } from "../../catalog/collection";
 import { isProgressionCollection } from "../../campaign/progression/pool";
 import { reachWord } from "../progression/step-words";
@@ -151,7 +152,8 @@ export function CardPoolBody({
   // The sorted pool, its packs and the cards with a line the app does not apply: read once per catalog (pool/cache.ts), shared with the
   // Cards tab, the pool route, the deck editor's cards pane and the import screen.
   const pool = poolOf(catalog);
-  const { rows: officialRows, packs: packRows, notApplied: inactiveCodes, everyByCode: byCode, motk: motkRows, motkNotes } = pool;
+  const { rows: officialRows, packs: packRows, notApplied: inactiveCodes, everyByCode: byCode, motkNotes } = pool;
+  const spanish = useSpanishSearch();
   // Fan-made cards (docs/brief.md, Fan-made content; pool/source.ts): the Source filter offers them where the build holds some and the app offers them (fanMadeShown). Browsing lists a set
   // that is off as "Set off"; the deck builder lists only the cards of a set that is on in the Collection.
   // The collection the pool reads: the open deck's (its list's, docs/brief.md, Deckbuilding) while adding, the active one while browsing.
@@ -183,7 +185,7 @@ export function CardPoolBody({
     setSeenStart(start);
     if (applied.source === seenStart) setApplied({ ...applied, source: start });
   }
-  const { rows, marked, groups } = useSourcedPool(pool, sources, applied.source, packRows, unowned);
+  const { rows, marked, groups, motk: motkRows } = useSourcedPool(pool, sources, applied.source, packRows, unowned);
   const noSet = noSetOn(adding, applied.source, sourced, fanOn);
   // While adding, "In deck" narrows the pool to the cards of the pile the steppers change, so the player sees what the deck holds
   // without going back to the editor. The rest of the filters still apply; a request from the editor's Add turns it off.
@@ -225,8 +227,8 @@ export function CardPoolBody({
   // deck-legal cards, searched and narrowed by sphere and the sheet as those are, and each says on its strip which ally it stands for.
   const motkOn = !adding && applied.typeCode === MOTK_TYPE;
   const visible = useMemo(
-    () => sortCards(motkOn ? filterPool(motkRows, query, motkFilter(applied), groups, NONE, NONE) : filterPool(rows, query, applied, groups, inactiveCodes, unowned, held), sort),
-    [motkOn, motkRows, rows, query, applied, groups, inactiveCodes, unowned, held, sort],
+    () => sortCards(motkOn ? filterPool(motkRows, query, motkFilter(applied), groups, NONE, NONE, null, spanish) : filterPool(rows, query, applied, groups, inactiveCodes, unowned, held, spanish), sort),
+    [motkOn, motkRows, rows, query, applied, groups, inactiveCodes, unowned, held, sort, spanish],
   );
   // Browsing, in portrait and landscape alike, the sphere toggles, the type chips and the count fold away as the pool scrolls down
   // and come back as it scrolls up or the list changes; the search row stays. Not with a screen reader on: it would hide them with no
@@ -239,6 +241,7 @@ export function CardPoolBody({
   }, [pointer, visible]);
   useEffect(() => () => pointer?.dismiss(), [pointer]);
   const allyNotes = motkOn ? motkNotes : null;
+  const byEnglish = useMemo(() => englishNameCodes(visible, query, spanish), [visible, query, spanish]);
   const unownedShown = useMemo(() => (applied.owned || !collectionSet ? 0 : visible.filter((card) => unowned.has(card.code)).length), [applied.owned, collectionSet, visible, unowned]);
   const types = useMemo(() => (!adding && motkRows.length > 0 ? [...typeChoices(rows), MOTK_CHOICE] : typeChoices(rows)), [adding, motkRows, rows]);
   const list = useRef<FlashListRef<PoolRowCard>>(null);
@@ -269,7 +272,7 @@ export function CardPoolBody({
       // While sorted by a stat, each card shows its number for it.
       const stat = sortedStat(item, sort);
       if (!grid) {
-        return <PoolCardRow item={item} adding={stepper} side={side} loss={loss} unowned={out} count={count} full={full} lookup={lookup} onOpen={openCard} onPreview={previewCard} stat={stat} statKey={sort.key} />;
+        return <PoolCardRow item={item} adding={stepper} side={side} loss={loss} unowned={out} count={count} full={full} lookup={lookup} onOpen={openCard} onPreview={previewCard} stat={stat} statKey={sort.key} englishName={byEnglish.has(item.code)} />;
       }
       return (
         <PoolCardCell
@@ -292,7 +295,7 @@ export function CardPoolBody({
         />
       );
     },
-    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, marked, draft, target, lookup, openCard, previewCard, selected, pointer, sort, w],
+    [grid, cellWidth, columns, scale, adding, allyNotes, inactiveCodes, marked, draft, target, lookup, openCard, previewCard, selected, pointer, sort, w, byEnglish],
   );
 
   function openSheet(): void {

@@ -1,10 +1,16 @@
 import { describe, expect, it } from "vitest";
 
 import { carryWords } from "../../campaign/carry-words.ts";
-import { carryLine, lineText, namesLine, poolCardLine, poolKindLines, seatLines } from "./log-facts.ts";
+import { carryLine, lineText, markedLines, namesLine, poolCardLine, poolKindLines, seatLines } from "./log-facts.ts";
 
 const nameOf = (code: string) => ({ "41044": "The Fervor of Lore", "41045": "The Might of Tactics", "41050": "The Oath" })[code] ?? code;
 const codes = (line: ReturnType<typeof poolCardLine>) => line.filter((segment) => segment.code).map((segment) => segment.code);
+
+describe("a marked card's line", () => {
+  it("is the row of the printed log sheet, brackets and all, under no other name", () => {
+    expect(markedLines([{ code: "x", name: "Dream-chaser (location)", boxes: "2/4" }]).map(lineText)).toEqual(["Dream-chaser (location) 2/4"]);
+  });
+});
 
 describe("a pool card's line", () => {
   it("marks a pool card whose once-per-campaign Action is used, and only that one (41044:A:3)", () => {

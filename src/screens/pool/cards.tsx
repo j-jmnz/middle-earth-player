@@ -23,6 +23,7 @@ import { statLabel, type PoolSortKey } from "./stats";
 import { StatMark } from "./sheet-parts";
 import { Text } from "../../ui/text";
 import { useWords, type Words } from "../../ui/words";
+import { printedName, useShownName } from "../../play/cards/spanish/card-names";
 
 export type PoolRowCard = PoolCard & {
   typeName: string;
@@ -82,6 +83,7 @@ export const PoolCardRow = memo(function PoolCardRow({
   side = false,
   stat = null,
   statKey = "name",
+  englishName = false,
 }: {
   item: PoolRowCard;
   adding: boolean;
@@ -100,16 +102,24 @@ export const PoolCardRow = memo(function PoolCardRow({
   lookup: TitleLookup;
   onOpen: (code: string) => void;
   onPreview: (code: string, name: string, source: PictureSource | null) => void;
+  // The search found the card by its English name, not by the one shown.
+  englishName?: boolean;
 }) {
   const picture = useCardPreview(item.code, item.imagesrc);
   const s = useUiScale();
   const w = useWords();
   const card = { code: item.code, name: item.name, typeCode: item.typeCode, deckLimit: item.deckLimit };
+  // The name shown; `item.name` stays what the draft, the preview and the search are handed.
+  const name = useShownName()(item.code, item.name);
+  const detail = rowDetail(poolDetail(item, w), sideRefusedNote(side, item.typeCode, w), loss, unowned, stat, statKey, item.origin != null, w);
   return (
     <ListRow
       testID={`card-${item.code}`}
-      label={item.name}
-      detail={rowDetail(poolDetail(item, w), sideRefusedNote(side, item.typeCode, w), loss, unowned, stat, statKey, item.origin != null, w)}
+      label={name}
+      labelProps={printedName(name, item.name)}
+      // A row the search found by the English name says it first, on a line that does not wrap.
+      detail={englishName ? `${item.name} · ${detail}` : detail}
+      detailLines={englishName ? 1 : undefined}
       detailIcons={<RowIcons sphere={item.sphereCode} />}
       leading={
         <View style={unowned ? { opacity: UNOWNED_OPACITY } : undefined}>
@@ -122,7 +132,7 @@ export const PoolCardRow = memo(function PoolCardRow({
         adding ? (
           <CountStepper
             code={item.code}
-            name={item.name}
+            name={name}
             count={count}
             full={full}
             minus={count > 0}
@@ -186,6 +196,7 @@ export const PoolCardCell = memo(function PoolCardCell({
   const card = { code: item.code, name: item.name, typeCode: item.typeCode, deckLimit: item.deckLimit };
   const height = Math.round(width * CARD_RATIO);
   const fan = item.origin != null;
+  const name = useShownName()(item.code, item.name);
   // A card with no picture wears the mark under its name; one with a picture says Fan-made in its foot strip.
   const fanMadePicture = fan && picture != null;
   return (
@@ -194,7 +205,7 @@ export const PoolCardCell = memo(function PoolCardCell({
         testID={`card-${item.code}`}
         collapsable={false}
         accessibilityRole="button"
-        accessibilityLabel={`${item.name}, ${poolDetail(item, w)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${statLabel(statKey, w)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${item.origin != null ? `, ${w.groupFanMade.toLowerCase()}` : ""}${unowned ? `, ${unownedLabel(item.origin != null, w).toLowerCase()}` : ""}${adding && count > 0 ? `, ${w.a11yStepCount({ count, side: side === true })}` : ""}`}
+        accessibilityLabel={`${name}, ${poolDetail(item, w)}${stat != null && statKey !== "cost" && statKey !== "threat" ? `, ${statLabel(statKey, w)} ${stat}` : ""}${loss ? `, ${loss}` : ""}${item.origin != null ? `, ${w.groupFanMade.toLowerCase()}` : ""}${unowned ? `, ${unownedLabel(item.origin != null, w).toLowerCase()}` : ""}${adding && count > 0 ? `, ${w.a11yStepCount({ count, side: side === true })}` : ""}`}
         {...longPressA11y(w.a11yShowCard, () => onPreview(item.code, item.name, picture), w)}
         accessibilityHint={w.a11yOpensCardHold}
         onPress={() => onOpen(item.code)}
@@ -213,8 +224,8 @@ export const PoolCardCell = memo(function PoolCardCell({
               </View>
             ) : (
               <View className="flex-1 justify-between p-2">
-                <Text className="font-display text-label text-bone" numberOfLines={4}>
-                  {item.name}
+                <Text {...printedName(name, item.name)} className="font-display text-label text-bone" numberOfLines={4}>
+                  {name}
                 </Text>
                 <View className="items-start gap-1">
                   {item.origin != null ? <FanMadeMark testID={`fan-made-${item.code}`} /> : null}
@@ -240,8 +251,8 @@ export const PoolCardCell = memo(function PoolCardCell({
           </View>
         )}
       </Pressable>
-      <Text className={`mt-1 text-label ${selected ? "text-accentHigh" : "text-muted"}`} numberOfLines={1}>
-        {item.name}
+      <Text {...printedName(name, item.name)} className={`mt-1 text-label ${selected ? "text-accentHigh" : "text-muted"}`} numberOfLines={1}>
+        {name}
       </Text>
       {adding && count > 0 ? (
         <View pointerEvents="none" className="absolute h-6 min-w-6 items-center justify-center rounded-control px-1.5" style={{ right: -6 * s, top: -6 * s, backgroundColor: palette.night, boxShadow: `0 0 0 1.5px ${palette.accentHigh}, ${dropShadowOf(t, 2, 6, 0.9)}` }}>
@@ -252,7 +263,7 @@ export const PoolCardCell = memo(function PoolCardCell({
         <View className="mt-1.5 items-center">
           <CountStepper
             code={item.code}
-            name={item.name}
+            name={name}
             count={count}
             full={full}
             minus={count > 0}

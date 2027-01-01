@@ -1,5 +1,6 @@
 // The detail pane of the public tables list on an expanded window (docs/design-system.md, Online play): the selected table's scenario, host, heroes large with their spheres, the options, whether the table plays this app's
 // version, what Fits my deck means for it, and Join this table (Watch for a table in play). Drawn in a panel on the row surface, the pane's full height.
+import { printedName, useShownName } from "../../../play/cards/spanish/card-names";
 import { View } from "react-native";
 
 import type { PublicTable } from "../../account/answers-lobby";
@@ -21,6 +22,7 @@ const HERO = { width: 96, height: 132 };
 export function PublicDetail({ table, facts, now, engine, myHeroes, onJoin, onWatch }: { table: PublicTable; facts: RowFacts; now: number; engine: number; myHeroes: readonly string[] | null; onJoin: () => void; onWatch: () => void }) {
   const w = useWords();
   const t = useTableTokens();
+  const shown = useShownName();
   const heroes = heroesOfTable(table.heroes, facts.faces);
   const stale = needsUpdate(table, engine);
   const playing = table.state === "playing";
@@ -44,8 +46,8 @@ export function PublicDetail({ table, facts, now, engine, myHeroes, onJoin, onWa
               <View style={{ borderRadius: cardCorner(HERO.width, HERO.height), overflow: "hidden" }}>
                 <CardThumb code={hero.code} imagesrc={hero.imagesrc} width={HERO.width} height={HERO.height} />
               </View>
-              <Text numberOfLines={2} className="font-display text-body text-bone">
-                {hero.name}
+              <Text {...printedName(shown(hero.code, hero.name), hero.name)} numberOfLines={2} className="font-display text-body text-bone">
+                {shown(hero.code, hero.name)}
               </Text>
               {hero.sphereName ? <Text className="text-label text-muted">{hero.sphereName}</Text> : null}
             </View>

@@ -10,7 +10,7 @@ msgstr "Lingua dei menu"
 
 #. js-lingui-explicit-id
 msgid "languageLine"
-msgstr "Supporto parziale: sono tradotti solo i menu. Nomi e testo delle carte, testo di gioco e regole restano in inglese."
+msgstr "Supporto parziale: sono tradotti solo i menu. Il testo delle carte può essere in inglese o in spagnolo. Il testo di gioco e le regole restano in inglese."
 
 #. js-lingui-explicit-id
 msgid "optionAuto"

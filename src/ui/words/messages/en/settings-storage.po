@@ -411,7 +411,7 @@ msgstr "On this device · some cards in English"
 
 #. js-lingui-explicit-id
 msgid "languageEnglishOnly"
-msgstr "Card names on the table, the game's questions and the rules are always in English."
+msgstr "Card names on the table and in the game log, scenario names, the game's questions and the rules are always in English."
 
 #. js-lingui-explicit-id
 msgid "languageCardText"
@@ -419,7 +419,7 @@ msgstr "Card text"
 
 #. js-lingui-explicit-id
 msgid "languageCardTextLine"
-msgstr "For the card page and the large card view. A card with no checked Spanish text shows its English one."
+msgstr "For the card page, the large card view, card lists and search. A card with no checked Spanish text shows its English one."
 
 #. js-lingui-explicit-id
 msgid "languageAlwaysHere"

@@ -3,6 +3,7 @@
 // the other (`draftFaces`).
 import { useCallback, useMemo } from "react";
 
+import { useSpanishNames } from "../../play/cards/spanish/card-names";
 import { useDatabases } from "../data/databases";
 import { useDeckDraft, type TitleLookup } from "./draft";
 import { editorCardsOf, moveRefusedCodes, refusedCodes } from "./editor-cards";
@@ -33,8 +34,9 @@ export function useDraftCards() {
   const faces = useMemo(() => draftFaces(catalog, codeKey), [catalog, codeKey]);
   const lookup = useCallback<TitleLookup>((code) => faces.get(code), [faces]);
   // Rebuilt only when the cards or the faces change (not for each key of the deck's name).
-  const editorCards = useMemo(() => editorCardsOf(cards, faces, "deck"), [cards, faces]);
-  const sideCards = useMemo(() => editorCardsOf(side, faces, "side"), [side, faces]);
+  const names = useSpanishNames();
+  const editorCards = useMemo(() => editorCardsOf(cards, faces, "deck", names), [cards, faces, names]);
+  const sideCards = useMemo(() => editorCardsOf(side, faces, "side", names), [side, faces, names]);
   // Once per change of the heroes or the cards, so the cells are not asked one by one on each render.
   const { refused, moveRefused } = useMemo(() => {
     const held = { heroes, cards, side };

@@ -1,5 +1,6 @@
 // One card of a card group's grid (docs/design-system.md, Card groups): the picture (upright, or sideways for a quest or setup card), a badge on its
 // foot with the copies ("×3", "×3 · Easy ×1"), the name under it and, where data says, where the card comes from or its stage. A tap opens the card, a long press shows it large, as in the pool.
+import { printedName, useShownName } from "../../play/cards/spanish/card-names";
 import { memo } from "react";
 import { Pressable, View } from "react-native";
 
@@ -32,7 +33,8 @@ export const GroupCell = memo(function GroupCell({
   const picture = useCardPreview(card.code, card.imagesrc);
   const height = Math.round(card.landscape ? width / CARD_RATIO : width * CARD_RATIO);
   const badge = copyBadge(card, w);
-  const words = [card.name, copyWords(card, w), card.note].filter((part) => part != null).join(", ");
+  const name = useShownName()(card.code, card.name);
+  const words = [name, copyWords(card, w), card.note].filter((part) => part != null).join(", ");
   return (
     <View style={{ width, marginBottom: 14 * s }}>
       <Pressable
@@ -52,8 +54,8 @@ export const GroupCell = memo(function GroupCell({
               <RowCardImage code={card.code} source={picture} width={width} height={height} />
             ) : (
               <View className="flex-1 p-2">
-                <Text className="font-display text-label text-bone" numberOfLines={4}>
-                  {card.name}
+                <Text {...printedName(name, card.name)} className="font-display text-label text-bone" numberOfLines={4}>
+                  {name}
                 </Text>
               </View>
             )}
@@ -68,8 +70,8 @@ export const GroupCell = memo(function GroupCell({
           </View>
         )}
       </Pressable>
-      <Text className="mt-1 text-label text-muted" numberOfLines={1}>
-        {card.name}
+      <Text {...printedName(name, card.name)} className="mt-1 text-label text-muted" numberOfLines={1}>
+        {name}
       </Text>
       {card.note ? (
         <Text className="text-micro text-muted" numberOfLines={4}>

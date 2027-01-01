@@ -3,6 +3,7 @@
 // opens its table. `from` names a finished game whose seats, decks and difficulty are picked again (Play again). `progression` names a progression the quest is played for (the Release order screen
 // and the outcome pass it): the briefing then lists only the progression's deck list, refuses a deck with a card outside the pool of its step, offers Nightmare only on a quest already won, and writes the progression's tag
 // into the game. `deck` is the deck the first seat starts with (Begin on the setup screen). With no `progression` the briefing is as it always was and writes no tag.
+import { useShownName } from "../../../../play/cards/spanish/card-names";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { View } from "react-native";
@@ -63,6 +64,7 @@ function takenBy(seats: readonly BriefingSeat[], seat: number): ReadonlyMap<stri
 export default function StandaloneBriefing() {
   const router = useRouter();
   const w = useWords();
+  const shownName = useShownName();
   const { size, small } = useSizeClass();
   const wide = size !== "compact";
   const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string; progression?: string; deck?: string }>();
@@ -225,7 +227,7 @@ export default function StandaloneBriefing() {
   }
 
   const ready = world;
-  const nameOf = (code: string) => ready.cards.get(code)?.name ?? code;
+  const nameOf = (code: string) => shownName(code, ready.cards.get(code)?.name ?? code);
 
   function pick(seat: number, deckId: string): void {
     setPicked((current) => current.map((item, index) => (index === seat ? deckId : item)));

@@ -49,12 +49,12 @@ export function optionCard(option: string): string {
   return split(option).card;
 }
 
-/** What an option is called: its own words (put resources on the heroes), Skip, "card on hero", or the card's name with its sphere when copies share it. */
-export function optionLabel(option: string, nameOf: (code: string) => string, printedText: Readonly<Record<string, string | null | undefined>>, words?: Readonly<Record<string, string>>, w: Words = wordsNow()): string {
+/** What an option is called: its own words (put resources on the heroes), Skip, "card on hero", or the card's name with its sphere when copies share it. The printed text names the sphere by the English name (`englishOf`). */
+export function optionLabel(option: string, nameOf: (code: string) => string, printedText: Readonly<Record<string, string | null | undefined>>, words?: Readonly<Record<string, string>>, w: Words = wordsNow(), englishOf: (code: string) => string = nameOf): string {
   const plain = words?.[option];
   if (plain) return plain;
   if (option === SKIP) return w.needSkip;
   const { card, host } = split(option);
   if (host) return w.needOptionOn({ card: nameOf(card), hero: nameOf(host) });
-  return `${nameOf(card)}${sphereTell(nameOf(card), printedText[card])}`;
+  return `${nameOf(card)}${sphereTell(englishOf(card), printedText[card])}`;
 }
