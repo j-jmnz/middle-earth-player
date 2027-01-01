@@ -261,12 +261,13 @@ export function goldenSuite<G extends SuiteGolden<D>, D extends string, P extend
       }
     });
 
+    // Plays one whole game again: up to about 4 s on a fast CI runner, so Vitest's 5 s limit is too short for a slow one.
     it("replays a golden from its save to the same final state", () => {
       // One golden is enough: the save holds plain intents and the reducer is deterministic, which the snapshot pins for every golden.
       const golden = spec.goldens[0];
       if (!golden) throw new Error(`${spec.title} has no golden`);
       expectReplays(game(golden), worldOf(golden).ctx);
-    });
+    }, 60_000);
 
     spec.checks?.({ game, world: worldOf, opened });
 
