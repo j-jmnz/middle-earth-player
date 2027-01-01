@@ -4,7 +4,7 @@
 // player's result then names the choice and offers Join. A room that does not read the choice gets today's Play again: the same scenario, difficulty and deck. Undo is not offered: the room holds the log.
 import { useRouter } from "expo-router";
 import { useEffect, useEffectEvent, useMemo, useRef, useState, type ComponentRef } from "react";
-import { View } from "react-native";
+import { Platform, View } from "react-native";
 
 import { carriedResources, faceOf, onlineConfig, openSpecOf, parseOnlineDeck, type OnlineStore } from "../../campaign/online";
 import { foldRounds } from "../../play/store/log/rounds";
@@ -37,7 +37,7 @@ import { dealtOf, onlineTableStore, openedOf } from "./table-store";
 import { finishTable } from "./table";
 import { useOnlineAccount } from "./use-account";
 import { roomOf, seatOfSnapshot, shownOf, useStoreValue } from "./use-store-value";
-import { againOffered } from "./words";
+import { againOffered, notOpenedWords } from "./words";
 import { worldForCatalog } from "./world-for";
 import { useWords } from "../../ui/words";
 import { useMovedFocus } from "../../ui/use-open-focus";
@@ -132,7 +132,7 @@ export function OnlineResult({ store, code }: { store: OnlineStore; code: string
     const hosting = startHosting({ user, io, config, deck, face: faceOf(dealt.world, 0, deck, room.options.openHands), deckId: held?.deckId ?? null, send: sendNow, kept: held?.deckId != null });
     const done = hosting ? await hosting.done : null;
     setOpening(false);
-    if (done?.kind !== "opened") return setSaid(w.onAgainFailed);
+    if (done?.kind !== "opened") return setSaid(done === null ? w.onAgainFailed : notOpenedWords(done, Platform.OS === "web"));
     store.dispatch({ type: "again", code: done.code, pick });
     settle();
     router.replace({ pathname: "/online/[code]", params: { code: done.code } });

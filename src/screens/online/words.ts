@@ -7,7 +7,8 @@ import { bannedSentence } from "./chat/words";
 import { awayLong, awaySpan } from "./connection/words";
 import { dayLabel } from "./when";
 import { tableDifficultyParts } from "../data/difficulty-words";
-import type { EndReason, Status } from "../../campaign/online";
+import { NO_ANSWER, NO_SOCKET, type EndReason, type FailedTries, type Status } from "../../campaign/online";
+import type { Opened } from "./host-run";
 import { wordsNow, type Words } from "../../ui/words";
 
 /** What a refused display name says: the rule it broke, or the account server's own refusal. */
@@ -64,6 +65,20 @@ export function endedWords(reason: EndReason, w: Words = wordsNow()): string {
 
 /** Why a ticket was refused for good (the store's `blocked`, a reason of the account server), as the waiting room says it. `no_name` and `unauthorized` open a sheet instead. */
 export const blockedWords = (reason: string, w: Words = wordsNow()): string => bannedSentence(reason) ?? refusalText(reason as Reason, undefined, w);
+
+/** Why the device has no place at a table yet, for the failed tries of its link: the table server out of reach (the account server gave the ticket), a room that did not answer, or the account server's own refusal. */
+export function failedWords(failed: Pick<FailedTries, "reason" | "retryAfter">, w: Words = wordsNow()): string {
+  if (failed.reason === NO_SOCKET) return w.onNoTableServer;
+  if (failed.reason === NO_ANSWER) return w.onNoTableAnswer;
+  return refusalText(failed.reason as Reason, failed.retryAfter, w);
+}
+
+/** What the screen that opened a table says when none opened. */
+export function notOpenedWords(how: Exclude<Opened, { kind: "opened" }>, web: boolean, w: Words = wordsNow()): string {
+  if (how.kind === "update") return updateTableLine(web, w);
+  if (how.kind === "refused") return w.onTableNotOpened;
+  return how.kind === "blocked" ? blockedWords(how.reason, w) : failedWords(how, w);
+}
 
 /** The line under a seat: its deck's state in words. */
 export function seatState(seat: { hasDeck: boolean; ready: boolean; connected: boolean }, w: Words = wordsNow()): string {
