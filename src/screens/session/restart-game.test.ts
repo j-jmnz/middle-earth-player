@@ -6,16 +6,20 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
 import migrations from "../../../drizzle/migrations";
+import { galadrielIntent } from "../../../test/scenarios/the-mirror-of-galadriel/game.ts";
 import { temporaryCatalog } from "../../../test/harness/temp-catalog.ts";
+import { prefillMirrorLogs, storedMirrorLog } from "../../campaign/alep-standalone/mirror-log.ts";
 import { fixtureSave, fixtureStandalone } from "../../campaign/fixtures.ts";
 import type { Save } from "../../campaign/save.ts";
 import { campaignRunId, standaloneRunId } from "../../campaign/runs.ts";
+import { contextOf } from "../../campaign/session.ts";
 import { CATALOG_VERSION } from "../../catalog/version.ts";
 import { readSave, writeSave } from "../data/campaign-store.ts";
 import { listRuns } from "../data/run-store.ts";
+import { listMirrorResults } from "../data/mirror-results.ts";
 import { listStandalone, readStandalone, writeStandalone } from "../data/standalone-store.ts";
 import { restartOpenSave, restartOpenStandalone, type Restarted } from "./restart-game.ts";
-import { openStandalone, standaloneStore } from "./standalone-open.ts";
+import { openStandalone, settleStandalone, standaloneStore } from "./standalone-open.ts";
 import { openTable, sessionStore } from "./table-open.ts";
 
 const catalog = drizzle(new Database(temporaryCatalog(), { readonly: true }));
@@ -281,3 +285,51 @@ function relaunched(sqlite: ReturnType<typeof migrated>) {
   for (const { name } of copy.prepare("select name from sqlite_master where type = 'trigger' and name like 'kill_%'").all() as { name: string }[]) copy.exec(`DROP TRIGGER ${name}`);
   return drizzle(copy);
 }
+
+// The Mirror of Galadriel some moves in, its Villain chosen, with the log each seat was dealt and the one it holds after an earn.
+function mirrorGame(seatCount: 1 | 2, dealtLogs: readonly string[][], held: readonly string[][]) {
+  const sqlite = migrated();
+  const user = drizzle(sqlite);
+  const game = fixtureStandalone("galadriel-lost", "g1", CATALOG_VERSION, 0);
+  const seats = game.loadout!.seats.slice(0, seatCount).map((seat, at) => ({ ...seat, mirrorLog: undefined, ...storedMirrorLog({ "505043": dealtLogs[at] ?? [] }) }));
+  writeStandalone(user, { ...game, seatCount, loadout: { ...game.loadout!, seats }, active: { ...game.active!, intents: [] } }, 5);
+  const session = openStandalone(catalog, user, "g1");
+  if (!session.ok) throw new Error("the deal did not open");
+  const table = standaloneStore(session, user);
+  playToVillain(session, table);
+  const state = table.store.getState().game;
+  expect(state.mirror?.log).toEqual(seats.map((seat) => seat.mirrorLog?.["505043"] ?? []));
+  table.store.setState({ game: { ...state, mirror: { ...state.mirror!, log: held } } });
+  return { user, session, table };
+}
+
+// Plays the opening until the first player has chosen the Villain, which is when each seat's log is read.
+function playToVillain(session: Extract<ReturnType<typeof openStandalone>, { ok: true }>, table: ReturnType<typeof standaloneStore>): void {
+  const memory = new Set<string>();
+  for (let moves = 0; moves < 60; moves += 1) {
+    const state = table.store.getState().game;
+    if (state.mirror?.modules.villain) return;
+    expect(table.store.getState().dispatch(galadrielIntent(state, contextOf(session.world), memory))).toBe(true);
+  }
+  expect.fail("no Villain was chosen");
+}
+
+describe("Restart and the Mirror log", () => {
+  it.each([
+    { seatCount: 1 as const, dealtLogs: [["505009"]], held: [["505009", "505010"]] },
+    { seatCount: 2 as const, dealtLogs: [["505009"], []], held: [["505009"], ["505010"]] },
+  ])("deals the log as the resigned game leaves it ($seatCount seats), and the next briefing keeps the boon", ({ seatCount, dealtLogs, held }) => {
+    const { user, session, table } = mirrorGame(seatCount, dealtLogs, held);
+    const restarted = done(restartOpenStandalone(user, session, table));
+    expect(readStandalone(user, restarted.id)!.game.loadout!.seats.map((seat) => seat.mirrorLog?.["505043"])).toEqual(held);
+    // The new game ends too: its own log is the newest, and it still holds the boon.
+    const next = openStandalone(catalog, user, restarted.id);
+    if (!next.ok) throw new Error("the new game did not open");
+    const dealt = standaloneStore(next, user);
+    playToVillain(next, dealt);
+    expect(dealt.store.getState().dispatch({ type: "Resign" })).toBe(true);
+    settleStandalone(user, { ...next, stamp: null, stored: dealt.game(), game: dealt.store.getState().game, destroyedHeroes: dealt.store.getState().destroyedHeroes });
+    expect(readStandalone(user, restarted.id)!.game.result?.mirror?.log).toEqual(held);
+    expect(prefillMirrorLogs(listMirrorResults(user), seatCount).map((logs) => logs["505043"])).toEqual(held);
+  });
+});

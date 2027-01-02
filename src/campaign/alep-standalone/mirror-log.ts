@@ -69,6 +69,19 @@ export function prefillMirrorLogs(results: readonly (MirrorResult | null | undef
   });
 }
 
+/**
+ * The seats with the log of the game's Villain as the game left it (`result`, standaloneResultOf): the boons dealt and those earned, which stay in the log of a lost game
+ * too. A Restart deals these (screens/session/restart-game.ts) and Play again offers them. The other Villain's log stays, and so does every seat of a game that earned
+ * and dealt no boon (no `result`).
+ */
+export function seatsWithMirrorLog<S extends { mirrorLog?: MirrorLogs | undefined }>(seats: readonly S[], result: MirrorResult | null | undefined): readonly S[] {
+  if (!result) return seats;
+  return seats.map((seat, at) => {
+    const log = result.log[at];
+    return log ? { ...seat, ...storedMirrorLog({ ...seat.mirrorLog, [result.villain]: log }) } : seat;
+  });
+}
+
 type FinishedGame = { id: string; scenarioId: string; result: { mirror?: MirrorResult } | null };
 type FinishedRun = { refId: string; scenarioId: string; startedAt: number | null; endedAt: number | null; setup: { own?: 0 | 1; mirror?: MirrorResult } | null };
 

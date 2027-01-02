@@ -5,10 +5,11 @@
 // resigned game or the new one. Pure of React.
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
+import { seatsWithMirrorLog } from "../../campaign/alep-standalone/mirror-log";
 import { factsJobOf } from "../../campaign/run-facts/play-facts-job";
 import { standaloneRunId } from "../../campaign/runs";
 import { contextOf, isWon, restartSave, startOfSave } from "../../campaign/session";
-import { restartStandalone, startOfStandalone } from "../../campaign/standalone";
+import { mirrorLogOf, restartStandalone, startOfStandalone, type StandaloneGame } from "../../campaign/standalone";
 import type { TableStore } from "../../play/store/store";
 
 import { writeReplaced } from "../data/campaign-store";
@@ -62,10 +63,17 @@ export function restartOpenSave<TRun>(user: Db<TRun>, session: Extract<TableSess
   return { ok: true, id: over.id, facts: { runId, job: () => factsJobOf(active, startOfSave(over, world), contextOf(world)), hero: heroOfWorld(world) } };
 }
 
+// The game as the new deal takes it: a new row, with each seat's Mirror log as the game being given up leaves it (a boon earned in a lost game stays).
+function toDealAgain(game: StandaloneGame, state: Parameters<typeof mirrorLogOf>[0]): StandaloneGame {
+  const { loadout } = game;
+  const id = newStandaloneId();
+  return loadout ? { ...game, id, loadout: { ...loadout, seats: [...seatsWithMirrorLog(loadout.seats, mirrorLogOf(state).mirror)] } } : { ...game, id };
+}
+
 /** Restart on a standalone game: a run is one to a row, so the old row is settled as lost and the new deal takes a new id. */
 export function restartOpenStandalone<TRun>(user: Db<TRun>, session: Extract<StandaloneSession, { ok: true }>, opened: StandaloneTable): Restarted {
   if (isWon(opened.store.getState().game)) return refused();
-  const deal = attempt(() => restartStandalone({ ...opened.game(), id: newStandaloneId() }, session.world, dealSeed(), Date.now()));
+  const deal = attempt(() => restartStandalone(toDealAgain(opened.game(), opened.store.getState().game), session.world, dealSeed(), Date.now()));
   if (!deal?.ok) return refused(restartProblems(deal?.briefing?.problems ?? null));
   if (!resigned(opened.store)) return refused();
   const over = opened.game();
