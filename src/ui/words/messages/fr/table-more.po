@@ -425,6 +425,14 @@ msgid "tblResignBody"
 msgstr "La partie se termine par une défaite."
 
 #. js-lingui-explicit-id
+msgid "tblRestartTitle"
+msgstr "Recommencer ce scénario ?"
+
+#. js-lingui-explicit-id
+msgid "tblRestartBody"
+msgstr "Cette partie se termine par une défaite. Le scénario est distribué à nouveau avec les mêmes decks et un nouveau mélange. Vous ne pourrez pas défaire ce choix."
+
+#. js-lingui-explicit-id
 msgid "tblUseNamed"
 msgstr "Utiliser {name}"
 

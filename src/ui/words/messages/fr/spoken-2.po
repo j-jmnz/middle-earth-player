@@ -317,6 +317,14 @@ msgid "a11yResignHint"
 msgstr "Termine le scénario par une défaite, après votre confirmation"
 
 #. js-lingui-explicit-id
+msgid "a11yRestart"
+msgstr "Recommencer le scénario"
+
+#. js-lingui-explicit-id
+msgid "a11yRestartHint"
+msgstr "Termine cette partie par une défaite et redistribue les mêmes decks, après votre confirmation"
+
+#. js-lingui-explicit-id
 msgid "a11yGameSaved"
 msgstr "La partie est enregistrée"
 

@@ -318,6 +318,14 @@ msgid "a11yResignHint"
 msgstr "Termina lo scenario come perso, dopo la tua conferma"
 
 #. js-lingui-explicit-id
+msgid "a11yRestart"
+msgstr "Ricomincia lo scenario"
+
+#. js-lingui-explicit-id
+msgid "a11yRestartHint"
+msgstr "Termina questa partita con una sconfitta e distribuisce di nuovo gli stessi mazzi, dopo la tua conferma"
+
+#. js-lingui-explicit-id
 msgid "a11yGameSaved"
 msgstr "La partita è salvata"
 

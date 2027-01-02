@@ -426,6 +426,14 @@ msgid "tblResignBody"
 msgstr "La partita finisce con una sconfitta."
 
 #. js-lingui-explicit-id
+msgid "tblRestartTitle"
+msgstr "Ricominciare questo scenario?"
+
+#. js-lingui-explicit-id
+msgid "tblRestartBody"
+msgstr "Questa partita finisce con una sconfitta. Lo scenario viene distribuito di nuovo con gli stessi mazzi e un nuovo mescolamento. Non si può annullare."
+
+#. js-lingui-explicit-id
 msgid "tblUseNamed"
 msgstr "Usa {name}"
 

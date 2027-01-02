@@ -461,6 +461,14 @@ msgstr "Resign this scenario?"
 msgid "tblResignBody"
 msgstr "The game ends as a loss."
 
+#. js-lingui-explicit-id
+msgid "tblRestartTitle"
+msgstr "Restart this scenario?"
+
+#. js-lingui-explicit-id
+msgid "tblRestartBody"
+msgstr "This game ends as a loss. The scenario is dealt again with the same decks and a new shuffle. You can't undo this."
+
 #. values: name: string
 #. js-lingui-explicit-id
 msgid "tblUseNamed"

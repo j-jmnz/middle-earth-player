@@ -1,12 +1,15 @@
 // The table for the open scenario of a campaign save: opens the session and keeps each accepted intent in user.db.
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
+import { Alert } from "react-native";
 
 import { useWords } from "../../../ui/words";
 import { BodyText, NavBar, Screen } from "../../kit/chrome";
 import { bookletParams, scenarioName } from "../../data/campaign-data";
 import { useDatabases } from "../../data/databases";
 import { goBack } from "../../nav/go-back";
+import { startPlayFacts } from "../../session/play-facts";
+import { restartOpenSave } from "../../session/restart-game";
 import { routeCode } from "../../nav/route-code";
 import { TableLoading } from "../../table/loading";
 import { TableView } from "../../table/view";
@@ -36,7 +39,9 @@ export default function TableScreen() {
   useEffect(() => {
     if (params.landing != null) router.setParams({ landing: undefined });
   }, [params.landing, router]);
-  const table = useMemo(() => (session?.ok ? sessionStore(session, user, landed) : null), [session, user, landed]);
+  // A game opened again by a choice is not the one an Undo landed on.
+  const landing = landed && choice.attempt === 0;
+  const table = useMemo(() => (session?.ok ? sessionStore(session, user, landing) : null), [session, user, landing]);
 
   if (saveId && (!session || choice.running)) {
     // The replay has not run yet (a miss in the session cache): the table's own frame, so the table replaces it without a jump.
@@ -75,6 +80,18 @@ export default function TableScreen() {
     back: { pathname: "/path/[saveId]", params: { saveId } },
     outcome: { pathname: "/resolution/[saveId]", params: { saveId } },
     booklet: bookletParams(session.save.campaignId, session.save.loadout?.scenarioId),
+    // The menu's Restart: the game is resigned and dealt again on this save, and the save opens anew (restart-game.ts).
+    restart: () =>
+      choice.run(() => {
+        const restarted = restartOpenSave(user, session, table);
+        if (!restarted.ok) {
+          Alert.alert(restarted.message);
+          return restarted;
+        }
+        const { runId, job, hero } = restarted.facts;
+        startPlayFacts(user, runId, job, hero);
+        return { ok: true };
+      }),
   };
   return (
     <>

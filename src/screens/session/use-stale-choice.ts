@@ -1,4 +1,4 @@
-// What the two table routes share for the stale sheet (docs/design-system.md, Table opens stale): the choice the player made, the sentence a refused one
+// What the two table routes share for the stale sheet (docs/design-system.md, Table opens stale) and the menu's Restart: the choice the player made, the sentence a refused one
 // leaves on the sheet, and the count that opens the game again. A choice runs after the next paint, so the route shows the table's loading frame first,
 // and a second press while one runs is ignored.
 import { useEffect, useRef, useState } from "react";
@@ -17,6 +17,8 @@ export type StaleChoiceState = {
   running: boolean;
   onContinue: () => void;
   onRestart: () => void;
+  /** Runs another choice the same way (the table menu's Restart). Null means another screen replaces this one: the loading frame stays and the game is not opened again. */
+  run: (work: () => StaleChoice | null) => void;
 };
 
 export function useStaleChoice(choices: StaleChoices): StaleChoiceState {
@@ -37,14 +39,15 @@ export function useStaleChoice(choices: StaleChoices): StaleChoiceState {
     },
     [],
   );
-  const choose = (run: () => StaleChoice) => {
+  const choose = (work: () => StaleChoice | null) => {
     if (busy.current) return;
     busy.current = true;
     setRunning(true);
     cancel.current = afterPaint(() => {
       cancel.current = null;
       busy.current = false;
-      const choice = run();
+      const choice = work();
+      if (choice === null) return;
       setRunning(false);
       if (choice.ok) {
         setRefused(null);
@@ -54,5 +57,5 @@ export function useStaleChoice(choices: StaleChoices): StaleChoiceState {
       }
     });
   };
-  return { attempt, refused, running, onContinue: () => choose(choices.continue), onRestart: () => choose(choices.restart) };
+  return { attempt, refused, running, onContinue: () => choose(choices.continue), onRestart: () => choose(choices.restart), run: choose };
 }

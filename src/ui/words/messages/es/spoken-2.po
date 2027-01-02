@@ -319,6 +319,14 @@ msgid "a11yResignHint"
 msgstr "Termina el escenario como perdido, tras tu confirmación"
 
 #. js-lingui-explicit-id
+msgid "a11yRestart"
+msgstr "Reiniciar el escenario"
+
+#. js-lingui-explicit-id
+msgid "a11yRestartHint"
+msgstr "Termina esta partida como derrota y reparte de nuevo los mismos mazos, tras tu confirmación"
+
+#. js-lingui-explicit-id
 msgid "a11yGameSaved"
 msgstr "La partida está guardada"
 
