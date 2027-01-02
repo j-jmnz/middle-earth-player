@@ -3,7 +3,7 @@
 import { BOON_COPIES } from "../../rules/families/alep-standalone/mirror/earn.ts";
 import { MIRROR_SCENARIO } from "../../rules/families/alep-standalone/mirror/types.ts";
 
-import type { MirrorResult } from "../standalone.ts";
+import type { MirrorResult, StandaloneGame } from "../standalone.ts";
 
 /** The scenario whose briefing keeps a Mirror log (defined with the family, rules/families/alep-standalone/mirror/types.ts). */
 export { MIRROR_SCENARIO };
@@ -67,6 +67,24 @@ export function prefillMirrorLogs(results: readonly (MirrorResult | null | undef
     }
     return logs;
   });
+}
+
+/**
+ * The seats with the log of the game's Villain as the game left it (`result`, standaloneResultOf): the boons dealt and those earned, which stay in the log of a lost game
+ * too. A Restart deals these (screens/session/restart-game.ts) and Play again offers them. The other Villain's log stays, and so does every seat of a game that earned
+ * and dealt no boon (no `result`).
+ */
+export function seatsWithMirrorLog<S extends { mirrorLog?: MirrorLogs | undefined }>(seats: readonly S[], result: MirrorResult | null | undefined): readonly S[] {
+  if (!result) return seats;
+  return seats.map((seat, at) => {
+    const log = result.log[at];
+    return log ? { ...seat, ...storedMirrorLog({ ...seat.mirrorLog, [result.villain]: log }) } : seat;
+  });
+}
+
+/** The seats Play again offers: the finished game's, each with the Mirror log as that game left it (`result.mirror`), not as it was dealt. */
+export function playAgainSeats(previous: Pick<StandaloneGame, "loadout" | "result"> | null): readonly { mirrorLog?: MirrorLogs | undefined }[] | null {
+  return previous?.loadout ? seatsWithMirrorLog<{ mirrorLog?: MirrorLogs | undefined }>(previous.loadout.seats, previous.result?.mirror) : null;
 }
 
 type FinishedGame = { id: string; scenarioId: string; result: { mirror?: MirrorResult } | null };

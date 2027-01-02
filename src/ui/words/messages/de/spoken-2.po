@@ -319,6 +319,14 @@ msgid "a11yResignHint"
 msgstr "Beendet das Szenario als verloren, nachdem du bestätigt hast"
 
 #. js-lingui-explicit-id
+msgid "a11yRestart"
+msgstr "Das Szenario neu starten"
+
+#. js-lingui-explicit-id
+msgid "a11yRestartHint"
+msgstr "Beendet dieses Spiel als Niederlage und teilt dieselben Decks neu aus, nachdem du bestätigt hast"
+
+#. js-lingui-explicit-id
 msgid "a11yGameSaved"
 msgstr "Das Spiel ist gespeichert"
 

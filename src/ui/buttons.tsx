@@ -184,6 +184,7 @@ export function SecondaryButton({
   lit = false,
   tight = false,
   paper = false,
+  destructive = false,
   accessibilityLabel,
   accessibilityHint,
   expanded,
@@ -203,6 +204,8 @@ export function SecondaryButton({
   tight?: boolean;
   // On a parchment sheet: an ink wash under ink words, as the glass button's paper face.
   paper?: boolean;
+  // On paper: an answer that cannot be undone, its word in the danger ink.
+  destructive?: boolean;
   accessibilityLabel?: string;
   accessibilityHint?: string;
   // Set for a button that opens and closes a list under it: a screen reader says whether it is open.
@@ -214,7 +217,7 @@ export function SecondaryButton({
   const t = useTableTokens();
   const s = useUiScale();
   const toneColor = tone === "danger" ? t.danger : tone === "bone" ? t.bone : t.accent;
-  const color = lit ? t.onAccent : paper ? t.ink : toneColor;
+  const color = lit ? t.onAccent : paper ? (destructive ? t.inkDanger : t.ink) : toneColor;
   // The edge takes its width out of the side padding, so the capsule keeps its size, armed or not.
   const edgeWidth = edged ? 1.5 * s : 0;
   const edge = edged ? { borderWidth: edgeWidth, borderColor: lit ? "transparent" : t.accent } : {};

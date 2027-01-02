@@ -1,7 +1,7 @@
 // React Native's `Alert.alert` on the web and the desktop. react-native-web's does nothing, so a question asked through it (the table menu's Resign,
 // src/screens/table/view.tsx) never opens and its button never runs. This puts the browser's own boxes behind it, which Electron draws as the
 // platform's: one button or none is `alert` and then that button, two or more are `confirm`, where OK runs the last button that is not the cancel
-// and Cancel runs the cancel (the one styled `cancel`, else the first). Put behind `Alert.alert` by the table's web variant (src/screens/table/use-table-back.canvaskit.ts),
+// and Cancel runs the cancel (the one styled `cancel`, else the first). Put behind `Alert.alert` by page-alert.canvaskit.ts, which the screens that ask load,
 // never on the phone, whose files stay as they are (docs/architecture.md, Screens).
 import type { AlertButton } from "react-native";
 

@@ -5,7 +5,7 @@ import { Alert } from "react-native";
 
 import type { Reading } from "../../play/chrome/reading";
 import type { TableStore } from "../../play/store/store";
-import type { Words } from "../../ui/words";
+import { useWords, type Words } from "../../ui/words";
 import { goBack } from "../nav/go-back";
 import type { TableNav } from "./table-nav";
 import type { TableMenuRow } from "./update-menu";
@@ -15,11 +15,15 @@ export type ResignWords = { title: string; body: string; keep: string; confirm: 
 
 export const localResign = (w: Words): ResignWords => ({ title: w.tblResignTitle, body: w.tblResignBody, keep: w.onResignKeep, confirm: w.menuResign });
 
+/** The words of the Restart question (a local table and a campaign Defeat screen). */
+export const localRestart = (w: Words) => ({ title: w.tblRestartTitle, body: w.tblRestartBody, keep: w.onResignKeep, confirm: w.menuRestart });
+
 type Setters = { closeMenu: () => void; setReading: (reading: Reading) => void; clearPreview: () => void; showSetup: () => void; sortHand: () => void };
 
 /** `ask` opens the app's own question for Resign (an online table's); without it the platform's alert asks. `hands` asks to change the table's Open hands option or opens the Spectators sheet (an online table's). */
 export function useMenuRow(store: TableStore, nav: TableNav, set: Setters, resign: ResignWords, ask?: () => void, hands?: (row: "hands" | "spectators") => void) {
   const router = useRouter();
+  const w = useWords();
   const { closeMenu, setReading, clearPreview, showSetup, sortHand } = set;
   return useCallback(
     (id: TableMenuRow) => {
@@ -52,6 +56,15 @@ export function useMenuRow(store: TableStore, nav: TableNav, set: Setters, resig
         case "spectators":
           hands?.(id);
           return;
+        case "restart": {
+          // Asked first: the game is lost, and Undo does not cross the new deal.
+          const words = localRestart(w);
+          Alert.alert(words.title, words.body, [
+            { text: words.keep, style: "cancel" },
+            { text: words.confirm, style: "destructive", onPress: () => nav.restart?.() },
+          ]);
+          return;
+        }
         case "resign":
           // Asked first: a resigned scenario is lost and its outcome opens.
           if (ask) {
@@ -69,6 +82,6 @@ export function useMenuRow(store: TableStore, nav: TableNav, set: Setters, resig
         }
       }
     },
-    [router, nav, store, closeMenu, setReading, clearPreview, showSetup, sortHand, resign, ask, hands],
+    [router, nav, store, closeMenu, setReading, clearPreview, showSetup, sortHand, resign, ask, hands, w],
   );
 }

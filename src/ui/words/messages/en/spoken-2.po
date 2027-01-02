@@ -346,6 +346,14 @@ msgid "a11yResignHint"
 msgstr "Ends the scenario as lost, after you confirm"
 
 #. js-lingui-explicit-id
+msgid "a11yRestart"
+msgstr "Restart the scenario"
+
+#. js-lingui-explicit-id
+msgid "a11yRestartHint"
+msgstr "Ends this game as a loss and deals the same decks again, after you confirm"
+
+#. js-lingui-explicit-id
 msgid "a11yGameSaved"
 msgstr "The game is saved"
 

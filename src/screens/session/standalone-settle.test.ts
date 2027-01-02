@@ -16,8 +16,7 @@ import { listStandalone, readStandalone, writeStandalone } from "../data/standal
 import { gameDestination, gameWords } from "../history/entries.ts";
 import { openStandalone, recordUnsettledGame, settleStandalone, standaloneStore } from "./standalone-open.ts";
 
-function openUser() {
-  const sqlite = new Database(":memory:");
+function openUser(sqlite = new Database(":memory:")) {
   for (const entry of migrations.journal.entries) {
     const key = `m${entry.idx.toString().padStart(4, "0")}` as keyof typeof migrations.migrations;
     for (const statement of migrations.migrations[key].split("--> statement-breakpoint")) if (statement.trim()) sqlite.exec(statement.trim());
@@ -75,6 +74,23 @@ describe("the outcome of a standalone game that is over", () => {
     expect(listStandalone(user)[0]!.result).not.toHaveProperty("report");
     // A report that no longer reads leaves the outcome.
     expect(parseStandaloneResult({ outcome: "lost", reason: null, rounds: 2, report: { ended: 3 } })).toEqual({ outcome: "lost", reason: null, rounds: 2 });
+  });
+
+  it("writes the run before the result, so a kill between them never leaves a result with no run", () => {
+    const sqlite = new Database(":memory:");
+    const user = openUser(sqlite);
+    writeStandalone(user, fixtureStandalone("carrock-lost", "g1", CATALOG_VERSION), 5);
+    const session = openStandalone(catalog, user, "g1");
+    if (!session.ok) throw new Error("fixture did not open");
+    // The write of the result fails, as a kill before it would leave it.
+    sqlite.exec("CREATE TRIGGER killed BEFORE INSERT ON standalone_games BEGIN SELECT RAISE(ABORT, 'killed'); END");
+    expect(() => settleStandalone(user, session, 9000)).toThrow();
+    expect(listRuns(user)).toMatchObject([{ refId: "g1", result: "lost" }]);
+    expect(readStandalone(user, "g1")!.game.result).toBeNull();
+    sqlite.exec("DROP TRIGGER killed");
+    settleStandalone(user, session, 12_000);
+    expect(listRuns(user)).toMatchObject([{ endedAt: 9000 }]);
+    expect(readStandalone(user, "g1")!.game.result).toMatchObject({ outcome: "lost" });
   });
 
   it("settles a win with its score, and a game still on writes nothing", () => {

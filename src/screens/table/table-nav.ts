@@ -18,4 +18,6 @@ export type TableNav = {
   watching?: true;
   // What Back and the menu's Leave do instead of going back at once (an online table in play asks first, leave-sheet.tsx).
   leave?: () => void;
+  // The menu's Restart (a local table only): resigns the game and deals it again. A table without it has no Restart row.
+  restart?: () => void;
 };

@@ -317,6 +317,14 @@ msgid "a11yResignHint"
 msgstr "Termina o cenário em derrota, depois que você confirmar"
 
 #. js-lingui-explicit-id
+msgid "a11yRestart"
+msgstr "Reiniciar o cenário"
+
+#. js-lingui-explicit-id
+msgid "a11yRestartHint"
+msgstr "Termina esta partida em derrota e distribui de novo os mesmos baralhos, depois que você confirmar"
+
+#. js-lingui-explicit-id
 msgid "a11yGameSaved"
 msgstr "A partida está salva"
 

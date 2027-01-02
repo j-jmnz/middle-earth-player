@@ -2,14 +2,12 @@
 // phone's by its own name) with the computer's shortcuts (src/ui/web/table-shortcuts.ts; docs/design-system-table.md, Pointer and keys). Where each key goes is
 // web/table-key-route.ts: Escape and Undo run the phone's handler as they are (Z only while Keyboard shortcuts is on), Space and 1 to 9 press a dock's buttons
 // (play/choice/dock/web/dock-slots.ts) or the quest advance screen's Progress, ? opens the shortcut list, S the Pauses panel, L the Log panel, and the arrows, Enter and the others act on the drawn hand
-// (play/canvas/web/hand-keys.ts); a gamepad's buttons come through the same route (play/canvas/web/pad-table.ts); the Enter after the hand's Enter presses the sheet it opened. It also gives the web a working Alert.alert (src/ui/web/alert.ts), which the table menu's Resign asks through.
+// (play/canvas/web/hand-keys.ts); a gamepad's buttons come through the same route (play/canvas/web/pad-table.ts); the Enter after the hand's Enter presses the sheet it opened. It also gives the web a working Alert.alert (src/ui/page-alert.ts), which the table menu's Resign asks through.
 import { useEffect, useEffectEvent } from "react";
 import { useStore } from "zustand";
-import { Alert } from "react-native";
 
 import type { KeyInput } from "../../ui/key-shortcuts";
-import { webAlert } from "../../ui/web/alert";
-import { askOnPage } from "../../ui/web/page-ask-store";
+import "../../ui/page-alert";
 import { keyPrefs } from "../../ui/web/key-prefs";
 import { shortcutSheet } from "../../ui/web/shortcut-sheet-store";
 import { stopsAskOpen, stopsPanel, tableAdvance } from "../../ui/web/stops-store";
@@ -25,9 +23,6 @@ import { revealWaitStore } from "../../play/motion/reveal-wait-store";
 import { useTableBack as usePhoneTableBack, type TableBackArgs } from "./use-table-back.ts";
 
 export type { TableBackArgs };
-
-// react-native-web's Alert.alert does nothing; the browser's boxes, or a sheet of the page for a gamepad, answer it here, once, when the table's module is first evaluated.
-Object.assign(Alert, { alert: webAlert(globalThis, askOnPage) });
 
 // The table's moment as the route reads it. The layers are the ones the phone's file builds for Back and Undo (use-table-back.ts, peel and undoByKey); this copy
 // cannot share them, since the phone's file stays as it is.

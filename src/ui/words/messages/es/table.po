@@ -45,6 +45,10 @@ msgid "menuResign"
 msgstr "Rendirse"
 
 #. js-lingui-explicit-id
+msgid "menuRestart"
+msgstr "Reiniciar"
+
+#. js-lingui-explicit-id
 msgid "menuLeave"
 msgstr "Salir de la mesa"
 

@@ -262,8 +262,8 @@ export function TableView({ session, difficulty, store, clock, nav, intents, onl
     : null;
   const shown = previewed?.cards[previewed.start];
   // The setup card: the scenario's campaign card on its Setup side (rr.campaign-cards), then the Nightmare setup card on Nightmare.
-  // The menu's rows a game has nothing behind: no booklet (a cycle's scenario), no setup card (no campaign card, no Nightmare deck).
-  const menuWithout: readonly MenuItemId[] = [...(nav.booklet ? [] : (["booklet"] as const)), ...(session.world.scenario.campaignCard !== undefined || setupCodes(game).length > 0 ? [] : (["setup"] as const)), ...(handSort.pill && !sortOnDock ? [] : (["sortHand"] as const))];
+  // The menu's rows a game has nothing behind: no booklet (a cycle's scenario), no setup card (no campaign card, no Nightmare deck), no Restart once it is over.
+  const menuWithout: readonly MenuItemId[] = [...(nav.booklet ? [] : (["booklet"] as const)), ...(session.world.scenario.campaignCard !== undefined || setupCodes(game).length > 0 ? [] : (["setup"] as const)), ...(handSort.pill && !sortOnDock ? [] : (["sortHand"] as const)), ...(nav.restart && !game.lost && !game.stageCleared ? [] : (["restart"] as const))];
   const earlier = advance.shown ? earlierStageSides(game, ctx, advance.shown.stageId, describe, sideText, w) : [];
   const setupCards = listed === "earlier" ? earlier : listed === "setup" ? [...(session.world.scenario.campaignCard === undefined ? [] : [session.world.scenario.campaignCard]), ...setupCodes(game)].map((code) => ({ code, ...describe(code) })) : [];
 

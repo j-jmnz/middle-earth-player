@@ -48,8 +48,11 @@ export type PopoverRowItem = {
   tone?: "danger" | "accent";
 };
 
-/** One 48 pt row of a popover: a rounded plate inside the frame's padding that fills when pressed. */
-export function PopoverRow({ item, onPress, rowRef }: { item: PopoverRowItem; onPress: () => void; rowRef?: RefObject<PressableRef | null> }) {
+/**
+ * One 48 pt row of a popover: a rounded plate inside the frame's padding that fills when pressed. `snug` is a row that shares a line with two others: it is as wide as
+ * its words ask (the caller lets it grow into the room left), with 2 pt after them.
+ */
+export function PopoverRow({ item, onPress, rowRef, snug }: { item: PopoverRowItem; onPress: () => void; rowRef?: RefObject<PressableRef | null>; snug?: boolean }) {
   const t = useTableTokens();
   const s = useUiScale();
   const row = touch(s, ROW);
@@ -74,7 +77,8 @@ export function PopoverRow({ item, onPress, rowRef }: { item: PopoverRowItem; on
             flexDirection: "row",
             alignItems: "center",
             gap: 10 * s,
-            paddingHorizontal: 10 * s,
+            paddingLeft: 10 * s,
+            paddingRight: (snug ? 2 : 10) * s,
             borderRadius: ITEM_RADIUS * s,
             backgroundColor: pressed ? t.pressed : "transparent",
             ...ring.style,
@@ -83,7 +87,7 @@ export function PopoverRow({ item, onPress, rowRef }: { item: PopoverRowItem; on
           {item.icon ? <GameIcon name={item.icon} size={18 * s} tint={item.tone === "accent" ? "accent" : "bone"} /> : null}
           {item.glyph === "leave" ? <LeaveMark color={item.tone === "danger" ? t.danger : t.muted} s={s} /> : null}
           {item.mark?.(t.bone)}
-          <View style={{ flex: 1, minWidth: 0 }}>
+          <View style={snug ? { flexGrow: 1 } : { flex: 1, minWidth: 0 }}>
             <Text className="text-body font-medium" style={{ color: item.tone === "danger" ? t.danger : item.tone === "accent" ? t.accent : t.bone }} numberOfLines={1}>
               {item.label}
             </Text>

@@ -17,12 +17,12 @@ function keysRow(w: Words, pad: boolean): WebRow {
   return { id: "keys", testID: "keys-open", label, accessibilityLabel: label, accessibilityHint: w.a11yKeysHint, icon: null };
 }
 
-/** The phone's rows with Keyboard shortcuts before Table settings, or before Copy game state, Resign and Leave the table when Table settings is left out. */
+/** The phone's rows with Keyboard shortcuts before Table settings, or before Copy game state, Restart, Resign and Leave the table when Table settings is left out. */
 export function menuItems(nav: MenuNav & { pad?: boolean }, without?: readonly (MenuItemId | WebRowId)[], update?: string | null, setAside = 0, pauses?: string, w: Words = wordsNow()): readonly (MenuItem | WebRow)[] {
   const phoneWithout = without?.filter((id): id is MenuItemId => id !== KEYS_ROW_ID);
   const rows = phoneMenuItems(nav, phoneWithout, update, setAside, pauses, w);
   if (without?.includes(KEYS_ROW_ID)) return rows;
-  const at = rows.findIndex((row) => row.id === "settings" || row.id === "debug" || row.id === "resign" || row.id === "leave");
+  const at = rows.findIndex((row) => row.id === "settings" || row.id === "debug" || row.id === "restart" || row.id === "resign" || row.id === "leave");
   const index = at < 0 ? rows.length : at;
   return [...rows.slice(0, index), keysRow(w, nav.pad === true), ...rows.slice(index)];
 }

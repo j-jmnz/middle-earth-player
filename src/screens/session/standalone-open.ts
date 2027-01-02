@@ -127,15 +127,16 @@ function reportedFinish(session: Opened): StandaloneGame {
 }
 
 /**
- * Leaving the outcome of a finished game makes it final (Done, Play again, Back, or any other way off the screen): the game's result is written (the open game goes) and its one run (History). The run ends
+ * Leaving the outcome of a finished game makes it final (Done, Play again, Back, or any other way off the screen): its one run (History) is written, then the game's result (the open game goes). The run ends
  * when the move that ended the game was accepted (`active.ended`), not when the player leaves. A game still on writes nothing and returns null. A second call writes nothing more: the row holds the same result
  * and the run's id is fixed.
  */
 export function settleStandalone<TRun>(user: Db<TRun>, session: Opened, now: number = Date.now()): StandaloneGame | null {
   const finished = reportedFinish(session);
   if (finished.result == null) return null;
-  writeStandalone(user, finished);
+  // The run before the result: a kill between the two leaves the game open and over, and the next leave writes the result under the same run id.
   recordUnsettledRun(user, session, finished, now);
+  writeStandalone(user, finished);
   return finished;
 }
 

@@ -1,17 +1,16 @@
 // The end of a scenario. Won: the choices the campaign card's Resolution records open, one group (and, when the card says
 // each player chooses, one seat, starting with the first player) at a time; each choice is sent to the reducer, and Confirm
 // writes the log. A choice the card lets a seat pass has a visible decline ("No boon") under Confirm, a radio in the same
-// group as the tiles. Lost: Defeat and nothing written (docs/design-system.md, Resolution). Under either, the scenario's details
+// group as the tiles. Lost: Defeat and nothing written, with Restart beside Undo (docs/design-system.md, Resolution). Under either, the scenario's details
 // (game-report.tsx).
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import { useStore } from "zustand";
 
 import { gameReport } from "../../../campaign/report";
 import { consequenceSentence, gameIsOn, replayedSentence, resolutionView, settledCodes, settledSentence, type ResolutionTile } from "../../../campaign/resolution-view";
-import { factsJobOf } from "../../../campaign/run-facts/play-facts-job";
-import { contextOf, finish, isWon, startOfSave } from "../../../campaign/session";
+import { finish, isWon } from "../../../campaign/session";
 import { scoreParts, scoreTotal } from "../../../campaign/score";
 import { ActionBar, BodyText, Label, StatTile, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, Section, TextButton, TwoPane } from "../../kit/chrome";
 import { campaignEnd } from "../../campaign/campaign-end";
@@ -19,7 +18,6 @@ import { campaignOf, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { writeSave } from "../../data/campaign-store";
 import { openRunId, pendingCampaignRun, recordCampaignRun } from "../../data/run-writers";
 import { useDatabases } from "../../data/databases";
-import { heroOfWorld } from "../../data/feat-store";
 import { goBack } from "../../nav/go-back";
 import { resolutionSting, useOutcomeSting } from "../../kit/outcome-sting";
 import { useMovedFocus } from "../../../ui/use-open-focus";
@@ -35,17 +33,22 @@ import { routeCode } from "../../nav/route-code";
 import { ResultUndo } from "../../table/result-undo";
 import { useBottomInset } from "../../nav/use-bottom-inset";
 import { usePalette } from "../../kit/palette-hook";
+import { campaignFactsPlan } from "../../session/facts-plan";
 import { usePlayFacts } from "../../session/use-play-facts";
+import { carriedOut, dealGuard } from "../../session/choice";
+import { restartOpenSave } from "../../session/restart-game";
 import { sessionStore, useTableSession, type SessionStore, type TableSession } from "../../session/table-session";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { useWords } from "../../../ui/words";
+import "../../../ui/page-alert";
+import { localRestart } from "../../table/use-menu-row";
 
 function Resolution({ session, opened, saveId, turning }: { session: Extract<TableSession, { ok: true }>; opened: SessionStore; saveId: string; turning: boolean }) {
   const router = useRouter();
   const w = useWords();
-  const { size } = useSizeClass();
+  const { size, short } = useSizeClass();
   const palette = usePalette();
   const bottom = useBottomInset();
   const scale = useUiScale();
@@ -76,11 +79,9 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
   const pendingRun = () => pendingCampaignRun(opened.save(), session.world, game);
   // What happened in the game, for the feats: replayed after this screen's first paint, a few milliseconds a frame, once the game is over (docs/architecture.md, Persistence).
   usePlayFacts(user, lost || isWon(game), () => {
-    const save = opened.save();
-    const id = openRunId(save, game.scenarioId);
-    const active = save.active;
+    const planned = campaignFactsPlan(opened.save(), session.world, game.scenarioId);
     // A win is written when the player confirms: the feats it earns are told from the run this screen will write (feat-store.ts, previewFeats).
-    return id != null && active ? { runId: id, job: () => factsJobOf(active, startOfSave(save, session.world), contextOf(session.world)), hero: heroOfWorld(session.world), preview: () => pendingRun() } : null;
+    return planned ? { ...planned, preview: () => pendingRun() } : null;
   });
   const feats = (
     <>
@@ -97,21 +98,54 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
 
   // Undo puts back an unconfirmed pick first, then takes back the move that ended the game, or a choice made since, and returns to the table once the game is on again, with the route param that tells it (`landing=undo`).
   // A pick never carries over a store Undo: the decline's id is the same in every group.
+  // Once Restart has dealt, Back to path and Undo write nothing (choice.ts).
+  const [guard] = useState(dealGuard);
   const undone = () => {
     setChosen(null);
     const now = opened.store.getState();
     if (!gameIsOn(now.game, session.world, opened.save().log.beldisUses, session.destroyedHeroes)) return;
     router.replace({ pathname: "/table/[saveId]", params: { saveId, landing: "undo" } });
   };
-  const undo = <ResultUndo store={opened.store} testID="resolution-undo" onUndone={undone} picking={chosen != null} onPutBack={() => setChosen(null)} />;
+  const undo = <ResultUndo store={opened.store} testID="resolution-undo" onUndone={undone} picking={chosen != null} onPutBack={() => setChosen(null)} guard={guard} />;
   // A loss writes nothing to the log: the open scenario is dropped and the scenario stays current.
   // The loss is a run all the same (History), written beside the log, not in it.
-  const close = () => {
-    const before = opened.save();
-    const after = finish(before, session.world, game);
-    recordCampaignRun(user, before, after, session.world, game);
-    writeSave(user, after);
-    toPath();
+  const close = () =>
+    guard.write(() => {
+      const before = opened.save();
+      const after = finish(before, session.world, game);
+      recordCampaignRun(user, before, after, session.world, game);
+      writeSave(user, after);
+      toPath();
+    });
+  // A lost scenario dealt again, with the same decks (restart-game.ts). While a move can still be taken back it asks, as the menu does: the new deal ends that. The play
+  // facts of the game are under way here (usePlayFacts). A second press while the table opens deals nothing more, and a write that throws says so.
+  const asks = useStore(opened.store, (state) => state.history.length > 0);
+  const deal = () =>
+    carriedOut(
+      () => {
+        if (guard.isDealt()) return null;
+        const dealt = restartOpenSave(user, session, opened);
+        if (!dealt.ok) {
+          Alert.alert(dealt.message);
+          return dealt;
+        }
+        guard.dealt();
+        router.replace({ pathname: "/table/[saveId]", params: { saveId: dealt.id } });
+        return dealt;
+      },
+      (message) => Alert.alert(message),
+    );
+  const restart = () => {
+    if (guard.isDealt()) return;
+    if (!asks) {
+      deal();
+      return;
+    }
+    const words = localRestart(w);
+    Alert.alert(words.title, words.body, [
+      { text: words.keep, style: "cancel" },
+      { text: words.confirm, style: "destructive", onPress: deal },
+    ]);
   };
 
   // Out of the table's landscape a phone is still turning: the page is drawn alone until it stands.
@@ -124,6 +158,7 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
   }
 
   if (view.kind === "lost") {
+    const again = <TextButton label={w.menuRestart} accessibilityLabel={w.a11yRestart} accessibilityHint={asks ? w.a11yRestartHint : undefined} testID="resolution-restart" tone="accent" onPress={restart} />;
     return (
       <Screen testID="resolution" scene="ember">
         {back}
@@ -146,7 +181,18 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
         </ScreenScroll>
         <ActionBar align="sheet">
           <PrimaryButton label={w.resBackToPath} testID="resolution-back" onPress={close} />
-          <View className="mt-1 items-center">{undo}</View>
+          {/* A short window (a phone on its side) puts Restart and Undo side by side, as the standalone outcome does. */}
+          {short ? (
+            <View className="mt-1 flex-row items-center justify-center gap-4">
+              {again}
+              {undo}
+            </View>
+          ) : (
+            <View className="mt-1 items-center">
+              {again}
+              {undo}
+            </View>
+          )}
         </ActionBar>
       </Screen>
     );

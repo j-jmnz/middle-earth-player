@@ -1,4 +1,5 @@
 // The sheet of a question asked while a gamepad is in use (src/ui/web/page-ask-store.ts): the title, its line and an equal button for each answer, on paper over the table. Escape and the scrim cancel.
+import { useEffect } from "react";
 import { Modal, Pressable, useWindowDimensions, View } from "react-native";
 import { useStore } from "zustand";
 
@@ -6,7 +7,7 @@ import { SecondaryButton } from "../../../ui/buttons.tsx";
 import { Text } from "../../../ui/text.tsx";
 import { useUiScale } from "../../../ui/ui-scale.ts";
 import { useTableTokens } from "../../../ui/use-table-tokens.ts";
-import { answerPageAsk, pageAsk } from "../../../ui/web/page-ask-store.ts";
+import { answerPageAsk, hostPageAsk, pageAsk } from "../../../ui/web/page-ask-store.ts";
 import { useWords } from "../../../ui/words/index.ts";
 import { SheetFrame } from "../../choice/sheet-paper.tsx";
 
@@ -18,6 +19,7 @@ export function PageAskSheet() {
   const s = useUiScale();
   const { height } = useWindowDimensions();
   const ask = useStore(pageAsk, (state) => state.ask);
+  useEffect(hostPageAsk, []);
   if (ask === null) return null;
   return (
     <Modal visible transparent animationType="fade" onRequestClose={cancel}>
@@ -35,7 +37,7 @@ export function PageAskSheet() {
             ) : null}
             <View style={{ gap: 10 * s, marginTop: 16 * s }}>
               {ask.buttons.map((button) => (
-                <SecondaryButton key={button.text} label={button.text ?? ""} testID={`page-ask-${button.style ?? "default"}`} paper onPress={() => answerPageAsk(button)} />
+                <SecondaryButton key={button.text} label={button.text ?? ""} testID={`page-ask-${button.style ?? "default"}`} paper destructive={button.style === "destructive"} onPress={() => answerPageAsk(button)} />
               ))}
             </View>
           </SheetFrame>

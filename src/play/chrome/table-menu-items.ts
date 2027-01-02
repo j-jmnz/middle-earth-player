@@ -1,4 +1,4 @@
-// The rows of the table menu (docs/design-system-table.md, Table menu): the five things that left the top bar, the scenario's setup card and Resign. Pure, so a test
+// The rows of the table menu (docs/design-system-table.md, Table menu): the five things that left the top bar, the scenario's setup card, Restart and Resign. Pure, so a test
 // reads the order and the words. The testIDs are the ones the controls had in the bar, so a test taps `table-menu`
 // and then the same id.
 import type { IconName } from "../../ui/icon-map.ts";
@@ -11,7 +11,7 @@ import { wordsNow, type Words } from "../../ui/words/index.ts";
 // `heading`: a line over the rows, for a game dealt for a progression ("Progression 2 · Khazad-dûm"); none on any other game.
 export type MenuNav = { backLabel: string; backAccessibilityLabel: string; online?: true; hands?: boolean; spectators?: string; watching?: true; heading?: string };
 
-export type MenuItemId = "update" | "leave" | "log" | "setAside" | "sortHand" | "rules" | "booklet" | "setup" | "stops" | "settings" | "debug" | "hands" | "spectators" | "resign";
+export type MenuItemId = "update" | "leave" | "log" | "setAside" | "sortHand" | "rules" | "booklet" | "setup" | "stops" | "settings" | "debug" | "hands" | "spectators" | "restart" | "resign";
 
 export type MenuItem = {
   id: MenuItemId;
@@ -28,7 +28,7 @@ export type MenuItem = {
 };
 
 /**
- * The menu's rows in order: what opens over the table (Log, Set aside with the number of cards its list holds, Rules, Booklet, the scenario's Setup card, Pauses with the name of the preset in use (`pauses`), Table settings), Copy game state, Resign, then, apart at the foot, Leave the table
+ * The menu's rows in order: what opens over the table (Log, Set aside with the number of cards its list holds, Rules, Booklet, the scenario's Setup card, Pauses with the name of the preset in use (`pauses`), Table settings), Copy game state, Restart (a local table), Resign, then, apart at the foot, Leave the table
  * with its door mark and no more words (user request, 2026-10-27); a screen reader still hears where it goes and that the game is saved.
  * `without` leaves out the rows a game has nothing behind: Set aside while its list holds no card (`setAside` 0, src/play/store/set-aside.ts), Booklet for a cycle's scenario, the Setup card where there is none, Copy game state while Bug report tools is off. `update` is the version
  * on offer (src/ui/update/offer.ts): its row heads the menu, since the table shows no update ribbon (docs/design-system-table.md, Table menu).
@@ -74,6 +74,8 @@ export function menuItems(nav: MenuNav, without?: readonly MenuItemId[], update?
     { id: "settings", testID: "settings-open", label: w.menuSettings, accessibilityLabel: w.menuSettings, accessibilityHint: w.a11yOpensTableSettings, icon: null },
     // Bug report tools (docs/design-system.md, Settings): the whole game as JSON on the clipboard, for a bug report. The table leaves the row out while the setting is off.
     { id: "debug", testID: "debug-copy", label: w.menuDebug, accessibilityLabel: w.a11yCopyState, accessibilityHint: w.a11yCopyStateHint, icon: null },
+    // Resigns and deals the same decks again (the table asks first). A local game only: an online table's deal belongs to the room, and a spectator holds no seat.
+    ...(nav.online || nav.watching ? [] : [{ id: "restart" as const, testID: "restart-open", label: w.menuRestart, accessibilityLabel: w.a11yRestart, accessibilityHint: w.a11yRestartHint, icon: null, tone: "danger" as const }]),
     // Gives the scenario up: the game is lost and its outcome opens (the table asks first). Danger, like Leave the table.
     nav.online
       ? { id: "resign", testID: "resign-open", label: w.menuAskResign, accessibilityLabel: w.a11yAskResign, accessibilityHint: w.a11yAskResignHint, icon: null, tone: "danger" }

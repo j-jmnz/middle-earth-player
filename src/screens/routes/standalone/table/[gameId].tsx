@@ -1,6 +1,7 @@
 // The table of a standalone game: opens the game and keeps each accepted intent in user.db. Back goes to the scenarios.
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useState } from "react";
+import { Alert } from "react-native";
 
 import { useWords } from "../../../../ui/words";
 import { BodyText, NavBar, Screen } from "../../../kit/chrome";
@@ -8,6 +9,9 @@ import { bookletOf, scenarioName } from "../../../data/campaign-data";
 import { useDatabases } from "../../../data/databases";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
+import { landsOnUndo } from "../../../session/choice";
+import { startPlayFacts } from "../../../session/play-facts";
+import { restartOpenStandalone } from "../../../session/restart-game";
 import { continueStandaloneGame, restartStandaloneGame, standaloneStore, useStandaloneSessionAfterPaint } from "../../../session/standalone-session";
 import { droppedGame, missingGame, staleClosed } from "../../../session/stale-words";
 import { useStaleChoice } from "../../../session/use-stale-choice";
@@ -39,7 +43,9 @@ export default function StandaloneTableScreen() {
   }, [params.landing, router]);
   // A game dealt for a progression: the menu's first line names the progression and the step (the saved game's tag; the progression may be gone).
   const progressed = useGameProgression(session?.ok ? (session.stored.loadout?.progression?.id ?? null) : null, session?.ok ? session.stored.scenarioId : "", (session?.ok ? session.stored.loadout?.difficulty : undefined) ?? "Normal", w);
-  const table = useMemo(() => (session?.ok ? standaloneStore({ ...session, landed }, user) : null), [session, user, landed]);
+  // A game opened again by a choice is not the one an Undo landed on.
+  const landing = landsOnUndo(landed, choice.attempt);
+  const table = useMemo(() => (session?.ok ? standaloneStore({ ...session, landed: landing }, user) : null), [session, user, landing]);
 
   if (gameId && (!session || choice.running)) {
     // The replay has not run yet (a miss in the session cache): the table's own frame, so the table replaces it without a jump.
@@ -80,6 +86,19 @@ export default function StandaloneTableScreen() {
     outcome: { pathname: "/standalone/outcome/[gameId]", params: { gameId } },
     booklet: bookletOf(session.stored.campaignId, session.stored.scenarioId),
     ...(progressed ? { heading: progressed.heading } : {}),
+    // The menu's Restart: the game is resigned and its loadout dealt on a new row, whose table replaces this one (restart-game.ts).
+    restart: () =>
+      choice.run(() => {
+        const restarted = restartOpenStandalone(user, session, table);
+        if (!restarted.ok) {
+          Alert.alert(restarted.message);
+          return restarted;
+        }
+        const { runId, job, hero } = restarted.facts;
+        startPlayFacts(user, runId, job, hero);
+        router.replace({ pathname: "/standalone/table/[gameId]", params: { gameId: restarted.id } });
+        return null;
+      }, (message) => Alert.alert(message)),
   };
   return (
     <>

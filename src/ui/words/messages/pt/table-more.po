@@ -425,6 +425,14 @@ msgid "tblResignBody"
 msgstr "A partida termina em derrota."
 
 #. js-lingui-explicit-id
+msgid "tblRestartTitle"
+msgstr "Reiniciar este cenário?"
+
+#. js-lingui-explicit-id
+msgid "tblRestartBody"
+msgstr "Esta partida termina em derrota. O cenário é distribuído de novo com os mesmos baralhos, embaralhados outra vez. Não dá para desfazer."
+
+#. js-lingui-explicit-id
 msgid "tblUseNamed"
 msgstr "Usar {name}"
 

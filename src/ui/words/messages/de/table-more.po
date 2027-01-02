@@ -425,6 +425,14 @@ msgid "tblResignBody"
 msgstr "Das Spiel endet als Niederlage."
 
 #. js-lingui-explicit-id
+msgid "tblRestartTitle"
+msgstr "Dieses Szenario neu starten?"
+
+#. js-lingui-explicit-id
+msgid "tblRestartBody"
+msgstr "Dieses Spiel endet als Niederlage. Das Szenario wird mit denselben Decks und neu gemischt noch einmal ausgeteilt. Das lässt sich nicht rückgängig machen."
+
+#. js-lingui-explicit-id
 msgid "tblUseNamed"
 msgstr "{name} verwenden"
 
