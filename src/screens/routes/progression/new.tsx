@@ -1,4 +1,4 @@
-// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the two rules, With the Saga Expansions, The Dark of Mirkwood after the Core Set, Player cards by cycle, the step to start at and Begin.
+// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the two rules, With the Saga Expansions, The Dark of Mirkwood after the Core Set, With the Nightmare decks, Player cards by cycle, the step to start at and Begin.
 // The Start at row opens the list of steps to begin at. Begin makes the progression (src/screens/progression/begin.ts) and replaces this screen with the briefing of its first quest, where the deck is chosen.
 // A window with room (wide.ts) has two columns, the rules and the choices, and the list of steps takes the second. Outside compact the list of steps on its own screen keeps the reading column.
 import { FlashList } from "@shopify/flash-list";
@@ -39,6 +39,7 @@ export default function ProgressionSetup() {
   const { size, width, height, s, rail } = useSizeClass();
   const [sagas, setSagas] = useState(true);
   const [mirkwoodFirst, setMirkwoodFirst] = useState(false);
+  const [nightmare, setNightmare] = useState(false);
   const [byCycle, setByCycle] = useState(false);
   const [start, setStart] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -46,10 +47,10 @@ export default function ProgressionSetup() {
   const fanMade = useFanMadeOn();
   // Set by the first press, so a second tap before the screen is replaced cannot make another progression.
   const begun = useRef(false);
-  const path = pathFor({ mirkwoodFirst, nightmare: false });
+  const path = pathFor({ mirkwoodFirst, nightmare });
   const back = () => goBack(router, "/");
   const steps = useMemo(() => startItems(path, sagas, fanMade, groupName), [path, sagas, fanMade]);
-  // A step the sagas switch took away is no start any more.
+  // A step the sagas or the Nightmare switch took away is no start any more.
   const startStep = path.steps.find((step) => step.id === start && (sagas || !step.saga) && (fanMade || step.origin === undefined));
 
   const first = path.steps[0] ?? null;
@@ -103,7 +104,7 @@ export default function ProgressionSetup() {
     if (begun.current) return;
     begun.current = true;
     setFailed(false);
-    const made = tryBegin({ sagas, mirkwoodFirst, cards: byCycle ? "cycle" : "pack", start: startStep?.id ?? null });
+    const made = tryBegin({ sagas, mirkwoodFirst, nightmare, cards: byCycle ? "cycle" : "pack", start: startStep?.id ?? null });
     if (!made) {
       // Nothing was saved: the screen stays, and a second tap tries again.
       begun.current = false;
@@ -111,7 +112,7 @@ export default function ProgressionSetup() {
       return;
     }
     // The briefing of the first quest reads `progression` (the progression's id); its seat opens on the deck chooser, since the list holds no deck yet.
-    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: made.scenarioId, progression: made.progression.id } });
+    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: { scenarioId: made.scenarioId, progression: made.progression.id, ...(made.nightmare ? { nightmare: "1" } : {}) } });
   }
 
   const rules = (
@@ -125,6 +126,7 @@ export default function ProgressionSetup() {
     <>
       <SettingSwitch testID="progression-sagas" label={w.progSagas} detail={w.progSagasDetail} value={sagas} onChange={setSagas} roomy />
       <SettingSwitch testID="progression-mirkwood" label={w.progMirkwood} detail={w.progMirkwoodDetail} value={mirkwoodFirst} onChange={setMirkwoodFirst} roomy />
+      <SettingSwitch testID="progression-nightmare" label={w.progNightmare} detail={w.progNightmareDetail} value={nightmare} onChange={setNightmare} roomy />
       <SettingSwitch testID="progression-cycle" label={w.progCycle} detail={w.progCycleDetail} value={byCycle} onChange={setByCycle} roomy />
       <View className="mt-3">
         {chosen ? (

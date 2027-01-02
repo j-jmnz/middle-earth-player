@@ -160,6 +160,18 @@ const ORIGINAL_HEADINGS = {
   noSagas: ["Core Set", "shadows-of-mirkwood", "dwarrowdelf", "standalone-scenarios", "against-the-shadow", "the-ring-maker", "standalone-scenarios", "angmar-awakened", "dream-chaser", "haradrim", "standalone-scenarios", "ered-mithrin", "standalone-scenarios", "vengeance-of-mordor", "standalone-scenarios", "the-dark-of-mirkwood"],
 };
 
+describe("the steps a progression can begin at", () => {
+  const ids = (nightmare: boolean, sagas: boolean) => startItems(pathFor({ mirkwoodFirst: false, nightmare }), sagas, false, groups).flatMap((item) => (item.kind === "start" && item.step.nightmare ? [item.step.id] : []));
+
+  it("lists the Nightmare steps only when they are on, and no saga one with the sagas off", () => {
+    expect(ids(false, true)).toEqual([]);
+    expect(ids(true, true)).toHaveLength(24);
+    expect(ids(true, false)).toContain("nightmare-core-set");
+    expect(ids(true, false)).not.toContain("nightmare-over-hill-and-under-hill");
+    expect(ids(true, false).length).toBeLessThan(24);
+  });
+});
+
 describe("the headings of the paths", () => {
   const headings = (choice: { mirkwoodFirst: boolean; nightmare: boolean }, sagas: boolean) => startItems(pathFor(choice), sagas, false, (id) => id).flatMap((item) => (item.kind === "group" ? [item.title] : []));
 

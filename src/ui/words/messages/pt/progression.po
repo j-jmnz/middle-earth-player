@@ -85,6 +85,14 @@ msgid "progMirkwoodDetail"
 msgstr "As duas missões continuam a história do Core Set. Desligado: no lançamento, em 2022."
 
 #. js-lingui-explicit-id
+msgid "progNightmare"
+msgstr "Com os baralhos de Pesadelo"
+
+#. js-lingui-explicit-id
+msgid "progNightmareDetail"
+msgstr "Passos opcionais nas datas de lançamento, de 2013 a 2018. Não é possível mudar isso depois."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Cartas de jogador por ciclo"
 

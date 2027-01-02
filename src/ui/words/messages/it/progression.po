@@ -92,6 +92,14 @@ msgid "progMirkwoodDetail"
 msgstr "Le sue due missioni seguono la storia del Set Base. Disattivato: alla sua uscita nel 2022."
 
 #. js-lingui-explicit-id
+msgid "progNightmare"
+msgstr "Con i mazzi Incubo"
+
+#. js-lingui-explicit-id
+msgid "progNightmareDetail"
+msgstr "Tappe facoltative alle loro date di uscita, dal 2013 al 2018. Non puoi cambiarlo in seguito."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Carte giocatore per ciclo"
 

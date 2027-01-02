@@ -85,6 +85,14 @@ msgid "progMirkwoodDetail"
 msgstr "Ses deux quêtes suivent l’histoire de la boîte de base. Désactivé : à sa parution en 2022."
 
 #. js-lingui-explicit-id
+msgid "progNightmare"
+msgstr "Avec les decks Cauchemar"
+
+#. js-lingui-explicit-id
+msgid "progNightmareDetail"
+msgstr "Étapes facultatives à leur date de parution, de 2013 à 2018. Ce choix est définitif."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Cartes Joueur par cycle"
 

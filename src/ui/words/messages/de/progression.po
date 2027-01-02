@@ -92,6 +92,14 @@ msgid "progMirkwoodDetail"
 msgstr "Seine zwei Abenteuer setzen die Geschichte des Grundspiels fort. Aus: zum Erscheinen 2022."
 
 #. js-lingui-explicit-id
+msgid "progNightmare"
+msgstr "Mit den Albtraum-Decks"
+
+#. js-lingui-explicit-id
+msgid "progNightmareDetail"
+msgstr "Optionale Schritte zu ihren Erscheinungsterminen, 2013 bis 2018. Du kannst das später nicht ändern."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Spielerkarten nach Zyklus"
 

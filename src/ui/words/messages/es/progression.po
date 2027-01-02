@@ -92,6 +92,14 @@ msgid "progMirkwoodDetail"
 msgstr "Sus dos misiones siguen la historia del Core Set. Desactivado: en su lanzamiento, en 2022."
 
 #. js-lingui-explicit-id
+msgid "progNightmare"
+msgstr "Con los mazos de Pesadilla"
+
+#. js-lingui-explicit-id
+msgid "progNightmareDetail"
+msgstr "Pasos opcionales en sus fechas de lanzamiento, de 2013 a 2018. No podrás cambiarlo después."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Cartas de jugador por ciclo"
 

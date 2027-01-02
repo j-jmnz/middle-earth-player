@@ -93,6 +93,14 @@ msgid "progMirkwoodDetail"
 msgstr "Its two quests follow the Core Set story. Off: at its release in 2022."
 
 #. js-lingui-explicit-id
+msgid "progNightmare"
+msgstr "With the Nightmare decks"
+
+#. js-lingui-explicit-id
+msgid "progNightmareDetail"
+msgstr "Optional steps at their release dates, from 2013 to 2018. You cannot change this later."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Player cards by cycle"
 

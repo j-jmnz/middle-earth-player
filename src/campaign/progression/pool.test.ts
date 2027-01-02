@@ -25,6 +25,15 @@ describe("the pool of a progression", () => {
     }
   });
 
+  it("opens every pack up to Encounter at Amon Dîn at the Core Set Nightmare Decks", () => {
+    const path = progressionPath("original-nightmare");
+    const original = progressionPath("original");
+    for (const cards of ["pack", "cycle"] as const) {
+      // A progression that begins there has what one from the Core Set has at that quest: by cycle, the whole of Against the Shadow.
+      expect(poolOf(path, "nightmare-core-set", by(cards, true, false, "nightmare-core-set")).sort()).toEqual(poolOf(original, "encounter-at-amon-din", by(cards, true, false, "core-set")).sort());
+    }
+  });
+
   it("has the packs of a Saga Expansion only with the sagas on, and of a fan-made step only while fan-made content is on", () => {
     expect(poolOf(PATH, "c", by("pack", true))).toEqual(["P1", "P2", "PS", "P3"]);
     expect(poolOf(PATH, "f", by("pack", false, true))).toEqual(["P1", "P2", "P3", "PF"]);

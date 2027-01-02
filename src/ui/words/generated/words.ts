@@ -1803,6 +1803,8 @@ export function makeWords(i18n: I18n) {
     progSagasDetail: text("progSagasDetail"),
     progMirkwood: text("progMirkwood"),
     progMirkwoodDetail: text("progMirkwoodDetail"),
+    progNightmare: text("progNightmare"),
+    progNightmareDetail: text("progNightmareDetail"),
     progCycle: text("progCycle"),
     progCycleDetail: text("progCycleDetail"),
     progBegin: text("progBegin"),

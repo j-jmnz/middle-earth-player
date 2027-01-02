@@ -6,7 +6,7 @@ Progression is a way to play the whole game in the order it came out. You play e
 
 ## Start one
 
-On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. **The Dark of Mirkwood after the Core Set** puts its two quests, which follow the Core Set story, right after the Core Set, and you play them with the Core Set cards. Left off, they stand at their release in 2022. A progression keeps the order it began with. Choose how the player cards open (see below). If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
+On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. **The Dark of Mirkwood after the Core Set** puts its two quests, which follow the Core Set story, right after the Core Set, and you play them with the Core Set cards. Left off, they stand at their release in 2022. **With the Nightmare decks** adds a step for each release of three Nightmare decks, at its date from 2013 to 2018 (see below). A progression keeps the order it began with. Choose how the player cards open (see below). If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
 
 ## Cards by pack or by cycle
 
@@ -26,13 +26,14 @@ The Release order screen lists every step in the order of its release. A step is
 - **New cards** shows the player cards a step adds.
 - **Decks** lists the decks of the progression, under the step you are at. Tap a deck to change it. **Add a Core Set deck** copies one of the four Core Set decks into the progression, and **Build a new deck** starts an empty one. A deck with a card from a later pack says so here.
 - A print-on-demand scenario is an optional step. You can skip it, and you can return to it while it is still ahead of you.
+- With the Nightmare decks, each release of them is an optional step too. Its three quests are open together, and you play them at Nightmare. The next step waits until you win all three or skip the step.
 - A step you have passed never holds you back. Once you win a quest in a later step, an earlier quest you did not win stays open to play, and the quests after it do not wait for it.
 
 ## What counts as a win
 
 A quest counts for the progression when you start it from the Release order screen and win it on Easy or Normal, with one hand or two. A progression's game always starts with the resources its difficulty prints, so the Starting resources setting has no effect there. A game you start from the Scenarios tab, or from a campaign, does not count; the Scenarios briefing of the quest you are at says so. A win in a progression does not change a campaign, and a win in a campaign does not change a progression.
 
-Nightmare is for a quest you have already won. It does not count again.
+You can also play Nightmare on a quest you have already won. Without Nightmare steps, that win does not count again. With them, it counts for the quest's Nightmare step when you get there, and a win at Nightmare never counts for the quest's first step.
 
 If you cannot win a quest, play it on Easy. After a loss on Normal, the result screen reminds you that a win on Easy also counts.
 
