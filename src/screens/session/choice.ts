@@ -16,6 +16,17 @@ export function carriedOut(work: () => StaleChoice | null, told?: (message: stri
   }
 }
 
+/** What the route does once a choice has run: wait on the loading frame (null: another screen replaces this one), open the game again, or keep the refusal's sentence. */
+export type AfterChoice = { kind: "replaced" } | { kind: "reopen" } | { kind: "refused"; message: string };
+
+export function afterChoice(choice: StaleChoice | null): AfterChoice {
+  if (choice === null) return { kind: "replaced" };
+  return choice.ok ? { kind: "reopen" } : { kind: "refused", message: choice.message };
+}
+
+/** Whether a table opens where an Undo left it (`landing=undo`): only the game it opened first, since a choice opens another one. */
+export const landsOnUndo = (landed: boolean, attempt: number): boolean => landed && attempt === 0;
+
 /**
  * What a result screen whose Restart has dealt may still write: nothing. Back to path and Undo stay on screen until the table replaces it, and either would put the
  * old game back over the new deal. `write` runs its work only before `dealt`.

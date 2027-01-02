@@ -9,6 +9,7 @@ import { bookletOf, scenarioName } from "../../../data/campaign-data";
 import { useDatabases } from "../../../data/databases";
 import { goBack } from "../../../nav/go-back";
 import { routeCode } from "../../../nav/route-code";
+import { landsOnUndo } from "../../../session/choice";
 import { startPlayFacts } from "../../../session/play-facts";
 import { restartOpenStandalone } from "../../../session/restart-game";
 import { continueStandaloneGame, restartStandaloneGame, standaloneStore, useStandaloneSessionAfterPaint } from "../../../session/standalone-session";
@@ -43,7 +44,7 @@ export default function StandaloneTableScreen() {
   // A game dealt for a progression: the menu's first line names the progression and the step (the saved game's tag; the progression may be gone).
   const progressed = useGameProgression(session?.ok ? (session.stored.loadout?.progression?.id ?? null) : null, session?.ok ? session.stored.scenarioId : "", w);
   // A game opened again by a choice is not the one an Undo landed on.
-  const landing = landed && choice.attempt === 0;
+  const landing = landsOnUndo(landed, choice.attempt);
   const table = useMemo(() => (session?.ok ? standaloneStore({ ...session, landed: landing }, user) : null), [session, user, landing]);
 
   if (gameId && (!session || choice.running)) {

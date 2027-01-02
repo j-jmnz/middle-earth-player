@@ -8,6 +8,7 @@ import { BodyText, NavBar, Screen } from "../../kit/chrome";
 import { bookletParams, scenarioName } from "../../data/campaign-data";
 import { useDatabases } from "../../data/databases";
 import { goBack } from "../../nav/go-back";
+import { landsOnUndo } from "../../session/choice";
 import { startPlayFacts } from "../../session/play-facts";
 import { restartOpenSave } from "../../session/restart-game";
 import { routeCode } from "../../nav/route-code";
@@ -40,7 +41,7 @@ export default function TableScreen() {
     if (params.landing != null) router.setParams({ landing: undefined });
   }, [params.landing, router]);
   // A game opened again by a choice is not the one an Undo landed on.
-  const landing = landed && choice.attempt === 0;
+  const landing = landsOnUndo(landed, choice.attempt);
   const table = useMemo(() => (session?.ok ? sessionStore(session, user, landing) : null), [session, user, landing]);
 
   if (saveId && (!session || choice.running)) {

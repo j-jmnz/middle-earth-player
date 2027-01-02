@@ -4,7 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { afterPaint } from "../nav/after-paint";
-import { carriedOut } from "./choice";
+import { afterChoice, carriedOut } from "./choice";
 import type { StaleChoice } from "./stale-words";
 
 export type StaleChoices = { continue: () => StaleChoice; restart: () => StaleChoice };
@@ -47,14 +47,14 @@ export function useStaleChoice(choices: StaleChoices): StaleChoiceState {
     cancel.current = afterPaint(() => {
       cancel.current = null;
       busy.current = false;
-      const choice = carriedOut(work, told);
-      if (choice === null) return;
+      const after = afterChoice(carriedOut(work, told));
+      if (after.kind === "replaced") return;
       setRunning(false);
-      if (choice.ok) {
+      if (after.kind === "reopen") {
         setRefused(null);
         setAttempt((count) => count + 1);
       } else {
-        setRefused(choice.message);
+        setRefused(after.message);
       }
     });
   };
