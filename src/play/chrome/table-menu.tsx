@@ -14,11 +14,11 @@ import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useSmallTable } from "../../ui/use-size-class.ts";
 import { useWords } from "../../ui/words/index.ts";
 import { presetOf, presetWord } from "../phases/stop-presets.ts";
-import { menuInTwoColumns } from "./table-menu-fit.ts";
+import { menuInTwoColumns } from "./menu/table-menu-fit.ts";
 import { menuItems, type MenuItem, type MenuItemId, type MenuNav } from "./table-menu-items.ts";
 
 const MENU_WIDTH = 240;
-// On a small phone, and where one column does not fit, the rows stand in two columns (table-menu-fit.ts), and the rows that end the game or the visit (Restart, Resign, Leave the table) share the last line, so the menu is
+// On a small phone, and where one column does not fit, the rows stand in two columns (menu/table-menu-fit.ts), and the rows that end the game or the visit (Restart, Resign, Leave the table) share the last line, so the menu is
 // no taller with Restart than without it. Two of them take a half each; three are each as wide as their words ask, since thirds would cut Leave the table.
 const TWO_COLUMNS = 380;
 const HALF = { width: "50%" } as const;
