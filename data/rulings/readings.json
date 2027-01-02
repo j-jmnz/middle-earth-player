@@ -214,5 +214,11 @@
   "sha256": "97c8a5addf009070ab5f201fd39aaccc631ea3c913d27c10fb9811022f0ce2f4",
   "status": "agrees",
   "test": "src/campaign/player-cards/the-fate-of-wilderland.test.ts"
+ },
+ {
+  "id": "3.280",
+  "sha256": "af54b4a23a49dac09f8e0f6c868b4438575d8077ac1730eb9f64b5d0902a2bfe",
+  "status": "agrees",
+  "test": "src/campaign/burdens-later-rings.test.ts"
  }
 ]

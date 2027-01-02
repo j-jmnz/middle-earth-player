@@ -216,7 +216,6 @@ export function cancelSheet(game: ScenarioState, ctx: ReduceContext, options: re
     sourceId: about,
     timing: header,
     note: `Spend ${cost} to prevent this ${timing} effect. If you pass, it resolves.`,
-    hide: null,
     options: rows,
     pass: "Let it resolve",
     passCaution: "Tap again: the effect resolves",

@@ -24,6 +24,7 @@ import { NO_SEATS_REMAIN } from "../../rules/core/eliminate.ts";
 import { livingSeats } from "../../rules/core/state.ts";
 import { syncConstants } from "../../rules/interpret/constants.ts";
 import { topFrame } from "../../rules/windows/windows.ts";
+import { hideNumbers } from "../choice/sheet-notes.ts";
 
 import { piesDockWords, piesStrength, piesUndefended } from "./fell-summer/pies.ts";
 import { damageOutcome, enemiesToFace, lossWords, outcomeWords } from "../store/foresight.ts";
@@ -141,9 +142,11 @@ export function readoutFor(game: ScenarioState, ctx: ReduceContext, sheet: Sheet
   // A Sailing test: how many cards the characters picked look at, then the heading the symbols found would make (sea-readout.ts).
   const sailing = sailingReadout(game, ctx, choice?.ids ?? [], { card: cardName, line: () => null });
   if (sailing) return sailing;
-  // A Hide test's action window: the willpower committed against the threat of the cards discarded.
-  if (sheet?.kind === "trigger" && sheet.hide) {
-    const { willpower, threat, x } = sheet.hide;
+  // A Hide test's action window: the willpower committed against the threat of the cards discarded. It is read from the open test, so a payment or a host opened from the window keeps it.
+  const frame = topFrame(game);
+  const hide = game.window?.kind === "frameAction" && game.widgets.hide && frame?.data.kind === "hide" ? hideNumbers(game, ctx, frame) : null;
+  if (hide) {
+    const { willpower, threat, x } = hide;
     return { kind: "hide", stats: [WILL(willpower), THREAT(threat)], result: `Hide ${x}: ${hidePassed(willpower, threat) ? "passed" : "failed"} if nothing changes` };
   }
   // A Fortitude test: the Willpower of the heroes picked (then committed) against the Sauron's Eye icons already added (then counted).

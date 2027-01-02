@@ -8,7 +8,7 @@ import { lineCount } from "./armed-room.ts";
 import { planWords, TITLE_CHAR_PT, TITLE_PX } from "./budget.ts";
 
 // The dock draws no step overline, so a Response's or an Action's timing leads its title ("Response · Pathless Country").
-const trigger = (timing: string, title: string): TriggerSheet => ({ kind: "trigger", key: "t", step: "Quest", title, sourceId: null, timing, note: null, hide: null, options: [], pass: null });
+const trigger = (timing: string, title: string): TriggerSheet => ({ kind: "trigger", key: "t", step: "Quest", title, sourceId: null, timing, note: null, options: [], pass: null });
 const solo = { seatCount: 1, activeSeat: 0 } as ScenarioState;
 const two = { seatCount: 2, activeSeat: 1 } as ScenarioState;
 

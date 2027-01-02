@@ -49,7 +49,7 @@ export type Run = { state: ScenarioState; steps: EngineStep[] };
 
 let loaded: { definition: ScenarioDefinition; cards: Map<string, PrintedCard> } | null = null;
 
-const EXTRA = ["141017", "141022", "141023", "141024", "141031", "141032", "141033", "141034", "141035", "141036", "141037", "141038", "141039", "141040", "141041", "141042", "141043", "141072", "141073", "141074", "141075", "141076", "141077", "141078", "141079", FRODO, SAM, MERRY, RING];
+const EXTRA = ["141012", "141017", "141022", "141023", "141024", "141031", "141032", "141033", "141034", "141035", "141036", "141037", "141038", "141039", "141040", "141041", "141042", "141043", "141072", "141073", "141074", "141075", "141076", "141077", "141078", "141079", FRODO, SAM, MERRY, RING];
 
 export async function sceneCards(): Promise<{ definition: ScenarioDefinition; cards: Map<string, PrintedCard> }> {
   if (loaded) return loaded;

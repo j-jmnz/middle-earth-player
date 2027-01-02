@@ -78,7 +78,7 @@ describe("the dock's sentence while the window is closed", () => {
 
 const pick = { kind: "pick", key: "k", step: "", title: "", note: null, verb: "Choose", options: [seats[0].hero, seats[1].hero].map((id) => ({ id, label: id, code: null, intent: { type: "Pass" } })), primary: null, alternative: null } as unknown as Sheet;
 const multi = { ...asks(seats[0].hero, seats[1].hero), allowEmpty: false } as Sheet;
-const trigger = { kind: "trigger", key: "k", step: "", title: "", timing: "Response", sourceId: null, note: null, hide: null, pass: null, options: [seats[0].hero, seats[1].hero].map((id) => ({ id, label: id, code: null, cardId: id, effectId: "e", timing: "Response", text: null, pay: null })) } as unknown as Sheet;
+const trigger = { kind: "trigger", key: "k", step: "", title: "", timing: "Response", sourceId: null, note: null, pass: null, options: [seats[0].hero, seats[1].hero].map((id) => ({ id, label: id, code: null, cardId: id, effectId: "e", timing: "Response", text: null, pay: null })) } as unknown as Sheet;
 const table = { game: state, ctx, legal: [], names, w };
 
 describe("where the dock says it", () => {

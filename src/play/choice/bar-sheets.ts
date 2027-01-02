@@ -14,7 +14,7 @@ import { legalTargets, mustCommitMissing } from "../../rules/engine/reduce.ts";
 import { checkFor, playCaution } from "../cards/not-applied.ts";
 import { hostName, playWords } from "../cards/host-words.ts";
 import { playIntoRule } from "../../rules/families/attachments/play.ts";
-import { playStop } from "./playable/play-stop.ts";
+import { offeredPlays } from "./playable/hand-plays.ts";
 import { lonePreselect, playRequest, type PayRequest, type Share } from "./pay.ts";
 import { travelActionsNote } from "../words/scenarios/glittering-caves/arrival.ts";
 import { brandywineRoundEnd } from "../readouts/fell-summer/brandywine.ts";
@@ -77,7 +77,6 @@ export function actionsSheet(game: ScenarioState, ctx: ReduceContext, legal: rea
     sourceId: null,
     timing: "Action",
     note: w.chActionsNote,
-    hide: null,
     options: triggerOptions(game, ctx, legal, names),
     pass: null,
   };
@@ -114,9 +113,7 @@ function owedWords(game: ScenarioState, names: SheetNames, owed: readonly string
  * window, and Pass. Every card it names comes from legalIntents.
  */
 export function windowSheet(game: ScenarioState, ctx: ReduceContext, legal: readonly LegalIntent[], names: SheetNames, w: Words = wordsNow()): WindowSheet {
-  const offered = legal.flatMap((intent) => (intent.type === "PlayCard" ? [intent.cardId] : []));
-  const unpaid = offered.filter((id) => playStop(game, ctx, id) != null);
-  const plays = offered.filter((id) => !unpaid.includes(id));
+  const { plays, unpaid } = offeredPlays(game, ctx, legal);
   const triggers = triggerOptions(game, ctx, legal, names);
   const commit = game.mode === "questCommit" && legal.some((intent) => intent.type === "Commit") ? commitSheet(game, ctx, names, w) : null;
   const usable = plays.length > 0 || triggers.length > 0;
@@ -312,7 +309,6 @@ export function cardTriggerSheet(game: ScenarioState, names: SheetNames, trigger
     sourceId: cardId,
     timing: options[0]?.timing ?? "Action",
     note: options.length > 1 ? w.chOtherAbility : null,
-    hide: null,
     options,
     pass: null,
     // The tap on the card was the pick when it has one ability.
@@ -427,7 +423,6 @@ export function responseSheet(game: ScenarioState, ctx: ReduceContext, options: 
     sourceId: about,
     timing: "Response",
     note: responseNote(game, names, responses?.offers ?? [], options, ctx, responses?.event ?? null),
-    hide: null,
     options: [...options],
     pass: w.dockPass,
     ...(passCaution ? { passCaution } : {}),

@@ -10,7 +10,7 @@ import { tapShare } from "./pay.ts";
 const pick = { kind: "pick", key: "p", step: "Combat", title: "Defend", note: null, verb: "Defend with", options: [], primary: null, alternative: null } as unknown as PickSheet;
 const looked = { ...pick, look: [{ id: "a", code: "1", name: "A", success: 1 }] } as PickSheet;
 const multi = { kind: "multi", key: "m", step: "Quest", title: "Commit", note: null, verb: "Commit", options: [], build: { kind: "Commit" }, allowEmpty: true, preselected: [], alternative: null } as MultiSheet;
-const trigger = { kind: "trigger", key: "t", step: "Combat", title: "Response", sourceId: null, timing: "Response", note: null, hide: null, options: [], pass: "Pass" } as TriggerSheet;
+const trigger = { kind: "trigger", key: "t", step: "Combat", title: "Response", sourceId: null, timing: "Response", note: null, options: [], pass: "Pass" } as TriggerSheet;
 const outcome = { kind: "outcome", key: "o", result: "won", step: "Resolution", title: "Victory", note: "", action: "Continue" } as OutcomeSheet;
 
 function pay(over: Partial<DistributeSheet> = {}): DistributeSheet {

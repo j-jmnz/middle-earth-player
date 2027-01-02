@@ -8,7 +8,7 @@ import { advanceFrame } from "../rules/windows/frames.ts";
 import { settle } from "../rules/engine/machine.ts";
 import { topFrame } from "../rules/windows/windows.ts";
 import { spawn } from "../rules/core/zones.ts";
-import { loadWorld, RIDER, RING, table, type Layout, type World } from "../../test/scenarios/a-shadow-of-the-past/scene.ts";
+import { loadWorld, RIDER, table, type Layout, type World } from "../../test/scenarios/a-shadow-of-the-past/scene.ts";
 import { first, send, start } from "../../test/harness/scene-kit.ts";
 
 let world: World;
@@ -38,7 +38,7 @@ describe("141079 whenRevealed Delay", () => {
     expect(pass.state.phase).toBe("Travel");
   });
 
-  it("the Delay entry stores an uncancelable condition that reads the exhausted state of 141085", () => {
+  it("the Delay entry stores an uncancelable condition that reads the exhausted state of The One Ring", () => {
     for (const ring of ["ready", "exhausted"] as const) {
       const { state, ctx } = make({ staging: [RIDER], ring });
       const card = spawn(state, "141079", { zone: "staging" });
@@ -50,7 +50,7 @@ describe("141079 whenRevealed Delay", () => {
       expect(scheduled.delayed[0]).toMatchObject({
         until: "endOfPhase",
         phase: "Quest",
-        uncancelable: { kind: "exhausted", code: RING, is: true },
+        uncancelable: { kind: "exhaustedNamed", name: "The One Ring", is: true },
       });
       const due = pushDue(scheduled, "Quest", "endOfPhase", steps);
       const begun = advanceFrame(due, ctx, steps);

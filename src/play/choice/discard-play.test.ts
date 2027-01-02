@@ -10,7 +10,7 @@ import { legalIntents, reduce } from "../../rules/engine/reduce.ts";
 
 import { windowSheet } from "./bar-sheets.ts";
 import { highlightKeys } from "../canvas/highlight-of.ts";
-import { discardPlays } from "./table-choice.ts";
+import { discardPlays } from "./playable/hand-plays.ts";
 
 const names = { card: (id: string) => (id === "i2" ? "Elven-light" : id), line: () => null };
 const CARDS = [card("10145", "event", "spirit", 1), card("filler", "ally", "neutral", 1)];
