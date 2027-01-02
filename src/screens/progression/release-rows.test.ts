@@ -2,7 +2,9 @@
 import { describe, expect, it } from "vitest";
 
 import { progressOf } from "../../campaign/progression/judge";
-import { CYCLES, PATH, progression, run } from "../../campaign/progression/test-kit";
+import { pathFor } from "../../campaign/progression/paths";
+import { stepsOf } from "../../campaign/progression/pool";
+import { CYCLES, NIGHTMARES, PATH, progression, run } from "../../campaign/progression/test-kit";
 import { groupKeyOf, releaseItems, startItems, stepKind, type ReleaseItem, type StepRow } from "./release-rows";
 
 const names = (id: string) => `Quest ${id}`;
@@ -123,6 +125,59 @@ describe("the step picker", () => {
     const coming = rows.find((row) => row.step.id === "b") as StepRow;
     expect(coming).toMatchObject({ state: "coming", quests: null, playable: null, current: false });
     expect(rows.find((row) => row.current)?.step.id).toBe("o");
+  });
+});
+
+describe("the Nightmare steps in the list", () => {
+  const p = progression({ path: "nightmares" });
+  const wins = ["a1", "a2", "a3", "b1"].map((id) => run(id));
+  const rows = (list: ReturnType<typeof run>[]) => steps(releaseItems({ progression: p, path: NIGHTMARES, progress: progressOf(p, NIGHTMARES, list), wins: list, scenarioName: (id, nightmare) => `${names(id)}${nightmare ? " (N)" : ""}`, groupName: groups, fanMade: false, newCards: () => 0 }).items);
+
+  it("shows a Nightmare step's quests open together, each said to be at Nightmare", () => {
+    const row = rows(wins).find((one) => one.step.id === "n") as StepRow;
+    expect(row).toMatchObject({ kind: "nightmare", current: true, playable: "a1", skippable: true });
+    expect(row.quests?.map((quest) => [quest.name, quest.nightmare, quest.mark])).toEqual([
+      ["Quest a1 (N)", true, "open"],
+      ["Quest a2 (N)", true, "open"],
+      ["Quest a3 (N)", true, "open"],
+    ]);
+  });
+
+  it("names no quest before a quest of a skipped Nightmare step that an earlier step holds", () => {
+    const skipped = progression({ path: "nightmares", skipped: ["n"] });
+    const held = steps(releaseItems({ progression: skipped, path: NIGHTMARES, progress: progressOf(skipped, NIGHTMARES, []), wins: [], scenarioName: names, groupName: groups, fanMade: false, newCards: () => 0 }).items).find((one) => one.step.id === "n") as StepRow;
+    expect(held.quests?.map((quest) => [quest.mark, quest.opensAfter])).toEqual([["locked", null], ["locked", null], ["locked", null]]);
+  });
+
+  it("words a Nightmare step's kind", () => {
+    expect(stepKind(NIGHTMARES.steps[2]!)).toBe("nightmare");
+  });
+});
+
+// The headings of the release order as they were before a release of Nightmare decks could stand in it.
+const ORIGINAL_HEADINGS = {
+  sagas: ["Core Set", "shadows-of-mirkwood", "dwarrowdelf", "the-hobbit", "standalone-scenarios", "against-the-shadow", "the-hobbit", "against-the-shadow", "fellowship-of-the-ring", "against-the-shadow", "the-ring-maker", "fellowship-of-the-ring", "the-ring-maker", "standalone-scenarios", "angmar-awakened", "the-two-towers", "angmar-awakened", "the-two-towers", "angmar-awakened", "dream-chaser", "the-return-of-the-king", "dream-chaser", "haradrim", "the-return-of-the-king", "haradrim", "standalone-scenarios", "ered-mithrin", "standalone-scenarios", "vengeance-of-mordor", "standalone-scenarios", "the-dark-of-mirkwood"],
+  noSagas: ["Core Set", "shadows-of-mirkwood", "dwarrowdelf", "standalone-scenarios", "against-the-shadow", "the-ring-maker", "standalone-scenarios", "angmar-awakened", "dream-chaser", "haradrim", "standalone-scenarios", "ered-mithrin", "standalone-scenarios", "vengeance-of-mordor", "standalone-scenarios", "the-dark-of-mirkwood"],
+};
+
+describe("the headings of the paths", () => {
+  const headings = (choice: { mirkwoodFirst: boolean; nightmare: boolean }, sagas: boolean) => startItems(pathFor(choice), sagas, false, (id) => id).flatMap((item) => (item.kind === "group" ? [item.title] : []));
+
+  it("gives the original path the headings it had", () => {
+    expect(headings({ mirkwoodFirst: false, nightmare: false }, true)).toEqual(ORIGINAL_HEADINGS.sagas);
+    expect(headings({ mirkwoodFirst: false, nightmare: false }, false)).toEqual(ORIGINAL_HEADINGS.noSagas);
+    expect(headings({ mirkwoodFirst: true, nightmare: false }, true)).toEqual(["Core Set", "the-dark-of-mirkwood", ...ORIGINAL_HEADINGS.sagas.slice(1, -1)]);
+  });
+
+  it("files a run of optional steps of several campaigns under the cycle around it", () => {
+    const path = pathFor({ mirkwoodFirst: false, nightmare: true });
+    const walked = stepsOf(path, { sagas: true, fanMade: false });
+    const under = (id: string) => groupKeyOf(walked, walked.findIndex((step) => step.id === id));
+    // Its campaign is Mirkwood Paths, and it lies between two Against the Shadow steps.
+    expect(under("nightmare-core-set")).toBe("against-the-shadow");
+    // Two releases of two cycles between two Ring-maker steps.
+    expect(under("nightmare-shadows-of-mirkwood-2")).toBe("the-ring-maker");
+    expect(under("nightmare-khazad-dum")).toBe("the-ring-maker");
   });
 });
 

@@ -38,7 +38,7 @@ export default function StandaloneTableScreen() {
     if (params.landing != null) router.setParams({ landing: undefined });
   }, [params.landing, router]);
   // A game dealt for a progression: the menu's first line names the progression and the step (the saved game's tag; the progression may be gone).
-  const progressed = useGameProgression(session?.ok ? (session.stored.loadout?.progression?.id ?? null) : null, session?.ok ? session.stored.scenarioId : "", w);
+  const progressed = useGameProgression(session?.ok ? (session.stored.loadout?.progression?.id ?? null) : null, session?.ok ? session.stored.scenarioId : "", (session?.ok ? session.stored.loadout?.difficulty : undefined) ?? "Normal", w);
   const table = useMemo(() => (session?.ok ? standaloneStore({ ...session, landed }, user) : null), [session, user, landed]);
 
   if (gameId && (!session || choice.running)) {

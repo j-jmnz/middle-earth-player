@@ -3,12 +3,17 @@ import type { PoolReach } from "../../campaign/progression/pool";
 import type { Words } from "../../ui/words";
 import { seatLabel } from "../data/seats";
 import { difficultyWord } from "../data/difficulty-words";
-import { groupName } from "./names";
+import { groupName, scenarioName } from "./names";
 import type { QuestRow, StepKind, StepRow } from "./release-rows";
+
+/** A quest's name, which says "(Nightmare)" for the quest of a Nightmare step: the same scenario is in the path twice. */
+export function questName(scenarioId: string, nightmare: boolean, w: Words): string {
+  return nightmare ? w.progNightmareQuest({ quest: scenarioName(scenarioId) }) : scenarioName(scenarioId);
+}
 
 /** A step kind in words. */
 export function kindWord(kind: StepKind, w: Words): string {
-  return { core: w.progKindCore, saga: w.progKindSaga, deluxe: w.progKindDeluxe, adventure: w.progKindAdventure, print: w.progKindPrint }[kind];
+  return { core: w.progKindCore, saga: w.progKindSaga, deluxe: w.progKindDeluxe, adventure: w.progKindAdventure, print: w.progKindPrint, nightmare: w.progKindNightmare }[kind];
 }
 
 /** "3 new player cards", "1 new player card", or "No new player cards". */

@@ -1830,6 +1830,8 @@ export function makeWords(i18n: I18n) {
     progKindDeluxe: text("progKindDeluxe"),
     progKindAdventure: text("progKindAdventure"),
     progKindPrint: text("progKindPrint"),
+    progKindNightmare: text("progKindNightmare"),
+    progNightmareQuest: (values: { quest: string }): string => i18n._("progNightmareQuest", values),
     progOptional: text("progOptional"),
     progSkip: text("progSkip"),
     progSkipLabel: (values: { step: string }): string => i18n._("progSkipLabel", values),

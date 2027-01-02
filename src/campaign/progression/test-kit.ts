@@ -37,6 +37,14 @@ export const CYCLES: ProgressionPath = {
   ],
 };
 
+/** Core (three quests, P1), B (one quest, P2), N (the release of Core's Nightmare decks, optional, no pack), C (P3). Its runs at Nightmare name step "n" in their tag. */
+export const NIGHTMARES: ProgressionPath = {
+  id: "nightmares",
+  name: "Path with Nightmare decks",
+  unplaced: [],
+  steps: [step("a", ["a1", "a2", "a3"], ["P1"]), step("b", ["b1"], ["P2"]), step("n", ["a1", "a2", "a3"], [], { optional: true, nightmare: true }), step("c", ["c1"], ["P3"])],
+};
+
 export const progression = (extra: Partial<Progression> = {}): Progression => ({ id: "p1", name: "Progression", path: "test", sagas: false, cards: "pack", start: "a", skipped: [], deckList: "list", ...extra });
 
 type RunOptions = { result?: "won" | "lost"; difficulty?: Difficulty; packs?: string[][] | null; tag?: { id: string; step: string } | null; kind?: "campaign" | "standalone"; campaignId?: string | null; seats?: number };

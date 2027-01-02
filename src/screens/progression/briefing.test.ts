@@ -1,7 +1,7 @@
 // What a progression's briefing reads (briefing.ts), from run rows: the deal, the difficulties and the decks the gate refuses.
 import { describe, expect, it } from "vitest";
 
-import { PATH, progression, run } from "../../campaign/progression/test-kit";
+import { NIGHTMARES, PATH, progression, run } from "../../campaign/progression/test-kit";
 import { poolProblems } from "../../campaign/progression/pool";
 import { laterCards, progressionBriefing } from "./briefing";
 
@@ -30,8 +30,8 @@ describe("the briefing of a quest played for a progression", () => {
   });
 
   it("names the quest to play for a locked quest, and none for a quest that is open or not in the progression", () => {
-    expect(open("a2").opensAfter).toBe("a1");
-    expect(open("b1").opensAfter).toBe("a1");
+    expect(open("a2").opensAfter).toEqual({ scenarioId: "a1", nightmare: false });
+    expect(open("b1").opensAfter).toEqual({ scenarioId: "a1", nightmare: false });
     expect(open("a1").opensAfter).toBeNull();
     expect(open("nowhere").opensAfter).toBeNull();
   });
@@ -41,6 +41,37 @@ describe("the briefing of a quest played for a progression", () => {
     const read = open("a1", wins);
     expect(read.stepName).toBe("A");
     expect(read.through).toEqual({ step: "B", cycle: null });
+  });
+});
+
+describe("the briefing of a quest of a Nightmare step", () => {
+  const toN = ["a1", "a2", "a3", "b1"].map((id) => run(id));
+  const at = (scenarioId: string, options: { wins?: ReturnType<typeof run>[]; start?: string; nightmare?: boolean } = {}) =>
+    progressionBriefing({ progression: progression({ path: "nightmares", ...(options.start ? { start: options.start } : {}) }), path: NIGHTMARES, wins: options.wins ?? toN, fanMade: false, scenarioId, nightmare: options.nightmare ?? true, playable: () => true });
+
+  it("offers Nightmare alone and names the Nightmare step", () => {
+    const read = at("a2");
+    expect(read.difficulties).toEqual(["Nightmare"]);
+    expect(read.stepName).toBe("N");
+    expect(read.deal?.tag).toEqual({ id: "p1", step: "n" });
+    // Opened for the quest itself it offers all three, under the quest's own step, and knows the Nightmare step's name.
+    expect(at("a2", { nightmare: false })).toMatchObject({ difficulties: ["Easy", "Normal", "Nightmare"], stepName: "A", nightmareStepName: "N" });
+  });
+
+  it("offers Nightmare alone for a quest open only at its Nightmare step", () => {
+    expect(at("a1", { wins: [], start: "n", nightmare: false }).difficulties).toEqual(["Nightmare"]);
+  });
+
+  it("names the quest to play for a Nightmare quest held by an earlier step, its own quest too", () => {
+    const read = at("a1", { wins: [] });
+    expect(read.deal).toBeNull();
+    expect(read.opensAfter).toEqual({ scenarioId: "a1", nightmare: false });
+    expect(at("c1", { nightmare: false }).opensAfter).toEqual({ scenarioId: "a1", nightmare: true });
+  });
+
+  it("ignores the parameter on a path with no Nightmare step", () => {
+    const read = progressionBriefing({ progression: progression(), path: PATH, wins: [], fanMade: false, scenarioId: "a1", nightmare: true, playable: () => true });
+    expect(read).toMatchObject({ difficulties: ["Easy", "Normal"], stepName: "A", nightmareStepName: null });
   });
 });
 

@@ -1,8 +1,7 @@
 // What the outcome screen of a standalone game says when the game was dealt for a progression (docs/design-system.md, Resolution and standalone outcome): whether the win counts, the next quest, the next
 // step with its new cards when the win finished a step, and the lines that follow a loss on Normal or a campaign that holds the quest. Pure over run rows: the game's own run is `pending` until the screen is left.
 import type { Difficulty } from "../../catalog/scenario-data";
-import { countsAt, runCounts, type JudgedRun, type ProgressionProgress } from "../../campaign/progression/judge";
-import { stepOfScenario } from "../../campaign/progression/paths";
+import { runCounts, stepOfWin, type JudgedRun, type Playable, type ProgressionProgress } from "../../campaign/progression/judge";
 import { choicesOf, openedSteps } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath } from "../../campaign/progression/schema";
@@ -18,10 +17,10 @@ export const NAMED_CARDS = 3;
 export type OutcomeStep = { name: string; cards: NewCards; packs: readonly string[] };
 
 export type ProgressionOutcome = {
-  /** The win counts: its quest is won for the progression. The name of the step the quest is printed in. */
+  /** The win counts: its quest is won for the progression. The name of the step it counts for (`stepOfWin`). */
   counted: { stepName: string } | null;
   /** The quest the next action plays: the first one still to win, or null once every step is won. Only after a win that counts. */
-  next: { scenarioId: string } | null;
+  next: { scenarioId: string; nightmare: boolean } | null;
   /** The win finished its step: the step that comes next, with its new cards; null when no step follows. Null when the win did not finish a step. */
   stepDone: { stepName: string; following: OutcomeStep | null } | null;
   /** A win that counts while a campaign the player has holds the quest: one line says that campaign does not change. */
@@ -43,8 +42,8 @@ export type OutcomeInput = {
   fanMade: boolean;
   campaignOpen: boolean;
   newCards: (packs: readonly string[]) => NewCards;
-  /** The scenarios the app deals (the default), or a test's own. */
-  playable?: (scenarioId: string) => boolean;
+  /** What the app deals (the default), or a test's own. */
+  playable?: Playable;
 };
 
 const stepStateOf = (progress: ProgressionProgress, stepId: string) => progress.steps.find((one) => one.step.id === stepId)?.state;
@@ -53,17 +52,17 @@ export function progressionOutcome(input: OutcomeInput): ProgressionOutcome {
   const { progression, path, scenarioId, result, difficulty } = input;
   const before = progressionProgress(progression, path, input.wins, input.fanMade, input.playable);
   const after = input.pending ? progressionProgress(progression, path, [...input.wins, input.pending], input.fanMade, input.playable) : before;
-  const printedIn = stepOfScenario(path, scenarioId);
-  const quest = after.steps.flatMap((one) => one.quests).find((one) => one.scenarioId === scenarioId);
-  // The judge decides what counts: a Nightmare win never does, a win of a quest the progression does not hold counts for nothing, and the game's own run, not written yet, is read as the judge reads every run.
+  const printedIn = stepOfWin(path.steps, scenarioId, difficulty);
+  const quest = after.steps.find((one) => one.step.id === printedIn?.id)?.quests.find((one) => one.scenarioId === scenarioId);
+  // The judge decides what counts: a Nightmare win only where the path has a Nightmare step for it, a win of a quest the progression does not hold counts for nothing, and the game's own run, not written yet, is read as the judge reads every run.
   const ownCounts = input.pending === null || runCounts(input.pending, progression, path, input.fanMade);
-  const counts = result === "won" && countsAt(difficulty) && ownCounts && quest?.won === true && printedIn !== undefined;
+  const counts = result === "won" && ownCounts && quest?.won === true;
   const finished = counts && printedIn !== undefined && input.pending !== null && stepStateOf(before, printedIn.id) !== "won" && stepStateOf(after, printedIn.id) === "won";
   const following = after.current === null ? null : (path.steps.find((one) => one.id === after.current) ?? null);
   const opened = following ? (openedSteps(path, choicesOf(progression, input.fanMade)).find((one) => one.step.id === following.id)?.packs ?? []) : [];
   return {
     counted: counts && printedIn ? { stepName: printedIn.name } : null,
-    next: counts && after.currentQuest !== null ? { scenarioId: after.currentQuest } : null,
+    next: counts && after.currentQuest !== null ? { scenarioId: after.currentQuest, nightmare: after.currentNightmare } : null,
     stepDone: finished && printedIn ? { stepName: printedIn.name, following: following ? { name: following.name, cards: input.newCards(opened), packs: opened } : null } : null,
     campaign: counts && input.campaignOpen,
     easyCounts: result === "lost" && difficulty === "Normal",

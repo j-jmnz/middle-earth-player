@@ -193,6 +193,15 @@ msgid "progKindPrint"
 msgstr "Scénario imprimé à la demande"
 
 #. js-lingui-explicit-id
+msgid "progKindNightmare"
+msgstr "Decks Cauchemar"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progNightmareQuest"
+msgstr "{quest} (Cauchemar)"
+
+#. js-lingui-explicit-id
 msgid "progOptional"
 msgstr "Facultatif"
 

@@ -212,6 +212,15 @@ msgid "progKindPrint"
 msgstr "Scenario a stampa su richiesta"
 
 #. js-lingui-explicit-id
+msgid "progKindNightmare"
+msgstr "Mazzi Incubo"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progNightmareQuest"
+msgstr "{quest} (Incubo)"
+
+#. js-lingui-explicit-id
 msgid "progOptional"
 msgstr "Facoltativa"
 

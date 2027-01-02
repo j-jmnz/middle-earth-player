@@ -212,6 +212,15 @@ msgid "progKindPrint"
 msgstr "Escenario de impresión bajo demanda"
 
 #. js-lingui-explicit-id
+msgid "progKindNightmare"
+msgstr "Mazos de Pesadilla"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progNightmareQuest"
+msgstr "{quest} (Pesadilla)"
+
+#. js-lingui-explicit-id
 msgid "progOptional"
 msgstr "Opcional"
 

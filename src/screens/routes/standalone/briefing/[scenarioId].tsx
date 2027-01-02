@@ -2,7 +2,7 @@
 // per seat and the Ring-bearer slot. No log, no checklist, no penalty, no boon or burden. Deal writes a new game and
 // opens its table. `from` names a finished game whose seats, decks and difficulty are picked again (Play again). `progression` names a progression the quest is played for (the Release order screen
 // and the outcome pass it): the briefing then lists only the progression's deck list, refuses a deck with a card outside the pool of its step, offers Nightmare only on a quest already won, and writes the progression's tag
-// into the game. `deck` is the deck the first seat starts with (Begin on the setup screen). With no `progression` the briefing is as it always was and writes no tag.
+// into the game. `deck` is the deck the first seat starts with (Begin on the setup screen). `nightmare=1` opens the quest of a Nightmare step, which is dealt at Nightmare alone. With no `progression` the briefing is as it always was and writes no tag.
 import { useShownName } from "../../../../play/cards/spanish/card-names";
 import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
@@ -17,6 +17,7 @@ import { isNightmarePlayable } from "../../../../campaign/playable";
 import { laterCards } from "../../../progression/briefing";
 import { takeDeck } from "../../../progression/deck-handoff";
 import { playParams } from "../../../progression/play-link";
+import { questName } from "../../../progression/step-words";
 import { leaveToTab } from "../../../nav/to-tab";
 import { QuestNote } from "../../../progression/quest-note";
 import { useProgressionBriefing } from "../../../progression/use-briefing";
@@ -30,7 +31,7 @@ import { useBriefingDecks, withLaterCards } from "../../../briefing/briefing-dec
 import { SeatPicker } from "../../../briefing/seat-picker";
 import { seatMinimum, useCasualDecks } from "../../../deck/minimum";
 import { useStartingResources } from "../../../briefing/starting-resources";
-import { bookletOf, campaignOfScenario, scenarioName, scenarioOf } from "../../../data/campaign-data";
+import { bookletOf, campaignOfScenario, scenarioOf } from "../../../data/campaign-data";
 import type { SavedDeck } from "../../../deck/store";
 import { wordsNow, useWords, type Words } from "../../../../ui/words";
 import { useSizeClass } from "../../../../ui/use-size-class";
@@ -67,11 +68,12 @@ export default function StandaloneBriefing() {
   const shownName = useShownName();
   const { size, small } = useSizeClass();
   const wide = size !== "compact";
-  const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string; progression?: string; deck?: string }>();
+  const params = useLocalSearchParams<{ scenarioId: string; from?: string; table?: string; progression?: string; deck?: string; nightmare?: string }>();
   const scenarioId = routeCode(params.scenarioId);
   const fromId = routeCode(params.from);
   const progressionId = routeCode(params.progression) ?? "";
   const startDeck = routeCode(params.deck) ?? "";
+  const nightmareQuest = routeCode(params.nightmare) === "1";
   const { catalog, user } = useDatabases();
 
   // Play again: the finished game's choices, read once. A deck deleted since is simply not picked.
@@ -112,12 +114,17 @@ export default function StandaloneBriefing() {
   // A cycle's scenario has no booklet to open.
   const booklet = campaign ? bookletOf(campaign.id, scenarioId) : null;
   // The progression the quest is played for: its deal (tag and pool), the difficulties it offers and its step. Null for a briefing opened from the Scenarios tab, and for a progression the device does not hold.
-  const read = useProgressionBriefing(progressionId, scenarioId ?? "");
+  const read = useProgressionBriefing(progressionId, scenarioId ?? "", nightmareQuest);
   const held = read?.kind === "found" ? read.briefing : null;
   const deal = held?.deal ?? null;
-  // A difficulty the progression does not offer (Nightmare on a quest not won) is Normal.
+  // A difficulty the progression does not offer (Nightmare on a quest not won, Easy at a Nightmare step) is Normal when it offers that, else Nightmare.
   const offered = held ? held.difficulties.filter((option) => option !== "Nightmare" || isNightmarePlayable(scenarioId ?? "")) : null;
-  const difficulty: Difficulty = offered && !offered.includes(chosenDifficulty) ? "Normal" : chosenDifficulty;
+  // Nightmare is offered without Normal only alone, which has no switch.
+  const nightmareOnly = offered !== null && offered.includes("Nightmare") && !offered.includes("Normal");
+  const fallback: Difficulty = nightmareOnly ? "Nightmare" : "Normal";
+  const difficulty: Difficulty = offered && !offered.includes(chosenDifficulty) ? fallback : chosenDifficulty;
+  // The overline names the step the game is of: the Nightmare step at Nightmare.
+  const stepName = held ? ((difficulty === "Nightmare" ? held.nightmareStepName : null) ?? held.stepName) : "";
   // The house rule's number (starting-resources.ts): Play again picks the earlier game's again, and a change of difficulty puts it back to the printed one. Online, the table opens with the number and both seats deal it.
   // A progression's game has no house rule (docs/brief.md, Progression): it deals the number the difficulty prints, and the choice is not shown.
   const resources = useStartingResources(difficulty, from?.startingResources ?? null);
@@ -197,16 +204,17 @@ export default function StandaloneBriefing() {
   }
   // A progression the device does not hold, or a quest it does not offer now (locked, or coming later): no deal. The quest and the way on are named.
   if (progressionId && (!held || !deal)) {
-    const quest = scenarioName(world.scenario.id);
+    const quest = questName(world.scenario.id, nightmareQuest, w);
     const earlier = held?.opensAfter ?? null;
+    const earlierName = earlier ? questName(earlier.scenarioId, earlier.nightmare, w) : "";
     const primary = earlier ? (
-      <PrimaryButton testID="briefing-progression-play" label={w.progPlay({ quest: scenarioName(earlier) })} onPress={() => held && router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held.progression, earlier) })} />
+      <PrimaryButton testID="briefing-progression-play" label={w.progPlay({ quest: earlierName })} onPress={() => held && router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held.progression, earlier.scenarioId, { nightmare: earlier.nightmare }) })} />
     ) : held ? null : (
       <PrimaryButton testID="briefing-progression-campaigns" label={w.progToCampaigns} onPress={() => leaveToTab(router, "/")} />
     );
     const release = held ? <TextButton testID="briefing-progression-release" label={w.progReleaseOrder} tone="accent" onPress={() => router.replace({ pathname: "/progression/[progressionId]", params: { progressionId } })} /> : null;
     return (
-      <BriefingScreen {...frame} banner={<ScenarioBanner facts={facts} eyebrow={held ? w.progBriefingEyebrow({ name: held.progression.name, step: held.stepName }) : w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
+      <BriefingScreen {...frame} banner={<ScenarioBanner facts={facts} eyebrow={held ? w.progBriefingEyebrow({ name: held.progression.name, step: stepName }) : w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
         bar={
           // In the expanded right pane the button starts the bar, as Deal's does (DealLayout).
           size === "expanded" && primary ? (
@@ -220,7 +228,7 @@ export default function StandaloneBriefing() {
         }
       >
         <BodyText tone={held ? "muted" : "danger"} className="mt-4" testID="briefing-progression-closed">
-          {held ? (earlier ? w.progQuestOpensAfter({ quest, earlier: scenarioName(earlier) }) : w.progQuestNotOpen) : w.progMissing}
+          {held ? (earlier ? w.progQuestOpensAfter({ quest, earlier: earlierName }) : w.progQuestNotOpen) : w.progMissing}
         </BodyText>
       </BriefingScreen>
     );
@@ -282,7 +290,7 @@ export default function StandaloneBriefing() {
       {...frame}
       campaignCard={world.scenario.campaignCard}
       stages={world.scenario.stages}
-      banner={<ScenarioBanner facts={facts} eyebrow={held ? w.progBriefingEyebrow({ name: held.progression.name, step: held.stepName }) : w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
+      banner={<ScenarioBanner facts={facts} eyebrow={held ? w.progBriefingEyebrow({ name: held.progression.name, step: stepName }) : w.briefingEyebrowStandalone({ number: facts.number })} scenarioId={world.scenario.id} />}
       bar={
         online && seats[0] ? (
           <OnlineBar scenarioId={world.scenario.id} world={ready} difficulty={difficulty} startingResources={startingResources} seat={seats[0]} ringBearer={ringBearer} options={tableOptions} problems={result.problems} dealable={result.dealable} />
@@ -304,7 +312,7 @@ export default function StandaloneBriefing() {
         </>
       )}
       {live ? <OnlineReturn scenarioId={world.scenario.id} restore={restoreOnline} /> : null}
-      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={isNightmarePlayable(world.scenario.id) && (offered ? offered.includes("Nightmare") : true)} startingResources={deal ? undefined : resources.shown} onStartingResources={resources.pick} />
+      <DifficultyPicker facts={facts} difficulty={difficulty} onDifficulty={changeDifficulty} nightmare={isNightmarePlayable(world.scenario.id) && (offered ? offered.includes("Nightmare") : true)} fixed={nightmareOnly} startingResources={deal ? undefined : resources.shown} onStartingResources={resources.pick} />
       {seats.map((seat, index) => (
         <SeatPicker
           key={index}

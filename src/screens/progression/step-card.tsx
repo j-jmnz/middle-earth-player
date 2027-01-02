@@ -12,7 +12,7 @@ import type { QuestRow, StepRow } from "./release-rows";
 import { questNote, questSpoken, stepLine } from "./step-words";
 
 export type StepActions = {
-  onPlay: (scenarioId: string) => void;
+  onPlay: (scenarioId: string, nightmare: boolean) => void;
   onNewCards: (row: StepRow) => void;
   onSkip: (row: StepRow, skip: boolean) => void;
   /** The name of a place a quest was also won in. */
@@ -26,8 +26,10 @@ function Quest({ quest, row, actions }: { quest: QuestRow; row: StepRow; actions
   const faint = quest.mark === "locked" || quest.mark === "coming";
   // The one open quest of the current step has the step's primary under the list; any other open quest has a text button.
   const primary = row.playable === quest.scenarioId;
+  // A path with Nightmare steps holds the scenario twice, so the Nightmare quest's ids say so.
+  const id = quest.nightmare ? `nightmare-${quest.scenarioId}` : quest.scenarioId;
   return (
-    <View className="flex-row items-center" style={{ minHeight: 44 * s, gap: 12 * s }} testID={`progression-quest-${quest.scenarioId}`}>
+    <View className="flex-row items-center" style={{ minHeight: 44 * s, gap: 12 * s }} testID={`progression-quest-${id}`}>
       <View className="min-w-0 flex-1 flex-row items-center" style={{ gap: 12 * s }} accessible accessibilityLabel={questSpoken(quest, w, actions.placeName)}>
         <RingMark size={16} state={quest.mark === "won" ? "done" : quest.mark === "open" ? "current" : "locked"} />
         <View className="min-w-0 flex-1" importantForAccessibility="no-hide-descendants">
@@ -36,9 +38,9 @@ function Quest({ quest, row, actions }: { quest: QuestRow; row: StepRow; actions
         </View>
       </View>
       {quest.mark === "won" ? (
-        <TextButton small testID={`progression-again-${quest.scenarioId}`} label={w.progPlayAgain} accessibilityLabel={w.progPlayAgainLabel({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId)} />
+        <TextButton small testID={`progression-again-${id}`} label={w.progPlayAgain} accessibilityLabel={w.progPlayAgainLabel({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId, quest.nightmare)} />
       ) : quest.mark === "open" && !primary ? (
-        <TextButton small testID={`progression-play-${quest.scenarioId}`} label={w.progPlay({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId)} />
+        <TextButton small testID={`progression-play-${id}`} label={w.progPlay({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId, quest.nightmare)} />
       ) : null}
     </View>
   );
@@ -107,7 +109,7 @@ export function StepCard({ row, actions, compact = false }: { row: StepRow; acti
           </Text>
         ) : null}
       </View>
-      {playable ? <PrimaryButton testID="progression-play" label={w.progPlay({ quest: playable.name })} onPress={() => actions.onPlay(playable.scenarioId)} /> : null}
+      {playable ? <PrimaryButton testID="progression-play" label={w.progPlay({ quest: playable.name })} onPress={() => actions.onPlay(playable.scenarioId, playable.nightmare)} /> : null}
       <StepActionsRow row={row} actions={actions} />
     </View>
   );

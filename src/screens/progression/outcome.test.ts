@@ -1,7 +1,7 @@
 // The outcome of a game dealt for a progression (outcome.ts), from run rows: whether the win counts, the next quest, the step it finished and the lines of a loss.
 import { describe, expect, it } from "vitest";
 
-import { CYCLES, PATH, progression, run } from "../../campaign/progression/test-kit";
+import { CYCLES, NIGHTMARES, PATH, progression, run } from "../../campaign/progression/test-kit";
 import { namedCards, progressionOutcome, type OutcomeInput } from "./outcome";
 
 const newCards = (packs: readonly string[]) => ({ names: packs.map((pack) => `Card of ${pack}`), more: 2 });
@@ -14,14 +14,14 @@ describe("the outcome of a game for a progression", () => {
   it("counts a win inside a step and plays the next quest of it", () => {
     const read = outcome({});
     expect(read.counted).toEqual({ stepName: "A" });
-    expect(read.next).toEqual({ scenarioId: "a2" });
+    expect(read.next).toEqual({ scenarioId: "a2", nightmare: false });
     expect(read.stepDone).toBeNull();
   });
 
   it("names the next step and its new cards when the win finishes the step", () => {
     const read = outcome({ scenarioId: "a3", wins: [run("a1"), run("a2")], pending: run("a3") });
     expect(read.stepDone).toEqual({ stepName: "A", following: { name: "B", cards: { names: ["Card of P2"], more: 2 }, packs: ["P2"] } });
-    expect(read.next).toEqual({ scenarioId: "b1" });
+    expect(read.next).toEqual({ scenarioId: "b1", nightmare: false });
   });
 
   it("names the cards of the whole cycle at its first step when the cards open by cycle, and no cards inside it", () => {
@@ -37,7 +37,7 @@ describe("the outcome of a game for a progression", () => {
     const read = outcome({ scenarioId: "a3", wins, pending: run("a3") });
     expect(read.counted).not.toBeNull();
     expect(read.stepDone).toBeNull();
-    expect(read.next).toEqual({ scenarioId: "b1" });
+    expect(read.next).toEqual({ scenarioId: "b1", nightmare: false });
   });
 
   it("reads a game already written (its run is among the wins) as a win, with no step finished", () => {
@@ -50,6 +50,21 @@ describe("the outcome of a game for a progression", () => {
     expect(outcome({ difficulty: "Nightmare", pending: run("a1", { difficulty: "Nightmare" }) }).counted).toBeNull();
     expect(outcome({ result: "lost", pending: null }).counted).toBeNull();
     expect(outcome({ pending: run("a1", { packs: [["P9"]] }) }).counted).toBeNull();
+  });
+
+  it("counts a Nightmare win for the Nightmare step and plays the next quest of it at Nightmare", () => {
+    const at = progression({ path: "nightmares" });
+    const toB = ["a1", "a2", "a3"].map((id) => run(id));
+    const win = run("a1", { difficulty: "Nightmare", tag: { id: "p1", step: "n" } });
+    const into = outcome({ progression: at, path: NIGHTMARES, scenarioId: "b1", wins: toB, pending: run("b1") });
+    expect(into.next).toEqual({ scenarioId: "a1", nightmare: true });
+    expect(into.stepDone?.following).toEqual({ name: "N", cards: { names: [], more: 2 }, packs: [] });
+    const inside = outcome({ progression: at, path: NIGHTMARES, difficulty: "Nightmare", wins: [...toB, run("b1")], pending: win });
+    expect(inside.counted).toEqual({ stepName: "N" });
+    expect(inside.next).toEqual({ scenarioId: "a2", nightmare: true });
+    expect(inside.stepDone).toBeNull();
+    // Played before the step is reached, it says nothing yet.
+    expect(outcome({ progression: at, path: NIGHTMARES, difficulty: "Nightmare", wins: [run("a1")], pending: run("a1", { difficulty: "Nightmare" }) }).counted).toBeNull();
   });
 
   it("says a campaign does not change only for a win that counts", () => {

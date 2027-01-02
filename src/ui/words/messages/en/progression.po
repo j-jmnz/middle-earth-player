@@ -213,6 +213,15 @@ msgid "progKindPrint"
 msgstr "Print-on-demand scenario"
 
 #. js-lingui-explicit-id
+msgid "progKindNightmare"
+msgstr "Nightmare decks"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progNightmareQuest"
+msgstr "{quest} (Nightmare)"
+
+#. js-lingui-explicit-id
 msgid "progOptional"
 msgstr "Optional"
 

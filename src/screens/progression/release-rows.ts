@@ -7,9 +7,10 @@ import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionPath, ProgressionStep } from "../../campaign/progression/schema";
 
 /** What kind of product a step is, for the line under a locked step ("Adventure Pack · 1 new player card"). */
-export type StepKind = "core" | "saga" | "deluxe" | "adventure" | "print";
+export type StepKind = "core" | "saga" | "deluxe" | "adventure" | "print" | "nightmare";
 
 export function stepKind(step: ProgressionStep): StepKind {
+  if (step.nightmare) return "nightmare";
   if (step.product === "Core Set") return "core";
   if (step.saga) return "saga";
   if (step.optional) return "print";
@@ -21,6 +22,8 @@ export type QuestMark = "won" | "open" | "locked" | "coming";
 
 export type QuestRow = {
   scenarioId: string;
+  /** A quest of a Nightmare step: the screen plays it at Nightmare, and its test ids say so. */
+  nightmare: boolean;
   name: string;
   mark: QuestMark;
   /** The difficulty and seats of the win that counts, for "Won · Normal · True solo". */
@@ -59,7 +62,7 @@ export type ReleaseInput = {
   progress: ProgressionProgress;
   /** Every won run (the judge's and the "Also won in" lines'). */
   wins: readonly JudgedRun[];
-  scenarioName: (scenarioId: string) => string;
+  scenarioName: (scenarioId: string, nightmare: boolean) => string;
   /** The heading of a cycle or box, from its campaign id. */
   groupName: (campaignId: string) => string;
   /** Whether fan-made content is on, as `progress` read it. */
@@ -72,17 +75,17 @@ export type ReleaseInput = {
 const groupTitle = (step: ProgressionStep, groupName: (campaignId: string) => string): string => (step.product === "Core Set" ? step.name : groupName(step.campaign));
 
 /**
- * The campaign a step is filed under in the list. An optional step (a print-on-demand scenario) between two products of one cycle or box is filed under that cycle, so its heading shows once;
- * a run of such steps is looked at as one. Any other step is filed under its own campaign.
+ * The campaign a step is filed under in the list. An optional step (a print-on-demand scenario, a release of Nightmare decks) between two products of one cycle or box is filed under that
+ * cycle, so its heading shows once; a run of optional steps, of any campaigns, is looked at as one. Any other step is filed under its own campaign.
  */
 export function groupKeyOf(steps: readonly ProgressionStep[], at: number): string {
   const step = steps[at];
   if (!step) return "";
   if (!step.optional) return step.campaign;
   let from = at;
-  while (from > 0 && steps[from - 1]?.campaign === step.campaign) from -= 1;
+  while (from > 0 && steps[from - 1]?.optional) from -= 1;
   let to = at;
-  while (to < steps.length - 1 && steps[to + 1]?.campaign === step.campaign) to += 1;
+  while (to < steps.length - 1 && steps[to + 1]?.optional) to += 1;
   const before = steps[from - 1];
   const after = steps[to + 1];
   return before && after && before.campaign === after.campaign && before.campaign !== step.campaign ? before.campaign : step.campaign;
@@ -91,17 +94,20 @@ export function groupKeyOf(steps: readonly ProgressionStep[], at: number): strin
 export const yearOf = (released: string): string => released.slice(0, 4);
 
 function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
+  const nightmare = progress.step.nightmare === true;
   return progress.quests.map((quest, at) => {
     const mark: QuestMark = quest.coming ? "coming" : quest.won ? "won" : quest.locked ? "locked" : "open";
-    const before = at > 0 ? progress.quests[at - 1] : undefined;
+    // The quests of a Nightmare step open together, so none of them names the one before it.
+    const before = at > 0 && !nightmare ? progress.quests[at - 1] : undefined;
     return {
       scenarioId: quest.scenarioId,
-      name: input.scenarioName(quest.scenarioId),
+      nightmare,
+      name: input.scenarioName(quest.scenarioId, nightmare),
       mark,
       won: quest.win,
       // A quest locked at the head of a step waits on the quest before the step, which the screen does not name: only a later quest of a step in play says it.
-      opensAfter: mark === "locked" && before ? input.scenarioName(before.scenarioId) : null,
-      alsoWon: quest.won ? [] : alsoWonIn(input.wins, quest.scenarioId, input.progression.id),
+      opensAfter: mark === "locked" && before ? input.scenarioName(before.scenarioId, false) : null,
+      alsoWon: quest.won ? [] : alsoWonIn(input.wins, quest.scenarioId, input.progression.id, nightmare),
     };
   });
 }
