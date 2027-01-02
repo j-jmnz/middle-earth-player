@@ -18,6 +18,7 @@ import type { ReduceContext } from "../interpret/interpret.ts";
 import type { GameEvent, ResponseOffer, ScenarioState } from "../core/state.ts";
 import { inPlay, livingSeats, perilLock } from "../core/state.ts";
 import { hostLostToCost, payUsage, offerable, usable, usageReason } from "../player/usage.ts";
+import { eventX } from "../player/potential.ts";
 import { patchTop, popFrame, pushFrame, topFrame } from "./windows.ts";
 import { queueEvent } from "./queue.ts";
 import { announceAbility, announcePlayerAbility } from "../families/deck/pressure.ts";
@@ -87,7 +88,7 @@ function responseScope(state: ScenarioState, event: GameEvent, effect: Effect, a
     ...(event.notTop ? { notTop: true } : {}),
     ...(event.fromStaging ? { fromStaging: true } : {}),
     ...(event.other ? { other: event.other } : {}),
-    ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
+    ...eventX(event),
     ...(damaged ? { dealt: event.amount ?? 0 } : {}),
   };
 }
@@ -253,7 +254,7 @@ export function applyResponse(state: ScenarioState, intent: TriggerIntent, ctx: 
       // A Response to damage just dealt resolves before the damaged card can be destroyed (rr.cancel).
       ...(event.trigger === "damageDealt" && event.cardId ? { dealt: event.amount ?? 0, hold: event.cardId } : {}),
       // Any other event's amount is the effect's X (the attachments an explored location had, 19026:A:2).
-      ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
+      ...eventX(event),
       ...(event.subjectThreat != null ? { subjectThreat: event.subjectThreat } : {}),
       ...subjectLeftPlayOf(state, event, effect, ctx),
       // "For each point of damage he just suffered": the damage a damaged event reports.

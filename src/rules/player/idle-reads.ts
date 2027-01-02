@@ -6,14 +6,15 @@ import type { Amount, Condition, PickSpec } from "../../catalog/boundary.ts";
 
 import type { CardInstance, ScenarioState } from "../core/state.ts";
 import { livingSeats } from "../core/state.ts";
-import { resolveAmount } from "../interpret/amounts.ts";
+import { resolveAmount, type AmountScope } from "../interpret/amounts.ts";
 import type { IdleFrame, IdleMark } from "../interpret/family-manifest.ts";
 import type { ReduceContext } from "../interpret/interpret.ts";
 import { pickCandidates } from "../interpret/pick.ts";
 
-// The amount kinds read from the effect as it resolves (its X, the damage it answers) are not read here.
-function settledAmount(amount: Amount): boolean {
-  return typeof amount === "number" || (!amount.x && !amount.dealt && !amount.excess && !amount.resourcesOn);
+// The amount kinds read from the effect as it resolves (an X it chooses, the damage it answers) are not read here. An X the answered event already gives
+// (the attachments an explored location had, 19026:A:2) is: the scope holds it (potential.ts, eventX).
+function settledAmount(amount: Amount, scope: AmountScope): boolean {
+  return typeof amount === "number" || ((!amount.x || scope.x != null) && !amount.dealt && !amount.excess && !amount.resourcesOn);
 }
 
 /**
@@ -74,7 +75,7 @@ export interface AmountReadOptions {
 
 /** Whether the amount reads 0 (or less, unless `signed`) for every card the earlier Pick may have chosen. A second choice in between is not settled (see idleList). */
 export function amountIdle(state: ScenarioState, amount: Amount | undefined, frame: IdleFrame, ctx: ReduceContext, options: AmountReadOptions = {}): boolean {
-  if (amount == null || !settledAmount(amount)) return false;
+  if (amount == null || !settledAmount(amount, frame.scope)) return false;
   return (frame.picked ?? [null]).every((id) => {
     const read = resolveAmount(state, amount, id == null ? frame.scope : { ...frame.scope, picked: [id] }, ctx);
     return options.signed === true ? read === 0 : read <= 0;
@@ -88,7 +89,7 @@ export function amountIdle(state: ScenarioState, amount: Amount | undefined, fra
  * 3. X cannot be chosen when that lowest number is below `min` for every one of those cards.
  */
 export function xUnchoosable(state: ScenarioState, max: readonly Amount[], min: number, frame: IdleFrame, ctx: ReduceContext): boolean {
-  if (!max.every(settledAmount)) return false;
+  if (!max.every((amount) => settledAmount(amount, frame.scope))) return false;
   return (frame.picked ?? [null]).every((id) => Math.min(...max.map((amount) => resolveAmount(state, amount, id == null ? frame.scope : { ...frame.scope, picked: [id] }, ctx))) < min);
 }
 

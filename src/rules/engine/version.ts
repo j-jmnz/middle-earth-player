@@ -339,9 +339,10 @@ export const ENGINE_CHANGES: readonly EngineChange[] = [
   { version: 123, scenarios: ["the-redhorn-gate"], note: "Only a quest card can make Caradhras the active location. Before, West Road Traveller, Thrór's Map, South Away! and The Hidden Way could do it as well." },
   { version: 124, scenarios: "all", note: "Lindon Navigator stays exhausted when it commits to the quest while exhausted. Before, the commit readied it." },
   { version: 125, scenarios: "all", note: "No character can be assigned more archery or divided damage than the hit points it has left, and archery damage that no character has a hit point for is lost." },
+  { version: 126, scenarios: "all", note: "Haldan offers his Response only when the explored location had an attachment. Before, he offered to draw 0 cards." },
 ];
 
-export const ENGINE_VERSION = 125;
+export const ENGINE_VERSION = 126;
 
 /** The notes of the changes after `fromVersion`, up to the build's version, that can move a game of `scenarioId`. */
 export function changesReaching(scenarioId: string, fromVersion: number, changes: readonly EngineChange[] = ENGINE_CHANGES): readonly string[] {
