@@ -10,8 +10,7 @@ import { useStore } from "zustand";
 
 import { gameReport } from "../../../campaign/report";
 import { consequenceSentence, gameIsOn, replayedSentence, resolutionView, settledCodes, settledSentence, type ResolutionTile } from "../../../campaign/resolution-view";
-import { factsJobOf } from "../../../campaign/run-facts/play-facts-job";
-import { contextOf, finish, isWon, startOfSave } from "../../../campaign/session";
+import { finish, isWon } from "../../../campaign/session";
 import { scoreParts, scoreTotal } from "../../../campaign/score";
 import { ActionBar, BodyText, Label, StatTile, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, Section, TextButton, TwoPane } from "../../kit/chrome";
 import { campaignEnd } from "../../campaign/campaign-end";
@@ -19,7 +18,6 @@ import { campaignOf, scenarioName, scenarioOf } from "../../data/campaign-data";
 import { writeSave } from "../../data/campaign-store";
 import { openRunId, pendingCampaignRun, recordCampaignRun } from "../../data/run-writers";
 import { useDatabases } from "../../data/databases";
-import { heroOfWorld } from "../../data/feat-store";
 import { goBack } from "../../nav/go-back";
 import { resolutionSting, useOutcomeSting } from "../../kit/outcome-sting";
 import { useMovedFocus } from "../../../ui/use-open-focus";
@@ -35,6 +33,7 @@ import { routeCode } from "../../nav/route-code";
 import { ResultUndo } from "../../table/result-undo";
 import { useBottomInset } from "../../nav/use-bottom-inset";
 import { usePalette } from "../../kit/palette-hook";
+import { campaignFactsPlan } from "../../session/facts-plan";
 import { usePlayFacts } from "../../session/use-play-facts";
 import { dealGuard } from "../../session/choice";
 import { restartOpenSave } from "../../session/restart-game";
@@ -78,11 +77,9 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
   const pendingRun = () => pendingCampaignRun(opened.save(), session.world, game);
   // What happened in the game, for the feats: replayed after this screen's first paint, a few milliseconds a frame, once the game is over (docs/architecture.md, Persistence).
   usePlayFacts(user, lost || isWon(game), () => {
-    const save = opened.save();
-    const id = openRunId(save, game.scenarioId);
-    const active = save.active;
+    const planned = campaignFactsPlan(opened.save(), session.world, game.scenarioId);
     // A win is written when the player confirms: the feats it earns are told from the run this screen will write (feat-store.ts, previewFeats).
-    return id != null && active ? { runId: id, job: () => factsJobOf(active, startOfSave(save, session.world), contextOf(session.world)), hero: heroOfWorld(session.world), preview: () => pendingRun() } : null;
+    return planned ? { ...planned, preview: () => pendingRun() } : null;
   });
   const feats = (
     <>

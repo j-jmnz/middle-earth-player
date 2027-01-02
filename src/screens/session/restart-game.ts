@@ -6,17 +6,15 @@
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { seatsWithMirrorLog } from "../../campaign/alep-standalone/mirror-log";
-import { factsJobOf } from "../../campaign/run-facts/play-facts-job";
-import { standaloneRunId } from "../../campaign/runs";
-import { contextOf, isWon, restartSave, startOfSave } from "../../campaign/session";
-import { mirrorLogOf, restartStandalone, startOfStandalone, type StandaloneGame } from "../../campaign/standalone";
+import { isWon, restartSave } from "../../campaign/session";
+import { mirrorLogOf, restartStandalone, type StandaloneGame } from "../../campaign/standalone";
 import type { TableStore } from "../../play/store/store";
 
 import { writeReplaced } from "../data/campaign-store";
-import { heroOfWorld } from "../data/feat-store";
-import { openRunId, recordCampaignRun } from "../data/run-writers";
+import { recordCampaignRun } from "../data/run-writers";
 import { newStandaloneId, writeStandaloneDealt } from "../data/standalone-store";
 import { dealSeed } from "../nav/e2e";
+import { campaignFactsPlan, standaloneFactsPlan } from "./facts-plan";
 import { settleStandalone, type StandaloneSession, type StandaloneTable } from "./standalone-open";
 import { cannotRestart, restartProblems } from "./stale-words";
 import type { SessionStore, TableSession } from "./table-open";
@@ -54,13 +52,12 @@ export function restartOpenSave<TRun>(user: Db<TRun>, session: Extract<TableSess
   const over = opened.save();
   const { game } = opened.store.getState();
   const { world } = session;
-  const runId = openRunId(over, game.scenarioId);
-  const { active } = over;
-  if (runId == null || !active) return refused();
+  const facts = campaignFactsPlan(over, world, game.scenarioId);
+  if (!facts) return refused();
   // The loss wrote its run already (game-store.ts, `onLost`); a game lost before that was written is recorded here, and a second write changes nothing.
   recordCampaignRun(user, over, over, world, game);
   writeReplaced(user, deal.save);
-  return { ok: true, id: over.id, facts: { runId, job: () => factsJobOf(active, startOfSave(over, world), contextOf(world)), hero: heroOfWorld(world) } };
+  return { ok: true, id: over.id, facts };
 }
 
 // The game as the new deal takes it: a new row, with each seat's Mirror log as the game being given up leaves it (a boon earned in a lost game stays).
@@ -77,11 +74,10 @@ export function restartOpenStandalone<TRun>(user: Db<TRun>, session: Extract<Sta
   if (!deal?.ok) return refused(restartProblems(deal?.briefing?.problems ?? null));
   if (!resigned(opened.store)) return refused();
   const over = opened.game();
-  const { active } = over;
-  if (!active) return refused();
+  const facts = standaloneFactsPlan(over, session.world);
+  if (!facts) return refused();
   const { game, destroyedHeroes } = opened.store.getState();
   settleStandalone(user, { ...session, stamp: null, stored: over, game, destroyedHeroes });
   writeStandaloneDealt(user, deal.game);
-  const { world } = session;
-  return { ok: true, id: deal.game.id, facts: { runId: standaloneRunId(over.id), job: () => factsJobOf(active, startOfStandalone(over, world), contextOf(world)), hero: heroOfWorld(world) } };
+  return { ok: true, id: deal.game.id, facts };
 }

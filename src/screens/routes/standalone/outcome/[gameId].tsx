@@ -10,9 +10,7 @@ import { useEffect, useEffectEvent, useMemo, useRef, useState, type ComponentRef
 import { View } from "react-native";
 
 import { gameReport } from "../../../../campaign/report";
-import { factsJobOf } from "../../../../campaign/run-facts/play-facts-job";
-import { contextOf } from "../../../../campaign/session";
-import { finishStandalone, startOfStandalone } from "../../../../campaign/standalone";
+import { finishStandalone } from "../../../../campaign/standalone";
 import { standaloneRunId } from "../../../../campaign/runs";
 import { gameIsOn } from "../../../../campaign/resolution-view";
 import { ActionBar, BodyText, Label, NavBar, OutcomeTitle, PrimaryButton, Screen, ScreenScroll, StatTile, TextButton, TwoPane } from "../../../kit/chrome";
@@ -31,7 +29,7 @@ import { playParams } from "../../../progression/play-link";
 import { packsParam } from "../../../pool/filter";
 import { useProgressionOutcome, type GameOfProgression } from "../../../progression/use-outcome";
 import { useDatabases } from "../../../data/databases";
-import { featsOfRun, heroOfWorld } from "../../../data/feat-store";
+import { featsOfRun } from "../../../data/feat-store";
 import { readRun } from "../../../data/run-store";
 import { editSavedDeck } from "../../../deck/draft";
 import { deckFaces, readDeck, type SavedDeck } from "../../../deck/store";
@@ -41,6 +39,7 @@ import { routeCode } from "../../../nav/route-code";
 import { comparisonLossNote } from "../../../../play/readouts/against-the-shadow/amon-din";
 import { massingLoss } from "../../../../play/readouts/eorl/massing";
 import { settleStandalone, unsettledRunOf } from "../../../session/standalone-open";
+import { standaloneFactsPlan } from "../../../session/facts-plan";
 import { usePlayFacts } from "../../../session/use-play-facts";
 import { standaloneStore, useStandaloneSession } from "../../../session/standalone-session";
 import { ResultUndo } from "../../../table/result-undo";
@@ -69,9 +68,9 @@ export default function StandaloneOutcome() {
   };
   // What happened in the game, for the feats: replayed after this screen's first paint, a few milliseconds a frame (docs/architecture.md, Persistence).
   usePlayFacts(user, ended, () => {
-    const active = session?.ok ? session.stored.active : null;
+    const planned = session?.ok ? standaloneFactsPlan(session.stored, session.world) : null;
     // The game is written when the player leaves: the feats it earns are told from the run this screen will write (feat-store.ts, previewFeats).
-    return session?.ok && active ? { runId: standaloneRunId(session.stored.id), job: () => factsJobOf(active, startOfStandalone(session.stored, session.world), contextOf(session.world)), hero: heroOfWorld(session.world), preview: pendingRun } : null;
+    return planned ? { ...planned, preview: pendingRun } : null;
   });
   // A game reopened from History (its result written, its open game gone): its run and the feats the run earned, read once.
   const kept = useMemo(() => {
