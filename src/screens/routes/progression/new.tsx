@@ -11,7 +11,7 @@ import { useFanMadeOn } from "../../progression/computed";
 import { tryBegin } from "../../progression/begin";
 import { groupName } from "../../progression/names";
 import { startItems, stepKind, type StartItem } from "../../progression/release-rows";
-import { kindWord } from "../../progression/step-words";
+import { kindWord, questList } from "../../progression/step-words";
 import { twoColumns } from "../../progression/wide";
 import { PAGE_INSET, capWidth } from "../../../ui/size-class";
 import { ActionBar, BodyText, Label, ListRow, NavBar, PrimaryButton, Screen, ScreenScroll, Section, SettingSwitch, TextButton } from "../../kit/chrome";
@@ -69,7 +69,7 @@ export default function ProgressionSetup() {
         key={item.key}
         testID={`progression-start-${item.step.id}`}
         label={item.step.name}
-        detail={w.progKindLine({ kind: kindWord(stepKind(item.step), w), cards: item.year })}
+        detail={w.progKindLine({ kind: kindWord(stepKind(item.step), w), cards: item.step.nightmare ? `${item.year} · ${questList(item.step.scenarios)}` : item.year })}
         selected={chosen?.id === item.step.id}
         chevron={false}
         onPress={() => {
@@ -128,6 +128,9 @@ export default function ProgressionSetup() {
       <SettingSwitch testID="progression-mirkwood" label={w.progMirkwood} detail={w.progMirkwoodDetail} value={mirkwoodFirst} onChange={setMirkwoodFirst} roomy />
       <SettingSwitch testID="progression-nightmare" label={w.progNightmare} detail={w.progNightmareDetail} value={nightmare} onChange={setNightmare} roomy />
       <SettingSwitch testID="progression-cycle" label={w.progCycle} detail={w.progCycleDetail} value={byCycle} onChange={setByCycle} roomy />
+      <Label tone="muted" className="mt-2" testID="progression-choices-final">
+        {w.progChoicesFinal}
+      </Label>
       <View className="mt-3">
         {chosen ? (
           <ListRow

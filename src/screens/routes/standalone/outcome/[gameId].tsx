@@ -231,23 +231,25 @@ export default function StandaloneOutcome() {
   const column = twoPane ? "items-start" : "items-center";
   const undo = opened ? <ResultUndo store={opened.store} testID="outcome-undo" onUndone={undone} /> : null;
   const again = <TextButton label={w.outcomePlayAgain} testID="outcome-again" tone="accent" onPress={playAgain} />;
-  // A short window (a phone on its side) puts Play again and Undo side by side under Done: stacked, the three buttons fill half the screen.
+  // A short window (a phone on its side) puts the text buttons in one row under the primary (Release order, Play again, Undo), in two where the words do not fit: stacked, they fill half the screen.
+  const texts = next ? (
+    <>
+      {newPacks ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
+      <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPacks && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
+    </>
+  ) : null;
   const actions = (
     <>
       {next ? <PrimaryButton label={w.progPlay({ quest: questName(next.scenarioId, next.nightmare, w) })} testID="outcome-next" onPress={playNext} /> : <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />}
-      {next ? (
-        <View className={short ? `mt-1 flex-row flex-wrap items-center ${rows} gap-x-4` : `mt-1 ${column}`}>
-          {newPacks ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
-          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPacks && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
-        </View>
-      ) : null}
       {short ? (
-        <View className={`mt-1 flex-row items-center ${rows} gap-4`}>
+        <View className={`mt-1 flex-row flex-wrap items-center ${rows} gap-x-4`}>
+          {texts}
           {again}
           {undo}
         </View>
       ) : (
         <View className={`mt-1 ${column}`}>
+          {texts}
           {again}
           {undo}
         </View>

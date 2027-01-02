@@ -1906,9 +1906,11 @@ export function makeWords(i18n: I18n) {
     progNoDeckYet: (values: { name: string }): string => i18n._("progNoDeckYet", values),
     progAddCoreDeck: text("progAddCoreDeck"),
     progBonus: text("progBonus"),
-    progBonusPlay: text("progBonusPlay"),
-    progOutcomeBonus: text("progOutcomeBonus"),
+    progBonusPlay: (values: { campaign: string }): string => i18n._("progBonusPlay", values),
+    progOutcomeBonus: (values: { step: string }): string => i18n._("progOutcomeBonus", values),
     progOutcomeLater: (values: { step: string }): string => i18n._("progOutcomeLater", values),
+    progQuestPlay: text("progQuestPlay"),
+    progChoicesFinal: text("progChoicesFinal"),
     // reader
     rdPrevious: text("rdPrevious"),
     rdNext: text("rdNext"),

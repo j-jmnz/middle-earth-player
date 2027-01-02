@@ -98,7 +98,7 @@ msgstr "With the Nightmare decks"
 
 #. js-lingui-explicit-id
 msgid "progNightmareDetail"
-msgstr "Optional steps at their release dates, from 2013 to 2018. You cannot change this later."
+msgstr "Earlier quests again, much harder, as optional steps from 2013 to 2018."
 
 #. js-lingui-explicit-id
 msgid "progCycle"
@@ -106,7 +106,7 @@ msgstr "Player cards by cycle"
 
 #. js-lingui-explicit-id
 msgid "progCycleDetail"
-msgstr "The first quest of a cycle opens the cards of the whole cycle. You cannot change this later."
+msgstr "The first quest of a cycle opens the cards of the whole cycle."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -553,15 +553,25 @@ msgstr "Add a Core Set deck"
 msgid "progBonus"
 msgstr "Bonus: these five quests as a campaign, with their campaign cards."
 
+#. values: campaign: string
 #. js-lingui-explicit-id
 msgid "progBonusPlay"
-msgstr "Play the campaign"
+msgstr "Play {campaign}"
 
+#. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeBonus"
-msgstr "Bonus: you can play the five quests as a campaign. Find it in Release order."
+msgstr "Bonus: you can play the five quests as a campaign. Find it at {step} in Release order."
 
 #. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeLater"
 msgstr "This win counts for {step} when you reach it."
+
+#. js-lingui-explicit-id
+msgid "progQuestPlay"
+msgstr "Play"
+
+#. js-lingui-explicit-id
+msgid "progChoicesFinal"
+msgstr "You cannot change these choices later."

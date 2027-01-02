@@ -97,7 +97,7 @@ msgstr "Con i mazzi Incubo"
 
 #. js-lingui-explicit-id
 msgid "progNightmareDetail"
-msgstr "Tappe facoltative alle loro date di uscita, dal 2013 al 2018. Non puoi cambiarlo in seguito."
+msgstr "Missioni precedenti di nuovo, molto più difficili, come tappe facoltative dal 2013 al 2018."
 
 #. js-lingui-explicit-id
 msgid "progCycle"
@@ -105,7 +105,7 @@ msgstr "Carte giocatore per ciclo"
 
 #. js-lingui-explicit-id
 msgid "progCycleDetail"
-msgstr "La prima missione di un ciclo apre le carte dell'intero ciclo. Non puoi cambiarlo in seguito."
+msgstr "La prima missione di un ciclo apre le carte dell'intero ciclo."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -551,15 +551,25 @@ msgstr "Aggiungi un mazzo del Set Base"
 msgid "progBonus"
 msgstr "Bonus: queste cinque missioni come campagna, con le loro carte campagna."
 
+#. values: campaign: string
 #. js-lingui-explicit-id
 msgid "progBonusPlay"
-msgstr "Gioca la campagna"
+msgstr "Gioca {campaign}"
 
+#. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeBonus"
-msgstr "Bonus: puoi giocare le cinque missioni come campagna. La trovi in Ordine di uscita."
+msgstr "Bonus: puoi giocare le cinque missioni come campagna. La trovi alla tappa {step} in Ordine di uscita."
 
 #. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeLater"
 msgstr "Questa vittoria varrà per {step} quando ci arriverai."
+
+#. js-lingui-explicit-id
+msgid "progQuestPlay"
+msgstr "Gioca"
+
+#. js-lingui-explicit-id
+msgid "progChoicesFinal"
+msgstr "Non potrai cambiare queste scelte in seguito."

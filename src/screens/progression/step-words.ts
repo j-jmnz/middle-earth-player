@@ -26,6 +26,16 @@ export function stepLine(row: Pick<StepRow, "kind" | "newCards">, w: Words): str
   return w.progKindLine({ kind: kindWord(row.kind, w), cards: cardsWord(row.newCards, w) });
 }
 
+/** The names of a step's quests in one line: what says which quests a Nightmare step holds, whose name does not. */
+export const questList = (scenarios: readonly string[]): string => scenarios.map(scenarioName).join(", ");
+
+/** The line of a step shown by its name alone. A Nightmare step names its quests, and its new cards only where it opens some (a start at it, by cycle). */
+export function bareStepLine(row: Pick<StepRow, "kind" | "newCards" | "step">, w: Words): string {
+  if (row.kind !== "nightmare") return stepLine(row, w);
+  const holds = [questList(row.step.scenarios), row.newCards > 0 ? cardsWord(row.newCards, w) : null].filter((part) => part !== null).join(" · ");
+  return w.progKindLine({ kind: kindWord(row.kind, w), cards: holds });
+}
+
 /** How far a pool goes, for "Only cards up to ...": the step's name, with the cycle whose later packs the pool holds too ("The Hunt for Gollum and all of Shadows of Mirkwood"). */
 export function reachWord(reach: PoolReach, w: Words): string {
   return reach.cycle === null ? reach.step : w.progReachCycle({ step: reach.step, cycle: groupName(reach.cycle) });

@@ -90,7 +90,7 @@ msgstr "Avec les decks Cauchemar"
 
 #. js-lingui-explicit-id
 msgid "progNightmareDetail"
-msgstr "Étapes facultatives à leur date de parution, de 2013 à 2018. Ce choix est définitif."
+msgstr "Des quêtes déjà parues, bien plus dures, en étapes facultatives de 2013 à 2018."
 
 #. js-lingui-explicit-id
 msgid "progCycle"
@@ -98,7 +98,7 @@ msgstr "Cartes Joueur par cycle"
 
 #. js-lingui-explicit-id
 msgid "progCycleDetail"
-msgstr "La première quête d’un cycle ouvre les cartes du cycle entier. Ce choix est définitif."
+msgstr "La première quête d’un cycle ouvre les cartes du cycle entier."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -497,15 +497,25 @@ msgstr "Ajouter un deck de la Boîte de base"
 msgid "progBonus"
 msgstr "Bonus : ces cinq quêtes en campagne, avec leurs cartes Campagne."
 
+#. values: campaign: string
 #. js-lingui-explicit-id
 msgid "progBonusPlay"
-msgstr "Jouer la campagne"
+msgstr "Jouer {campaign}"
 
+#. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeBonus"
-msgstr "Bonus : vous pouvez jouer les cinq quêtes en campagne. Retrouvez-la dans Ordre de parution."
+msgstr "Bonus : vous pouvez jouer les cinq quêtes en campagne. Retrouvez-la à l’étape {step}, dans Ordre de parution."
 
 #. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeLater"
 msgstr "Cette victoire comptera pour {step} quand vous y arriverez."
+
+#. js-lingui-explicit-id
+msgid "progQuestPlay"
+msgstr "Jouer"
+
+#. js-lingui-explicit-id
+msgid "progChoicesFinal"
+msgstr "Ces choix sont définitifs."

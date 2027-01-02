@@ -53,7 +53,8 @@ export function DifficultyPicker({
   const options = nightmare ? DIFFICULTIES : DIFFICULTIES.filter((option) => option !== "Nightmare");
   const count = <Chip label={w.difficultyEncounterCards({ count: facts.deckSize })} />;
   const picker = fixed ? (
-    <View className="flex-row">
+    // Read as the switch would be: the group's name and the choice.
+    <View className="flex-row self-start" accessible accessibilityRole="text" accessibilityLabel={`${w.difficultyTitle}, ${w.difficultyNightmare}`}>
       <Chip testID="briefing-difficulty-fixed" label={w.difficultyNightmare} leading={<GameIcon name="nightmare" size={14 * s} tint="threat" />} />
     </View>
   ) : (

@@ -97,7 +97,7 @@ msgstr "Mit den Albtraum-Decks"
 
 #. js-lingui-explicit-id
 msgid "progNightmareDetail"
-msgstr "Optionale Schritte zu ihren Erscheinungsterminen, 2013 bis 2018. Du kannst das später nicht ändern."
+msgstr "Frühere Abenteuer noch einmal, viel schwerer, als optionale Schritte von 2013 bis 2018."
 
 #. js-lingui-explicit-id
 msgid "progCycle"
@@ -105,7 +105,7 @@ msgstr "Spielerkarten nach Zyklus"
 
 #. js-lingui-explicit-id
 msgid "progCycleDetail"
-msgstr "Das erste Abenteuer eines Zyklus schaltet die Karten des ganzen Zyklus frei. Du kannst das später nicht ändern."
+msgstr "Das erste Abenteuer eines Zyklus schaltet die Karten des ganzen Zyklus frei."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -551,15 +551,25 @@ msgstr "Ein Deck des Grundspiels hinzufügen"
 msgid "progBonus"
 msgstr "Bonus: diese fünf Abenteuer als Kampagne, mit ihren Kampagnenkarten."
 
+#. values: campaign: string
 #. js-lingui-explicit-id
 msgid "progBonusPlay"
-msgstr "Kampagne spielen"
+msgstr "{campaign} spielen"
 
+#. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeBonus"
-msgstr "Bonus: Du kannst die fünf Abenteuer als Kampagne spielen. Du findest sie unter Erscheinungsfolge."
+msgstr "Bonus: Du kannst die fünf Abenteuer als Kampagne spielen. Du findest sie bei {step} in der Erscheinungsfolge."
 
 #. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeLater"
 msgstr "Dieser Sieg zählt für {step}, sobald du dort ankommst."
+
+#. js-lingui-explicit-id
+msgid "progQuestPlay"
+msgstr "Spielen"
+
+#. js-lingui-explicit-id
+msgid "progChoicesFinal"
+msgstr "Diese Auswahl kannst du später nicht ändern."

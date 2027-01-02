@@ -93,6 +93,7 @@ export default function ReleaseOrder() {
     onPlay: (scenarioId, nightmare, again) => router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, progression, scenarioId, { nightmare, again }) }),
     // The campaign's own page, whatever state the campaign is in.
     onBonus: () => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: CORE_CAMPAIGN } }),
+    bonusName: campaignOf(CORE_CAMPAIGN)?.name ?? CORE_CAMPAIGN,
     onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: packsParam(row.newPacks) } }),
     onSkip: (row: StepRow, skip: boolean) => progressionStore.getState().skip(path, pid, row.step.id, skip),
     placeName: (place) => (place.kind === "campaign" ? (campaignOf(place.campaignId)?.name ?? place.campaignId) : w.tabScenarios),

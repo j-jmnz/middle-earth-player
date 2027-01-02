@@ -22,7 +22,7 @@ export function ProgressionOutcomePanel({ outcome, name, nextName, campaignName 
     stepDone ? w.progOutcomeStepDone({ step: stepDone.stepName }) : counted && nextName ? w.progOutcomeNext({ quest: nextName }) : null,
     following ? w.progOutcomeNextStep({ step: following.name }) : null,
     cards,
-    bonus ? w.progOutcomeBonus : null,
+    bonus ? w.progOutcomeBonus({ step: bonus.stepName }) : null,
     campaign && campaignName ? w.progOutcomeCampaign({ campaign: campaignName }) : null,
     easyCounts ? w.progOutcomeLoss : null,
   ].filter((line) => line !== null);

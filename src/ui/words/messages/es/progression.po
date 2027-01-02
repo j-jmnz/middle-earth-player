@@ -97,7 +97,7 @@ msgstr "Con los mazos de Pesadilla"
 
 #. js-lingui-explicit-id
 msgid "progNightmareDetail"
-msgstr "Pasos opcionales en sus fechas de lanzamiento, de 2013 a 2018. No podrás cambiarlo después."
+msgstr "Misiones anteriores otra vez, mucho más difíciles, como pasos opcionales de 2013 a 2018."
 
 #. js-lingui-explicit-id
 msgid "progCycle"
@@ -105,7 +105,7 @@ msgstr "Cartas de jugador por ciclo"
 
 #. js-lingui-explicit-id
 msgid "progCycleDetail"
-msgstr "La primera misión de un ciclo abre las cartas de todo el ciclo. No podrás cambiarlo después."
+msgstr "La primera misión de un ciclo abre las cartas de todo el ciclo."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -551,15 +551,25 @@ msgstr "Añadir un mazo del Core Set"
 msgid "progBonus"
 msgstr "Extra: estas cinco misiones como campaña, con sus cartas de campaña."
 
+#. values: campaign: string
 #. js-lingui-explicit-id
 msgid "progBonusPlay"
-msgstr "Jugar la campaña"
+msgstr "Jugar {campaign}"
 
+#. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeBonus"
-msgstr "Extra: puedes jugar las cinco misiones como campaña. La encontrarás en Orden de lanzamiento."
+msgstr "Extra: puedes jugar las cinco misiones como campaña. La encontrarás en {step}, en Orden de lanzamiento."
 
 #. values: step: string
 #. js-lingui-explicit-id
 msgid "progOutcomeLater"
 msgstr "Esta victoria contará para {step} cuando llegues ahí."
+
+#. js-lingui-explicit-id
+msgid "progQuestPlay"
+msgstr "Jugar"
+
+#. js-lingui-explicit-id
+msgid "progChoicesFinal"
+msgstr "No podrás cambiar estas opciones después."

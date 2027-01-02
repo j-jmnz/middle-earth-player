@@ -69,10 +69,10 @@ describe("the outcome of a game for a progression", () => {
 
   it("says where the bonus campaign is on the win that completes its quests, and only on that one", () => {
     const wins = [run("a1"), run("a2"), run("a3")];
-    expect(outcome({ scenarioId: "a3", wins: [run("a1"), run("a2")], pending: run("a3") }).bonus).toBe(false);
-    expect(outcome({ scenarioId: "b1", wins, pending: run("b1") }).bonus).toBe(true);
-    expect(outcome({ scenarioId: "b1", wins: [...wins, run("b1")], pending: run("b1") }).bonus).toBe(false);
-    expect(outcome({ scenarioId: "b1", wins, result: "lost", pending: null }).bonus).toBe(false);
+    expect(outcome({ scenarioId: "a3", wins: [run("a1"), run("a2")], pending: run("a3") }).bonus).toBeNull();
+    expect(outcome({ scenarioId: "b1", wins, pending: run("b1") }).bonus).toEqual({ stepName: "B" });
+    expect(outcome({ scenarioId: "b1", wins: [...wins, run("b1")], pending: run("b1") }).bonus).toBeNull();
+    expect(outcome({ scenarioId: "b1", wins, result: "lost", pending: null }).bonus).toBeNull();
   });
 
   it("says a quest won again at Nightmare counts at its Nightmare step when the player gets there", () => {

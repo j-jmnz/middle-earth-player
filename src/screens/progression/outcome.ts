@@ -28,8 +28,8 @@ export type ProgressionOutcome = {
   stepDone: { stepName: string; following: OutcomeStep | null } | null;
   /** A win that counts while a campaign the player has holds the quest: one line says that campaign does not change. */
   campaign: boolean;
-  /** This win completes the five quests of the campaign offered as a bonus: one line says where to find it. */
-  bonus: boolean;
+  /** This win completes the five quests of the campaign offered as a bonus: one line says where to find it, at the step of that name on the Release order. */
+  bonus: { stepName: string } | null;
   /** A loss on Normal: one line says that a win on Easy also counts. */
   easyCounts: boolean;
 };
@@ -71,13 +71,15 @@ export function progressionOutcome(input: OutcomeInput): ProgressionOutcome {
   const later = result === "won" && !counts && ownCounts && ahead && printedIn && questOf(after, scenarioId, false)?.won === true ? { stepName: printedIn.name } : null;
   const following = after.current === null ? null : (path.steps.find((one) => one.id === after.current) ?? null);
   const opened = following ? (openedSteps(path, choicesOf(progression, input.fanMade)).find((one) => one.step.id === following.id)?.packs ?? []) : [];
+  const bonusAt = counts && coreCampaignStep(before, input.campaignQuests) === null ? coreCampaignStep(after, input.campaignQuests) : null;
+  const bonusStep = bonusAt === null ? undefined : path.steps.find((one) => one.id === bonusAt);
   return {
     counted: counts && printedIn ? { stepName: printedIn.name } : null,
     next: counts && after.currentQuest !== null ? { scenarioId: after.currentQuest, nightmare: after.currentNightmare } : null,
     later,
     stepDone: finished && printedIn ? { stepName: printedIn.name, following: following ? { name: following.name, cards: input.newCards(opened), packs: opened } : null } : null,
     campaign: counts && input.campaignOpen,
-    bonus: counts && coreCampaignStep(before, input.campaignQuests) === null && coreCampaignStep(after, input.campaignQuests) !== null,
+    bonus: bonusStep ? { stepName: bonusStep.name } : null,
     easyCounts: result === "lost" && difficulty === "Normal",
   };
 }
