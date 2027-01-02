@@ -5,6 +5,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
+import { CORE_CAMPAIGN } from "../../../campaign/progression/bonus";
 import { findProgressionPath } from "../../../campaign/progression/paths";
 import { choicesOf, reachOf } from "../../../campaign/progression/pool";
 import { isArchived } from "../../../campaign/progression/row";
@@ -14,7 +15,7 @@ import { progressionStore, useProgressions } from "../../data/progression-store"
 import { deckListsStore } from "../../deck/deck-lists-store";
 import { RunMenu, RunMoreButton, useRunMenu } from "../../campaign/run-menu";
 import { useFanMadeOn } from "../../progression/computed";
-import { cardsOfPacks, groupName, scenarioName } from "../../progression/names";
+import { cardsOfPacks, groupName } from "../../progression/names";
 import { playParams } from "../../progression/play-link";
 import { deleteProgression, putAwayProgression } from "../../progression/put-away";
 import { progressionProgress } from "../../progression/progress";
@@ -22,6 +23,7 @@ import { releaseItems, type ReleaseItem, type StepRow } from "../../progression/
 import { RenameSheet } from "../../progression/release-sheets";
 import { ProgressionDecksBlock } from "../../progression/decks-block";
 import { StepCard, type StepActions } from "../../progression/step-card";
+import { questName } from "../../progression/step-words";
 import { twoColumns } from "../../progression/wide";
 import { useWonRuns } from "../../progression/use-wins";
 import { poolOf } from "../../pool/cache";
@@ -67,8 +69,8 @@ export default function ReleaseOrder() {
 
   const progress = useMemo(() => (progression && path ? progressionProgress(progression, path, wins, fanMade) : null), [progression, path, wins, fanMade]);
   const listed = useMemo(
-    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName, groupName, fanMade, newCards: (packs) => cardsOfPacks(pool, packs).length }) : null),
-    [progression, path, progress, wins, fanMade, pool],
+    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName: (scenarioId, nightmare) => questName(scenarioId, nightmare, w), groupName, fanMade, newCards: (packs) => cardsOfPacks(pool, packs).length, campaignQuests: campaignOf(CORE_CAMPAIGN)?.scenarios ?? [] }) : null),
+    [progression, path, progress, wins, fanMade, pool, w],
   );
   const back = () => goBack(router, "/");
 
@@ -88,7 +90,10 @@ export default function ReleaseOrder() {
 
   const pid = progression.id;
   const actions: StepActions = {
-    onPlay: (scenarioId) => router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, progression, scenarioId) }),
+    onPlay: (scenarioId, nightmare, again) => router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, progression, scenarioId, { nightmare, again }) }),
+    // The campaign's own page, whatever state the campaign is in.
+    onBonus: () => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: CORE_CAMPAIGN } }),
+    bonusName: campaignOf(CORE_CAMPAIGN)?.name ?? CORE_CAMPAIGN,
     onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: packsParam(row.newPacks) } }),
     onSkip: (row: StepRow, skip: boolean) => progressionStore.getState().skip(path, pid, row.step.id, skip),
     placeName: (place) => (place.kind === "campaign" ? (campaignOf(place.campaignId)?.name ?? place.campaignId) : w.tabScenarios),

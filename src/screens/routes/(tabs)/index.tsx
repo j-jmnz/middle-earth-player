@@ -26,7 +26,7 @@ import { splitRuns } from "../../campaign/hub-runs";
 import type { Journey } from "../../progression/hub";
 import { ProgressionRunRow, ProgressionStop, ProgressionTile, useProgressionWays } from "../../progression/journey-parts";
 import { bothKinds, mergeJourneys } from "../../progression/journeys";
-import { scenarioName } from "../../progression/names";
+import { questName } from "../../progression/step-words";
 import { useJourneys } from "../../progression/use-journeys";
 import { nextStepHref, pathHref } from "../../campaign/scenario-links";
 import { columnsFor } from "../../../ui/size-class";
@@ -123,7 +123,7 @@ export default function CampaignList() {
 
   const heroLine = hero ? lineOf(hero) : null;
   const heroStanding = heroJourney?.standing ?? null;
-  const heroQuest = heroStanding ? scenarioName(heroStanding.scenarioId) : null;
+  const heroQuest = heroStanding ? questName(heroStanding.scenarioId, heroStanding.nightmare, w) : null;
   const campaignScene = heroLine && heroLine.next.kind !== "finished" ? heroLine.next.node.id : null;
   const heroScene = heroStanding ? heroStanding.scenarioId : campaignScene;
   const heroBlock = hero && heroLine ? (

@@ -28,6 +28,7 @@ import { judgedRun } from "../../../../campaign/progression/judge";
 import { useGameProgression } from "../../../progression/heading";
 import { ProgressionOutcomePanel } from "../../../progression/outcome-panel";
 import { playParams } from "../../../progression/play-link";
+import { questName } from "../../../progression/step-words";
 import { packsParam } from "../../../pool/filter";
 import { useProgressionOutcome, type GameOfProgression } from "../../../progression/use-outcome";
 import { useDatabases } from "../../../data/databases";
@@ -99,7 +100,7 @@ export default function StandaloneOutcome() {
   // The progression the game was dealt for, while the device holds it: a deleted one leaves an ordinary standalone game (no Release order to go to, no tag to keep).
   const tagId = tag ? tag.id : null;
   const scenarioOfGame = finished ? finished.scenarioId : "";
-  const gameProgression = useGameProgression(tagId, scenarioOfGame, w);
+  const gameProgression = useGameProgression(tagId, scenarioOfGame, finished?.loadout?.difficulty ?? "Normal", w);
   const held = gameProgression ? gameProgression.progression : null;
   const progressionHref = held ? ({ pathname: "/progression/[progressionId]", params: { progressionId: held.id } } as const) : null;
   // The details of the game: read from its final state while it is at hand, else the ones kept with its result.
@@ -179,7 +180,7 @@ export default function StandaloneOutcome() {
     if (!next || !held) return;
     settle();
     // The briefing opens with the seats, decks and difficulty of the game just played.
-    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held, next.scenarioId, finished.id) });
+    router.replace({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, held, next.scenarioId, { from: finished.id, nightmare: next.nightmare }) });
   };
 
   // A win that finished a step: the next step's new cards go into a deck of the game. The editor opens on Add cards, on the packs that step opens, and comes back here.
@@ -202,7 +203,7 @@ export default function StandaloneOutcome() {
       ) : null}
     </>
   );
-  const panel = progressed ? <ProgressionOutcomePanel outcome={progressed.outcome} name={progressed.progression.name} nextName={next ? scenarioName(next.scenarioId) : null} campaignName={progressed.campaignName} /> : null;
+  const panel = progressed ? <ProgressionOutcomePanel outcome={progressed.outcome} name={progressed.progression.name} nextName={next ? questName(next.scenarioId, next.nightmare, w) : null} campaignName={progressed.campaignName} /> : null;
   const linesBlock =
     result.outcome === "won" ? (
       // The score as the numbers the player watches: score, completed rounds, victory points (ltp.scoring).
@@ -230,23 +231,25 @@ export default function StandaloneOutcome() {
   const column = twoPane ? "items-start" : "items-center";
   const undo = opened ? <ResultUndo store={opened.store} testID="outcome-undo" onUndone={undone} /> : null;
   const again = <TextButton label={w.outcomePlayAgain} testID="outcome-again" tone="accent" onPress={playAgain} />;
-  // A short window (a phone on its side) puts Play again and Undo side by side under Done: stacked, the three buttons fill half the screen.
+  // A short window (a phone on its side) puts the text buttons in one row under the primary (Release order, Play again, Undo), in two where the words do not fit: stacked, they fill half the screen.
+  const texts = next ? (
+    <>
+      {newPacks ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
+      <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPacks && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
+    </>
+  ) : null;
   const actions = (
     <>
-      {next ? <PrimaryButton label={w.progPlay({ quest: scenarioName(next.scenarioId) })} testID="outcome-next" onPress={playNext} /> : <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />}
-      {next ? (
-        <View className={short ? `mt-1 flex-row flex-wrap items-center ${rows} gap-x-4` : `mt-1 ${column}`}>
-          {newPacks ? seatDecks.map((deck) => <TextButton key={deck.id} label={w.progOutcomeAddCards({ deck: deck.name })} testID={`outcome-add-cards-${deck.id}`} tone="accent" onPress={() => addCards(deck)} />) : null}
-          <TextButton label={w.progReleaseOrder} testID="outcome-release" tone={newPacks && seatDecks.length > 0 ? "muted" : "accent"} onPress={done} />
-        </View>
-      ) : null}
+      {next ? <PrimaryButton label={w.progPlay({ quest: questName(next.scenarioId, next.nightmare, w) })} testID="outcome-next" onPress={playNext} /> : <PrimaryButton label={w.doneButton} testID="outcome-done" onPress={done} />}
       {short ? (
-        <View className={`mt-1 flex-row items-center ${rows} gap-4`}>
+        <View className={`mt-1 flex-row flex-wrap items-center ${rows} gap-x-4`}>
+          {texts}
           {again}
           {undo}
         </View>
       ) : (
         <View className={`mt-1 ${column}`}>
+          {texts}
           {again}
           {undo}
         </View>

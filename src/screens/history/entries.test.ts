@@ -57,7 +57,7 @@ describe("history cards", () => {
   });
 
   it("words a progression with the steps won and its quest, and one with every step won", () => {
-    const standing = { step: PATH.steps[1]!, stepNumber: 2, scenarioId: "a-shadow-of-the-past", done: 1, total: 4 };
+    const standing = { step: PATH.steps[1]!, stepNumber: 2, scenarioId: "a-shadow-of-the-past", nightmare: false, done: 1, total: 4 };
     const games = { open: null, newest: "g", last: { seats: 2 as const, heroes: [["1"], ["2"]] }, at: 1 };
     const journey: Journey = { progression: progression({ name: "My run" }), standing, games, heroes: [["1"], ["2"]], at: 1 };
     const live = progressionWords(journey, false, name);

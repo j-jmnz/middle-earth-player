@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { progressionPath } from "./paths.ts";
 import { broughtBy, deckInPool, openedSteps, poolOf, poolProblems, poolsOf, progressionCollection, progressionCollectionId, reachOf, stepsOf, type PoolChoices } from "./pool.ts";
 import type { CardsOpen } from "./row.ts";
-import { CYCLES, PATH } from "./test-kit.ts";
+import { CYCLES, NIGHTMARES, PATH } from "./test-kit.ts";
 
 const by = (cards: CardsOpen, sagas: boolean, fanMade = false, start = "a"): PoolChoices => ({ sagas, fanMade, cards, start });
 
@@ -15,6 +15,23 @@ describe("the pool of a progression", () => {
     expect(poolOf(PATH, "a", by("pack", false))).toEqual(["P1"]);
     expect(poolOf(PATH, "o", by("pack", false))).toEqual(["P1", "P2"]);
     expect(poolOf(PATH, "c", by("pack", false))).toEqual(["P1", "P2", "P3"]);
+  });
+
+  it("holds only the Core Set at The Dark of Mirkwood after the Core Set, by pack and by cycle", () => {
+    const path = progressionPath("original-mirkwood");
+    for (const cards of ["pack", "cycle"] as const) {
+      expect(poolOf(path, "the-dark-of-mirkwood", by(cards, true, false, "core-set"))).toEqual(["Core"]);
+      expect(reachOf(path, "the-dark-of-mirkwood", by(cards, true, false, "core-set"))).toEqual({ step: "The Dark of Mirkwood", cycle: null });
+    }
+  });
+
+  it("opens every pack up to Encounter at Amon Dîn at the Core Set Nightmare Decks", () => {
+    const path = progressionPath("original-nightmare");
+    const original = progressionPath("original");
+    for (const cards of ["pack", "cycle"] as const) {
+      // A progression that begins there has what one from the Core Set has at that quest: by cycle, the whole of Against the Shadow.
+      expect(poolOf(path, "nightmare-core-set", by(cards, true, false, "nightmare-core-set")).sort()).toEqual(poolOf(original, "encounter-at-amon-din", by(cards, true, false, "core-set")).sort());
+    }
   });
 
   it("has the packs of a Saga Expansion only with the sagas on, and of a fan-made step only while fan-made content is on", () => {
@@ -56,6 +73,17 @@ describe("player cards by cycle", () => {
     expect(reach("c", "cycle")).toEqual({ step: "C", cycle: null });
     expect(reach("b", "pack")).toEqual({ step: "B", cycle: null });
     expect(progressionCollection({ id: "p1", name: "x", sagas: false, cards: "cycle", start: "a" }, CYCLES, "b", false, ["P1", "P2", "P3", "P4"])).toMatchObject({ notOwned: ["P4"], through: { step: "B", cycle: "x" } });
+  });
+
+  it("names the last step before a Nightmare step as how far its pool goes, by pack, by cycle and at a start there", () => {
+    expect(reachOf(NIGHTMARES, "n", by("pack", true))).toEqual({ step: "B", cycle: null });
+    const path = progressionPath("original-nightmare");
+    const amon = "Encounter at Amon Dîn";
+    const step = "nightmare-core-set";
+    expect(reachOf(path, step, by("pack", true, false, "core-set"))).toEqual({ step: amon, cycle: null });
+    // By cycle the pool holds the rest of Against the Shadow, whether the progression came from the Core Set or begins at the Nightmare step.
+    for (const start of ["core-set", step]) expect(reachOf(path, step, by("cycle", true, false, start))).toEqual({ step: amon, cycle: "against-the-shadow" });
+    expect(reachOf(path, step, by("pack", true, false, step))).toEqual({ step: amon, cycle: null });
   });
 
   it("opens the rest of a cycle at the step a progression began at inside it, a step of the cycle or a product released inside it", () => {

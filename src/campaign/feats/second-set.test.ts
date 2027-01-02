@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 
 import { PLAYABLE_SCENARIOS } from "../playable.ts";
 import { progressionPath } from "../progression/paths.ts";
-import { FIRST_CYCLE_END, SET_STEPS, THREE_QUEST_STEPS } from "./second-set.ts";
+import { FIRST_CYCLE_END, OPTIONAL_QUESTS, SET_STEPS, THREE_QUEST_STEPS } from "./second-set.ts";
 
 describe("the second set", () => {
   const { steps } = progressionPath("original");
@@ -17,6 +17,12 @@ describe("the second set", () => {
       expect(step?.origin, one.id).toBeUndefined();
       expect(one.scenarios.filter((id) => !PLAYABLE_SCENARIOS.includes(id)), one.id).toEqual([]);
     }
+  });
+
+  it("holds no quest of a Nightmare step among its optional quests, so a Nightmare step earns no Side Path", () => {
+    const nightmares = progressionPath("original-nightmare").steps.filter((step) => step.nightmare === true);
+    expect(nightmares.length).toBeGreaterThan(0);
+    expect(nightmares.flatMap((step) => step.scenarios).filter((id) => OPTIONAL_QUESTS.has(id))).toEqual([]);
   });
 
   it("has the end of the first cycle and more than five steps of three quests", () => {

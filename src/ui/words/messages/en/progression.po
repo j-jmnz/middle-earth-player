@@ -85,12 +85,28 @@ msgid "progSagasDetail"
 msgstr "The Hobbit and The Lord of the Rings, at their release dates"
 
 #. js-lingui-explicit-id
+msgid "progMirkwood"
+msgstr "The Dark of Mirkwood after the Core Set"
+
+#. js-lingui-explicit-id
+msgid "progMirkwoodDetail"
+msgstr "Its two quests follow the Core Set story. Off: at its release in 2022."
+
+#. js-lingui-explicit-id
+msgid "progNightmare"
+msgstr "With the Nightmare decks"
+
+#. js-lingui-explicit-id
+msgid "progNightmareDetail"
+msgstr "Earlier quests again, much harder, as optional steps from 2013 to 2018."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Player cards by cycle"
 
 #. js-lingui-explicit-id
 msgid "progCycleDetail"
-msgstr "The first quest of a cycle opens the cards of the whole cycle. You cannot change this later."
+msgstr "The first quest of a cycle opens the cards of the whole cycle."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -203,6 +219,15 @@ msgstr "Adventure Pack"
 #. js-lingui-explicit-id
 msgid "progKindPrint"
 msgstr "Print-on-demand scenario"
+
+#. js-lingui-explicit-id
+msgid "progKindNightmare"
+msgstr "Nightmare decks"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progNightmareQuest"
+msgstr "{quest} (Nightmare)"
 
 #. js-lingui-explicit-id
 msgid "progOptional"
@@ -523,3 +548,30 @@ msgstr "{name} has no deck yet."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Add a Core Set deck"
+
+#. js-lingui-explicit-id
+msgid "progBonus"
+msgstr "Bonus: these five quests as a campaign, with their campaign cards."
+
+#. values: campaign: string
+#. js-lingui-explicit-id
+msgid "progBonusPlay"
+msgstr "Play {campaign}"
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeBonus"
+msgstr "Bonus: you can play the five quests as a campaign. Find it at {step} in Release order."
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeLater"
+msgstr "This win counts for {step} when you reach it."
+
+#. js-lingui-explicit-id
+msgid "progQuestPlay"
+msgstr "Play"
+
+#. js-lingui-explicit-id
+msgid "progChoicesFinal"
+msgstr "You cannot change these choices later."

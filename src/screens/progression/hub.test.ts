@@ -4,7 +4,7 @@ import { drizzle } from "drizzle-orm/better-sqlite3";
 import { expect, it } from "vitest";
 
 import migrations from "../../../drizzle/migrations";
-import { progressionPaths } from "../../campaign/progression/paths";
+import { progressionPath } from "../../campaign/progression/paths";
 import { addProgression, archiveProgression, restoreProgression } from "../../campaign/progression/row";
 import { readHubJourneys, readJourneys } from "./hub";
 
@@ -19,7 +19,7 @@ function openUser() {
 
 it("leaves an archived progression out of the hub, keeps it for History, and shows it again once restored", () => {
   const user = openUser();
-  const path = progressionPaths()[0]!;
+  const path = progressionPath("original");
   const both = addProgression(addProgression([], { id: "p1", path, sagas: false, deckList: "l1" }), { id: "p2", path, sagas: false, deckList: "l2" });
   const ids = (journeys: readonly { progression: { id: string } }[]) => journeys.map((item) => item.progression.id);
   expect(ids(readHubJourneys(user, both))).toEqual(["p1", "p2"]);

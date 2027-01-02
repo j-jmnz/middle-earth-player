@@ -1,7 +1,7 @@
 // What the screens of a progression read from user.db beyond its own row (docs/brief.md, Progression): the won runs the judge reads, the games a progression dealt (which is its
 // open game, its last seats and when it was played last), and the time each open playthrough was written, so the hub can put the journey played last on top. Only the columns a list
 // reads are selected. The rules are in src/campaign/progression.
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, not, sql } from "drizzle-orm";
 import type { BaseSQLiteDatabase } from "drizzle-orm/sqlite-core";
 
 import { judgedRun, type JudgedRun } from "../../campaign/progression/judge";
@@ -54,6 +54,18 @@ export function progressionGames<TRun>(user: UserDb<TRun>, id: string): Progress
     last: newest && loadout ? { seats: parseSeatCount(newest.seatCount), heroes: loadout.seats.map((seat) => seat.heroes) } : null,
     at: newest?.createdAt ?? 0,
   };
+}
+
+/** The newest of a progression's games that was, or was not, played at Nightmare: what Play again picks its choices from on a path with Nightmare steps. Null when there is none. */
+export function newestGameId<TRun>(user: UserDb<TRun>, id: string, nightmare: boolean): string | null {
+  const atNightmare = sql`json_extract(${standaloneGames.loadout}, '$.difficulty') = 'Nightmare'`;
+  const row = user
+    .select({ id: standaloneGames.id })
+    .from(standaloneGames)
+    .where(and(isNull(standaloneGames.archivedAt), taggedWith(id), nightmare ? atNightmare : not(atNightmare)))
+    .orderBy(desc(standaloneGames.createdAt))
+    .get();
+  return row?.id ?? null;
 }
 
 /** When each open (not archived) playthrough was last written, by save id: the hub compares it with a progression's last deal. */

@@ -84,12 +84,28 @@ msgid "progSagasDetail"
 msgstr "Der Hobbit und Der Herr der Ringe, zu ihren Erscheinungsterminen"
 
 #. js-lingui-explicit-id
+msgid "progMirkwood"
+msgstr "The Dark of Mirkwood nach dem Grundspiel"
+
+#. js-lingui-explicit-id
+msgid "progMirkwoodDetail"
+msgstr "Seine zwei Abenteuer setzen die Geschichte des Grundspiels fort. Aus: zum Erscheinen 2022."
+
+#. js-lingui-explicit-id
+msgid "progNightmare"
+msgstr "Mit den Albtraum-Decks"
+
+#. js-lingui-explicit-id
+msgid "progNightmareDetail"
+msgstr "Frühere Abenteuer noch einmal, viel schwerer, als optionale Schritte von 2013 bis 2018."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Spielerkarten nach Zyklus"
 
 #. js-lingui-explicit-id
 msgid "progCycleDetail"
-msgstr "Das erste Abenteuer eines Zyklus schaltet die Karten des ganzen Zyklus frei. Du kannst das später nicht ändern."
+msgstr "Das erste Abenteuer eines Zyklus schaltet die Karten des ganzen Zyklus frei."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -202,6 +218,15 @@ msgstr "Abenteuer-Pack"
 #. js-lingui-explicit-id
 msgid "progKindPrint"
 msgstr "Szenario auf Bestellung"
+
+#. js-lingui-explicit-id
+msgid "progKindNightmare"
+msgstr "Albtraum-Decks"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progNightmareQuest"
+msgstr "{quest} (Albtraum)"
 
 #. js-lingui-explicit-id
 msgid "progOptional"
@@ -521,3 +546,30 @@ msgstr "{name} hat noch kein Deck."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Ein Deck des Grundspiels hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "progBonus"
+msgstr "Bonus: diese fünf Abenteuer als Kampagne, mit ihren Kampagnenkarten."
+
+#. values: campaign: string
+#. js-lingui-explicit-id
+msgid "progBonusPlay"
+msgstr "{campaign} spielen"
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeBonus"
+msgstr "Bonus: Du kannst die fünf Abenteuer als Kampagne spielen. Du findest sie bei {step} in der Erscheinungsfolge."
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeLater"
+msgstr "Dieser Sieg zählt für {step}, sobald du dort ankommst."
+
+#. js-lingui-explicit-id
+msgid "progQuestPlay"
+msgstr "Spielen"
+
+#. js-lingui-explicit-id
+msgid "progChoicesFinal"
+msgstr "Diese Auswahl kannst du später nicht ändern."

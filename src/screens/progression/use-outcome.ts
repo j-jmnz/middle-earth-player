@@ -3,11 +3,12 @@ import { shownNameOf, useSpanishNames } from "../../play/cards/spanish/card-name
 import { useMemo } from "react";
 
 import type { Difficulty } from "../../catalog/scenario-data";
+import { CORE_CAMPAIGN } from "../../campaign/progression/bonus";
 import type { JudgedRun } from "../../campaign/progression/judge";
 import { findProgressionPath } from "../../campaign/progression/paths";
 import type { Progression } from "../../campaign/progression/row";
 import type { ProgressionTag } from "../../campaign/run-facts/run-setup";
-import { campaignOfScenario } from "../data/campaign-data";
+import { campaignOf, campaignOfScenario } from "../data/campaign-data";
 import { useDatabases } from "../data/databases";
 import { openCampaignIds } from "./data";
 import { useProgressions } from "../data/progression-store";
@@ -47,6 +48,7 @@ export function useProgressionOutcome(game: GameOfProgression | null, pending: J
       pending,
       fanMade,
       campaignOpen: box !== null && campaigns.has(box.id),
+      campaignQuests: campaignOf(CORE_CAMPAIGN)?.scenarios ?? [],
       newCards: (packs) => namedCards(inShownOrder(cardsOfPacks(pool, packs), names).map((card) => ({ typeCode: card.typeCode, name: shownNameOf(names)(card.code, card.name) }))),
     });
     return { progression, outcome, campaignName: box?.name ?? null };

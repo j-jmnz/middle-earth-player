@@ -9,6 +9,7 @@ import type { RunRecord } from "../../campaign/runs";
 import type { StandaloneGame, StandaloneLoadout } from "../../campaign/standalone";
 import { createSave } from "../data/campaign-store";
 import { listWonRuns, progressionGames, saveWrittenAt } from "./data";
+import { playParams } from "./play-link";
 import { deleteRun, writeRun } from "../data/run-store";
 import { PATH, progression } from "../../campaign/progression/test-kit";
 import { progressOf } from "../../campaign/progression/judge";
@@ -69,6 +70,20 @@ describe("a progression's games", () => {
     expect(progressionGames(user, "p1").open?.id).toBe("g-open");
     user.run(sql`UPDATE standalone_games SET archived_at = 5 WHERE id = 'g-open'`);
     expect(progressionGames(user, "p1").open).toBeNull();
+  });
+});
+
+describe("Play again on a path with Nightmare steps", () => {
+  it("takes the newest game of the same kind, and on a path without them the newest game", () => {
+    const user = openUser();
+    const night = (id: string, at: number) => writeStandalone(user, { ...game(id, { id: "p1", step: "core-set" }, ["01001"]), loadout: { ...loadout({ id: "p1", step: "core-set" }, ["01001"]), difficulty: "Nightmare" } }, at);
+    writeStandalone(user, game("g-normal", { id: "p1", step: "core-set" }, ["01001"]), 100);
+    night("g-night", 200);
+    const from = (path: string, options: { nightmare?: boolean; again?: boolean }) => playParams(user, progression({ path }), "passage-through-mirkwood", options).from;
+    expect(from("original-nightmare", { again: true })).toBe("g-normal");
+    expect(from("original-nightmare", { again: true, nightmare: true })).toBe("g-night");
+    expect(from("original-nightmare", {})).toBe("g-night");
+    expect(from("original", { again: true })).toBe("g-night");
   });
 });
 
