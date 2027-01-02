@@ -83,7 +83,13 @@ The line above the buttons says what the last move did that the table does not s
 <details>
 <summary>Where is the scenario's setup card?</summary>
 
-Table menu, Setup card. On Nightmare the Nightmare setup card sits beside it. The same menu holds the Log, Rules, Booklet, Pauses, Table settings and Resign.
+Table menu, Setup card. On Nightmare the Nightmare setup card sits beside it. The same menu holds the Log, Rules, Booklet, Pauses, Table settings, Restart and Resign.
+
+</details>
+<details>
+<summary>Can I start a scenario again with the same decks?</summary>
+
+Yes. Open the table menu (the three dots) and choose Restart. The app asks first. The game ends as a loss and stays in History, and the scenario is dealt again with the same decks and a new shuffle. You cannot undo this. After a lost campaign scenario, the Defeat screen has Restart too. An online table has no Restart.
 
 </details>
 <details>
