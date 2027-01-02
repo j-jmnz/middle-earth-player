@@ -1905,6 +1905,9 @@ export function makeWords(i18n: I18n) {
     progLockedQuests: (values: { count: number }): string => i18n._("progLockedQuests", values),
     progNoDeckYet: (values: { name: string }): string => i18n._("progNoDeckYet", values),
     progAddCoreDeck: text("progAddCoreDeck"),
+    progBonus: text("progBonus"),
+    progBonusPlay: text("progBonusPlay"),
+    progOutcomeBonus: text("progOutcomeBonus"),
     // reader
     rdPrevious: text("rdPrevious"),
     rdNext: text("rdNext"),

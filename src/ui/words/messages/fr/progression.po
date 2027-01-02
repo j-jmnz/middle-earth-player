@@ -492,3 +492,15 @@ msgstr "{name} n’a pas encore de deck."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Ajouter un deck de la Boîte de base"
+
+#. js-lingui-explicit-id
+msgid "progBonus"
+msgstr "Bonus : ces cinq quêtes en campagne, avec leurs cartes Campagne."
+
+#. js-lingui-explicit-id
+msgid "progBonusPlay"
+msgstr "Jouer la campagne"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeBonus"
+msgstr "Bonus : vous pouvez jouer les cinq quêtes en campagne. Retrouvez-la dans Ordre de parution."

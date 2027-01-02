@@ -1,6 +1,7 @@
 // What the outcome screen of a standalone game says when the game was dealt for a progression (docs/design-system.md, Resolution and standalone outcome): whether the win counts, the next quest, the next
 // step with its new cards when the win finished a step, and the lines that follow a loss on Normal or a campaign that holds the quest. Pure over run rows: the game's own run is `pending` until the screen is left.
 import type { Difficulty } from "../../catalog/scenario-data";
+import { coreCampaignStep } from "../../campaign/progression/bonus";
 import { runCounts, stepOfWin, type JudgedRun, type Playable, type ProgressionProgress } from "../../campaign/progression/judge";
 import { choicesOf, openedSteps } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
@@ -25,6 +26,8 @@ export type ProgressionOutcome = {
   stepDone: { stepName: string; following: OutcomeStep | null } | null;
   /** A win that counts while a campaign the player has holds the quest: one line says that campaign does not change. */
   campaign: boolean;
+  /** This win completes the five quests of the campaign offered as a bonus: one line says where to find it. */
+  bonus: boolean;
   /** A loss on Normal: one line says that a win on Easy also counts. */
   easyCounts: boolean;
 };
@@ -42,6 +45,8 @@ export type OutcomeInput = {
   fanMade: boolean;
   campaignOpen: boolean;
   newCards: (packs: readonly string[]) => NewCards;
+  /** The quests of the campaign the progression offers as a bonus (`CORE_CAMPAIGN`). */
+  campaignQuests: readonly string[];
   /** What the app deals (the default), or a test's own. */
   playable?: Playable;
 };
@@ -65,6 +70,7 @@ export function progressionOutcome(input: OutcomeInput): ProgressionOutcome {
     next: counts && after.currentQuest !== null ? { scenarioId: after.currentQuest, nightmare: after.currentNightmare } : null,
     stepDone: finished && printedIn ? { stepName: printedIn.name, following: following ? { name: following.name, cards: input.newCards(opened), packs: opened } : null } : null,
     campaign: counts && input.campaignOpen,
+    bonus: counts && coreCampaignStep(before, input.campaignQuests) === null && coreCampaignStep(after, input.campaignQuests) !== null,
     easyCounts: result === "lost" && difficulty === "Normal",
   };
 }

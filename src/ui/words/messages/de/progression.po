@@ -546,3 +546,15 @@ msgstr "{name} hat noch kein Deck."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Ein Deck des Grundspiels hinzufügen"
+
+#. js-lingui-explicit-id
+msgid "progBonus"
+msgstr "Bonus: diese fünf Abenteuer als Kampagne, mit ihren Kampagnenkarten."
+
+#. js-lingui-explicit-id
+msgid "progBonusPlay"
+msgstr "Kampagne spielen"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeBonus"
+msgstr "Bonus: Du kannst die fünf Abenteuer als Kampagne spielen. Du findest sie unter Erscheinungsfolge."

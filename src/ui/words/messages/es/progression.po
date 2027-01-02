@@ -546,3 +546,15 @@ msgstr "{name} aún no tiene mazo."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Añadir un mazo del Core Set"
+
+#. js-lingui-explicit-id
+msgid "progBonus"
+msgstr "Extra: estas cinco misiones como campaña, con sus cartas de campaña."
+
+#. js-lingui-explicit-id
+msgid "progBonusPlay"
+msgstr "Jugar la campaña"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeBonus"
+msgstr "Extra: puedes jugar las cinco misiones como campaña. La encontrarás en Orden de lanzamiento."

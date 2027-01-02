@@ -27,6 +27,7 @@ The Release order screen lists every step in the order of its release. A step is
 - **Decks** lists the decks of the progression, under the step you are at. Tap a deck to change it. **Add a Core Set deck** copies one of the four Core Set decks into the progression, and **Build a new deck** starts an empty one. A deck with a card from a later pack says so here.
 - A print-on-demand scenario is an optional step. You can skip it, and you can return to it while it is still ahead of you.
 - With the Nightmare decks, each release of them is an optional step too. Its three quests are open together, and you play them at Nightmare. The next step waits until you win all three or skip the step.
+- The five quests of the Core Set and The Dark of Mirkwood are also the campaign Mirkwood Paths. When you have won all five in a progression, the later of their two steps shows **Play the campaign** as a bonus. You can also start the campaign from the Campaigns tab at any time. Its games do not count for the progression.
 - A step you have passed never holds you back. Once you win a quest in a later step, an earlier quest you did not win stays open to play, and the quests after it do not wait for it.
 
 ## What counts as a win

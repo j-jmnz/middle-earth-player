@@ -12,7 +12,7 @@ const groups = (id: string) => `Group ${id}`;
 
 function itemsFor(extra: Parameters<typeof progression>[0], wins: ReturnType<typeof run>[], fanMade = false) {
   const p = progression(extra);
-  return releaseItems({ progression: p, path: PATH, progress: progressOf(p, PATH, wins, fanMade), wins, scenarioName: names, groupName: groups, fanMade, newCards: (packs) => packs.length * 10 });
+  return releaseItems({ progression: p, path: PATH, progress: progressOf(p, PATH, wins, fanMade), wins, scenarioName: names, groupName: groups, fanMade, newCards: (packs) => packs.length * 10, campaignQuests: ["a1", "a2", "b1"] });
 }
 
 const steps = (items: readonly ReleaseItem[]): StepRow[] => items.flatMap((item) => (item.kind === "step" ? [item.row] : []));
@@ -52,6 +52,12 @@ describe("the Release order rows", () => {
     const quest = steps(itemsFor({}, wins).items)[0]?.quests?.[0];
     expect(quest?.mark).toBe("open");
     expect(quest?.alsoWon).toEqual([{ kind: "campaign", campaignId: "camp" }, { kind: "standalone" }]);
+  });
+
+  it("offers the bonus campaign on the later step of its quests, once all are won", () => {
+    const offered = (ids: string[]) => steps(itemsFor({}, ids.map((id) => run(id))).items).filter((row) => row.bonus).map((row) => row.step.id);
+    expect(offered(["a1", "a2", "a3"])).toEqual([]);
+    expect(offered(["a1", "a2", "a3", "b1"])).toEqual(["b"]);
   });
 
   it("files each run of steps of one cycle or box under a heading with its year", () => {
@@ -95,7 +101,7 @@ describe("the Release order rows", () => {
 
   it("counts a whole cycle's packs at its first step when the cards open by cycle, and none at the later ones", () => {
     const p = progression({ path: "cycles", cards: "cycle" });
-    const rows = steps(releaseItems({ progression: p, path: CYCLES, progress: progressOf(p, CYCLES, []), wins: [], scenarioName: names, groupName: groups, fanMade: false, newCards: (packs) => packs.length * 10 }).items);
+    const rows = steps(releaseItems({ progression: p, path: CYCLES, progress: progressOf(p, CYCLES, []), wins: [], scenarioName: names, groupName: groups, fanMade: false, newCards: (packs) => packs.length * 10, campaignQuests: [] }).items);
     expect(rows.map((row) => [row.step.id, row.newCards, ...row.newPacks])).toEqual([["a", 10, "P1"], ["b", 20, "P2", "P3"], ["o", 10, "PO"], ["c", 0], ["d", 10, "P4"]]);
   });
 
@@ -121,7 +127,7 @@ describe("the step picker", () => {
     const p = progression();
     const wins = [run("a1"), run("a2"), run("a3")];
     const progress = progressOf(p, PATH, wins, false, (id) => id !== "b1");
-    const rows = steps(releaseItems({ progression: p, path: PATH, progress, wins, scenarioName: names, groupName: groups, fanMade: false, newCards: () => 10 }).items);
+    const rows = steps(releaseItems({ progression: p, path: PATH, progress, wins, scenarioName: names, groupName: groups, fanMade: false, newCards: () => 10, campaignQuests: [] }).items);
     const coming = rows.find((row) => row.step.id === "b") as StepRow;
     expect(coming).toMatchObject({ state: "coming", quests: null, playable: null, current: false });
     expect(rows.find((row) => row.current)?.step.id).toBe("o");
@@ -131,7 +137,7 @@ describe("the step picker", () => {
 describe("the Nightmare steps in the list", () => {
   const p = progression({ path: "nightmares" });
   const wins = ["a1", "a2", "a3", "b1"].map((id) => run(id));
-  const rows = (list: ReturnType<typeof run>[]) => steps(releaseItems({ progression: p, path: NIGHTMARES, progress: progressOf(p, NIGHTMARES, list), wins: list, scenarioName: (id, nightmare) => `${names(id)}${nightmare ? " (N)" : ""}`, groupName: groups, fanMade: false, newCards: () => 0 }).items);
+  const rows = (list: ReturnType<typeof run>[]) => steps(releaseItems({ progression: p, path: NIGHTMARES, progress: progressOf(p, NIGHTMARES, list), wins: list, scenarioName: (id, nightmare) => `${names(id)}${nightmare ? " (N)" : ""}`, groupName: groups, fanMade: false, newCards: () => 0, campaignQuests: [] }).items);
 
   it("shows a Nightmare step's quests open together, each said to be at Nightmare", () => {
     const row = rows(wins).find((one) => one.step.id === "n") as StepRow;
@@ -147,7 +153,7 @@ describe("the Nightmare steps in the list", () => {
 
   it("names no quest before a quest of a skipped Nightmare step that an earlier step holds", () => {
     const skipped = progression({ path: "nightmares", skipped: ["n"] });
-    const held = steps(releaseItems({ progression: skipped, path: NIGHTMARES, progress: progressOf(skipped, NIGHTMARES, []), wins: [], scenarioName: names, groupName: groups, fanMade: false, newCards: () => 0 }).items).find((one) => one.step.id === "n") as StepRow;
+    const held = steps(releaseItems({ progression: skipped, path: NIGHTMARES, progress: progressOf(skipped, NIGHTMARES, []), wins: [], scenarioName: names, groupName: groups, fanMade: false, newCards: () => 0, campaignQuests: [] }).items).find((one) => one.step.id === "n") as StepRow;
     expect(held.quests?.map((quest) => [quest.mark, quest.opensAfter])).toEqual([["locked", null], ["locked", null], ["locked", null]]);
   });
 

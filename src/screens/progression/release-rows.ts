@@ -1,6 +1,7 @@
 // The rows of the Release order screen and of the step picker (docs/design-system.md, Progression): the path's steps in order, each cycle or box under its own heading, each step with its
 // state, its quests and its actions. Pure: the screen draws them. The judge (src/campaign/progression/judge.ts) says what is won and locked; this file only words and groups it.
 import type { Difficulty } from "../../catalog/scenario-data";
+import { coreCampaignStep } from "../../campaign/progression/bonus";
 import { alsoWonIn, type JudgedRun, type ProgressionProgress, type StepProgress, type WonPlace } from "../../campaign/progression/judge";
 import { choicesOf, openedSteps, stepsOf } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
@@ -55,6 +56,8 @@ export type StepRow = {
   skippable: boolean;
   /** An optional step the player skipped and has not reached yet: "Return to it" is offered. */
   returnable: boolean;
+  /** The step that offers the campaign of the five Core Set and Dark of Mirkwood quests, once all are won (`coreCampaignStep`). */
+  bonus: boolean;
 };
 
 export type ReleaseItem = { kind: "group"; key: string; title: string; year: string } | { kind: "step"; key: string; row: StepRow };
@@ -72,6 +75,8 @@ export type ReleaseInput = {
   fanMade: boolean;
   /** The number of player cards the packs a step opens add. */
   newCards: (packs: readonly string[]) => number;
+  /** The quests of the campaign the progression offers as a bonus (`CORE_CAMPAIGN`). */
+  campaignQuests: readonly string[];
 };
 
 /** The heading of the run of steps a step starts: its cycle's or box's name; the Core Set is its own group (its campaign is the Revised Core Set's). */
@@ -116,7 +121,7 @@ function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
   });
 }
 
-function stepRow(input: ReleaseInput, progress: StepProgress, newPacks: readonly string[], current: boolean, ahead: boolean): StepRow {
+function stepRow(input: ReleaseInput, progress: StepProgress, newPacks: readonly string[], current: boolean, ahead: boolean, bonus: boolean): StepRow {
   const { step, state } = progress;
   const skippedByPlayer = step.optional && state === "skipped" && input.progression.skipped.includes(step.id);
   // A step the progression began after, or one the app does not deal yet, is shown by its name; a step in play, won, or skipped by the player shows its quests.
@@ -137,6 +142,7 @@ function stepRow(input: ReleaseInput, progress: StepProgress, newPacks: readonly
     skippable: step.optional && (state === "locked" || (state === "open" && current)),
     // Return to it only for a skipped step still ahead of the current step: one behind it cannot be returned to without pulling the player back, and its quest has Play.
     returnable: skippedByPlayer && ahead,
+    bonus,
   };
 }
 
@@ -147,6 +153,7 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
   let group: string | null = null;
   const currentStep = input.progress.steps.findIndex((one) => one.step.id === input.progress.current);
   const walked = input.progress.steps.map((one) => one.step);
+  const bonusStep = coreCampaignStep(input.progress, input.campaignQuests);
   const opened = new Map(openedSteps(input.path, choicesOf(input.progression, input.fanMade)).map((one) => [one.step.id, one.packs]));
   for (const [at, progress] of input.progress.steps.entries()) {
     const { step } = progress;
@@ -157,7 +164,7 @@ export function releaseItems(input: ReleaseInput): { items: ReleaseItem[]; curre
     }
     const current = step.id === input.progress.current;
     if (current) currentAt = items.length;
-    items.push({ kind: "step", key: `step:${step.id}`, row: stepRow(input, progress, opened.get(step.id) ?? [], current, currentStep >= 0 && at > currentStep) });
+    items.push({ kind: "step", key: `step:${step.id}`, row: stepRow(input, progress, opened.get(step.id) ?? [], current, currentStep >= 0 && at > currentStep, step.id === bonusStep) });
   }
   return { items, currentAt };
 }

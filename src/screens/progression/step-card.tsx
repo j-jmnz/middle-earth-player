@@ -15,6 +15,8 @@ export type StepActions = {
   onPlay: (scenarioId: string, nightmare: boolean) => void;
   onNewCards: (row: StepRow) => void;
   onSkip: (row: StepRow, skip: boolean) => void;
+  /** Opens the campaign offered as a bonus (`StepRow.bonus`). */
+  onBonus: () => void;
   /** The name of a place a quest was also won in. */
   placeName: (place: QuestRow["alsoWon"][number]) => string;
 };
@@ -113,6 +115,14 @@ export function StepCard({ row, actions, compact = false }: { row: StepRow; acti
         ) : null}
       </View>
       {playable ? <PrimaryButton testID="progression-play" label={w.progPlay({ quest: playable.shown })} accessibilityLabel={w.progPlay({ quest: playable.name })} onPress={() => actions.onPlay(playable.scenarioId, playable.nightmare)} /> : null}
+      {row.bonus ? (
+        <View>
+          <Text className="text-label text-muted">{w.progBonus}</Text>
+          <View className="flex-row">
+            <TextButton small tone="accent" testID="progression-bonus-campaign" label={w.progBonusPlay} onPress={actions.onBonus} />
+          </View>
+        </View>
+      ) : null}
       <StepActionsRow row={row} actions={actions} />
     </View>
   );

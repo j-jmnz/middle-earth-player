@@ -14,13 +14,14 @@ export function ProgressionOutcomePanel({ outcome, name, nextName, campaignName 
   const w = useWords();
   const t = useTableTokens();
   const s = useUiScale();
-  const { counted, stepDone, campaign, easyCounts } = outcome;
+  const { counted, stepDone, campaign, bonus, easyCounts } = outcome;
   const following = stepDone?.following ?? null;
   const cards = following && following.cards.names.length > 0 ? (following.cards.more > 0 ? w.progOutcomeCardsMore({ cards: following.cards.names.join(", "), count: following.cards.more }) : w.progOutcomeCards({ cards: following.cards.names.join(", ") })) : null;
   const lines = [
     stepDone ? w.progOutcomeStepDone({ step: stepDone.stepName }) : counted && nextName ? w.progOutcomeNext({ quest: nextName }) : null,
     following ? w.progOutcomeNextStep({ step: following.name }) : null,
     cards,
+    bonus ? w.progOutcomeBonus : null,
     campaign && campaignName ? w.progOutcomeCampaign({ campaign: campaignName }) : null,
     easyCounts ? w.progOutcomeLoss : null,
   ].filter((line) => line !== null);

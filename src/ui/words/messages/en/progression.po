@@ -548,3 +548,15 @@ msgstr "{name} has no deck yet."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Add a Core Set deck"
+
+#. js-lingui-explicit-id
+msgid "progBonus"
+msgstr "Bonus: these five quests as a campaign, with their campaign cards."
+
+#. js-lingui-explicit-id
+msgid "progBonusPlay"
+msgstr "Play the campaign"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeBonus"
+msgstr "Bonus: you can play the five quests as a campaign. Find it in Release order."

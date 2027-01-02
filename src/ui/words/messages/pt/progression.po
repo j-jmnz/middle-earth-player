@@ -492,3 +492,15 @@ msgstr "{name} ainda não tem baralho."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Adicionar um baralho do Core Set"
+
+#. js-lingui-explicit-id
+msgid "progBonus"
+msgstr "Bônus: estas cinco missões como campanha, com as cartas de campanha."
+
+#. js-lingui-explicit-id
+msgid "progBonusPlay"
+msgstr "Jogar a campanha"
+
+#. js-lingui-explicit-id
+msgid "progOutcomeBonus"
+msgstr "Bônus: você pode jogar as cinco missões como campanha. Você a encontra em Ordem de lançamento."

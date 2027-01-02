@@ -5,6 +5,7 @@ import { useFocusEffect, useLocalSearchParams, useRouter } from "expo-router";
 import { useCallback, useMemo, useState } from "react";
 import { ScrollView, View } from "react-native";
 
+import { CORE_CAMPAIGN } from "../../../campaign/progression/bonus";
 import { findProgressionPath } from "../../../campaign/progression/paths";
 import { choicesOf, reachOf } from "../../../campaign/progression/pool";
 import { isArchived } from "../../../campaign/progression/row";
@@ -68,7 +69,7 @@ export default function ReleaseOrder() {
 
   const progress = useMemo(() => (progression && path ? progressionProgress(progression, path, wins, fanMade) : null), [progression, path, wins, fanMade]);
   const listed = useMemo(
-    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName: (scenarioId, nightmare) => questName(scenarioId, nightmare, w), groupName, fanMade, newCards: (packs) => cardsOfPacks(pool, packs).length }) : null),
+    () => (progression && path && progress ? releaseItems({ progression, path, progress, wins, scenarioName: (scenarioId, nightmare) => questName(scenarioId, nightmare, w), groupName, fanMade, newCards: (packs) => cardsOfPacks(pool, packs).length, campaignQuests: campaignOf(CORE_CAMPAIGN)?.scenarios ?? [] }) : null),
     [progression, path, progress, wins, fanMade, pool, w],
   );
   const back = () => goBack(router, "/");
@@ -90,6 +91,8 @@ export default function ReleaseOrder() {
   const pid = progression.id;
   const actions: StepActions = {
     onPlay: (scenarioId, nightmare) => router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, progression, scenarioId, { nightmare }) }),
+    // The campaign's own page, whatever state the campaign is in.
+    onBonus: () => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: CORE_CAMPAIGN } }),
     onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: packsParam(row.newPacks) } }),
     onSkip: (row: StepRow, skip: boolean) => progressionStore.getState().skip(path, pid, row.step.id, skip),
     placeName: (place) => (place.kind === "campaign" ? (campaignOf(place.campaignId)?.name ?? place.campaignId) : w.tabScenarios),
