@@ -1,11 +1,11 @@
 // The end of a scenario. Won: the choices the campaign card's Resolution records open, one group (and, when the card says
 // each player chooses, one seat, starting with the first player) at a time; each choice is sent to the reducer, and Confirm
 // writes the log. A choice the card lets a seat pass has a visible decline ("No boon") under Confirm, a radio in the same
-// group as the tiles. Lost: Defeat and nothing written (docs/design-system.md, Resolution). Under either, the scenario's details
+// group as the tiles. Lost: Defeat and nothing written, with Restart beside Undo (docs/design-system.md, Resolution). Under either, the scenario's details
 // (game-report.tsx).
 import { useLocalSearchParams, useRouter } from "expo-router";
 import { useEffect, useMemo, useRef, useState, type ComponentRef } from "react";
-import { View } from "react-native";
+import { Alert, View } from "react-native";
 import { useStore } from "zustand";
 
 import { gameReport } from "../../../campaign/report";
@@ -36,6 +36,7 @@ import { ResultUndo } from "../../table/result-undo";
 import { useBottomInset } from "../../nav/use-bottom-inset";
 import { usePalette } from "../../kit/palette-hook";
 import { usePlayFacts } from "../../session/use-play-facts";
+import { restartOpenSave } from "../../session/restart-game";
 import { sessionStore, useTableSession, type SessionStore, type TableSession } from "../../session/table-session";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
@@ -45,7 +46,7 @@ import { useWords } from "../../../ui/words";
 function Resolution({ session, opened, saveId, turning }: { session: Extract<TableSession, { ok: true }>; opened: SessionStore; saveId: string; turning: boolean }) {
   const router = useRouter();
   const w = useWords();
-  const { size } = useSizeClass();
+  const { size, short } = useSizeClass();
   const palette = usePalette();
   const bottom = useBottomInset();
   const scale = useUiScale();
@@ -113,6 +114,19 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
     writeSave(user, after);
     toPath();
   };
+  // A lost scenario dealt again at once, with the same decks (restart-game.ts). It asks nothing: the loss is recorded already. The play facts of that game are under way here (usePlayFacts). A second press while the
+  // table opens deals nothing more.
+  const restarted = useRef(false);
+  const restart = () => {
+    if (restarted.current) return;
+    const dealt = restartOpenSave(user, session, opened);
+    if (!dealt.ok) {
+      Alert.alert(dealt.message);
+      return;
+    }
+    restarted.current = true;
+    router.replace({ pathname: "/table/[saveId]", params: { saveId: dealt.id } });
+  };
 
   // Out of the table's landscape a phone is still turning: the page is drawn alone until it stands.
   if (turning) {
@@ -124,6 +138,7 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
   }
 
   if (view.kind === "lost") {
+    const again = <TextButton label={w.menuRestart} testID="resolution-restart" tone="accent" onPress={restart} />;
     return (
       <Screen testID="resolution" scene="ember">
         {back}
@@ -146,7 +161,18 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
         </ScreenScroll>
         <ActionBar align="sheet">
           <PrimaryButton label={w.resBackToPath} testID="resolution-back" onPress={close} />
-          <View className="mt-1 items-center">{undo}</View>
+          {/* A short window (a phone on its side) puts Restart and Undo side by side, as the standalone outcome does. */}
+          {short ? (
+            <View className="mt-1 flex-row items-center justify-center gap-4">
+              {again}
+              {undo}
+            </View>
+          ) : (
+            <View className="mt-1 items-center">
+              {again}
+              {undo}
+            </View>
+          )}
         </ActionBar>
       </Screen>
     );
