@@ -3,7 +3,7 @@ import { costOfKind } from "../../catalog/costs.ts";
 
 import { holds } from "../interpret/conditions.ts";
 import { triggerHears } from "../families/play/hooks.ts";
-import { alreadyCanceled, cancelBarred } from "../families/encounter/cancel.ts";
+import { alreadyCanceled, cancelBarred, forbiddenByPrice } from "../families/encounter/cancel.ts";
 import { traitUncancelable } from "../families/nightmare/uncancelable.ts";
 import { whenRevealedUncancelable } from "../families/wilderland/heath.ts";
 import { cancelNotAllowed } from "../families/nightmare/index.ts";
@@ -172,7 +172,7 @@ export function offerResponses(state: ScenarioState, event: GameEvent, ctx: Redu
 // An offer whose effect cancels an encounter card's effect while The Eaves of Mirkwood bars it (families/encounter/cancel.ts).
 function barred(state: ScenarioState, offer: ResponseOffer, ctx: ReduceContext): boolean {
   const effect = effectById(ctx, offer.effectId);
-  return effect != null && offer.event != null && (cancelBarred(state, offer.event, effect, ctx) || cancelNotAllowed(state, offer, effect, ctx) || whenRevealedUncancelable(state, offer.event, effect, ctx) || traitUncancelable(state, offer.event, effect, ctx));
+  return effect != null && offer.event != null && (cancelBarred(state, offer.event, effect, ctx) || forbiddenByPrice(state, offer.event, effect, offer.seat, ctx) || cancelNotAllowed(state, offer, effect, ctx) || whenRevealedUncancelable(state, offer.event, effect, ctx) || traitUncancelable(state, offer.event, effect, ctx));
 }
 
 // The offers a seat can use now: those whose cost it can pay at this point of the window.

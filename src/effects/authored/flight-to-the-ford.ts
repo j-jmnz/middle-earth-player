@@ -4,7 +4,8 @@ import type { Effect } from "../../catalog/boundary.ts";
 // The burden deck and the Ring-bearer's life are the burden family's vocabulary (src/catalog/families/burden.ts). The Ring-bearer
 // is the hero with the Ring-bearer trait (the one The One Ring is attached to). Lines 141029:B:4 and 141057:A:3 are marked inert
 // in the printed-text ledger: each restates a rule the engine applies (rr.winning-the-game, mec109.ringbearers-life).
-const RING = "141085";
+// The burdens go on to later saga boxes, and each box deals its own copy of The One Ring (141085, 144063, 146065): the Ring is found by its name.
+const RING = "The One Ring";
 const RING_BEARER = { type: "hero", control: "any", trait: "Ring-bearer" } as const;
 
 export const AUTHORED_EFFECTS: readonly Effect[] = [
@@ -64,7 +65,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 141080 Weight of the Ring (line 1 is Surge). It is a Condition attachment with a Forced effect of its own.
   {"id":"141080:whenRevealed:1","cardCode":"141080","lines":["141080:A:2"],"timing":"whenRevealed","instructions":[{"verb":"AttachSelfToRingBearer"}]},
-  {"id":"141080:forced:1","cardCode":"141080","lines":["141080:A:2"],"timing":"forced","trigger":"beginningOfPhase","condition":{"kind":"phase","is":"Quest"},"instructions":[{"verb":"Choose","who":"firstPlayer","options":[{"id":"exhaust","requires":{"kind":"exhausted","code":RING,"is":false},"instructions":[{"verb":"Exhaust","target":{"kind":"byCode","code":RING}}]},{"id":"reveal","instructions":[{"verb":"RevealMore","amount":1}]}]}]},
+  {"id":"141080:forced:1","cardCode":"141080","lines":["141080:A:2"],"timing":"forced","trigger":"beginningOfPhase","condition":{"kind":"phase","is":"Quest"},"instructions":[{"verb":"Choose","who":"firstPlayer","options":[{"id":"exhaust","requires":{"kind":"exhaustedNamed","name":RING,"is":false},"instructions":[{"verb":"Exhaust","target":{"kind":"byName","name":RING}}]},{"id":"reveal","instructions":[{"verb":"RevealMore","amount":1}]}]}]},
 
   // 141081 Fear of Discovery. Its Surge reveals one card after it; the additional card of its text is revealed by the choice
   // itself, so choosing it makes two (rr.surge counts only the keyword).
@@ -81,7 +82,7 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
 
   // 141084 Overcome by Terror
   // "If The One Ring is already exhausted" is the other branch of one choice, so exhausting it does not also discard.
-  {"id":"141084:whenRevealed:1","cardCode":"141084","lines":["141084:A:2"],"timing":"whenRevealed","instructions":[{"verb":"Choose","who":"firstPlayer","options":[{"id":"exhaust","requires":{"kind":"exhausted","code":RING,"is":false},"instructions":[{"verb":"Exhaust","target":{"kind":"byCode","code":RING},"who":"firstPlayer"}]},{"id":"discard","requires":{"kind":"exhausted","code":RING,"is":true},"instructions":[{"verb":"DiscardRandomFromHand","amount":2,"who":"firstPlayer"}]}]}]},
+  {"id":"141084:whenRevealed:1","cardCode":"141084","lines":["141084:A:2"],"timing":"whenRevealed","instructions":[{"verb":"Choose","who":"firstPlayer","options":[{"id":"exhaust","requires":{"kind":"exhaustedNamed","name":RING,"is":false},"instructions":[{"verb":"Exhaust","target":{"kind":"byName","name":RING},"who":"firstPlayer"}]},{"id":"discard","requires":{"kind":"exhaustedNamed","name":RING,"is":true},"instructions":[{"verb":"DiscardRandomFromHand","amount":2,"who":"firstPlayer"}]}]}]},
   {"id":"141084:shadow:1","cardCode":"141084","lines":["141084:A:3"],"timing":"shadow","instructions":[{"verb":"DiscardRandomFromHand"}]},
 ];
 
