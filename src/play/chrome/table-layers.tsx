@@ -61,7 +61,7 @@ import { usePeek } from "../store/use-peek.ts";
 import { useSpotlightHold } from "../spotlight/use-spotlight.ts";
 import { BAR_PAD, MENU_BUTTON } from "./top-bar-layout.ts";
 import { outsideLayers, trayBox } from "../choice/tray-logic.ts";
-import { discardPlays } from "../choice/table-choice.ts";
+import { discardPlays } from "../choice/playable/hand-plays.ts";
 import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import type { TableChoice } from "../choice/use-table-choice.ts";
 import { Text } from "../../ui/text.tsx";

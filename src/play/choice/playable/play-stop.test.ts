@@ -15,7 +15,8 @@ import { cardSpeech } from "../../words/card-speech.ts";
 import { slotNumbers } from "../../cards/card-effects.ts";
 
 import { windowSheet } from "../bar-sheets.ts";
-import { discardPlays, tap, tappable } from "../table-choice.ts";
+import { tap, tappable } from "../table-choice.ts";
+import { discardPlays } from "./hand-plays.ts";
 import { whyNotPlayable } from "./why.ts";
 
 const names = { card: (id: string) => id, line: () => null };

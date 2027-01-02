@@ -154,8 +154,12 @@ export type TriggerSheet = {
   note: string | null;
   // What a screen reader hears in place of `note`, where the note names a glow or a drag; read only under useReaderMode (use-table-choice.ts).
   readerNote?: string | null;
-  hide: HideNumbers | null;
+  // The sentence of `note` that says how to answer, left out while Beginner hints is off (dock/words.ts, notedHeader).
+  howTo?: string | null;
   options: readonly TriggerOption[];
+  // The window inside a test (playable/test-window-sheet.ts) also plays cards from hand: those that can be played and paid for now, and those the engine offers that their cost or their host stops.
+  plays?: readonly SheetOption[];
+  unpaid?: readonly string[];
   // The pass button's word, or null when the window cannot be passed.
   pass: string | null;
   // The ability already picked: the player tapped a card that has only this one.

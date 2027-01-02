@@ -62,7 +62,6 @@ describe("tray tiles and count", () => {
       sourceId: null,
       timing: "Response",
       note: null,
-      hide: null,
       pass: "Pass",
       options: [{ id: "c1|e1", label: "Gandalf", code: "01073", effectId: "e1", cardId: "c1", timing: "Response", text: "Draw 3 cards.", pay: null }],
     } satisfies TriggerSheet;
@@ -85,7 +84,6 @@ describe("a Response window", () => {
     sourceId: null,
     timing: "Response",
     note: null,
-    hide: null,
     pass: "Pass",
     options: [{ id: "c1|e1", label: "Gandalf", code: "01073", effectId: "e1", cardId: "c1", timing: "Response", text: "Draw 3 cards.", pay: null }],
   } satisfies TriggerSheet;

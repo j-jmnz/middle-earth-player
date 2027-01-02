@@ -59,7 +59,10 @@ export function trayTiles(sheet: Sheet): TrayTile[] {
         ...(item.place ? { place: item.place } : {}),
       }));
     case "trigger":
-      return sheet.options.map((item) => ({ id: item.id, label: `${item.label} · ${item.timing}`, code: item.code, readId: item.cardId, detail: item.text, stats: [], mark: null }));
+      return [
+        ...sheet.options.map((item) => ({ id: item.id, label: `${item.label} · ${item.timing}`, code: item.code, readId: item.cardId, detail: item.text, stats: [], mark: null })),
+        ...(sheet.plays ?? []).map((item) => ({ id: item.id, label: item.label, code: item.code, readId: item.id, detail: item.detail ?? null, stats: [], mark: null })),
+      ];
     case "window":
     case "outcome":
       return [];
@@ -167,8 +170,10 @@ export function trayCount(sheet: Sheet, choice: Choice): string {
     case "pick":
       if (sheet.look != null) return `${sheet.look.length} ${sheet.look.length === 1 ? "card" : "cards"} looked at`;
       return `${wordOf(sheet.verb)} · ${choice.ids.length > 0 ? `1 of ${sheet.options.length} picked` : `pick 1 of ${sheet.options.length}`}`;
-    case "trigger":
-      return `${sheet.timing} · ${choice.ids.length > 0 ? `1 of ${sheet.options.length} picked` : `pick 1 of ${sheet.options.length}`}`;
+    case "trigger": {
+      const count = sheet.options.length + (sheet.plays?.length ?? 0);
+      return `${sheet.timing} · ${choice.ids.length > 0 ? `1 of ${count} picked` : `pick 1 of ${count}`}`;
+    }
     case "window":
     case "outcome":
       return "";

@@ -28,7 +28,7 @@ import { grantedTravelWords, grappleOptionLabel, grappleTravel, returnsNote, tra
 import { regionMoveNote, regionRowDetail } from "../readouts/standalone-scenarios/nine-words.ts";
 import { isBoonCode } from "../words/scenarios/angmar/angmar-table.ts";
 import { trialsChoice } from "../words/scenarios/ring-maker/trials-table.ts";
-import { burgleChooseNote, burgleWindowNote } from "../words/scenarios/the-hobbit/burgle.ts";
+import { burgleChooseNote } from "../words/scenarios/the-hobbit/burgle.ts";
 import { smaugChooseNote } from "../words/scenarios/standalone-scenarios/smaug.ts";
 import { isFreedTreasureClaim, isTreasureDraw, wilderlandBranchNow, wilderlandChooseNote, wilderlandOptionLabel, wilderlandTravel } from "../words/scenarios/wilderland.ts";
 import { embassyPairCards } from "../readouts/black-gate.ts";
@@ -58,8 +58,8 @@ import { DEFENDERS_FRAME } from "../../rules/families/defense/defenders.ts";
 import { viewOf } from "../../rules/families/breaking/areas.ts";
 import { questSeat } from "../store/selectors.ts";
 import { hideCommitLimit } from "../../rules/families/nightmare/guards.ts";
-import { eyesStat, fortitudeCommitCheck, fortitudeCommitNote, fortitudeCountNote, fortitudePassCaution } from "../readouts/fortitude.ts";
-import { escapeCommitNote, escapeCountNote, escapePassCaution, escapeStat } from "./escape-notes.ts";
+import { eyesStat, fortitudeCommitCheck, fortitudeCommitNote } from "../readouts/fortitude.ts";
+import { escapeCommitNote, escapeStat } from "./escape-notes.ts";
 import { escapeNoneCaution } from "../words/scenarios/escape.ts";
 import { sailingSheet, shipRow } from "./sea-sheets.ts";
 import { caveActionLabel, searchCaution } from "../words/scenarios/glittering-caves/arrival.ts";
@@ -78,6 +78,7 @@ import { isenChooseNote } from "../words/scenarios/blood-in-the-isen/choose.ts";
 import { captureRow } from "./capture-sheets.ts";
 import { gundabadRow } from "./gundabad-sheets.ts";
 import { mordorRow } from "./mordor-sheets.ts";
+import { testWindowSheet } from "./playable/test-window-sheet.ts";
 import { crownRow } from "./crown-sheets.ts";
 import { fordsTimeCount, withCount } from "./ring-maker-sheets.ts";
 import { TIMING_WORDS, type SheetStat, type PickOption, type Sheet, type SheetNames, type TriggerOption } from "./sheet-types.ts";
@@ -243,36 +244,8 @@ export function sheetFor(game: ScenarioState, ctx: ReduceContext, legal: readonl
         emptyCaution: escapeNoneCaution(),
       };
     }
-    case "frameAction": {
-      if (isStepWindow(game)) return null;
-      const hide = game.widgets.hide && frame?.data.kind === "hide" ? hideNumbers(game, ctx, frame) : null;
-      // A Fortitude test's action window: the Willpower against the icons counted, the cards discarded and the icons ignored.
-      const fortitude = frame?.data.kind === "fortitude" ? fortitudeCountNote(game, ctx, names.card) : null;
-      // While the count fails, Continue says so and what it costs, as the other sheets that can lose something do.
-      const fortitudeCaution = fortitude ? fortitudePassCaution(game, ctx) : null;
-      // An escape test's action window: the stat committed against the cards dealt after it.
-      const escape = frame?.data.kind === "escape" ? escapeCountNote(game, ctx) : null;
-      const escapeCaution = escape ? escapePassCaution(game) : null;
-      // A burgle attempt's action window: the card revealed from the first player's deck, what step 3 asks and the Action that takes the card.
-      const burgle = frame?.data.kind === "burgle" ? burgleWindowNote(game, ctx, { card: names.card, code: (code) => ctx.cards.get(code)?.name ?? code }) : null;
-      const source = frame?.cardId ?? null;
-      // The Read button of a burgle window opens the revealed card (the card the discards must match) first, then the card that makes the attempt, which the title names.
-      const revealed = frame?.data.kind === "burgle" ? frame.data.revealedId : null;
-      return {
-        kind: "trigger",
-        key: `frameAction:${frame?.id ?? ""}:${frame?.step ?? 0}`,
-        step: hide ? "Hide test" : fortitude ? "Fortitude test" : escape ? "Escape test" : burgle ? "Burgle attempt" : step(game),
-        title: source ? names.card(source) : "Action window",
-        sourceId: revealed ?? source,
-        ...(revealed && source ? { about: [revealed, source] } : {}),
-        timing: "Action",
-        note: hide ? `Hide ${hide.x}: willpower ${hide.willpower} against threat ${hide.threat}.` : (fortitude ?? escape ?? burgle ?? "You can use Actions before this resolves."),
-        hide,
-        options: triggerOptions(game, ctx, legal, names),
-        pass: "Continue",
-        ...(fortitudeCaution ? { passCaution: fortitudeCaution } : escapeCaution ? { passCaution: escapeCaution } : {}),
-      };
-    }
+    case "frameAction":
+      return isStepWindow(game) ? null : testWindowSheet(game, ctx, legal, names, w);
     case "choose": {
       const data = frame?.data.kind === "effect" ? frame.data : null;
       const effect = data ? effectById(ctx, data.effectId) : undefined;
