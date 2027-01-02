@@ -141,6 +141,8 @@ describe("the Nightmare steps in the list", () => {
       ["Quest a2 (N)", true, "open"],
       ["Quest a3 (N)", true, "open"],
     ]);
+    // On the step's own card the names stand without it; a screen reader still hears the full name.
+    expect(row.quests?.map((quest) => quest.shown)).toEqual(["Quest a1", "Quest a2", "Quest a3"]);
   });
 
   it("names no quest before a quest of a skipped Nightmare step that an earlier step holds", () => {

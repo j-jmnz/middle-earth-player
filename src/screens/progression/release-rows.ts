@@ -24,7 +24,10 @@ export type QuestRow = {
   scenarioId: string;
   /** A quest of a Nightmare step: the screen plays it at Nightmare, and its test ids say so. */
   nightmare: boolean;
+  /** The name a screen reader hears, which says "(Nightmare)" for the quest of a Nightmare step. */
   name: string;
+  /** The name the step's card shows: its step already says Nightmare. */
+  shown: string;
   mark: QuestMark;
   /** The difficulty and seats of the win that counts, for "Won · Normal · True solo". */
   won: { difficulty: Difficulty; seats: number } | null;
@@ -103,6 +106,7 @@ function questRows(input: ReleaseInput, progress: StepProgress): QuestRow[] {
       scenarioId: quest.scenarioId,
       nightmare,
       name: input.scenarioName(quest.scenarioId, nightmare),
+      shown: input.scenarioName(quest.scenarioId, false),
       mark,
       won: quest.win,
       // A quest locked at the head of a step waits on the quest before the step, which the screen does not name: only a later quest of a step in play says it.
