@@ -7,17 +7,18 @@ import { useWindowDimensions, View, type ViewStyle } from "react-native";
 import { useStore } from "zustand";
 
 import { GlassIconButton } from "../../ui/buttons.tsx";
-import { PopoverFrame, PopoverRow, type PressableRef } from "../../ui/popover-frame.tsx";
+import { POPOVER_PAD, POPOVER_ROW, PopoverFrame, PopoverRow, type PressableRef } from "../../ui/popover-frame.tsx";
 import { tableSettings } from "../../ui/table-settings.ts";
 import { Text } from "../../ui/text.tsx";
-import { useUiScale } from "../../ui/ui-scale.ts";
+import { touch, useUiScale } from "../../ui/ui-scale.ts";
 import { useSmallTable } from "../../ui/use-size-class.ts";
 import { useWords } from "../../ui/words/index.ts";
 import { presetOf, presetWord } from "../phases/stop-presets.ts";
+import { menuInTwoColumns } from "./table-menu-fit.ts";
 import { menuItems, type MenuItem, type MenuItemId, type MenuNav } from "./table-menu-items.ts";
 
 const MENU_WIDTH = 240;
-// On a small phone the rows stand in two columns, and the rows that end the game or the visit (Restart, Resign, Leave the table) share the last line, so the menu is
+// On a small phone, and where one column does not fit, the rows stand in two columns (table-menu-fit.ts), and the rows that end the game or the visit (Restart, Resign, Leave the table) share the last line, so the menu is
 // no taller with Restart than without it. Two of them take a half each; three are each as wide as their words ask, since thirds would cut Leave the table.
 const TWO_COLUMNS = 380;
 const HALF = { width: "50%" } as const;
@@ -55,11 +56,13 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
   const s = useUiScale();
   const w = useWords();
   const { width, height, fontScale } = useWindowDimensions();
-  // Two columns while the phone's own text size leaves a half row its words.
-  const small = useSmallTable() && fontScale <= 1.2;
+  const smallTable = useSmallTable();
   // The Pauses row names the preset in use, so a phone, which has no Pauses button, shows it too.
   const pauses = useStore(tableSettings, (state) => presetWord(presetOf(state.settings), w));
   const items = menuItems(nav, without, update, setAside ?? 0, pauses, w);
+  // The heading's line is the label's 17 pt at the phone's text size, with 6 pt over it and 4 pt under it.
+  const heading = nav.heading ? 10 * s + 17 * s * fontScale : 0;
+  const columns = menuInTwoColumns({ small: smallTable, fontScale, rows: items.length, row: touch(s, POPOVER_ROW), gap: 8 * s, pad: POPOVER_PAD * s, heading, maxHeight: height - top - bottom });
   const parting = items.filter(isParting);
   const three = parting.length > 2;
   const row = (item: MenuItem, style?: ViewStyle, snug?: boolean) => (
@@ -71,7 +74,7 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
     <PopoverFrame
       open={open}
       place={{ top, right }}
-      width={small ? Math.min(TWO_COLUMNS * s, width - 2 * right) : MENU_WIDTH * s}
+      width={columns ? Math.min(TWO_COLUMNS * s, width - 2 * right) : MENU_WIDTH * s}
       origin="100% 0%"
       ids={{ layer: "table-menu-layer", scrim: "table-menu-scrim", popover: "table-menu-popover" }}
       closeLabel={w.a11yCloseMenu}
@@ -85,7 +88,7 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
           {nav.heading}
         </Text>
       ) : null}
-      {small ? (
+      {columns ? (
         <>
           <View className="flex-row flex-wrap">{items.filter((item) => !isParting(item)).map((item) => row(item, item.id === "update" ? WHOLE : HALF))}</View>
           <View className="flex-row flex-wrap" style={{ marginTop: 4 * s }}>
