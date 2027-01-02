@@ -91,7 +91,7 @@ export default function TableScreen() {
         const { runId, job, hero } = restarted.facts;
         startPlayFacts(user, runId, job, hero);
         return { ok: true };
-      }),
+      }, (message) => Alert.alert(message)),
   };
   return (
     <>

@@ -97,7 +97,7 @@ export default function StandaloneTableScreen() {
         startPlayFacts(user, runId, job, hero);
         router.replace({ pathname: "/standalone/table/[gameId]", params: { gameId: restarted.id } });
         return null;
-      }),
+      }, (message) => Alert.alert(message)),
   };
   return (
     <>

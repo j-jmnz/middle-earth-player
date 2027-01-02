@@ -4,6 +4,7 @@
 import { useEffect, useRef, useState } from "react";
 
 import { afterPaint } from "../nav/after-paint";
+import { carriedOut } from "./choice";
 import type { StaleChoice } from "./stale-words";
 
 export type StaleChoices = { continue: () => StaleChoice; restart: () => StaleChoice };
@@ -17,8 +18,8 @@ export type StaleChoiceState = {
   running: boolean;
   onContinue: () => void;
   onRestart: () => void;
-  /** Runs another choice the same way (the table menu's Restart). Null means another screen replaces this one: the loading frame stays and the game is not opened again. */
-  run: (work: () => StaleChoice | null) => void;
+  /** Runs another choice the same way (the table menu's Restart). Null means another screen replaces this one: the loading frame stays and the game is not opened again. `told` shows the sentence of a choice that threw. */
+  run: (work: () => StaleChoice | null, told?: (message: string) => void) => void;
 };
 
 export function useStaleChoice(choices: StaleChoices): StaleChoiceState {
@@ -39,14 +40,14 @@ export function useStaleChoice(choices: StaleChoices): StaleChoiceState {
     },
     [],
   );
-  const choose = (work: () => StaleChoice | null) => {
+  const choose = (work: () => StaleChoice | null, told?: (message: string) => void) => {
     if (busy.current) return;
     busy.current = true;
     setRunning(true);
     cancel.current = afterPaint(() => {
       cancel.current = null;
       busy.current = false;
-      const choice = work();
+      const choice = carriedOut(work, told);
       if (choice === null) return;
       setRunning(false);
       if (choice.ok) {
