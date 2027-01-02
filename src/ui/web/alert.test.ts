@@ -2,7 +2,7 @@ import { describe, expect, it, vi } from "vitest";
 
 import { webAlert } from "./alert";
 import { setPadActive } from "./gamepad/pad-store";
-import { answerPageAsk, askOnPage, pageAsk } from "./page-ask-store";
+import { answerPageAsk, askOnPage, hostPageAsk, pageAsk } from "./page-ask-store";
 
 // The web's Alert.alert (src/ui/web/alert.ts), which the table menu's Resign asks through (issue #331).
 describe("webAlert", () => {
@@ -43,6 +43,7 @@ describe("webAlert", () => {
     const keep = vi.fn();
     const confirm = vi.fn(() => true);
     const ask = () => webAlert({ confirm }, askOnPage)("Resign?", "The game is lost.", resignButtons(resign, keep));
+    const away = hostPageAsk();
     setPadActive(true);
     ask();
     expect(pageAsk.getState().ask?.title).toBe("Resign?");
@@ -56,6 +57,13 @@ describe("webAlert", () => {
     setPadActive(false);
     ask();
     expect(confirm).toHaveBeenCalledOnce();
+    // With no sheet to draw it (a Defeat screen opened by itself), a pad's question goes to the browser's box.
+    away();
+    setPadActive(true);
+    ask();
+    expect(pageAsk.getState().ask).toBeNull();
+    expect(confirm).toHaveBeenCalledTimes(2);
+    setPadActive(false);
   });
 
   it("shows a message with one button or none, then runs that button", () => {

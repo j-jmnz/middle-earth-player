@@ -10,9 +10,20 @@ export type PageAsk = { title: string; message: string | undefined; buttons: rea
 
 export const pageAsk = createStore<{ ask: PageAsk | null }>()(() => ({ ask: null }));
 
-/** Takes the question while a pad is in use. */
+// The sheets mounted to draw a question (page-ask.tsx, on the table). With none, the browser's box asks: a question nothing draws could not be answered.
+let sheets = 0;
+
+/** Says a sheet is there to draw the question; the answer takes it back. */
+export function hostPageAsk(): () => void {
+  sheets += 1;
+  return () => {
+    sheets -= 1;
+  };
+}
+
+/** Takes the question while a pad is in use and a sheet can draw it. */
 export const askOnPage: AskInPage = (title, message, buttons) => {
-  if (!padActive() || buttons.length < 2) return false;
+  if (sheets === 0 || !padActive() || buttons.length < 2) return false;
   pageAsk.setState({ ask: { title, message, buttons } });
   return true;
 };
