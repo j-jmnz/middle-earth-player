@@ -35,13 +35,15 @@ import { useBottomInset } from "../../nav/use-bottom-inset";
 import { usePalette } from "../../kit/palette-hook";
 import { campaignFactsPlan } from "../../session/facts-plan";
 import { usePlayFacts } from "../../session/use-play-facts";
-import { dealGuard } from "../../session/choice";
+import { carriedOut, dealGuard } from "../../session/choice";
 import { restartOpenSave } from "../../session/restart-game";
 import { sessionStore, useTableSession, type SessionStore, type TableSession } from "../../session/table-session";
 import { useUiScale } from "../../../ui/ui-scale";
 import { useSizeClass } from "../../../ui/use-size-class";
 import { Text } from "../../../ui/text";
 import { useWords } from "../../../ui/words";
+import "../../../ui/page-alert";
+import { localRestart } from "../../table/use-menu-row";
 
 function Resolution({ session, opened, saveId, turning }: { session: Extract<TableSession, { ok: true }>; opened: SessionStore; saveId: string; turning: boolean }) {
   const router = useRouter();
@@ -115,17 +117,35 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
       writeSave(user, after);
       toPath();
     });
-  // A lost scenario dealt again at once, with the same decks (restart-game.ts). It asks nothing: the loss is recorded already. The play facts of that game are under way here (usePlayFacts). A second press while the
-  // table opens deals nothing more.
+  // A lost scenario dealt again, with the same decks (restart-game.ts). While a move can still be taken back it asks, as the menu does: the new deal ends that. The play
+  // facts of the game are under way here (usePlayFacts). A second press while the table opens deals nothing more, and a write that throws says so.
+  const asks = useStore(opened.store, (state) => state.history.length > 0);
+  const deal = () =>
+    carriedOut(
+      () => {
+        if (guard.isDealt()) return null;
+        const dealt = restartOpenSave(user, session, opened);
+        if (!dealt.ok) {
+          Alert.alert(dealt.message);
+          return dealt;
+        }
+        guard.dealt();
+        router.replace({ pathname: "/table/[saveId]", params: { saveId: dealt.id } });
+        return dealt;
+      },
+      (message) => Alert.alert(message),
+    );
   const restart = () => {
     if (guard.isDealt()) return;
-    const dealt = restartOpenSave(user, session, opened);
-    if (!dealt.ok) {
-      Alert.alert(dealt.message);
+    if (!asks) {
+      deal();
       return;
     }
-    guard.dealt();
-    router.replace({ pathname: "/table/[saveId]", params: { saveId: dealt.id } });
+    const words = localRestart(w);
+    Alert.alert(words.title, words.body, [
+      { text: words.keep, style: "cancel" },
+      { text: words.confirm, style: "destructive", onPress: deal },
+    ]);
   };
 
   // Out of the table's landscape a phone is still turning: the page is drawn alone until it stands.
@@ -138,7 +158,7 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
   }
 
   if (view.kind === "lost") {
-    const again = <TextButton label={w.menuRestart} testID="resolution-restart" tone="accent" onPress={restart} />;
+    const again = <TextButton label={w.menuRestart} accessibilityLabel={w.a11yRestart} accessibilityHint={asks ? w.a11yRestartHint : undefined} testID="resolution-restart" tone="accent" onPress={restart} />;
     return (
       <Screen testID="resolution" scene="ember">
         {back}

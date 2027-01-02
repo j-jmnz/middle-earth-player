@@ -15,8 +15,8 @@ export type ResignWords = { title: string; body: string; keep: string; confirm: 
 
 export const localResign = (w: Words): ResignWords => ({ title: w.tblResignTitle, body: w.tblResignBody, keep: w.onResignKeep, confirm: w.menuResign });
 
-/** The words of the Restart question (a local table only). */
-const localRestart = (w: Words) => ({ title: w.tblRestartTitle, body: w.tblRestartBody, keep: w.onResignKeep, confirm: w.menuRestart });
+/** The words of the Restart question (a local table and a campaign Defeat screen). */
+export const localRestart = (w: Words) => ({ title: w.tblRestartTitle, body: w.tblRestartBody, keep: w.onResignKeep, confirm: w.menuRestart });
 
 type Setters = { closeMenu: () => void; setReading: (reading: Reading) => void; clearPreview: () => void; showSetup: () => void; sortHand: () => void };
 
