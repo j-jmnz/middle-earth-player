@@ -5,6 +5,7 @@ import Database from "better-sqlite3";
 import { drizzle } from "drizzle-orm/better-sqlite3";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
+import prebuilt from "../../../data/decks/prebuilt.json";
 import migrations from "../../../drizzle/migrations";
 import { galadrielIntent } from "../../../test/scenarios/the-mirror-of-galadriel/game.ts";
 import { temporaryCatalog } from "../../../test/harness/temp-catalog.ts";
@@ -12,6 +13,8 @@ import { prefillMirrorLogs, storedMirrorLog } from "../../campaign/alep-standalo
 import { fixtureSave, fixtureStandalone } from "../../campaign/fixtures.ts";
 import type { Save } from "../../campaign/save.ts";
 import { campaignRunId, standaloneRunId } from "../../campaign/runs.ts";
+import { judgedRun, progressOf, questOf, stepOfWin } from "../../campaign/progression/judge.ts";
+import { pathFor } from "../../campaign/progression/paths.ts";
 import { contextOf } from "../../campaign/session.ts";
 import { CATALOG_VERSION } from "../../catalog/version.ts";
 import { readSave, writeSave } from "../data/campaign-store.ts";
@@ -245,6 +248,31 @@ describe("Restart from the table", () => {
     // Unguarded, it would have put the old game back.
     table.store.getState().undo();
     expect(readSave(user, "s1")).not.toEqual(dealt);
+  });
+
+  it("a Nightmare step's game restarts at Nightmare with its tag, and a win of it counts for that step", () => {
+    const path = pathFor({ mirkwoodFirst: false, nightmare: true });
+    const step = stepOfWin(path.steps, "conflict-at-the-carrock", "Nightmare")!;
+    const tag = { id: "p1", step: step.id };
+    const sqlite = migrated();
+    const user = drizzle(sqlite);
+    const game = fixtureStandalone("carrock-lost", "g1", CATALOG_VERSION, 0);
+    // Two Core Set decks, which the pool of any step holds; they are under 50 cards, so the casual minimum.
+    const seats = prebuilt.filter((deck) => deck.id === "core-leadership" || deck.id === "core-tactics").map((deck) => ({ deckId: deck.id, heroes: deck.heroes, deck: deck.cards.flatMap(({ code, count }) => Array<string>(count).fill(code)), minimum: 30 }));
+    writeStandalone(user, { ...game, seatCount: 2, loadout: { ...game.loadout!, seats, difficulty: "Nightmare", progression: tag } }, 5);
+    const session = openStandalone(catalog, user, "g1");
+    if (!session.ok) throw new Error("the Nightmare deal did not open");
+    const restarted = done(restartOpenStandalone(user, session, standaloneStore(session, user)));
+    expect(readStandalone(user, restarted.id)!.game.loadout).toMatchObject({ difficulty: "Nightmare", progression: tag });
+    // The new game's own run, as a win of it would be written.
+    const next = openStandalone(catalog, user, restarted.id);
+    if (!next.ok) throw new Error("the new game did not open");
+    done(restartOpenStandalone(user, next, standaloneStore(next, user)));
+    const run = listRuns(user).find((row) => row.refId === restarted.id)!;
+    const progression = { id: "p1", name: "Progression", path: path.id, sagas: false, cards: "pack" as const, start: step.id, skipped: [], deckList: "" };
+    const progress = progressOf(progression, path, [judgedRun({ ...run, result: "won" })]);
+    expect(questOf(progress, "conflict-at-the-carrock", true)).toMatchObject({ won: true, win: { difficulty: "Nightmare" } });
+    expect(questOf(progress, "conflict-at-the-carrock", false)?.won).toBe(false);
   });
 
   it("a lost game restarts with no second run", () => {
