@@ -29,8 +29,9 @@ function Quest({ quest, row, actions }: { quest: QuestRow; row: StepRow; actions
   // A path with Nightmare steps holds the scenario twice, so the Nightmare quest's ids say so.
   const id = quest.nightmare ? `nightmare-${quest.scenarioId}` : quest.scenarioId;
   return (
-    <View className="flex-row items-center" style={{ minHeight: 44 * s, gap: 12 * s }} testID={`progression-quest-${id}`}>
-      <View className="min-w-0 flex-1 flex-row items-center" style={{ gap: 12 * s }} accessible accessibilityLabel={questSpoken(quest, w, actions.placeName)}>
+    // A long button ("Play <quest> (Nightmare)") goes under the name: beside it, it would leave the name no width.
+    <View className="flex-row flex-wrap items-center justify-end" style={{ minHeight: 44 * s, columnGap: 12 * s }} testID={`progression-quest-${id}`}>
+      <View className="flex-1 flex-row items-center" style={{ minWidth: 128 * s, gap: 12 * s }} accessible accessibilityLabel={questSpoken(quest, w, actions.placeName)}>
         <RingMark size={16} state={quest.mark === "won" ? "done" : quest.mark === "open" ? "current" : "locked"} />
         <View className="min-w-0 flex-1" importantForAccessibility="no-hide-descendants">
           <Text className={faint ? "text-body text-faint" : "text-body text-bone"}>{quest.name}</Text>
@@ -40,7 +41,9 @@ function Quest({ quest, row, actions }: { quest: QuestRow; row: StepRow; actions
       {quest.mark === "won" ? (
         <TextButton small testID={`progression-again-${id}`} label={w.progPlayAgain} accessibilityLabel={w.progPlayAgainLabel({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId, quest.nightmare)} />
       ) : quest.mark === "open" && !primary ? (
-        <TextButton small testID={`progression-play-${id}`} label={w.progPlay({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId, quest.nightmare)} />
+        <View className="shrink">
+          <TextButton small testID={`progression-play-${id}`} label={w.progPlay({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId, quest.nightmare)} />
+        </View>
       ) : null}
     </View>
   );
