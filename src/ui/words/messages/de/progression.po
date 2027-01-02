@@ -84,6 +84,14 @@ msgid "progSagasDetail"
 msgstr "Der Hobbit und Der Herr der Ringe, zu ihren Erscheinungsterminen"
 
 #. js-lingui-explicit-id
+msgid "progMirkwood"
+msgstr "The Dark of Mirkwood nach dem Grundspiel"
+
+#. js-lingui-explicit-id
+msgid "progMirkwoodDetail"
+msgstr "Seine zwei Abenteuer setzen die Geschichte des Grundspiels fort. Aus: zum Erscheinen 2022."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Spielerkarten nach Zyklus"
 

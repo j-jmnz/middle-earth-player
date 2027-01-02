@@ -1,6 +1,7 @@
 // The judge reads run rows only (docs/brief.md, Progression): each moment below is a list of runs, never a game.
 import { describe, expect, it } from "vitest";
 
+import { progressionPath } from "./paths.ts";
 import { alsoWonIn, dealOf, difficultiesOf, judgedRun, progressOf, runCounts, summaryOf } from "./judge.ts";
 import { CYCLES, PATH, progression, run } from "./test-kit.ts";
 
@@ -184,6 +185,20 @@ describe("the judge of a progression", () => {
     expect(done.currentQuest).toBeNull();
     expect(done.poolStep).toBe("c");
     expect(summaryOf(done)).toEqual({ step: null, scenarioId: null, done: 4, total: 4 });
+  });
+
+  it("holds The Hunt for Gollum until The Dark of Mirkwood is won or skipped", () => {
+    const path = progressionPath("original-mirkwood");
+    const mine = (skipped: string[] = []) => progression({ path: path.id, start: "core-set", skipped });
+    const won = (scenarioId: string, step: string) => run(scenarioId, { tag: { id: "p1", step }, packs: [["Core"]] });
+    const core = ["passage-through-mirkwood", "journey-along-the-anduin", "escape-from-dol-guldur"].map((id) => won(id, "core-set"));
+    const held = progressOf(mine(), path, core);
+    expect(held.current).toBe("the-dark-of-mirkwood");
+    expect(state(held, "the-hunt-for-gollum")).toBe("locked");
+    expect(progressOf(mine(["the-dark-of-mirkwood"]), path, core).current).toBe("the-hunt-for-gollum");
+    const done = progressOf(mine(), path, [...core, won("the-oath", "the-dark-of-mirkwood"), won("the-caves-of-nibin-dum", "the-dark-of-mirkwood")]);
+    expect(done.current).toBe("the-hunt-for-gollum");
+    expect(state(done, "the-dark-of-mirkwood")).toBe("won");
   });
 
   it("summarises the journey: the current step and quest, and the steps done against all", () => {

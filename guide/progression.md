@@ -6,7 +6,7 @@ Progression is a way to play the whole game in the order it came out. You play e
 
 ## Start one
 
-On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. Choose how the player cards open (see below). If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
+On the Campaigns tab, tap **Progression** (it reads **New progression** once you have one). Choose whether to include the Saga Expansions, The Hobbit and The Lord of the Rings boxes. **The Dark of Mirkwood after the Core Set** puts its two quests, which follow the Core Set story, right after the Core Set, and you play them with the Core Set cards. Left off, they stand at their release in 2022. A progression keeps the order it began with. Choose how the player cards open (see below). If you have already played some of the early quests, tap **Start at** and choose the step you start at. Then tap **Begin**. The first quest opens, and there you choose your deck: one of the four Core Set decks, or **Build a new deck**. You can add another Core Set deck or build another deck each time you choose a deck, so two-handed play works from the first quest.
 
 ## Cards by pack or by cycle
 

@@ -1,7 +1,7 @@
 // Begin on the progression setup screen (docs/brief.md, Progression): makes the progression and its deck list, and says which quest the briefing opens on.
 // The list names the progression's computed collection, so the deck editor reads the pool of its time (src/screens/collection/collections.ts, collectionOf). The list starts with no deck:
 // the first briefing offers the Core Set decks and Build a new deck (src/screens/progression/core-decks.ts).
-import { progressionPaths } from "../../campaign/progression/paths";
+import { pathFor } from "../../campaign/progression/paths";
 import { progressionCollectionId } from "../../campaign/progression/pool";
 import { addProgression, nextProgressionName, type CardsOpen, type Progression } from "../../campaign/progression/row";
 import { newId } from "../collection/collections";
@@ -12,6 +12,8 @@ import { progressionStore } from "../data/progression-store";
 
 export type BeginChoice = {
   sagas: boolean;
+  /** Whether The Dark of Mirkwood comes right after the Core Set, not at its release. */
+  mirkwoodFirst: boolean;
   /** Whether a cycle opens its player cards pack by pack or whole. */
   cards: CardsOpen;
   /** The step to begin at; the first step when null. */
@@ -29,8 +31,7 @@ export type Begun = {
  * The first quest is found before anything is saved, with the fan-made switch as it is now, so a start the path cannot play leaves nothing behind.
  */
 export function begin(choice: BeginChoice): Begun {
-  const path = progressionPaths()[0];
-  if (!path) throw new Error("data/progression.json holds no path");
+  const path = pathFor({ mirkwoodFirst: choice.mirkwoodFirst, nightmare: false });
   const id = newId("progression");
   const listId = newId("list");
   const row = { id, path, sagas: choice.sagas, cards: choice.cards, ...(choice.start === null ? {} : { start: choice.start }), deckList: listId };

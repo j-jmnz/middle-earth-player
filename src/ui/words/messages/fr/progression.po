@@ -77,6 +77,14 @@ msgid "progSagasDetail"
 msgstr "The Hobbit et The Lord of the Rings, à leur date de parution"
 
 #. js-lingui-explicit-id
+msgid "progMirkwood"
+msgstr "The Dark of Mirkwood après la boîte de base"
+
+#. js-lingui-explicit-id
+msgid "progMirkwoodDetail"
+msgstr "Ses deux quêtes suivent l’histoire de la boîte de base. Désactivé : à sa parution en 2022."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Cartes Joueur par cycle"
 

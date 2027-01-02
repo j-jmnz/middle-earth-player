@@ -85,6 +85,14 @@ msgid "progSagasDetail"
 msgstr "The Hobbit and The Lord of the Rings, at their release dates"
 
 #. js-lingui-explicit-id
+msgid "progMirkwood"
+msgstr "The Dark of Mirkwood after the Core Set"
+
+#. js-lingui-explicit-id
+msgid "progMirkwoodDetail"
+msgstr "Its two quests follow the Core Set story. Off: at its release in 2022."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Player cards by cycle"
 

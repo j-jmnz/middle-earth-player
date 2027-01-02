@@ -84,6 +84,14 @@ msgid "progSagasDetail"
 msgstr "El Hobbit y El Señor de los Anillos, en sus fechas de lanzamiento"
 
 #. js-lingui-explicit-id
+msgid "progMirkwood"
+msgstr "The Dark of Mirkwood tras el Core Set"
+
+#. js-lingui-explicit-id
+msgid "progMirkwoodDetail"
+msgstr "Sus dos misiones siguen la historia del Core Set. Desactivado: en su lanzamiento, en 2022."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Cartas de jugador por ciclo"
 

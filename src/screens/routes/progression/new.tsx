@@ -1,4 +1,4 @@
-// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the two rules, With the Saga Expansions, Player cards by cycle, the step to start at and Begin.
+// The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the two rules, With the Saga Expansions, The Dark of Mirkwood after the Core Set, Player cards by cycle, the step to start at and Begin.
 // The Start at row opens the list of steps to begin at. Begin makes the progression (src/screens/progression/begin.ts) and replaces this screen with the briefing of its first quest, where the deck is chosen.
 // A window with room (wide.ts) has two columns, the rules and the choices, and the list of steps takes the second. Outside compact the list of steps on its own screen keeps the reading column.
 import { FlashList } from "@shopify/flash-list";
@@ -6,7 +6,7 @@ import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
 import { View } from "react-native";
 
-import { progressionPaths } from "../../../campaign/progression/paths";
+import { pathFor } from "../../../campaign/progression/paths";
 import { useFanMadeOn } from "../../progression/computed";
 import { tryBegin } from "../../progression/begin";
 import { groupName } from "../../progression/names";
@@ -38,6 +38,7 @@ export default function ProgressionSetup() {
   const w = useWords();
   const { size, width, height, s, rail } = useSizeClass();
   const [sagas, setSagas] = useState(true);
+  const [mirkwoodFirst, setMirkwoodFirst] = useState(false);
   const [byCycle, setByCycle] = useState(false);
   const [start, setStart] = useState<string | null>(null);
   const [picking, setPicking] = useState(false);
@@ -45,13 +46,12 @@ export default function ProgressionSetup() {
   const fanMade = useFanMadeOn();
   // Set by the first press, so a second tap before the screen is replaced cannot make another progression.
   const begun = useRef(false);
-  const path = progressionPaths()[0];
+  const path = pathFor({ mirkwoodFirst, nightmare: false });
   const back = () => goBack(router, "/");
-  const steps = useMemo(() => (path ? startItems(path, sagas, fanMade, groupName) : []), [path, sagas, fanMade]);
+  const steps = useMemo(() => startItems(path, sagas, fanMade, groupName), [path, sagas, fanMade]);
   // A step the sagas switch took away is no start any more.
-  const startStep = path?.steps.find((step) => step.id === start && (sagas || !step.saga) && (fanMade || step.origin === undefined));
+  const startStep = path.steps.find((step) => step.id === start && (sagas || !step.saga) && (fanMade || step.origin === undefined));
 
-  if (!path) return null;
   const first = path.steps[0] ?? null;
   const chosen = startStep ?? first;
   const columns = twoColumns({ width, height, s });
@@ -103,7 +103,7 @@ export default function ProgressionSetup() {
     if (begun.current) return;
     begun.current = true;
     setFailed(false);
-    const made = tryBegin({ sagas, cards: byCycle ? "cycle" : "pack", start: startStep?.id ?? null });
+    const made = tryBegin({ sagas, mirkwoodFirst, cards: byCycle ? "cycle" : "pack", start: startStep?.id ?? null });
     if (!made) {
       // Nothing was saved: the screen stays, and a second tap tries again.
       begun.current = false;
@@ -124,6 +124,7 @@ export default function ProgressionSetup() {
   const choices = (
     <>
       <SettingSwitch testID="progression-sagas" label={w.progSagas} detail={w.progSagasDetail} value={sagas} onChange={setSagas} roomy />
+      <SettingSwitch testID="progression-mirkwood" label={w.progMirkwood} detail={w.progMirkwoodDetail} value={mirkwoodFirst} onChange={setMirkwoodFirst} roomy />
       <SettingSwitch testID="progression-cycle" label={w.progCycle} detail={w.progCycleDetail} value={byCycle} onChange={setByCycle} roomy />
       <View className="mt-3">
         {chosen ? (

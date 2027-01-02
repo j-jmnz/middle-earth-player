@@ -84,6 +84,14 @@ msgid "progSagasDetail"
 msgstr "Lo Hobbit e Il Signore degli Anelli, alle loro date di uscita"
 
 #. js-lingui-explicit-id
+msgid "progMirkwood"
+msgstr "The Dark of Mirkwood dopo il Set Base"
+
+#. js-lingui-explicit-id
+msgid "progMirkwoodDetail"
+msgstr "Le sue due missioni seguono la storia del Set Base. Disattivato: alla sua uscita nel 2022."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Carte giocatore per ciclo"
 

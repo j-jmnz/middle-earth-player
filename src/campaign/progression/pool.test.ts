@@ -17,6 +17,14 @@ describe("the pool of a progression", () => {
     expect(poolOf(PATH, "c", by("pack", false))).toEqual(["P1", "P2", "P3"]);
   });
 
+  it("holds only the Core Set at The Dark of Mirkwood after the Core Set, by pack and by cycle", () => {
+    const path = progressionPath("original-mirkwood");
+    for (const cards of ["pack", "cycle"] as const) {
+      expect(poolOf(path, "the-dark-of-mirkwood", by(cards, true, false, "core-set"))).toEqual(["Core"]);
+      expect(reachOf(path, "the-dark-of-mirkwood", by(cards, true, false, "core-set"))).toEqual({ step: "The Dark of Mirkwood", cycle: null });
+    }
+  });
+
   it("has the packs of a Saga Expansion only with the sagas on, and of a fan-made step only while fan-made content is on", () => {
     expect(poolOf(PATH, "c", by("pack", true))).toEqual(["P1", "P2", "PS", "P3"]);
     expect(poolOf(PATH, "f", by("pack", false, true))).toEqual(["P1", "P2", "P3", "PF"]);
