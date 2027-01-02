@@ -17,12 +17,14 @@ import { presetOf, presetWord } from "../phases/stop-presets.ts";
 import { menuItems, type MenuItem, type MenuItemId, type MenuNav } from "./table-menu-items.ts";
 
 const MENU_WIDTH = 240;
-// On a small phone the rows stand in two columns, and the two that end the visit share the last line, so the whole menu shows without a scroll.
+// On a small phone the rows stand in two columns, and the rows that end the game or the visit (Restart, Resign, Leave the table) share the last line, so the menu is
+// no taller with Restart than without it. Two of them take a half each; three are each as wide as their words ask, since thirds would cut Leave the table.
 const TWO_COLUMNS = 380;
 const HALF = { width: "50%" } as const;
 // The update names its version, which a half cuts.
 const WHOLE = { width: "100%" } as const;
-const isParting = (item: MenuItem) => item.id === "resign" || item.id === "leave";
+const GROWS = { flexGrow: 1 } as const;
+const isParting = (item: MenuItem) => item.id === "restart" || item.id === "resign" || item.id === "leave";
 
 /** Three dots drawn as views, in the colour the button gives them. */
 function DotsMark({ color }: { color: string }) {
@@ -58,9 +60,11 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
   // The Pauses row names the preset in use, so a phone, which has no Pauses button, shows it too.
   const pauses = useStore(tableSettings, (state) => presetWord(presetOf(state.settings), w));
   const items = menuItems(nav, without, update, setAside ?? 0, pauses, w);
-  const row = (item: MenuItem, style?: ViewStyle) => (
+  const parting = items.filter(isParting);
+  const three = parting.length > 2;
+  const row = (item: MenuItem, style?: ViewStyle, snug?: boolean) => (
     <View key={item.id} style={style}>
-      <PopoverRow item={item} rowRef={item === items[0] ? first : undefined} onPress={() => onSelect(item.id)} />
+      <PopoverRow item={item} snug={snug} rowRef={item === items[0] ? first : undefined} onPress={() => onSelect(item.id)} />
     </View>
   );
   return (
@@ -85,7 +89,7 @@ export function TableMenu({ open, nav, without, update, setAside, top, right, bo
         <>
           <View className="flex-row flex-wrap">{items.filter((item) => !isParting(item)).map((item) => row(item, item.id === "update" ? WHOLE : HALF))}</View>
           <View className="flex-row flex-wrap" style={{ marginTop: 4 * s }}>
-            {items.filter(isParting).map((item) => row(item, HALF))}
+            {parting.map((item) => row(item, three ? GROWS : HALF, three))}
           </View>
         </>
       ) : (
