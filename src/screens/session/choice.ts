@@ -15,3 +15,22 @@ export function carriedOut(work: () => StaleChoice | null, told?: (message: stri
     return { ok: false, message };
   }
 }
+
+/**
+ * What a result screen whose Restart has dealt may still write: nothing. Back to path and Undo stay on screen until the table replaces it, and either would put the
+ * old game back over the new deal. `write` runs its work only before `dealt`.
+ */
+export type DealGuard = { dealt: () => void; isDealt: () => boolean; write: (work: () => void) => void };
+
+export function dealGuard(): DealGuard {
+  let done = false;
+  return {
+    dealt: () => {
+      done = true;
+    },
+    isDealt: () => done,
+    write: (work) => {
+      if (!done) work();
+    },
+  };
+}

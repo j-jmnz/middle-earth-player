@@ -18,6 +18,7 @@ import { readSave, writeSave } from "../data/campaign-store.ts";
 import { listRuns } from "../data/run-store.ts";
 import { listMirrorResults } from "../data/mirror-results.ts";
 import { listStandalone, readStandalone, writeStandalone } from "../data/standalone-store.ts";
+import { dealGuard } from "./choice.ts";
 import { restartOpenSave, restartOpenStandalone, type Restarted } from "./restart-game.ts";
 import { openStandalone, settleStandalone, standaloneStore } from "./standalone-open.ts";
 import { openTable, sessionStore } from "./table-open.ts";
@@ -231,6 +232,19 @@ describe("Restart from the table", () => {
     const restarted = done(restartOpenStandalone(user, session, table));
     expect(readStandalone(user, restarted.id)!.game.loadout?.progression).toEqual(tag);
     expect(listRuns(user)).toMatchObject([{ setup: { progression: tag } }]);
+  });
+
+  it("the Defeat screen's Undo writes nothing over the new deal", () => {
+    const { user, session, table } = campaign(Number.POSITIVE_INFINITY);
+    const guard = dealGuard();
+    done(restartOpenSave(user, session, table));
+    guard.dealt();
+    const dealt = readSave(user, "s1");
+    guard.write(() => table.store.getState().undo());
+    expect(readSave(user, "s1")).toEqual(dealt);
+    // Unguarded, it would have put the old game back.
+    table.store.getState().undo();
+    expect(readSave(user, "s1")).not.toEqual(dealt);
   });
 
   it("a lost game restarts with no second run", () => {

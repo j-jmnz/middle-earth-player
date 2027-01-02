@@ -36,6 +36,7 @@ import { ResultUndo } from "../../table/result-undo";
 import { useBottomInset } from "../../nav/use-bottom-inset";
 import { usePalette } from "../../kit/palette-hook";
 import { usePlayFacts } from "../../session/use-play-facts";
+import { dealGuard } from "../../session/choice";
 import { restartOpenSave } from "../../session/restart-game";
 import { sessionStore, useTableSession, type SessionStore, type TableSession } from "../../session/table-session";
 import { useUiScale } from "../../../ui/ui-scale";
@@ -98,33 +99,35 @@ function Resolution({ session, opened, saveId, turning }: { session: Extract<Tab
 
   // Undo puts back an unconfirmed pick first, then takes back the move that ended the game, or a choice made since, and returns to the table once the game is on again, with the route param that tells it (`landing=undo`).
   // A pick never carries over a store Undo: the decline's id is the same in every group.
+  // Once Restart has dealt, Back to path and Undo write nothing (choice.ts).
+  const [guard] = useState(dealGuard);
   const undone = () => {
     setChosen(null);
     const now = opened.store.getState();
     if (!gameIsOn(now.game, session.world, opened.save().log.beldisUses, session.destroyedHeroes)) return;
     router.replace({ pathname: "/table/[saveId]", params: { saveId, landing: "undo" } });
   };
-  const undo = <ResultUndo store={opened.store} testID="resolution-undo" onUndone={undone} picking={chosen != null} onPutBack={() => setChosen(null)} />;
+  const undo = <ResultUndo store={opened.store} testID="resolution-undo" onUndone={undone} picking={chosen != null} onPutBack={() => setChosen(null)} guard={guard} />;
   // A loss writes nothing to the log: the open scenario is dropped and the scenario stays current.
   // The loss is a run all the same (History), written beside the log, not in it.
-  const close = () => {
-    const before = opened.save();
-    const after = finish(before, session.world, game);
-    recordCampaignRun(user, before, after, session.world, game);
-    writeSave(user, after);
-    toPath();
-  };
+  const close = () =>
+    guard.write(() => {
+      const before = opened.save();
+      const after = finish(before, session.world, game);
+      recordCampaignRun(user, before, after, session.world, game);
+      writeSave(user, after);
+      toPath();
+    });
   // A lost scenario dealt again at once, with the same decks (restart-game.ts). It asks nothing: the loss is recorded already. The play facts of that game are under way here (usePlayFacts). A second press while the
   // table opens deals nothing more.
-  const restarted = useRef(false);
   const restart = () => {
-    if (restarted.current) return;
+    if (guard.isDealt()) return;
     const dealt = restartOpenSave(user, session, opened);
     if (!dealt.ok) {
       Alert.alert(dealt.message);
       return;
     }
-    restarted.current = true;
+    guard.dealt();
     router.replace({ pathname: "/table/[saveId]", params: { saveId: dealt.id } });
   };
 
