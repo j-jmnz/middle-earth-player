@@ -3,7 +3,7 @@
 import { BOON_COPIES } from "../../rules/families/alep-standalone/mirror/earn.ts";
 import { MIRROR_SCENARIO } from "../../rules/families/alep-standalone/mirror/types.ts";
 
-import type { MirrorResult } from "../standalone.ts";
+import type { MirrorResult, StandaloneGame } from "../standalone.ts";
 
 /** The scenario whose briefing keeps a Mirror log (defined with the family, rules/families/alep-standalone/mirror/types.ts). */
 export { MIRROR_SCENARIO };
@@ -80,6 +80,11 @@ export function seatsWithMirrorLog<S extends { mirrorLog?: MirrorLogs | undefine
     const log = result.log[at];
     return log ? { ...seat, ...storedMirrorLog({ ...seat.mirrorLog, [result.villain]: log }) } : seat;
   });
+}
+
+/** The seats Play again offers: the finished game's, each with the Mirror log as that game left it (`result.mirror`), not as it was dealt. */
+export function playAgainSeats(previous: Pick<StandaloneGame, "loadout" | "result"> | null): readonly { mirrorLog?: MirrorLogs | undefined }[] | null {
+  return previous?.loadout ? seatsWithMirrorLog<{ mirrorLog?: MirrorLogs | undefined }>(previous.loadout.seats, previous.result?.mirror) : null;
 }
 
 type FinishedGame = { id: string; scenarioId: string; result: { mirror?: MirrorResult } | null };

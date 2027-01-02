@@ -12,7 +12,7 @@ import { dealtCodes } from "../../../groups/scenario-sets";
 import { loadoutOf, scenarioFacts, storedSeat, type BriefingSeat } from "../../../../campaign/briefing";
 import { dealStandalone, standaloneBriefing, type StandaloneInput, type StandaloneLoadout } from "../../../../campaign/standalone";
 import { MASTER_BURGLAR, masterBurglarHeroes } from "../../../../campaign/loadout";
-import { MIRROR_SCENARIO, prefillMirrorLogs, type MirrorLogs } from "../../../../campaign/alep-standalone/mirror-log";
+import { MIRROR_SCENARIO, playAgainSeats, prefillMirrorLogs, type MirrorLogs } from "../../../../campaign/alep-standalone/mirror-log";
 import { isNightmarePlayable } from "../../../../campaign/playable";
 import { laterCards } from "../../../progression/briefing";
 import { takeDeck } from "../../../progression/deck-handoff";
@@ -91,12 +91,13 @@ export default function StandaloneBriefing() {
   const [ringBearer, setRingBearer] = useState<string | null>(from?.ringBearer ?? null);
   // The hero each seat attaches Master Burglar to when the player states the win it needs (503071:A:2); null for none. Play again keeps it.
   const [burglar, setBurglar] = useState<readonly (string | null)[]>(() => [from?.seats[0]?.masterBurglar ?? null, from?.seats[1]?.masterBurglar ?? null]);
-  // The Mirror log of each seat (The Mirror of Galadriel): Play again keeps the finished game's, else it starts from the newest finished game of the scenario, offline or online (src/campaign/alep-standalone/mirror-log.ts, prefillMirrorLogs).
+  // The Mirror log of each seat (The Mirror of Galadriel): Play again takes them as the finished game left them, else it starts from the newest finished game of the scenario, offline or online (src/campaign/alep-standalone/mirror-log.ts, prefillMirrorLogs).
   // The newest finished game's logs are read after the first paint (the read writes the queued runs first), so a render reads no database: until it answers, the logs are empty.
   const earlier = useOpenedAfterPaint(scenarioId === MIRROR_SCENARIO ? scenarioId : null, () => null, () => prefillMirrorLogs(listMirrorResults(user), 2)) ?? NO_LOGS;
   // What the player changed in each seat's log; a seat they left alone shows the finished game's (Play again) or the earlier game's.
   const [typedLogs, setTypedLogs] = useState<readonly (MirrorLogs | null)[]>([null, null]);
-  const mirrorLogs: readonly MirrorLogs[] = [0, 1].map((at) => typedLogs[at] ?? from?.seats[at]?.mirrorLog ?? (from ? {} : (earlier[at] ?? {})));
+  const left = playAgainSeats(previous);
+  const mirrorLogs: readonly MirrorLogs[] = [0, 1].map((at) => typedLogs[at] ?? left?.[at]?.mirrorLog ?? (from ? {} : (earlier[at] ?? {})));
   const [dealError, setDealError] = useState<string | null>(null);
   // A deck built from a seat's Build a new deck comes back to that seat when the briefing shows again (src/screens/progression/deck-handoff.ts).
   useFocusEffect(

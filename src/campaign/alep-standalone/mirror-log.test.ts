@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import { storedSeat } from "../briefing.ts";
-import { MIRROR_BOONS, mirrorCount, mirrorResultsOf, prefillMirrorLogs, shownBoons, stepMirrorLog } from "./mirror-log.ts";
+import { MIRROR_BOONS, mirrorCount, mirrorResultsOf, playAgainSeats, prefillMirrorLogs, shownBoons, stepMirrorLog } from "./mirror-log.ts";
 import { readRunSetup } from "../run-facts/run-setup.ts";
 import { dealtLoadoutSchema } from "../save.ts";
 import { blankScenario } from "../../rules/core/state.ts";
@@ -135,5 +135,25 @@ describe("the Mirror log of an online game (the run's setup)", () => {
   it("is stored in the run's setup column and read back", () => {
     const setup = { difficulty: "Normal", modeCard: null, seats: [], own: 1, mirror: online.setup.mirror };
     expect(readRunSetup(JSON.parse(JSON.stringify(setup)))).toEqual(setup);
+  });
+});
+
+describe("the log Play again offers", () => {
+  const seat = (mirrorLog?: Record<string, string[]>) => ({ deckId: null, heroes: [], deck: [], ...(mirrorLog ? { mirrorLog } : {}) });
+  const previous = (seats: ReturnType<typeof seat>[], log: string[][] | null) => ({
+    loadout: { scenarioId: "the-mirror-of-galadriel", difficulty: "Normal" as const, seats, ringBearer: null },
+    result: { outcome: "lost" as const, reason: "The players resigned", rounds: 1, ...(log ? { mirror: { villain: SAURON, log } } : {}) },
+  });
+
+  it("is the log the finished game left, for each seat, and keeps the other Villain's", () => {
+    const one = playAgainSeats(previous([seat({ [SAURON]: ["505009"], [GANDALF]: ["505012"] })], [["505009", "505010"]]));
+    expect(one!.map((left) => left.mirrorLog)).toEqual([{ [SAURON]: ["505009", "505010"], [GANDALF]: ["505012"] }]);
+    const two = playAgainSeats(previous([seat({ [SAURON]: ["505009"] }), seat()], [["505009"], ["505010"]]));
+    expect(two!.map((left) => left.mirrorLog)).toEqual([{ [SAURON]: ["505009"] }, { [SAURON]: ["505010"] }]);
+  });
+
+  it("is the dealt log of a game whose result holds none, and nothing with no game to play again", () => {
+    expect(playAgainSeats(previous([seat({ [SAURON]: ["505009"] })], null))!.map((left) => left.mirrorLog)).toEqual([{ [SAURON]: ["505009"] }]);
+    expect(playAgainSeats(null)).toBeNull();
   });
 });
