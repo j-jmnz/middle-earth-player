@@ -3,12 +3,14 @@ import path from "node:path";
 
 import { describe, expect, it } from "vitest";
 
-import { PLAYABLE_SCENARIOS } from "../../src/campaign/playable.ts";
 import { collectionSchema } from "../../src/catalog/collection.ts";
 import { progressionSchema } from "../../src/campaign/progression/schema.ts";
 import { campaignIndexSchema } from "../../src/catalog/scenario-data.ts";
 import { loadCards } from "./load-cards.ts";
-import { buildOriginalPath } from "./progression.ts";
+import { NIGHTMARE_PLAYABLE, PLAYABLE_SCENARIOS } from "../../src/campaign/playable.ts";
+import { NIGHTMARE_DECKS } from "./nightmare-defs.ts";
+import { NIGHTMARE_RELEASES } from "./nightmare-releases.ts";
+import { buildOriginalPath, nightmareSteps } from "./progression.ts";
 import { PRODUCTS } from "./product-defs.ts";
 import { DATA_DIR } from "./paths.ts";
 
@@ -102,5 +104,46 @@ describe("the original path", () => {
     const packs = [{ code: "Core", position: 1, cycle_position: 1, available: "2011-04-20" }, { code: "X", position: 1, cycle_position: 2, available: "2011-05-01" }];
     const cards = [{ deckLegal: true, printings: [{ pack: "X" }] }] as never;
     expect(() => buildOriginalPath({ packs, cards, campaigns: [], overrides: { progressionDates: [] }, knownPacks: ["X", ...(original?.unplaced ?? []).filter((entry) => !entry.reason.startsWith("The pack prints no")).map((entry) => entry.pack)] }, PRODUCTS)).toThrow(/hold deck-legal cards and are in no step/);
+  });
+});
+
+describe("the Nightmare releases of the original path", () => {
+  const releases = original?.nightmare ?? [];
+  const decks = NIGHTMARE_DECKS.flatMap((deck) => (deck.scenario === undefined ? [] : [deck.scenario]));
+
+  it("gives every Nightmare deck exactly one release step of three quests, in date order", () => {
+    const held = releases.flatMap((step) => step.scenarios);
+    expect([...held].sort()).toEqual([...decks].sort());
+    expect(new Set(held).size).toBe(held.length);
+    expect(releases.filter((step) => step.scenarios.length !== 3)).toEqual([]);
+    expect(releases.map((step) => step.released)).toEqual(releases.map((step) => step.released).sort());
+    expect(releases.every((step) => step.nightmare === true && step.optional && step.packs.length === 0 && step.origin === undefined)).toBe(true);
+    expect(new Set([...steps, ...releases].map((step) => step.id)).size).toBe(steps.length + releases.length);
+    expect(releases.map((step) => step.id)).toEqual(NIGHTMARE_RELEASES.map((release) => release.id));
+  });
+
+  it("takes a Nightmare step's campaign and saga flag from the step of its quests", () => {
+    for (const release of releases) {
+      for (const scenario of release.scenarios) {
+        const home = steps.find((step) => step.scenarios.includes(scenario));
+        expect(home, scenario).toMatchObject({ campaign: release.campaign, saga: release.saga });
+        // The decks came out after their quests.
+        expect((home?.released ?? "9") < release.released, release.id).toBe(true);
+      }
+    }
+    expect(releases.filter((step) => step.saga).map((step) => step.id)).toHaveLength(6);
+  });
+
+  it("holds only Nightmare decks the app deals", () => {
+    expect(releases.flatMap((step) => step.scenarios).filter((id) => !NIGHTMARE_PLAYABLE.includes(id))).toEqual([]);
+  });
+
+  it("fails the build for a deck in no release or in two, quests of two campaigns, and a repeated step id", () => {
+    const [first, second] = NIGHTMARE_RELEASES;
+    if (!first || !second) throw new Error("no releases");
+    expect(() => nightmareSteps(steps, [first], decks)).toThrow(/in no release or in two/);
+    expect(() => nightmareSteps(steps, [...NIGHTMARE_RELEASES, { ...first, id: "again" }], decks)).toThrow(/in no release or in two/);
+    expect(() => nightmareSteps(steps, [{ ...first, scenarios: [first.scenarios[0], first.scenarios[1], second.scenarios[0]] }], [])).toThrow(/not steps of one campaign/);
+    expect(() => nightmareSteps(steps, [{ ...first, id: "core-set" }], [])).toThrow(/step ids repeat/);
   });
 });

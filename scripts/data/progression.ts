@@ -1,11 +1,13 @@
 // data/progression.json: the paths of a progression (docs/brief.md, Progression), built offline from RingsDB's pack dates (data/raw/ringsdb/packs.json),
 // the products of scripts/data/product-defs.ts with their scenarios (scripts/data/campaign-defs.ts) and the cards (a pack with a deck-legal card gives
-// the step player cards).
+// the step player cards). The release steps of the Nightmare decks are a list of their own beside the steps (nightmare-releases.ts).
 import type { Card } from "../../src/catalog/card-facts.ts";
 import type { RingsDbPack } from "../../src/catalog/boundary.ts";
 import type { CampaignData } from "../../src/catalog/scenario-data.ts";
-import { progressionSchema, type ProgressionPath, type ProgressionStep } from "../../src/campaign/progression/schema.ts";
+import { progressionSchema, type ProgressionPath, type ProgressionSource, type ProgressionStep } from "../../src/campaign/progression/schema.ts";
 import { CAMPAIGNS, type CampaignDef } from "./campaign-defs.ts";
+import { NIGHTMARE_DECKS } from "./nightmare-defs.ts";
+import { NIGHTMARE_RELEASES, type NightmareRelease } from "./nightmare-releases.ts";
 import type { Overrides } from "./normalize/cards.ts";
 import { PRODUCTS, type ProductDef } from "./product-defs.ts";
 
@@ -123,8 +125,36 @@ export function buildOriginalPath(input: ProgressionInputs, products: readonly P
   return { id: "original", name: "Original release order", steps, unplaced };
 }
 
-export function buildProgression(input: ProgressionInputs): ProgressionPath[] {
-  return progressionSchema.parse([buildOriginalPath(input)]);
+/**
+ * The Nightmare release steps beside a path's steps, in date order. A step takes its campaign and its saga flag from the ordinary step that holds its quests, so a list files it there and the
+ * Saga Expansions switch covers it. Every Nightmare deck of a built scenario must be in exactly one release.
+ */
+export function nightmareSteps(
+  steps: readonly ProgressionStep[],
+  releases: readonly NightmareRelease[] = NIGHTMARE_RELEASES,
+  decks: readonly string[] = NIGHTMARE_DECKS.flatMap((deck) => (deck.scenario === undefined ? [] : [deck.scenario])),
+): ProgressionStep[] {
+  const times = (id: string): number => releases.flatMap((release) => release.scenarios).filter((one) => one === id).length;
+  const misplaced = decks.filter((id) => times(id) !== 1);
+  if (misplaced.length > 0) throw new Error(`progression: the Nightmare decks of ${misplaced.join(", ")} are in no release or in two (scripts/data/nightmare-releases.ts)`);
+  const ids = [...steps.map((step) => step.id), ...releases.map((release) => release.id)];
+  const repeated = ids.filter((id, at) => ids.indexOf(id) !== at);
+  if (repeated.length > 0) throw new Error(`progression: step ids repeat: ${repeated.join(", ")}`);
+  return [...releases]
+    .sort((left, right) => left.released.localeCompare(right.released))
+    .map(({ id, name, released, scenarios }) => {
+      const homes = scenarios.map((scenario) => steps.find((step) => step.scenarios.includes(scenario)));
+      const [home] = homes;
+      if (home === undefined || homes.some((other) => other === undefined || other.campaign !== home.campaign || other.saga !== home.saga)) {
+        throw new Error(`progression: the quests of ${id} are not steps of one campaign or cycle`);
+      }
+      return { id, name, product: name, released, campaign: home.campaign, scenarios: [...scenarios], packs: [], optional: true, saga: home.saga, nightmare: true };
+    });
+}
+
+export function buildProgression(input: ProgressionInputs): ProgressionSource[] {
+  const path = buildOriginalPath(input);
+  return progressionSchema.parse([{ ...path, nightmare: nightmareSteps(path.steps) }]);
 }
 
 export function renderProgression(paths: readonly ProgressionPath[]): string {

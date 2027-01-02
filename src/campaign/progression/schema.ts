@@ -24,6 +24,8 @@ export const progressionStepSchema = z.strictObject({
   optional: z.boolean(),
   // A Saga Expansion (The Hobbit and the original Lord of the Rings boxes): a progression can leave out both the step and its packs.
   saga: z.boolean(),
+  // A release of Nightmare decks (FFG's print-on-demand packs): its quests are the ones the decks are played with, and it is optional. Absent on every other step.
+  nightmare: z.literal(true).optional(),
   // Absent on an official step (src/catalog/origin.ts).
   origin: originSchema.optional(),
 });
@@ -41,4 +43,9 @@ export const progressionPathSchema = z.strictObject({
 });
 export type ProgressionPath = z.infer<typeof progressionPathSchema>;
 
-export const progressionSchema = z.array(progressionPathSchema).min(1);
+// A path as data/progression.json keeps it: beside its steps, the release steps of the Nightmare decks, in date order. A progression takes them only by a choice at its start
+// (src/campaign/progression/paths.ts, pathFor), so they are no part of `steps`.
+export const progressionSourceSchema = progressionPathSchema.extend({ nightmare: z.array(progressionStepSchema) });
+export type ProgressionSource = z.infer<typeof progressionSourceSchema>;
+
+export const progressionSchema = z.array(progressionSourceSchema).min(1);
