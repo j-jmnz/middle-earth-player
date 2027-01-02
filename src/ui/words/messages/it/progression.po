@@ -558,3 +558,8 @@ msgstr "Gioca la campagna"
 #. js-lingui-explicit-id
 msgid "progOutcomeBonus"
 msgstr "Bonus: puoi giocare le cinque missioni come campagna. La trovi in Ordine di uscita."
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeLater"
+msgstr "Questa vittoria varrà per {step} quando ci arriverai."

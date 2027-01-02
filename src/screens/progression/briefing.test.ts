@@ -22,6 +22,13 @@ describe("the briefing of a quest played for a progression", () => {
     expect(open("a2", [run("a1")]).difficulties).not.toContain("Nightmare");
   });
 
+  it("reads the Nightmare flag only where a Nightmare step holds the quest", () => {
+    const asked = (path: typeof PATH) => progressionBriefing({ progression: progression({ path: path.id }), path, wins: [], fanMade: false, scenarioId: "a1", nightmare: true, playable: () => true }).nightmare;
+    expect(asked(NIGHTMARES)).toBe(true);
+    expect(asked(PATH)).toBe(false);
+    expect(open("a1").nightmare).toBe(false);
+  });
+
   it("deals nothing for a locked quest, a quest of another step not reached, or an unknown one", () => {
     expect(open("a2").deal).toBeNull();
     expect(open("b1").deal).toBeNull();

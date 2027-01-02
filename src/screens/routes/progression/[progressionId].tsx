@@ -90,7 +90,7 @@ export default function ReleaseOrder() {
 
   const pid = progression.id;
   const actions: StepActions = {
-    onPlay: (scenarioId, nightmare) => router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, progression, scenarioId, { nightmare }) }),
+    onPlay: (scenarioId, nightmare, again) => router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, progression, scenarioId, { nightmare, again }) }),
     // The campaign's own page, whatever state the campaign is in.
     onBonus: () => router.push({ pathname: "/campaign/[campaignId]", params: { campaignId: CORE_CAMPAIGN } }),
     onNewCards: (row: StepRow) => router.push({ pathname: "/pool", params: { pack: packsParam(row.newPacks) } }),

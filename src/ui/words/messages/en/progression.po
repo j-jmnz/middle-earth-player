@@ -560,3 +560,8 @@ msgstr "Play the campaign"
 #. js-lingui-explicit-id
 msgid "progOutcomeBonus"
 msgstr "Bonus: you can play the five quests as a campaign. Find it in Release order."
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeLater"
+msgstr "This win counts for {step} when you reach it."

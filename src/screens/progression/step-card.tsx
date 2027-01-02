@@ -12,7 +12,8 @@ import type { QuestRow, StepRow } from "./release-rows";
 import { questNote, questSpoken, stepLine } from "./step-words";
 
 export type StepActions = {
-  onPlay: (scenarioId: string, nightmare: boolean) => void;
+  /** `again`: Play again of a quest already won. */
+  onPlay: (scenarioId: string, nightmare: boolean, again?: boolean) => void;
   onNewCards: (row: StepRow) => void;
   onSkip: (row: StepRow, skip: boolean) => void;
   /** Opens the campaign offered as a bonus (`StepRow.bonus`). */
@@ -41,7 +42,7 @@ function Quest({ quest, row, actions }: { quest: QuestRow; row: StepRow; actions
         </View>
       </View>
       {quest.mark === "won" ? (
-        <TextButton small testID={`progression-again-${id}`} label={w.progPlayAgain} accessibilityLabel={w.progPlayAgainLabel({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId, quest.nightmare)} />
+        <TextButton small testID={`progression-again-${id}`} label={w.progPlayAgain} accessibilityLabel={w.progPlayAgainLabel({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId, quest.nightmare, true)} />
       ) : quest.mark === "open" && !primary ? (
         <View className="shrink">
           <TextButton small testID={`progression-play-${id}`} label={w.progPlay({ quest: quest.shown })} accessibilityLabel={w.progPlay({ quest: quest.name })} onPress={() => actions.onPlay(quest.scenarioId, quest.nightmare)} />

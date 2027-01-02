@@ -55,11 +55,6 @@ function variantOf(source: ProgressionSource, choice: PathChoice): ProgressionPa
 const byId = (): ReadonlyMap<string, ProgressionPath> =>
   (variants ??= new Map(sources().flatMap((source) => CHOICES.map((choice) => variantOf(source, choice))).map((path) => [path.id, path])));
 
-/** Every path of the file, in its order: each in its release order, with no choice made. */
-export function progressionPaths(): readonly ProgressionPath[] {
-  return sources().map((source) => progressionPath(source.id));
-}
-
 /** The path with this id, or undefined for an id the file does not hold (a progression saved by a newer build). */
 export function findProgressionPath(id: string): ProgressionPath | undefined {
   return byId().get(id);

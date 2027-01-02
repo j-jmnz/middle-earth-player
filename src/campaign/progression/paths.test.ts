@@ -2,7 +2,7 @@
 import { describe, expect, it } from "vitest";
 
 import raw from "../../../data/progression.json";
-import { findProgressionPath, pathFor, progressionPath, progressionPaths } from "./paths.ts";
+import { findProgressionPath, pathFor, progressionPath } from "./paths.ts";
 
 const file = raw[0]!;
 const ids = (choice: { mirkwoodFirst: boolean; nightmare: boolean }) => pathFor(choice).steps.map((step) => step.id);
@@ -10,7 +10,6 @@ const ids = (choice: { mirkwoodFirst: boolean; nightmare: boolean }) => pathFor(
 describe("the paths of a progression", () => {
   it("keeps the original order for the id every saved progression has", () => {
     expect(progressionPath("original").steps).toEqual(file.steps);
-    expect(progressionPaths().map((path) => path.id)).toEqual(["original"]);
     expect(pathFor({ mirkwoodFirst: false, nightmare: false })).toBe(progressionPath("original"));
   });
 

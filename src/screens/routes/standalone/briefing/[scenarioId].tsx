@@ -73,7 +73,7 @@ export default function StandaloneBriefing() {
   const fromId = routeCode(params.from);
   const progressionId = routeCode(params.progression) ?? "";
   const startDeck = routeCode(params.deck) ?? "";
-  const nightmareQuest = routeCode(params.nightmare) === "1";
+  const askedNightmare = routeCode(params.nightmare) === "1";
   const { catalog, user } = useDatabases();
 
   // Play again: the finished game's choices, read once. A deck deleted since is simply not picked.
@@ -114,7 +114,7 @@ export default function StandaloneBriefing() {
   // A cycle's scenario has no booklet to open.
   const booklet = campaign ? bookletOf(campaign.id, scenarioId) : null;
   // The progression the quest is played for: its deal (tag and pool), the difficulties it offers and its step. Null for a briefing opened from the Scenarios tab, and for a progression the device does not hold.
-  const read = useProgressionBriefing(progressionId, scenarioId ?? "", nightmareQuest);
+  const read = useProgressionBriefing(progressionId, scenarioId ?? "", askedNightmare);
   const held = read?.kind === "found" ? read.briefing : null;
   const deal = held?.deal ?? null;
   // A difficulty the progression does not offer (Nightmare on a quest not won, Easy at a Nightmare step) is Normal when it offers that, else Nightmare.
@@ -204,7 +204,7 @@ export default function StandaloneBriefing() {
   }
   // A progression the device does not hold, or a quest it does not offer now (locked, or coming later): no deal. The quest and the way on are named.
   if (progressionId && (!held || !deal)) {
-    const quest = questName(world.scenario.id, nightmareQuest, w);
+    const quest = questName(world.scenario.id, held?.nightmare === true, w);
     const earlier = held?.opensAfter ?? null;
     const earlierName = earlier ? questName(earlier.scenarioId, earlier.nightmare, w) : "";
     const primary = earlier ? (

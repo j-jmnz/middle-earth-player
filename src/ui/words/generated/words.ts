@@ -1908,6 +1908,7 @@ export function makeWords(i18n: I18n) {
     progBonus: text("progBonus"),
     progBonusPlay: text("progBonusPlay"),
     progOutcomeBonus: text("progOutcomeBonus"),
+    progOutcomeLater: (values: { step: string }): string => i18n._("progOutcomeLater", values),
     // reader
     rdPrevious: text("rdPrevious"),
     rdNext: text("rdNext"),

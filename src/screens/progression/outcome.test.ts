@@ -75,6 +75,20 @@ describe("the outcome of a game for a progression", () => {
     expect(outcome({ scenarioId: "b1", wins, result: "lost", pending: null }).bonus).toBe(false);
   });
 
+  it("says a quest won again at Nightmare counts at its Nightmare step when the player gets there", () => {
+    const at = progression({ path: "nightmares" });
+    const early = (extra: Partial<OutcomeInput>) => outcome({ progression: at, path: NIGHTMARES, difficulty: "Nightmare", wins: [run("a1")], pending: run("a1", { difficulty: "Nightmare" }), ...extra });
+    expect(early({})).toMatchObject({ counted: null, later: { stepName: "N" }, next: null, campaign: false });
+    // Reopened once its run is written, it says the same.
+    expect(early({ wins: [run("a1"), run("a1", { difficulty: "Nightmare" })], pending: null }).later).toEqual({ stepName: "N" });
+    expect(early({ result: "lost", pending: null }).later).toBeNull();
+    expect(early({ pending: run("a1", { difficulty: "Nightmare", packs: [["P9"]] }) }).later).toBeNull();
+    // Reached, it counts; a step before the start is never reached; a path with no Nightmare step has none.
+    expect(early({ wins: ["a1", "a2", "a3", "b1"].map((id) => run(id)), pending: run("a1", { difficulty: "Nightmare", tag: { id: "p1", step: "n" } }) }).later).toBeNull();
+    expect(early({ progression: progression({ path: "nightmares", start: "c" }) }).later).toBeNull();
+    expect(outcome({ difficulty: "Nightmare", wins: [run("a1")], pending: run("a1", { difficulty: "Nightmare" }) }).later).toBeNull();
+  });
+
   it("says a campaign does not change only for a win that counts", () => {
     expect(outcome({ campaignOpen: true }).campaign).toBe(true);
     expect(outcome({ campaignOpen: true, result: "lost", pending: null }).campaign).toBe(false);

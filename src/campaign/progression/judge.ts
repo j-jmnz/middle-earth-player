@@ -18,10 +18,10 @@ export function judgedRun(row: Pick<RunRecord, "scenarioId" | "result" | "kind" 
 
 export type StepState = "locked" | "open" | "won" | "skipped" | "coming";
 
-/** `coming`: the scenario is not playable yet (src/campaign/playable.ts). Such a quest is neither won nor locked, and it holds no quest after it. */
 /** What the app deals: `nightmare` asks whether the quest's Nightmare deck is playable, for a quest of a Nightmare step. */
 export type Playable = (scenarioId: string, nightmare: boolean) => boolean;
 
+/** `coming`: the scenario is not playable yet (src/campaign/playable.ts). Such a quest is neither won nor locked, and it holds no quest after it. */
 export type QuestProgress = {
   scenarioId: string;
   won: boolean;

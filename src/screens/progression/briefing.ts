@@ -13,6 +13,8 @@ export type ProgressionBriefing = {
   progression: Progression;
   /** The name of the step the quest is printed in: the overline's second part. The Nightmare step's for a briefing opened at that step. */
   stepName: string;
+  /** Whether the briefing is for the quest of a Nightmare step: asked for, and a Nightmare step holds the quest. The screen words the quest by this, not by its route. */
+  nightmare: boolean;
   /** The name of the Nightmare step that holds the quest, which the overline reads while the difficulty is Nightmare; null on a path with none. */
   nightmareStepName: string | null;
   /** How far the pool that holds the deal goes: "Only cards up to ...". */
@@ -39,6 +41,7 @@ export function progressionBriefing(input: { progression: Progression; path: Pro
   const { currentQuest, currentNightmare } = progress;
   return {
     progression,
+    nightmare,
     stepName: (nightmare ? nightmareStep : stepOfScenario(path, scenarioId))?.name ?? "",
     nightmareStepName: nightmareStep?.name ?? null,
     through: reachOf(path, progress.poolStep, choicesOf(progression, fanMade)),
