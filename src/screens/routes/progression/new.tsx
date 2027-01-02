@@ -1,6 +1,6 @@
 // The progression setup screen the Progression tile on the Campaigns hub opens (docs/design-system.md, Progression): the two rules, With the Saga Expansions, The Dark of Mirkwood after the Core Set, With the Nightmare decks, Player cards by cycle, the step to start at and Begin.
 // The Start at row opens the list of steps to begin at. Begin makes the progression (src/screens/progression/begin.ts) and replaces this screen with the briefing of its first quest, where the deck is chosen.
-// A window with room (wide.ts) has two columns, the rules and the choices, and the list of steps takes the second. Outside compact the list of steps on its own screen keeps the reading column.
+// A window with room (wide.ts) has two columns, the rules and the choices, and the list of steps takes the second; on a short one Begin stands under the rules. Outside compact the list of steps on its own screen keeps the reading column.
 import { FlashList } from "@shopify/flash-list";
 import { useRouter } from "expo-router";
 import { useMemo, useRef, useState } from "react";
@@ -36,7 +36,7 @@ function Rule({ number, text }: { number: number; text: string }) {
 export default function ProgressionSetup() {
   const router = useRouter();
   const w = useWords();
-  const { size, width, height, s, rail } = useSizeClass();
+  const { size, width, height, s, rail, short } = useSizeClass();
   const [sagas, setSagas] = useState(true);
   const [mirkwoodFirst, setMirkwoodFirst] = useState(false);
   const [nightmare, setNightmare] = useState(false);
@@ -139,22 +139,32 @@ export default function ProgressionSetup() {
           />
         ) : null}
       </View>
-      {failed ? (
-        <BodyText tone="danger" className="mt-3" testID="progression-begin-failed">
-          {w.progBeginFailed}
-        </BodyText>
-      ) : null}
     </>
   );
   const beginButton = <PrimaryButton label={w.progBegin} testID="progression-begin" accessibilityLabel={w.progBeginLabel({ name: w.progTileName })} onPress={onBegin} />;
+  const failure = failed ? (
+    <BodyText tone="danger" className="mt-3" testID="progression-begin-failed">
+      {w.progBeginFailed}
+    </BodyText>
+  ) : null;
 
   if (columns) {
+    // On a short window the choices run past the foot, so Begin stands under the rules, where it shows without a scroll.
+    const begin = (
+      <View className="mt-4" testID="progression-bar">
+        {beginButton}
+        {short ? failure : null}
+      </View>
+    );
     return (
       <Screen scene="calm" testID="progression-setup">
         <NavBar backLabel={w.tabCampaigns} backTestID="progression-setup-back" onBack={back} title={w.progTileName} />
         <ScreenScroll top={14} max="wide">
           <View className="flex-row items-start" style={{ gap: 32 * s }}>
-            <View className="min-w-0 flex-1">{rules}</View>
+            <View className="min-w-0 flex-1">
+              {rules}
+              {short && !picking ? begin : null}
+            </View>
             <View className="min-w-0 flex-1" testID={picking ? "progression-start" : "progression-choices"}>
               {picking ? (
                 <>
@@ -170,9 +180,8 @@ export default function ProgressionSetup() {
               ) : (
                 <>
                   {choices}
-                  <View className="mt-4" testID="progression-bar">
-                    {beginButton}
-                  </View>
+                  {short ? null : failure}
+                  {short ? null : begin}
                 </>
               )}
             </View>
@@ -187,7 +196,10 @@ export default function ProgressionSetup() {
       <NavBar backLabel={w.tabCampaigns} backTestID="progression-setup-back" onBack={back} title={w.progTileName} />
       <ScreenScroll top={14} max="readable">
         {rules}
-        <View className="mt-4">{choices}</View>
+        <View className="mt-4">
+          {choices}
+          {failure}
+        </View>
       </ScreenScroll>
       <ActionBar testID="progression-bar">{beginButton}</ActionBar>
     </Screen>
