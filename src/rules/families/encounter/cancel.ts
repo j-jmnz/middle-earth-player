@@ -1,4 +1,4 @@
-// Rules: rr.cancel, rr.effects, faq.cancel-encounter-card (data/rules/entries.json); ledger line 41010:A:1.
+// Rules: rr.cancel, rr.cost, rr.effects, faq.cancel-encounter-card (data/rules/entries.json); ledger lines 41010:A:1, 141079:A:2.
 //
 // "While The Eaves of Mirkwood is the active location, encounter card effects cannot be canceled." The table holds the flag
 // `encounterUncancelable` while it is: no cancel Response is offered against a When Revealed or Shadow effect (A Test of Will, Hasty Stroke) or the whole revealed card (The Master Ring), while a Response that does not cancel is, and the
@@ -7,7 +7,10 @@ import type { Effect } from "../../../catalog/boundary.ts";
 import { printedOf } from "../../core/printed.ts";
 import type { GameEvent, ScenarioState } from "../../core/state.ts";
 import type { ReduceContext } from "../../interpret/interpret.ts";
-import { flagged } from "../../core/state.ts";
+import { flagged, updateCard } from "../../core/state.ts";
+import { holds } from "../../interpret/conditions.ts";
+import { readyNamedCard } from "../../interpret/restrictions.ts";
+import { effectsOf } from "../../windows/listen.ts";
 import { sharkeyBarred } from "../alep-standalone/sharkey-cancel.ts";
 
 export function encounterUncancelable(state: ScenarioState): boolean {
@@ -25,6 +28,24 @@ export function cancelsReveal(state: ScenarioState, event: GameEvent, effect: Ef
   if (!holdsCancel(effect)) return undefined;
   const subject = event.subject ?? event.cardId;
   return subject && state.cards[subject] ? subject : undefined;
+}
+
+// Whether the price of a cancel makes the When Revealed effects it would cancel uncancelable: Frodo Baggins exhausts The One Ring to cancel (141001:A:1), and while it is exhausted The Ring Draws Them cannot be canceled (141079:A:2),
+// so he can never cancel it ("The One Ring is exhausted when you resolve Frodo's ability", ruling 3.280). Only an Exhaust the effect itself makes is read, not one in its cost: The Master Ring's, the one such cancel, is for no saga game (vom.the-one-ring), where the burden is.
+// An effect that is uncancelable before the price is paid is left to the cancel itself.
+export function forbiddenByPrice(state: ScenarioState, event: GameEvent, effect: Effect, seat: number, ctx: ReduceContext): boolean {
+  const revealed = cancelsReveal(state, event, effect);
+  if (!revealed) return false;
+  const barring = effectsOf(ctx, state.cards[revealed]?.code ?? "").flatMap((record) => (record.timing === "whenRevealed" && record.uncancelable ? [record.uncancelable] : []));
+  if (barring.length === 0) return false;
+  let paid = state;
+  for (const instruction of effect.instructions) {
+    if (instruction.verb !== "Exhaust" || (instruction.target?.kind !== "byCode" && instruction.target?.kind !== "byName")) continue;
+    const spent = readyNamedCard(paid, ctx, instruction.target, null, seat);
+    if (spent) paid = updateCard(paid, spent.id, { exhausted: true });
+  }
+  const scope = { actor: event.seat ?? state.firstPlayer, sourceId: revealed, returned: 0 };
+  return paid !== state && barring.some((condition) => !holds(state, condition, scope, ctx) && holds(paid, condition, scope, ctx));
 }
 
 // Whether an offer in this window is barred: a Response that cancels the effect of an encounter card about to resolve (CancelEffect) is not

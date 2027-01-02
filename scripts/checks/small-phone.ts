@@ -22,6 +22,29 @@ const READERS = Math.max(2, availableParallelism());
 
 const PORTRAITS: readonly Size[] = [{ width: 320, height: 568 }, { width: 360, height: 640 }, { width: 375, height: 667 }];
 
+type Page = Awaited<ReturnType<App["open"]>>;
+
+// A new progression that begins at the Core Set Nightmare Decks, and its Release order: three open quests under one primary, the tallest current step.
+async function nightmareStep(page: Page): Promise<void> {
+  const click = (id: string) => page.locator(`[data-testid="${id}"]:visible`).first().click();
+  await click("progression-nightmare");
+  await click("progression-played-some");
+  const start = '[data-testid="progression-start-nightmare-core-set"]';
+  // The list of steps is virtual: a row is drawn once it is scrolled to.
+  for (let turns = 0; turns < 60 && !(await page.locator(start).count()); turns += 1) {
+    await page.mouse.move(page.viewportSize()!.width * 0.75, page.viewportSize()!.height * 0.75);
+    await page.mouse.wheel(0, 300);
+    await page.waitForTimeout(150);
+  }
+  await click("progression-start-nightmare-core-set");
+  await click("progression-begin");
+  // The briefing of the first quest, whose Back is the Release order.
+  await page.waitForSelector('[data-testid="deal"]');
+  await click("briefing-back");
+  await page.waitForSelector('[data-testid="progression-play"]');
+  await page.waitForTimeout(900);
+}
+
 type Screen = {
   name: string;
   route: string;
@@ -29,6 +52,8 @@ type Screen = {
   ready: string;
   /** Taps that open the state to read, as Playwright selectors. */
   tap?: readonly string[];
+  /** What opens a state a tap alone cannot reach, before `tap`. */
+  prepare?: (page: Page) => Promise<void>;
   /** The testID of the button that must be whole in the first window. */
   primary?: string;
   /** A list: the selector of its items, the first of which must start in the top 40% of the window. */
@@ -74,6 +99,8 @@ const ALL: readonly Screen[] = [
   { name: "Standalone briefing", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", primary: "seat-fold-0", sideways: "difficulty-normal" },
   { name: "Briefing, a long name", route: "/standalone/briefing/mustering-of-the-rohirrim", ready: "deal", primary: "seat-fold-0" },
   { name: "Briefing, the decks open", route: "/standalone/briefing/passage-through-mirkwood", ready: "deal", tap: ['[data-testid="seat-fold-0"]:visible'], primary: "deal" },
+  // It makes a progression, which the hub then shows: after the screens that read the hub.
+  { name: "Release order, a Nightmare step", route: "/progression/new", ready: "progression-setup", prepare: nightmareStep, primary: "progression-play", sideways: "progression-play" },
   { name: "Quest stage", route: "/table/save-e2e-duo", ready: "quest-advance", landscape: true },
   { name: "Table", route: "/table/save-e2e-duo", ready: "quest-advance", tap: ['[data-testid="quest-advance"] >> text="Continue"'], primary: "table-menu", landscape: true },
   { name: "Table menu", route: "/table/save-e2e-duo", ready: "quest-advance", tap: ['[data-testid="quest-advance"] >> text="Continue"', '[data-testid="table-menu"]:visible'], primary: "table-back", landscape: true },
@@ -81,11 +108,11 @@ const ALL: readonly Screen[] = [
 const only = process.argv.includes("--only") ? (process.argv[process.argv.indexOf("--only") + 1] ?? "") : "";
 const SCREENS = ALL.filter((screen) => screen.name.includes(only));
 // The screens whose words are longest in German, the longest of the menu languages (docs/design-system.md, Type).
-const GERMAN = new Set(["Language", "Language, the list open", "Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu"]);
+const GERMAN = new Set(["Language", "Language, the list open", "Campaigns", "Card", "Adding cards", "Scenarios", "Decks", "Cards filter", "Campaign path", "Briefing", "Standalone briefing", "News", "The hubs' menu", "Release order, a Nightmare step"]);
 
 // The screens also read with the phone on its side, which Settings' Screen orientation allows. The dock is a rail there, and half the height goes to the head,
 // so a list's first item has no line to keep; the main button counts where it is on the first screen, and a briefing shows its first choice.
-const SIDEWAYS = new Set(["Campaigns", "Campaigns, two seats", "Scenarios", "Decks", "Cards", "Cards filter", "News", "Briefing", "Standalone briefing"]);
+const SIDEWAYS = new Set(["Campaigns", "Campaigns, two seats", "Scenarios", "Decks", "Cards", "Cards filter", "News", "Briefing", "Standalone briefing", "Release order, a Nightmare step"]);
 
 function onItsSide({ first: _, primary, sideways, seed = "lost", ...screen }: Screen): Screen {
   const shown = sideways ?? (/^Campaigns|filter$/.test(screen.name) ? primary : undefined);
@@ -104,6 +131,7 @@ async function readScreen(app: App, screen: Screen, size: Size, language: string
 async function faultsOn(app: App, screen: Screen): Promise<string[]> {
   if (screen.seed) await app.seed(screen.seed);
   const page = await app.open(screen.route, { wait: screen.ready, settle: 900 });
+  await screen.prepare?.(page);
   if (screen.tap) {
     for (const tap of screen.tap) await page.locator(tap).first().click();
     await page.waitForSelector(`[data-testid="${screen.primary ?? screen.ready}"]`);

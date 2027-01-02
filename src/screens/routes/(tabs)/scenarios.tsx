@@ -106,7 +106,7 @@ export default function Scenarios() {
   const progressionOf = (game: ListedStandalone) => {
     const tag = game.loadout?.progression;
     const progression = tag ? progressions.find((item) => item.id === tag.id) : undefined;
-    return progression ? { name: progression.name, heading: headingOf(progression, game.scenarioId, w) } : null;
+    return progression ? { name: progression.name, heading: headingOf(progression, game.scenarioId, game.loadout?.difficulty ?? "Normal", w) } : null;
   };
   const spoken = (game: ListedStandalone) => {
     const base = w.scnSpoken({ name: scenarioName(game.scenarioId), caption: gameCaption(game, w) });

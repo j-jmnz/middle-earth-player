@@ -4,6 +4,7 @@ import { isOpenStatus, standaloneStatus, unsettledOutcome, type ListedStandalone
 import { BOXES, boxOf, publisherOfCampaign, scenarioName, scenarioOf } from "../data/campaign-data";
 import type { Journey } from "../progression/hub";
 import { journeySpoken } from "../progression/journeys";
+import { questName } from "../progression/step-words";
 import type { LibrarySave } from "./read";
 import { heroesWords, playthroughWords, runDate, runDetail, runLabel } from "./words";
 import { describe, nextSummary, partySeats } from "./save-line";
@@ -125,7 +126,7 @@ export function progressionDescribed({ progression, standing }: Pick<Journey, "p
 export function progressionWords(journey: Journey, archived: boolean, nameOf: NameOf, w: Words = wordsNow()): CardWords {
   const { progression, standing, games, heroes } = journey;
   const progress = [games.last ? seatLabel(games.last.seats, w) : null, standing ? w.progStepsWon({ done: standing.done, total: standing.total }) : null].filter((part) => part != null).join(" · ");
-  const next = standing ? w.nextSummaryLine({ word: w.nextWordNext, name: scenarioName(standing.scenarioId) }) : w.progDone;
+  const next = standing ? w.nextSummaryLine({ word: w.nextWordNext, name: questName(standing.scenarioId, standing.nightmare, w) }) : w.progDone;
   return {
     title: progression.name,
     lines: [...line(progress || null, "muted"), ...line(heroesWords(heroes, nameOf), "muted"), ...line(next, nextTone(archived))],

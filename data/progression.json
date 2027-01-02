@@ -1696,6 +1696,392 @@
         "pack": "TMoG2",
         "reason": "The pack prints no deck-legal card: it gives a step no player card."
       }
+    ],
+    "nightmare": [
+      {
+        "id": "nightmare-core-set",
+        "name": "Core Set Nightmare Decks",
+        "product": "Core Set Nightmare Decks",
+        "released": "2013-08-01",
+        "campaign": "mirkwood-paths",
+        "scenarios": [
+          "passage-through-mirkwood",
+          "journey-along-the-anduin",
+          "escape-from-dol-guldur"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-shadows-of-mirkwood-1",
+        "name": "Shadows of Mirkwood Nightmare Decks 1 to 3",
+        "product": "Shadows of Mirkwood Nightmare Decks 1 to 3",
+        "released": "2013-12-30",
+        "campaign": "shadows-of-mirkwood",
+        "scenarios": [
+          "the-hunt-for-gollum",
+          "conflict-at-the-carrock",
+          "a-journey-to-rhosgobel"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-shadows-of-mirkwood-2",
+        "name": "Shadows of Mirkwood Nightmare Decks 4 to 6",
+        "product": "Shadows of Mirkwood Nightmare Decks 4 to 6",
+        "released": "2014-04-16",
+        "campaign": "shadows-of-mirkwood",
+        "scenarios": [
+          "the-hills-of-emyn-muil",
+          "the-dead-marshes",
+          "return-to-mirkwood"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-khazad-dum",
+        "name": "Khazad-dûm Nightmare Decks",
+        "product": "Khazad-dûm Nightmare Decks",
+        "released": "2014-06-02",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "into-the-pit",
+          "the-seventh-level",
+          "flight-from-moria"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-over-hill-and-under-hill",
+        "name": "The Hobbit: Over Hill and Under Hill Nightmare Decks",
+        "product": "The Hobbit: Over Hill and Under Hill Nightmare Decks",
+        "released": "2014-07-22",
+        "campaign": "the-hobbit",
+        "scenarios": [
+          "we-must-away-ere-break-of-day",
+          "over-the-misty-mountains-grim",
+          "dungeons-deep-and-caverns-dim"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": true,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-dwarrowdelf-1",
+        "name": "Dwarrowdelf Nightmare Decks 1 to 3",
+        "product": "Dwarrowdelf Nightmare Decks 1 to 3",
+        "released": "2014-08-27",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "the-redhorn-gate",
+          "road-to-rivendell",
+          "the-watcher-in-the-water"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-dwarrowdelf-2",
+        "name": "Dwarrowdelf Nightmare Decks 4 to 6",
+        "product": "Dwarrowdelf Nightmare Decks 4 to 6",
+        "released": "2014-09-18",
+        "campaign": "dwarrowdelf",
+        "scenarios": [
+          "the-long-dark",
+          "foundations-of-stone",
+          "shadow-and-flame"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-heirs-of-numenor",
+        "name": "Heirs of Númenor Nightmare Decks",
+        "product": "Heirs of Númenor Nightmare Decks",
+        "released": "2014-10-31",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "peril-in-pelargir",
+          "into-ithilien",
+          "the-siege-of-cair-andros"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-on-the-doorstep",
+        "name": "The Hobbit: On the Doorstep Nightmare Decks",
+        "product": "The Hobbit: On the Doorstep Nightmare Decks",
+        "released": "2014-12-18",
+        "campaign": "the-hobbit",
+        "scenarios": [
+          "flies-and-spiders",
+          "the-lonely-mountain",
+          "the-battle-of-five-armies"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": true,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-against-the-shadow-1",
+        "name": "Against the Shadow Nightmare Decks 1 to 3",
+        "product": "Against the Shadow Nightmare Decks 1 to 3",
+        "released": "2015-02-12",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "the-stewards-fear",
+          "the-druadan-forest",
+          "encounter-at-amon-din"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-against-the-shadow-2",
+        "name": "Against the Shadow Nightmare Decks 4 to 6",
+        "product": "Against the Shadow Nightmare Decks 4 to 6",
+        "released": "2015-03-19",
+        "campaign": "against-the-shadow",
+        "scenarios": [
+          "assault-on-osgiliath",
+          "the-blood-of-gondor",
+          "the-morgul-vale"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-the-black-riders",
+        "name": "The Black Riders Nightmare Decks",
+        "product": "The Black Riders Nightmare Decks",
+        "released": "2015-04-10",
+        "campaign": "fellowship-of-the-ring",
+        "scenarios": [
+          "a-shadow-of-the-past",
+          "a-knife-in-the-dark",
+          "flight-to-the-ford"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": true,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-the-voice-of-isengard",
+        "name": "The Voice of Isengard Nightmare Decks",
+        "product": "The Voice of Isengard Nightmare Decks",
+        "released": "2015-07-17",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "the-fords-of-isen",
+          "to-catch-an-orc",
+          "into-fangorn"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-the-ring-maker-1",
+        "name": "The Ring-maker Nightmare Decks 1 to 3",
+        "product": "The Ring-maker Nightmare Decks 1 to 3",
+        "released": "2015-10-29",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "the-dunland-trap",
+          "the-three-trials",
+          "trouble-in-tharbad"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-the-ring-maker-2",
+        "name": "The Ring-maker Nightmare Decks 4 to 6",
+        "product": "The Ring-maker Nightmare Decks 4 to 6",
+        "released": "2016-03-03",
+        "campaign": "the-ring-maker",
+        "scenarios": [
+          "the-nin-in-eilph",
+          "celebrimbors-secret",
+          "the-antlered-crown"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-the-road-darkens",
+        "name": "The Road Darkens Nightmare Decks",
+        "product": "The Road Darkens Nightmare Decks",
+        "released": "2016-03-03",
+        "campaign": "fellowship-of-the-ring",
+        "scenarios": [
+          "the-ring-goes-south",
+          "journey-in-the-dark",
+          "breaking-of-the-fellowship"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": true,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-the-lost-realm",
+        "name": "The Lost Realm Nightmare Decks",
+        "product": "The Lost Realm Nightmare Decks",
+        "released": "2016-06-09",
+        "campaign": "angmar-awakened",
+        "scenarios": [
+          "intruders-in-chetwood",
+          "the-weather-hills",
+          "deadmens-dike"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-the-treason-of-saruman",
+        "name": "The Treason of Saruman Nightmare Decks",
+        "product": "The Treason of Saruman Nightmare Decks",
+        "released": "2016-07-07",
+        "campaign": "the-two-towers",
+        "scenarios": [
+          "the-uruk-hai",
+          "helms-deep",
+          "the-road-to-isengard"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": true,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-angmar-awakened-1",
+        "name": "Angmar Awakened Nightmare Decks 1 to 3",
+        "product": "Angmar Awakened Nightmare Decks 1 to 3",
+        "released": "2016-08-12",
+        "campaign": "angmar-awakened",
+        "scenarios": [
+          "the-wastes-of-eriador",
+          "escape-from-mount-gram",
+          "across-the-ettenmoors"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-angmar-awakened-2",
+        "name": "Angmar Awakened Nightmare Decks 4 to 6",
+        "product": "Angmar Awakened Nightmare Decks 4 to 6",
+        "released": "2017-01-12",
+        "campaign": "angmar-awakened",
+        "scenarios": [
+          "the-treachery-of-rhudaur",
+          "the-battle-of-carn-dum",
+          "the-dread-realm"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-the-land-of-shadow",
+        "name": "The Land of Shadow Nightmare Decks",
+        "product": "The Land of Shadow Nightmare Decks",
+        "released": "2017-04-27",
+        "campaign": "the-two-towers",
+        "scenarios": [
+          "the-passage-of-the-marshes",
+          "journey-to-the-cross-roads",
+          "shelobs-lair"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": true,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-the-grey-havens",
+        "name": "The Grey Havens Nightmare Decks",
+        "product": "The Grey Havens Nightmare Decks",
+        "released": "2017-06-22",
+        "campaign": "dream-chaser",
+        "scenarios": [
+          "voyage-across-belegaer",
+          "the-fate-of-numenor",
+          "raid-on-the-grey-havens"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-dream-chaser-1",
+        "name": "Dream-chaser Nightmare Decks 1 to 3",
+        "product": "Dream-chaser Nightmare Decks 1 to 3",
+        "released": "2017-09-14",
+        "campaign": "dream-chaser",
+        "scenarios": [
+          "flight-of-the-stormcaller",
+          "the-thing-in-the-depths",
+          "temple-of-the-deceived"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      },
+      {
+        "id": "nightmare-dream-chaser-2",
+        "name": "Dream-chaser Nightmare Decks 4 to 6",
+        "product": "Dream-chaser Nightmare Decks 4 to 6",
+        "released": "2018-05-03",
+        "campaign": "dream-chaser",
+        "scenarios": [
+          "the-drowned-ruins",
+          "a-storm-on-cobas-haven",
+          "the-city-of-corsairs"
+        ],
+        "packs": [],
+        "optional": true,
+        "saga": false,
+        "nightmare": true
+      }
     ]
   }
 ]

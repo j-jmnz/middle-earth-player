@@ -113,6 +113,11 @@ function playerObjective(state: ScenarioState, sourceId: string, ctx: ReduceCont
   return source != null && inPlayerArea(source) && printedOf(ctx.cards, source.code).type === "objective";
 }
 
+/** The X a Response reads from the event it answers, as applyResponse gives it to the effect (windows/responses.ts): the event's amount, but for damage about to be dealt, whose X the effect chooses. */
+export function eventX(event: GameEvent | undefined): { x?: number } {
+  return event && event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {};
+}
+
 /** Why a Trigger of a player card's Action or Response cannot change the game state, or null. `event` is the one a Response answers. */
 export function noChangeReason(state: ScenarioState, effect: Effect, sourceId: string, seat: number, ctx: ReduceContext, event?: GameEvent): string | null {
   if (effect.timing !== "action" && effect.timing !== "response") return null;
@@ -123,7 +128,7 @@ export function noChangeReason(state: ScenarioState, effect: Effect, sourceId: s
   const source = state.cards[sourceId];
   if (!first || !source || ("when" in first && first.when != null)) return null;
   const about = event ? aboutCard(event) : undefined;
-  const scope: AmountScope = { actor: seat, sourceId, subject: about ?? null, other: event?.other ?? null, ...(event?.participants ? { participants: event.participants } : {}) };
+  const scope: AmountScope = { actor: seat, sourceId, subject: about ?? null, other: event?.other ?? null, ...(event?.participants ? { participants: event.participants } : {}), ...eventX(event) };
   // A spend from a locked host (Livery of the Tower) cannot pay: the effect is not offered (families/pelargir/spending.ts).
   if (spendsLockedHost(state, steps, hostOf(state, sourceId))) return NO_TARGET;
   if (first.verb !== "Pick") return allIdle(state, steps, sourceId, seat, ctx, scope, { eventSeat: event?.seat ?? undefined }) ? IDLE : null;

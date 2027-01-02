@@ -14,9 +14,9 @@ import { useDatabases } from "../data/databases";
 import { PrimaryButton, TextButton } from "../kit/chrome";
 import type { Journey } from "./hub";
 import { journeyLine, journeySpoken } from "./journeys";
-import { scenarioName } from "./names";
 import { playParams } from "./play-link";
 import { putAwayProgression } from "./put-away";
+import { questName } from "./step-words";
 import { TILE_PICTURE } from "./tile-picture";
 
 export function ProgressionStop({ id, name, quest, kindNamed, onResume, onReleaseOrder }: { id: string; name: string; quest: string; kindNamed: boolean; onResume: () => void; onReleaseOrder: () => void }) {
@@ -51,8 +51,8 @@ export function useProgressionWays(): { openReleaseOrder: (id: string) => void; 
         router.push({ pathname: "/standalone/table/[gameId]", params: { gameId: open.id } });
         return;
       }
-      const scenarioId = journey.standing?.scenarioId;
-      if (scenarioId) router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, journey.progression, scenarioId) });
+      const { standing } = journey;
+      if (standing) router.push({ pathname: "/standalone/briefing/[scenarioId]", params: playParams(user, journey.progression, standing.scenarioId, { nightmare: standing.nightmare }) });
     },
   };
 }
@@ -68,7 +68,7 @@ export function ProgressionRunRow({ journey, kinds, heroes, menu, onReleaseOrder
       testID={`progression-${progression.id}`}
       title={progression.name}
       {...(kinds ? { overline: w.progKindProgression } : {})}
-      line={journeyLine(standing, scenarioName(standing.scenarioId), journey.games.last?.seats ?? null, w)}
+      line={journeyLine(standing, questName(standing.scenarioId, standing.nightmare, w), journey.games.last?.seats ?? null, w)}
       heroes={heroes}
       accessibilityLabel={kinds ? `${w.progKindProgression}, ${spoken}` : spoken}
       accessibilityHint={w.progOpensHint}

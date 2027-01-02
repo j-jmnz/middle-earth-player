@@ -22,6 +22,12 @@ describe("the saved row", () => {
     expect(read[0]?.name).toBe("Progression");
   });
 
+  it("keeps a path id it does not know", () => {
+    const row = progressionsRow(addProgression([], { id: "a", path: { ...PATH, id: "a-later-path" }, sagas: false, deckList: "l" }));
+    expect(parseProgressions(row)[0]?.path).toBe("a-later-path");
+    expect(progressionsRow(parseProgressions(row))).toEqual(row);
+  });
+
   it("reads a row saved before the choice of how the cards open as pack by pack", () => {
     const { cards, ...old } = progression({ id: "old" });
     expect(cards).toBe("pack");

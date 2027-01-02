@@ -1,8 +1,9 @@
 // The judge reads run rows only (docs/brief.md, Progression): each moment below is a list of runs, never a game.
 import { describe, expect, it } from "vitest";
 
-import { alsoWonIn, dealOf, difficultiesOf, judgedRun, progressOf, runCounts, summaryOf } from "./judge.ts";
-import { CYCLES, PATH, progression, run } from "./test-kit.ts";
+import { progressionPath } from "./paths.ts";
+import { alsoWonIn, dealOf, difficultiesOf, judgedRun, progressOf, questOf, runCounts, stepOfWin, summaryOf } from "./judge.ts";
+import { NIGHTMARES, CYCLES, PATH, progression, run } from "./test-kit.ts";
 
 const quest = (progress: ReturnType<typeof progressOf>, id: string) => progress.steps.flatMap((step) => step.quests).find((one) => one.scenarioId === id);
 const state = (progress: ReturnType<typeof progressOf>, id: string) => progress.steps.find((step) => step.step.id === id)?.state;
@@ -183,7 +184,21 @@ describe("the judge of a progression", () => {
     expect(done.current).toBeNull();
     expect(done.currentQuest).toBeNull();
     expect(done.poolStep).toBe("c");
-    expect(summaryOf(done)).toEqual({ step: null, scenarioId: null, done: 4, total: 4 });
+    expect(summaryOf(done)).toEqual({ step: null, scenarioId: null, nightmare: false, done: 4, total: 4 });
+  });
+
+  it("holds The Hunt for Gollum until The Dark of Mirkwood is won or skipped", () => {
+    const path = progressionPath("original-mirkwood");
+    const mine = (skipped: string[] = []) => progression({ path: path.id, start: "core-set", skipped });
+    const won = (scenarioId: string, step: string) => run(scenarioId, { tag: { id: "p1", step }, packs: [["Core"]] });
+    const core = ["passage-through-mirkwood", "journey-along-the-anduin", "escape-from-dol-guldur"].map((id) => won(id, "core-set"));
+    const held = progressOf(mine(), path, core);
+    expect(held.current).toBe("the-dark-of-mirkwood");
+    expect(state(held, "the-hunt-for-gollum")).toBe("locked");
+    expect(progressOf(mine(["the-dark-of-mirkwood"]), path, core).current).toBe("the-hunt-for-gollum");
+    const done = progressOf(mine(), path, [...core, won("the-oath", "the-dark-of-mirkwood"), won("the-caves-of-nibin-dum", "the-dark-of-mirkwood")]);
+    expect(done.current).toBe("the-hunt-for-gollum");
+    expect(state(done, "the-dark-of-mirkwood")).toBe("won");
   });
 
   it("summarises the journey: the current step and quest, and the steps done against all", () => {
@@ -259,5 +274,94 @@ describe("the judge of a progression", () => {
     it("leaves a path with every quest dealt as it was", () => {
       expect(progressOf(progression(), PATH, [run("a1")], false, () => true)).toEqual(progressOf(progression(), PATH, [run("a1")]));
     });
+  });
+});
+
+describe("a progression with Nightmare steps", () => {
+  const p = (extra: Parameters<typeof progression>[0] = {}) => progression({ path: "nightmares", ...extra });
+  const judge = (wins: ReturnType<typeof run>[], extra: Parameters<typeof progression>[0] = {}) => progressOf(p(extra), NIGHTMARES, wins);
+  /** A win at Nightmare of a quest, dealt at the step the progression stood at. */
+  const nightmare = (id: string, at = "n") => run(id, { difficulty: "Nightmare", tag: { id: "p1", step: at } });
+  const toN = ["a1", "a2", "a3", "b1"].map((id) => run(id));
+  const states = (progress: ReturnType<typeof progressOf>) => progress.steps.map((one) => one.state);
+  const quests = (progress: ReturnType<typeof progressOf>, id: string) => progress.steps.find((one) => one.step.id === id)?.quests.map((one) => [one.won, one.locked]);
+
+  it("counts a Nightmare win for the Nightmare step and not for the quest's own step", () => {
+    expect(stepOfWin(NIGHTMARES.steps, "a1", "Nightmare")?.id).toBe("n");
+    expect(stepOfWin(NIGHTMARES.steps, "a1", "Easy")?.id).toBe("a");
+    expect(stepOfWin(PATH.steps, "a1", "Nightmare")).toBeUndefined();
+    const early = judge([nightmare("a1", "a")]);
+    expect(questOf(early, "a1", false)?.won).toBe(false);
+    expect(early.currentQuest).toBe("a1");
+    const done = judge([...toN, nightmare("a1")]);
+    expect(questOf(done, "a1", true)?.win).toEqual({ difficulty: "Nightmare", seats: 1 });
+    expect(questOf(done, "a1", false)?.win).toEqual({ difficulty: "Normal", seats: 1 });
+    // And a Normal win of the quest says nothing of its Nightmare quest.
+    expect(questOf(judge(toN), "a1", true)?.won).toBe(false);
+  });
+
+  it("counts no Nightmare win on a path with no Nightmare step", () => {
+    const won = run("a1", { difficulty: "Nightmare" });
+    expect(runCounts(won, progression(), PATH)).toBe(false);
+    expect(progressOf(progression(), PATH, [won]).currentQuest).toBe("a1");
+  });
+
+  it("opens the quests of a Nightmare step together and holds the next step until all are won or it is skipped", () => {
+    const at = judge(toN);
+    expect(at).toMatchObject({ current: "n", currentQuest: "a1", currentNightmare: true });
+    expect(quests(at, "n")).toEqual([[false, false], [false, false], [false, false]]);
+    const last = judge([...toN, nightmare("a3")]);
+    expect(quests(last, "n")).toEqual([[false, false], [false, false], [true, false]]);
+    expect(states(last)).toEqual(["won", "won", "open", "locked"]);
+    expect(states(judge([...toN, nightmare("a3"), nightmare("a1"), nightmare("a2")]))).toEqual(["won", "won", "won", "open"]);
+    expect(states(judge(toN, { skipped: ["n"] }))).toEqual(["won", "won", "skipped", "open"]);
+    // Held by an earlier step, its quests are locked like any other.
+    expect(quests(judge([]), "n")).toEqual([[false, true], [false, true], [false, true]]);
+  });
+
+  it("counts a Nightmare win from before the step once the player reaches it", () => {
+    const early = [run("a1"), nightmare("a1", "a")];
+    expect(questOf(judge(early), "a1", true)?.won).toBe(false);
+    const reached = judge([...early, ...toN]);
+    expect(questOf(reached, "a1", true)?.won).toBe(true);
+    expect(reached.currentQuest).toBe("a2");
+  });
+
+  it("offers only Nightmare at a Nightmare step the progression began at", () => {
+    const at = judge([], { start: "n" });
+    expect(at).toMatchObject({ current: "n", currentNightmare: true, poolStep: "n" });
+    expect(difficultiesOf(at, "a1")).toEqual(["Nightmare"]);
+    expect(dealOf(p({ start: "n" }), NIGHTMARES, at, "a1")?.tag).toEqual({ id: "p1", step: "n" });
+    // A win there is no win of the Core step, which stays before the start.
+    const won = judge([nightmare("a1")], { start: "n" });
+    expect(states(won).slice(0, 2)).toEqual(["skipped", "skipped"]);
+    expect(difficultiesOf(won, "a1")).toEqual(["Nightmare"]);
+  });
+
+  it("offers Easy and Normal from the quest's own step, and Nightmare once it is won", () => {
+    expect(difficultiesOf(judge([]), "a1")).toEqual(["Easy", "Normal"]);
+    expect(difficultiesOf(judge([run("a1")]), "a1")).toEqual(["Easy", "Normal", "Nightmare"]);
+    expect(difficultiesOf(judge(toN), "a2")).toEqual(["Easy", "Normal", "Nightmare"]);
+    expect(difficultiesOf(judge([]), "c1")).toEqual([]);
+  });
+
+  it("holds no quest of a Nightmare step whose deck the app does not deal", () => {
+    const dealt = progressOf(p(), NIGHTMARES, toN, false, (id, isNightmare) => !(isNightmare && id === "a1"));
+    expect(dealt.currentQuest).toBe("a2");
+    expect(questOf(dealt, "a1", true)?.coming).toBe(true);
+    expect(questOf(dealt, "a1", false)?.coming).toBe(false);
+  });
+
+  it("leaves a finished original progression finished", () => {
+    const wins = ["a1", "a2", "a3", "b1", "o1", "c1"].map((id) => run(id));
+    const more = [...wins, run("a1", { difficulty: "Nightmare" })];
+    expect(progressOf(progression(), PATH, more)).toEqual(progressOf(progression(), PATH, wins));
+    expect(progressOf(progression(), PATH, more).current).toBeNull();
+  });
+
+  it("reads only the Nightmare wins elsewhere for a Nightmare quest", () => {
+    const runs = [run("a1", { tag: null }), run("a1", { tag: null, difficulty: "Nightmare", kind: "campaign", campaignId: "camp" })];
+    expect(alsoWonIn(runs, "a1", "p1", true)).toEqual([{ kind: "campaign", campaignId: "camp" }]);
+    expect(alsoWonIn(runs, "a1", "p1")).toHaveLength(2);
   });
 });

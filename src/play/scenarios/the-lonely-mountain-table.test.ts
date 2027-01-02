@@ -70,7 +70,7 @@ describe("the action window of a burgle attempt (132043:A:2)", () => {
     const sheetNames: SheetNames = { card: (id) => made.ctx.cards.get(window.state.cards[id]?.code ?? "")?.name ?? id, line: () => null };
     const sheet = sheetFor(window.state, made.ctx, legalIntents(window.state, made.ctx), sheetNames);
     expect(sheet).toMatchObject({ kind: "trigger", step: "Burgle attempt", title: "A Bare Patch" });
-    expect(sheet?.kind === "trigger" ? sheet.note : "").toBe("Burgle attempt, step 2: the first player's deck is shuffled and Snowbourn Scout (a leadership ally, cost 1) is revealed; it stays on the deck. Great Hall asks for 3 cards from the first player's hand that match its card type. The Lonely Mountain: Action, spend 2 Baggins resources to take the revealed card into hand and reveal the next card.");
+    expect(sheet?.kind === "trigger" ? sheet.note : "").toBe("Burgle attempt, step 2: the first player's deck is shuffled and Snowbourn Scout (a leadership ally, cost 1) is revealed; it stays on the deck. Great Hall asks for 3 cards from the first player's hand that match its card type. The Lonely Mountain: Action, spend 2 Baggins resources to take the revealed card into hand and reveal the next card. Tap a glowing card to use it.");
     // Read opens the revealed card, which the discards must match.
     const burgle = window.state.stack.find((entry) => entry.data.kind === "burgle");
     expect(sheet?.kind === "trigger" ? sheet.sourceId : null).toBe((burgle?.data.kind === "burgle" ? burgle.data.revealedId : null) ?? "none");

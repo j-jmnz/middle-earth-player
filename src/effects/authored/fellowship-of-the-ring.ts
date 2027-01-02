@@ -36,7 +36,8 @@ export const AUTHORED_EFFECTS: readonly Effect[] = [
   {"id":"141077:whenRevealed:1","cardCode":"141077","lines":["141077:A:1"],"timing":"whenRevealed","instructions":[{"verb":"TakeControl","who":"firstPlayer"}]},
   {"id":"141077:forced:1","cardCode":"141077","lines":["141077:A:2"],"timing":"forced","trigger":"endOfRound","cancel":{"cost":1,"sphere":"fellowship"},"instructions":[{"verb":"Discard","target":{"kind":"self"}}]},
   // 141079 The Ring Draws Them
-  {"id":"141079:whenRevealed:1","cardCode":"141079","lines":["141079:A:2"],"timing":"whenRevealed","uncancelable":{"kind":"exhausted","code":"141085","is":true},"instructions":[{"verb":"Delay","until":"endOfPhase","uncancelable":{"kind":"exhausted","code":"141085","is":true},"instructions":[{"verb":"EngageAll","who":"firstPlayer"}]}]},
+  // The burden goes on to later saga boxes, and each deals its own copy of The One Ring: it is found by its name. Frodo Baggins exhausts the Ring to cancel, so he can never cancel this one (ruling 3.280; families/encounter/cancel.ts, forbiddenByPrice).
+  {"id":"141079:whenRevealed:1","cardCode":"141079","lines":["141079:A:2"],"timing":"whenRevealed","uncancelable":{"kind":"exhaustedNamed","name":"The One Ring","is":true},"instructions":[{"verb":"Delay","until":"endOfPhase","uncancelable":{"kind":"exhaustedNamed","name":"The One Ring","is":true},"instructions":[{"verb":"EngageAll","who":"firstPlayer"}]}]},
 
   // A Knife in the Dark (scenario 2). An "out of play" Ringwraith is a copy set aside (stage 1's Setup), in the encounter discard
   // pile or victory display, or under Weather Hills (outOfPlay condition, rr.in-play-and-out-of-play).

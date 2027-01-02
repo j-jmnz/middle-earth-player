@@ -3,7 +3,7 @@ import { costOfKind } from "../../catalog/costs.ts";
 
 import { holds } from "../interpret/conditions.ts";
 import { triggerHears } from "../families/play/hooks.ts";
-import { alreadyCanceled, cancelBarred } from "../families/encounter/cancel.ts";
+import { alreadyCanceled, cancelBarred, forbiddenByPrice } from "../families/encounter/cancel.ts";
 import { traitUncancelable } from "../families/nightmare/uncancelable.ts";
 import { whenRevealedUncancelable } from "../families/wilderland/heath.ts";
 import { cancelNotAllowed } from "../families/nightmare/index.ts";
@@ -18,6 +18,7 @@ import type { ReduceContext } from "../interpret/interpret.ts";
 import type { GameEvent, ResponseOffer, ScenarioState } from "../core/state.ts";
 import { inPlay, livingSeats, perilLock } from "../core/state.ts";
 import { hostLostToCost, payUsage, offerable, usable, usageReason } from "../player/usage.ts";
+import { eventX } from "../player/potential.ts";
 import { patchTop, popFrame, pushFrame, topFrame } from "./windows.ts";
 import { queueEvent } from "./queue.ts";
 import { announceAbility, announcePlayerAbility } from "../families/deck/pressure.ts";
@@ -87,7 +88,7 @@ function responseScope(state: ScenarioState, event: GameEvent, effect: Effect, a
     ...(event.notTop ? { notTop: true } : {}),
     ...(event.fromStaging ? { fromStaging: true } : {}),
     ...(event.other ? { other: event.other } : {}),
-    ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
+    ...eventX(event),
     ...(damaged ? { dealt: event.amount ?? 0 } : {}),
   };
 }
@@ -171,7 +172,7 @@ export function offerResponses(state: ScenarioState, event: GameEvent, ctx: Redu
 // An offer whose effect cancels an encounter card's effect while The Eaves of Mirkwood bars it (families/encounter/cancel.ts).
 function barred(state: ScenarioState, offer: ResponseOffer, ctx: ReduceContext): boolean {
   const effect = effectById(ctx, offer.effectId);
-  return effect != null && offer.event != null && (cancelBarred(state, offer.event, effect, ctx) || cancelNotAllowed(state, offer, effect, ctx) || whenRevealedUncancelable(state, offer.event, effect, ctx) || traitUncancelable(state, offer.event, effect, ctx));
+  return effect != null && offer.event != null && (cancelBarred(state, offer.event, effect, ctx) || forbiddenByPrice(state, offer.event, effect, offer.seat, ctx) || cancelNotAllowed(state, offer, effect, ctx) || whenRevealedUncancelable(state, offer.event, effect, ctx) || traitUncancelable(state, offer.event, effect, ctx));
 }
 
 // The offers a seat can use now: those whose cost it can pay at this point of the window.
@@ -253,7 +254,7 @@ export function applyResponse(state: ScenarioState, intent: TriggerIntent, ctx: 
       // A Response to damage just dealt resolves before the damaged card can be destroyed (rr.cancel).
       ...(event.trigger === "damageDealt" && event.cardId ? { dealt: event.amount ?? 0, hold: event.cardId } : {}),
       // Any other event's amount is the effect's X (the attachments an explored location had, 19026:A:2).
-      ...(event.trigger !== "damageDealt" && event.amount != null ? { x: event.amount } : {}),
+      ...eventX(event),
       ...(event.subjectThreat != null ? { subjectThreat: event.subjectThreat } : {}),
       ...subjectLeftPlayOf(state, event, effect, ctx),
       // "For each point of damage he just suffered": the damage a damaged event reports.

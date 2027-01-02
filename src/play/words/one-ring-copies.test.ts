@@ -1,6 +1,7 @@
-// Rules: vom.the-one-ring (data/rules/entries.json). 21001:A:2 with two Rings, the first player's choice names whose copy each option is.
+// Rules: vom.the-one-ring, rr.burdens (data/rules/entries.json). 21001:A:2 with two Rings, the first player's choice names whose copy each option is.
 import { describe, expect, it } from "vitest";
 
+import { AUTHORED_EFFECTS as FORD } from "../../effects/authored/flight-to-the-ford.ts";
 import { RECORDS as AUTHORED } from "../../effects/authored/families/misc.ts";
 import { cardMap, codes, fixtureDefinition } from "../../rules/core/test-fixture.ts";
 import { legalIntents, startScenario } from "../../rules/engine/reduce.ts";
@@ -8,7 +9,7 @@ import { MISC_CARDS } from "../../rules/families/misc/fixture.ts";
 import { sheetFor } from "../choice/sheets.ts";
 import type { SheetNames } from "../choice/sheet-types.ts";
 import { instructionWords } from "./instruction.ts";
-import { pickWords, type ChoiceNames } from "./choice.ts";
+import { branchWords, pickWords, type ChoiceNames } from "./choice.ts";
 import { miscPickWords } from "./misc.ts";
 
 const filler = codes("f", 8);
@@ -39,5 +40,13 @@ describe("The One Ring's choice of copy (21001:A:2)", () => {
     const words = pickWords({ verb: "KeepOneCopy" }, undefined, choiceNames, null, 2, state);
     expect(words).toEqual(miscPickWords({ verb: "KeepOneCopy" }));
     expect(instructionWords({ verb: "KeepOneCopy" }, state, choiceNames, null)).toContain("the first player decides which copy is put into play");
+  });
+});
+
+describe("a burden's choice to exhaust The One Ring, whichever box dealt the copy", () => {
+  it.each(["141080:forced:1", "141084:whenRevealed:1"])("%s names the Ring by its title", (id) => {
+    const choose = FORD.find((effect) => effect.id === id)?.instructions[0];
+    if (choose?.verb !== "Choose") throw new Error("the record is not a choice");
+    expect(branchWords(choose, "exhaust", twoRings(), choiceNames, null)).toBe("Exhaust The One Ring");
   });
 });

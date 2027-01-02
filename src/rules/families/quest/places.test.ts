@@ -164,6 +164,19 @@ describe("the active location explored (rr.explored, 19026:A:2, 10006:A:1)", () 
     const drawn = expectOk(reduce(asked, { type: "Trigger", cardId: ally.id, effectId: haldan.id, payments: [] }, ctx));
     expect(drawn.state.seats[0]?.hand.length).toBe(3);
   });
+
+  // Drawing 0 cards cannot change the game state, so the Response cannot be initiated (rr.triggered-ability).
+  it("offers no Response that would draw 0 cards when the location had no attachment", () => {
+    const haldan = record("scout:response:1", "scout", "response", [{ verb: "Draw", amount: { x: true } }], { trigger: "activeExplored" });
+    const progress = record("map:action:1", "map", "action", [{ verb: "PlaceProgressOn", amount: 3, target: "activeLocation" }]);
+    const active = add(table().state, "road", "activeLocation");
+    const ally = add(active.state, "scout", "play");
+    const deck = spawn(ally.state, "scout", { zone: "deck", seat: 0 });
+    const source = add(deck.state, "map", "hand");
+    const after = run(source.state, progress, source.id, [haldan, progress]);
+    expect(after.activeLocation).toBeNull();
+    expect(after.window?.kind).not.toBe("response");
+  });
 });
 
 describe("engagement barred for one player (rr.engagement-check, rr.engaged)", () => {

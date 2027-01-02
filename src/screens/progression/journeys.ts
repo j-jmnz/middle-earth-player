@@ -5,8 +5,8 @@ import type { ProgressionStep } from "../../campaign/progression/schema";
 import { seatLabel } from "../data/seats";
 import type { Words } from "../../ui/words";
 
-/** Where a progression stands: the current step (its place among the steps it walks) and quest, and the steps won against the steps it has. Null while every step is won. */
-export type Standing = { step: ProgressionStep; stepNumber: number; scenarioId: string; done: number; total: number };
+/** Where a progression stands: the current step (its place among the steps it walks) and quest (`nightmare`: of a Nightmare step), and the steps won against the steps it has. Null while every step is won. */
+export type Standing = { step: ProgressionStep; stepNumber: number; scenarioId: string; nightmare: boolean; done: number; total: number };
 
 export function standingOf(progress: ProgressionProgress): Standing | null {
   const at = progress.steps.findIndex((one) => one.step.id === progress.current);
@@ -14,7 +14,7 @@ export function standingOf(progress: ProgressionProgress): Standing | null {
   if (!found || progress.currentQuest === null) return null;
   // The steps done and the steps there are: one definition, the judge's (a skipped step and one Coming later are in neither).
   const { done, total } = summaryOf(progress);
-  return { step: found.step, stepNumber: at + 1, scenarioId: progress.currentQuest, done, total };
+  return { step: found.step, stepNumber: at + 1, scenarioId: progress.currentQuest, nightmare: progress.currentNightmare, done, total };
 }
 
 /** An Other journeys row's second line: "Two-handed · Step 4 · Next: The Hunt for Gollum". The seats are left out before the first game. */

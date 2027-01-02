@@ -346,6 +346,7 @@ export function instructionWords(instruction: Instruction, game: ScenarioState, 
     case "Exhaust": {
       // The card the effect picked is named when the table holds it ("Exhaust Eagle Ally, then commit it to the quest").
       const picked = instruction.target?.kind === "picked" ? lastPicked(game) : "";
+      if (instruction.target?.kind === "byName") return `exhaust ${instruction.target.name}`;
       return instruction.target?.kind === "byCode" ? `exhaust ${names.code(instruction.target.code)}` : game.cards[picked] ? `exhaust ${names.card(picked)}` : "exhaust the chosen card";
     }
     case "HideTest":

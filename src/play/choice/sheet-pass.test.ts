@@ -3,7 +3,7 @@ import { describe, expect, it } from "vitest";
 import { sheetSendsPass } from "./bar-sheets.ts";
 import type { PickSheet, TriggerSheet } from "./sheet-types.ts";
 
-const trigger: TriggerSheet = { kind: "trigger", key: "t", step: "Planning", title: "Actions", sourceId: null, timing: "Action", note: null, hide: null, options: [], pass: null };
+const trigger: TriggerSheet = { kind: "trigger", key: "t", step: "Planning", title: "Actions", sourceId: null, timing: "Action", note: null, options: [], pass: null };
 const pick: PickSheet = { kind: "pick", key: "p", step: "Travel", title: "Travel", note: null, verb: "Travel to", options: [], primary: null, alternative: null };
 
 describe("the table's Pass on a sheet", () => {

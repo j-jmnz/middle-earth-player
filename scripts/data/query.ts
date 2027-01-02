@@ -14,7 +14,7 @@ import { loadRulings } from "./rulings/store.ts";
 // of one query. There is no database file: the JSON stays canonical and diffable.
 //   pnpm data query "select code,name,text from cards where encounterSet='Hunted'"
 //   pnpm data query "select id, date, text from rulings where code = '01137'"
-// Tables: cards (arrays and objects are JSON text), scenario_cards, rules, rulings (the designer rulings that name a card, scripts/data/rulings/store.ts), progression_steps (data/progression.json: one row for each step of each path).
+// Tables: cards (arrays and objects are JSON text), scenario_cards, rules, rulings (the designer rulings that name a card, scripts/data/rulings/store.ts), progression_steps (data/progression.json: one row for each step of each path; a Nightmare release has no position).
 export function openDataDatabase(dataDir = DATA_DIR): DatabaseSync {
   const db = new DatabaseSync(":memory:");
   db.exec(`
@@ -26,7 +26,7 @@ export function openDataDatabase(dataDir = DATA_DIR): DatabaseSync {
     create table scenario_cards (scenario text, code text, pile text, normal integer, easy integer);
     create table rules (id text primary key, doc text, page integer, title text, text text, terms text);
     create table rulings (id text, date text, code text, text text, reading text);
-    create table progression_steps (path text, position integer, id text, name text, product text, released text, campaign text, scenarios text, packs text, optional integer, saga integer, origin text);
+    create table progression_steps (path text, position integer, id text, name text, product text, released text, campaign text, scenarios text, packs text, optional integer, saga integer, origin text, nightmare integer);
   `);
   const json = (value: unknown) => (value == null ? null : JSON.stringify(value));
   const insertCard = db.prepare(`insert into cards values (${Array.from({ length: 32 }, () => "?").join(",")})`);
@@ -37,9 +37,13 @@ export function openDataDatabase(dataDir = DATA_DIR): DatabaseSync {
   for (const scenario of loadScenarios(undefined, dataDir)) for (const card of scenario.cards) insertPlacement.run(scenario.id, card.code, card.pile, card.normal, card.easy);
   const insertRule = db.prepare("insert into rules values (?,?,?,?,?,?)");
   for (const entry of JSON.parse(readFileSync(path.join(dataDir, "rules", "entries.json"), "utf8")) as RuleEntry[]) insertRule.run(entry.id, entry.doc, entry.page, entry.title, entry.text, json(entry.terms));
-  const insertStep = db.prepare("insert into progression_steps values (?,?,?,?,?,?,?,?,?,?,?,?)");
+  const insertStep = db.prepare("insert into progression_steps values (?,?,?,?,?,?,?,?,?,?,?,?,?)");
   for (const progressionPath of progressionSchema.parse(JSON.parse(readFileSync(path.join(dataDir, "progression.json"), "utf8")))) {
-    progressionPath.steps.forEach((step, at) => insertStep.run(progressionPath.id, at + 1, step.id, step.name, step.product, step.released, step.campaign, json(step.scenarios), json(step.packs), +step.optional, +step.saga, step.origin?.publisher ?? null));
+    const insert = (step: (typeof progressionPath.steps)[number], position: number | null) =>
+      insertStep.run(progressionPath.id, position, step.id, step.name, step.product, step.released, step.campaign, json(step.scenarios), json(step.packs), +step.optional, +step.saga, step.origin?.publisher ?? null, +(step.nightmare === true));
+    progressionPath.steps.forEach((step, at) => insert(step, at + 1));
+    // The Nightmare releases have no place among the steps until a progression takes them.
+    for (const step of progressionPath.nightmare) insert(step, null);
   }
   // One row for each card an item names (code null for an item that names none); text is null until `pnpm data sync rulings` cached it.
   // `reading` is the item's row of the rulings ledger (agrees, not-applicable), null while it is unread (docs/agents/card-audit.md, Rulings ledger).

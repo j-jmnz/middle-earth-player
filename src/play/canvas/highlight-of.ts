@@ -1,7 +1,8 @@
 // What the canvas draws for the open moment, as strings that compare by value (so a change elsewhere in the game does not draw
 // the table again; docs/architecture.md, State) and the TableHighlight they build. Split out of use-table-choice.ts. Card ids
 // carry no commas.
-import { discardPlays, marked, tappable, type Choice } from "../choice/table-choice.ts";
+import { discardPlays } from "../choice/playable/hand-plays.ts";
+import { marked, tappable, type Choice } from "../choice/table-choice.ts";
 import type { ScenarioState } from "../store/store.ts";
 import type { LayoutOptions } from "../layout/layout.ts";
 import type { OptionMark, Sheet } from "../choice/sheet-types.ts";
@@ -29,14 +30,15 @@ export function highlightKeys({ game, seat, sheet, choice, panel, elsewhere, bot
   const muted = [...unplayable, ...(panel ? [] : (refused ?? []))].join(",");
   const marks = (panel ? [] : optionMarksOf(sheet)).map(([id, mark]) => `${id}=${mark.icon}:${mark.value}:${mark.danger ? 1 : 0}`).join(",");
   const pickedNow = [...marked(sheet, choice)].map(([id, amount]): [string, number] => [shown != null && id === shown.offered ? shown.copy : id, amount]);
+  const actionWindow = sheet.kind === "window" || (sheet.kind === "trigger" && sheet.plays != null);
   return {
     glow,
     // Not cleared by the open tray: a fold that took these would leave the moment unable to get back to the table.
     keep: [...offered, ...copies, ...pickedNow.map(([id]) => id)].join(","),
     picked: pickedNow.map(([id, amount]) => `${id}=${amount}`).join(","),
     share: sheet.kind === "distribute" ? (sheet.purpose.kind === "archery" ? "damage" : "pay") : null,
-    // A pick (a defender, a location, a payment) dims what it does not ask about; the action window does not.
-    dim: !panel && elsewhere !== true && glow !== "" && sheet.kind !== "window",
+    // A pick (a defender, a location, a payment) dims what it does not ask about; an action window does not, the one inside a test (the trigger sheet that holds `plays`) included.
+    dim: !panel && elsewhere !== true && glow !== "" && !actionWindow,
     marks,
     muted,
     zones: panel ? "" : zonePicks(sheet).map((item) => `${item.id}=${item.zone}`).join(","),

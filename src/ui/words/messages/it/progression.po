@@ -84,12 +84,28 @@ msgid "progSagasDetail"
 msgstr "Lo Hobbit e Il Signore degli Anelli, alle loro date di uscita"
 
 #. js-lingui-explicit-id
+msgid "progMirkwood"
+msgstr "The Dark of Mirkwood dopo il Set Base"
+
+#. js-lingui-explicit-id
+msgid "progMirkwoodDetail"
+msgstr "Le sue due missioni seguono la storia del Set Base. Disattivato: alla sua uscita nel 2022."
+
+#. js-lingui-explicit-id
+msgid "progNightmare"
+msgstr "Con i mazzi Incubo"
+
+#. js-lingui-explicit-id
+msgid "progNightmareDetail"
+msgstr "Missioni precedenti di nuovo, molto più difficili, come tappe facoltative dal 2013 al 2018."
+
+#. js-lingui-explicit-id
 msgid "progCycle"
 msgstr "Carte giocatore per ciclo"
 
 #. js-lingui-explicit-id
 msgid "progCycleDetail"
-msgstr "La prima missione di un ciclo apre le carte dell'intero ciclo. Non puoi cambiarlo in seguito."
+msgstr "La prima missione di un ciclo apre le carte dell'intero ciclo."
 
 #. js-lingui-explicit-id
 msgid "progBegin"
@@ -202,6 +218,15 @@ msgstr "Pacchetto Avventura"
 #. js-lingui-explicit-id
 msgid "progKindPrint"
 msgstr "Scenario a stampa su richiesta"
+
+#. js-lingui-explicit-id
+msgid "progKindNightmare"
+msgstr "Mazzi Incubo"
+
+#. values: quest: string
+#. js-lingui-explicit-id
+msgid "progNightmareQuest"
+msgstr "{quest} (Incubo)"
 
 #. js-lingui-explicit-id
 msgid "progOptional"
@@ -521,3 +546,30 @@ msgstr "{name} non ha ancora un mazzo."
 #. js-lingui-explicit-id
 msgid "progAddCoreDeck"
 msgstr "Aggiungi un mazzo del Set Base"
+
+#. js-lingui-explicit-id
+msgid "progBonus"
+msgstr "Bonus: queste cinque missioni come campagna, con le loro carte campagna."
+
+#. values: campaign: string
+#. js-lingui-explicit-id
+msgid "progBonusPlay"
+msgstr "Gioca {campaign}"
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeBonus"
+msgstr "Bonus: puoi giocare le cinque missioni come campagna. La trovi alla tappa {step} in Ordine di uscita."
+
+#. values: step: string
+#. js-lingui-explicit-id
+msgid "progOutcomeLater"
+msgstr "Questa vittoria varrà per {step} quando ci arriverai."
+
+#. js-lingui-explicit-id
+msgid "progQuestPlay"
+msgstr "Gioca"
+
+#. js-lingui-explicit-id
+msgid "progChoicesFinal"
+msgstr "Non potrai cambiare queste scelte in seguito."

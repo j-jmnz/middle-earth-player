@@ -14,6 +14,7 @@ import { stagingThreat } from "../../rules/quest/quest.ts";
 import { nameOfCard, pictureKey } from "../canvas/picture-key.ts";
 import type { SlotInfo, TableHighlight } from "../canvas/table-canvas-types.ts";
 import { controlSpeech, treasureSpeech } from "../cards/dungeon-preview.ts";
+import { playsOf, unpaidOf } from "../choice/playable/hand-plays.ts";
 import { shareHint, shareValue, wordOf } from "../choice/tray-logic.ts";
 import type { OptionMark, Sheet } from "../choice/sheet-types.ts";
 import { actingSeat, hidesFace, isDead, isLooked, isPrisoner, type ZoneFacts, type ZoneId } from "../store/selectors.ts";
@@ -219,7 +220,7 @@ function previewHint(game: ScenarioState, cardId: string): string | null {
 function hintOf(game: ScenarioState, cardId: string, deps: CardSpeechDeps): string | null {
   const { highlight, sheet } = deps;
   // A card its cost or its host stops is veiled only in planning, but its preview gives the reason in every window.
-  const unpaid = sheet?.kind === "window" && sheet.unpaid.includes(cardId) && game.cards[cardId]?.zone === "hand";
+  const unpaid = sheet != null && unpaidOf(sheet).includes(cardId) && game.cards[cardId]?.zone === "hand";
   if (!highlight.tappable.has(cardId)) return unpaid || highlight.muted.has(cardId) ? "Cannot be played now, double tap to hear why" : previewHint(game, cardId);
   const picked = (highlight.picked.get(cardId) ?? 0) > 0;
   const mark = highlight.marks.get(cardId);
@@ -248,6 +249,7 @@ function hintOf(game: ScenarioState, cardId: string, deps: CardSpeechDeps): stri
       return `${shareValue(sheet, shares, cardId).text}. ${shareHint(sheet, shares, cardId)}`;
     }
     case "trigger": {
+      if (playsOf(sheet).includes(cardId)) return "Can be played";
       const abilities = sheet.options.filter((item) => item.cardId === cardId);
       const timings = [...new Set(abilities.map((item) => item.timing))];
       return picked ? "Double tap to unpick" : `Can use its ${timings.length > 0 ? timings.join(" or ") : "ability"}`;

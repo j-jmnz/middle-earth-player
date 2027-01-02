@@ -65,7 +65,8 @@ export function poolsOf(path: ProgressionPath, choices: PoolChoices): ReadonlySe
   });
 }
 
-/** How far a pool goes, for the lines that say it: the name of the step, and the id of the cycle whose later packs it holds too (null when it holds none). */
+/** How far a pool goes, for the lines that say it: the name of a step, and the id of the cycle whose later packs it holds too (null when it holds none). At a Nightmare step the name is the
+ * last other step before it: a Nightmare step has no player cards, and its own name ("Core Set Nightmare Decks") would read as the cards it names. */
 export type PoolReach = { step: string; cycle: string | null };
 
 export function reachOf(path: ProgressionPath, stepId: string, choices: PoolChoices): PoolReach {
@@ -73,7 +74,8 @@ export function reachOf(path: ProgressionPath, stepId: string, choices: PoolChoi
   const at = indexOfStep(path, opened, stepId);
   const pool = new Set(opened.slice(0, at + 1).flatMap((one) => one.packs));
   const ahead = choices.cards === "cycle" ? opened.slice(at + 1).find(({ step }) => inCycle(step) && step.packs.some((pack) => pool.has(pack))) : undefined;
-  return { step: opened[at]?.step.name ?? "", cycle: ahead?.step.campaign ?? null };
+  const named = opened.slice(0, at + 1).findLast((one) => one.step.nightmare !== true) ?? opened[at];
+  return { step: named?.step.name ?? "", cycle: ahead?.step.campaign ?? null };
 }
 
 /** The packs of a deck-legal card: `World.packs` (every printing). A code it does not hold is no pack at all. */

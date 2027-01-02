@@ -89,7 +89,6 @@ describe("a Lost Island in a tray tile", () => {
       step: "Action",
       title: "Action",
       note: "",
-      hide: null,
       pass: "Pass",
       options: [],
     } as unknown as Sheet);

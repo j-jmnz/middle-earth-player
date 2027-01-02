@@ -24,6 +24,7 @@ import { commitTap, stillOffered } from "./commit-limit.ts";
 import { wordsNow, type Words } from "../../ui/words/index.ts";
 import { forAlly, isAllySeat } from "../words/seat.ts";
 import { dockNote, multiLabel, verbOf } from "./dock/words.ts";
+import { playsOf } from "./playable/hand-plays.ts";
 import { zonePicks } from "./zone-pick.ts";
 
 /** What the player has picked for the open sheet. `key` is the sheet's: a new sheet starts a new choice. */
@@ -105,12 +106,6 @@ export function onlyAnswer(sheet: Sheet, legal: readonly LegalIntent[]): Choice 
 // `w`: the words table of the moment (the render's), for a sheet a tap opens; absent, the table in force when the tap lands.
 export type TapContext = { game: ScenarioState; ctx: ReduceContext; legal: readonly LegalIntent[]; names: SheetNames; w?: Words };
 
-/** The cards of the seat's discard pile the open window lets it play (Elven-light, 10145:A:1): its pile glows and its list plays them. */
-export function discardPlays(game: ScenarioState, seat: number, sheet: Sheet): readonly string[] {
-  if (sheet.kind !== "window") return [];
-  return sheet.plays.filter((id) => game.cards[id]?.zone === "discard" && game.cards[id]?.controller === seat);
-}
-
 /** The cards a tap does something with while this sheet is open: they glow on the table. */
 export function tappable(sheet: Sheet): ReadonlySet<string> {
   switch (sheet.kind) {
@@ -119,7 +114,7 @@ export function tappable(sheet: Sheet): ReadonlySet<string> {
     case "distribute":
       return new Set(sheet.options.map((item) => item.id));
     case "trigger":
-      return new Set(sheet.options.map((item) => item.cardId));
+      return new Set([...sheet.options.map((item) => item.cardId), ...playsOf(sheet)]);
     case "window":
       return new Set([...(sheet.commit?.options.map((item) => item.id) ?? []), ...sheet.plays, ...sheet.triggers.map((item) => item.cardId)]);
     case "outcome":
@@ -132,6 +127,12 @@ export type TapResult = { kind: "choice"; choice: Choice; said?: string } | { ki
 
 function toggle(ids: readonly string[], id: string): readonly string[] {
   return ids.includes(id) ? ids.filter((item) => item !== id) : [...ids, id];
+}
+
+// A card to play opens its own question: the host or the payment.
+function tapPlay(id: string, table: TapContext): TapResult {
+  const opened = playSheet(table.game, table.ctx, table.legal, table.names, id, null, table.w);
+  return opened ? { kind: "open", sheet: opened } : { kind: "none" };
 }
 
 /**
@@ -158,6 +159,7 @@ export function tap(sheet: Sheet, held: Choice | null, id: string, table: TapCon
       return { kind: "choice", choice: { ...choice, shares: tapShare(choice.shares, id, item.max, shareLimit(sheet)) } };
     }
     case "trigger": {
+      if (playsOf(sheet).includes(id)) return tapPlay(id, table);
       if (sheet.options.some((item) => item.id === id)) return { kind: "choice", choice: { ...choice, ids: [id] } };
       const options = sheet.options.filter((item) => item.cardId === id);
       if (options.length === 0) return { kind: "none" };
@@ -167,10 +169,7 @@ export function tap(sheet: Sheet, held: Choice | null, id: string, table: TapCon
     }
     case "window": {
       if (sheet.commit?.options.some((item) => item.id === id)) return commitTap(choice, id, table);
-      if (sheet.plays.includes(id)) {
-        const opened = playSheet(table.game, table.ctx, table.legal, table.names, id, null, table.w);
-        return opened ? { kind: "open", sheet: opened } : { kind: "none" };
-      }
+      if (sheet.plays.includes(id)) return tapPlay(id, table);
       const use = cardTriggerSheet(table.game, table.names, sheet.triggers, id, table.w);
       return use ? { kind: "open", sheet: use } : { kind: "none" };
     }

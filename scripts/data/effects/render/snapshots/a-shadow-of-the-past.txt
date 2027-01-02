@@ -386,8 +386,8 @@ Scenario piles that place cards with no record (staging: 141039 Black Rider; que
   (keyword line: the card's keywords own it, read by the engine from the card; no record)
 
 141079:A:2 (front): When Revealed: At the end of the phase, each enemy in the staging area engages the first player. If The One Ring is exhausted, this effect cannot be canceled.
-  141079:whenRevealed:1: When revealed (cannot be canceled while the card with code 141085 in play is exhausted)
-    - later, at the end of this phase (cannot be canceled while the card with code 141085 in play is exhausted):
+  141079:whenRevealed:1: When revealed (cannot be canceled while the card titled The One Ring in play is exhausted)
+    - later, at the end of this phase (cannot be canceled while the card titled The One Ring in play is exhausted):
       - the first player engages every enemy in the staging area
 
 ## 141085 The One Ring

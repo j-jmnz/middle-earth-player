@@ -1,7 +1,7 @@
 // What a standalone briefing reads when the quest is played for a progression (docs/brief.md, Progression): the deal (its tag and pool), the difficulties the quest offers, and the step it belongs to. Pure over run rows.
 import type { LoadoutSeat } from "../../campaign/loadout";
 import type { Difficulty } from "../../catalog/scenario-data";
-import { dealOf, difficultiesOf, type JudgedRun } from "../../campaign/progression/judge";
+import { dealOf, difficultiesOf, questOf, stepOfWin, type JudgedRun, type Playable } from "../../campaign/progression/judge";
 import { stepOfScenario } from "../../campaign/progression/paths";
 import { broughtBy, choicesOf, deckInPool, reachOf, type PacksOf, type PoolReach } from "../../campaign/progression/pool";
 import type { Progression } from "../../campaign/progression/row";
@@ -11,30 +11,43 @@ import { progressionProgress } from "./progress";
 
 export type ProgressionBriefing = {
   progression: Progression;
-  /** The name of the step the quest is printed in: the overline's second part. */
+  /** The name of the step the quest is printed in: the overline's second part. The Nightmare step's for a briefing opened at that step. */
   stepName: string;
+  /** Whether the briefing is for the quest of a Nightmare step: asked for, and a Nightmare step holds the quest. The screen words the quest by this, not by its route. */
+  nightmare: boolean;
+  /** The name of the Nightmare step that holds the quest, which the overline reads while the difficulty is Nightmare; null on a path with none. */
+  nightmareStepName: string | null;
   /** How far the pool that holds the deal goes: "Only cards up to ...". */
   through: PoolReach;
   /** The tag the run keeps and the packs the decks are held to; null for a quest the progression does not offer now (locked, coming later, or not in it). */
   deal: { tag: ProgressionTag; pool: ReadonlySet<string> } | null;
-  /** The difficulties the quest offers in the progression: Nightmare only on a quest already won. The caller drops it where the scenario has no playable Nightmare deck. */
+  /** The difficulties the quest offers in the progression (`difficultiesOf`), Nightmare alone for a briefing opened at a Nightmare step. The caller drops Nightmare where the scenario has no playable deck. */
   difficulties: readonly Difficulty[];
   /** For a quest locked behind others: the quest the player plays to open it (the progression's current one), which the locked state names and offers. Null for any other quest. */
-  opensAfter: string | null;
+  opensAfter: { scenarioId: string; nightmare: boolean } | null;
 };
 
-export function progressionBriefing(input: { progression: Progression; path: ProgressionPath; wins: readonly JudgedRun[]; fanMade: boolean; scenarioId: string; playable?: (scenarioId: string) => boolean }): ProgressionBriefing {
+/** `nightmare`: the briefing is opened for the quest of a Nightmare step, which deals Nightmare alone. It is ignored where no Nightmare step holds the quest. */
+export function progressionBriefing(input: { progression: Progression; path: ProgressionPath; wins: readonly JudgedRun[]; fanMade: boolean; scenarioId: string; nightmare?: boolean; playable?: Playable }): ProgressionBriefing {
   const { progression, path, wins, fanMade, scenarioId } = input;
   const progress = progressionProgress(progression, path, wins, fanMade, input.playable);
-  const deal = dealOf(progression, path, progress, scenarioId, fanMade);
-  const locked = progress.steps.some((step) => step.quests.some((quest) => quest.scenarioId === scenarioId && quest.locked));
+  const nightmareStep = stepOfWin(path.steps, scenarioId, "Nightmare");
+  const nightmare = input.nightmare === true && nightmareStep !== undefined;
+  const all = difficultiesOf(progress, scenarioId);
+  const difficulties = nightmare ? all.filter((difficulty) => difficulty === "Nightmare") : all;
+  const deal = difficulties.length === 0 ? null : dealOf(progression, path, progress, scenarioId, fanMade);
+  const locked = questOf(progress, scenarioId, nightmare)?.locked === true;
+  // The current quest is not named as the way to itself. A quest and its Nightmare quest are two.
+  const { currentQuest, currentNightmare } = progress;
   return {
     progression,
-    stepName: stepOfScenario(path, scenarioId)?.name ?? "",
+    nightmare,
+    stepName: (nightmare ? nightmareStep : stepOfScenario(path, scenarioId))?.name ?? "",
+    nightmareStepName: nightmareStep?.name ?? null,
     through: reachOf(path, progress.poolStep, choicesOf(progression, fanMade)),
     deal,
-    difficulties: difficultiesOf(progress, scenarioId),
-    opensAfter: locked && progress.currentQuest !== scenarioId ? progress.currentQuest : null,
+    difficulties,
+    opensAfter: locked && currentQuest !== null && (currentQuest !== scenarioId || currentNightmare !== nightmare) ? { scenarioId: currentQuest, nightmare: currentNightmare } : null,
   };
 }
 
